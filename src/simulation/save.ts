@@ -947,6 +947,7 @@ const simulationFields = object({
       }),
       exitPoint: optional(groundPosition),
       returnsAtMinute: optional(wholeNumber),
+      awayMinutes: optional(wholeNumber),
       workedMinutes: amount,
     }),
   ),

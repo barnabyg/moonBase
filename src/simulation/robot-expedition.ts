@@ -110,7 +110,8 @@ export function goOnExpedition(
       expedition.stage = "away";
       // Set once, here: a worn Rover is away longer, and how much longer
       // doesn't change as it wears on while it is away.
-      expedition.returnsAtMinute = atMinute + awayMinutes(expedition, rover);
+      expedition.awayMinutes = awayMinutes(expedition, rover);
+      expedition.returnsAtMinute = atMinute + expedition.awayMinutes;
       return [
         {
           kind: "expedition-left",

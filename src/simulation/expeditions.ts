@@ -37,6 +37,12 @@ export interface ExpeditionState {
   exitPoint: GroundPosition | undefined;
   /** The game-minute it comes back onto the map, once it has left it. */
   returnsAtMinute: number | undefined;
+  /**
+   * The game-minutes it is away beyond the base, set once as it leaves the
+   * map from the Rover's Condition then, so that what it was set to can still
+   * be read once the Rover has worn on.
+   */
+  awayMinutes: number | undefined;
   /** The Robot's working time unloading at the ice store so far. */
   workedMinutes: number;
 }
@@ -188,6 +194,7 @@ export function startExpedition(
     stage: "boarding",
     exitPoint: undefined,
     returnsAtMinute: undefined,
+    awayMinutes: undefined,
     workedMinutes: 0,
   };
   return { ok: true };
@@ -483,12 +490,16 @@ export function readExpedition(
         ? undefined
         : returnSpot(state, expedition.exitPoint),
     returnsAtMinute: expedition.returnsAtMinute,
-    awayMinutes: awayMinutes(
-      expedition,
-      state.rovers.find(({ id }) => id === expedition.roverId) ?? {
-        conditionPercent: 100,
-      },
-    ),
+    // As it was set once it has left; until then, what it would be if the
+    // Rover left now.
+    awayMinutes:
+      expedition.awayMinutes ??
+      awayMinutes(
+        expedition,
+        state.rovers.find(({ id }) => id === expedition.roverId) ?? {
+          conditionPercent: 100,
+        },
+      ),
     typeId: type.id,
     label: type.label,
     reward: rewardOf(type),

@@ -1103,6 +1103,38 @@ export const migrations: readonly Migration[] = [
     if (!isRecord(state)) return { ...document };
     return { ...document, state: { ...state, observingSites: [] } };
   },
+  // 51 to 52: an Expedition keeps how long it is away, as `awayMinutes`, set as
+  // its Rover leaves the map, since a worn Rover is now away longer. Before, it
+  // was always its type's time, so one already away is given that, from the
+  // catalogue as it was then; one yet to leave is given none, and sets it as
+  // it leaves.
+  (document) => {
+    const state = document["state"];
+    if (!isRecord(state)) return { ...document };
+    const { expedition } = state;
+    if (!isRecord(expedition)) return { ...document };
+    const earthDaysByType: Record<string, number> = {
+      "water-ice": 3,
+      "prospecting-metals": 6,
+      "prospecting-silicon": 6,
+      survey: 10,
+    };
+    const typeId = expedition["typeId"];
+    const earthDays =
+      typeof typeId === "string" ? earthDaysByType[typeId] : undefined;
+    const left = isWholeNumber(expedition["returnsAtMinute"]);
+    return {
+      ...document,
+      state: {
+        ...state,
+        expedition: {
+          ...expedition,
+          awayMinutes:
+            left && earthDays !== undefined ? earthDays * 24 * 60 : null,
+        },
+      },
+    };
+  },
 ];
 
 /**
