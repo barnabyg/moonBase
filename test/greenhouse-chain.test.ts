@@ -141,6 +141,7 @@ describe("where the chain stands in the Tech Tree", () => {
       "metals",
       "propellant",
       "precision-optics",
+      "samples",
     ]);
   });
 
