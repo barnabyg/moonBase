@@ -1,7 +1,14 @@
-import type { ExpeditionReward, ExpeditionSnapshot } from "../simulation";
-import { formatDuration, formatKilograms } from "./format";
+import { catalogue } from "../catalogue";
+import type {
+  ExpeditionReward,
+  ExpeditionSnapshot,
+  Snapshot,
+} from "../simulation";
+import { formatCondition, formatDuration, formatKilograms } from "./format";
 import { inSentence, resourceLabel } from "./labels";
+import type { Stat } from "./stat";
 import { minutesUntil } from "./status-panel-text";
+import { warnsOfWornRover } from "./status-warnings";
 
 // The words that describe Expeditions.
 
@@ -34,4 +41,59 @@ export function describeExpedition(
     case "unloading":
       return `handing over what it brought at the stockpile, for ${cargo}`;
   }
+}
+
+/**
+ * Says what an Expedition of a type would cost the Rover if it were started
+ * now, for the type's row on the Expeditions screen: the Rover's Condition,
+ * how long it would be away at that Condition and the Condition it would
+ * come back at, for example "Rover 40% now: away for 3 Earth Days 19 hours,
+ * back at about 30%.", or that it wouldn't make it back. While an Expedition
+ * is under way it gives the Rover's Condition alone.
+ */
+export function describeRoverCost(
+  snapshot: Pick<Snapshot, "rovers" | "expedition" | "expeditionForecasts">,
+  typeId: string,
+): string {
+  const [rover] = snapshot.rovers;
+  if (rover === undefined) return "The base has no Rover.";
+  if (rover.conditionPercent <= 0) {
+    return "Rover Broken: it can't be driven until it has been maintained.";
+  }
+  const now = `Rover ${formatCondition(rover.conditionPercent)} now`;
+  if (snapshot.expedition !== undefined) {
+    return `${now}, on the Expedition under way.`;
+  }
+  const forecast = snapshot.expeditionForecasts.find(
+    (each) => each.typeId === typeId,
+  );
+  return forecast?.comesBack === true
+    ? `${now}: away for ${formatDuration(forecast.awayMinutes)}, back at about ${formatCondition(forecast.returnConditionPercent)}.`
+    : `${now}: it wouldn't make it back. Maintain it first.`;
+}
+
+/**
+ * The status panel's Expedition line: how the one under way is going, or,
+ * with none under way and the Rover too worn to come back from one for
+ * water ice, that it is, with the reason kept for hovering over the line.
+ */
+export function formatExpeditionLine(
+  snapshot: Pick<
+    Snapshot,
+    "clock" | "rovers" | "expedition" | "expeditionForecasts"
+  >,
+): Stat {
+  if (!warnsOfWornRover(snapshot)) {
+    return {
+      value: describeExpedition(
+        snapshot.expedition,
+        snapshot.clock.elapsedMinutes,
+      ),
+    };
+  }
+  const goesFor = inSentence(catalogue.expeditions.types[0].label);
+  return {
+    value: `Rover too worn for ${goesFor}`,
+    explanation: `The Rover's Condition is ${formatCondition(snapshot.rovers[0]?.conditionPercent ?? 0)}, and an Expedition for ${goesFor} would take more than that, so it wouldn't make it back. It has to be maintained first.`,
+  };
 }

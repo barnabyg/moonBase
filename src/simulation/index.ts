@@ -126,6 +126,7 @@ export type { SelfSufficiencySnapshot } from "./self-sufficiency";
 export type { MilestoneMeasure, MilestonesSnapshot } from "./milestones";
 export type { ScienceForecast, ScienceSource } from "./science-forecast";
 export type {
+  ExpeditionForecast,
   ExpeditionReward,
   ExpeditionSnapshot,
   ExpeditionStage,

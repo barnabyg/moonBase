@@ -15,6 +15,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px 14px;
+  /* Sets each type off from the next, as its row ends in what it costs. */
+  padding-bottom: 6px;
   font-size: 0.9rem;
 }
 
@@ -30,6 +32,21 @@
 .expeditions__type .screen__button {
   padding: 6px 14px;
   font-size: 0.9rem;
+}
+
+/* What it costs the Rover: a line of its own under the type and its button,
+   so that it has the row's whole width and seldom needs a second line. */
+.expeditions__type .expeditions__cost {
+  flex-basis: 100%;
+  order: 1;
+  color: var(--text-muted);
+}
+.expeditions__type .expeditions__cost--refused {
+  color: var(--warning);
+}
+
+.expeditions__type .expeditions__note {
+  order: 2;
 }
 
 .expeditions__actions {

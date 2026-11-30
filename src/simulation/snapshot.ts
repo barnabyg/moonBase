@@ -23,7 +23,12 @@ import {
   findStructureType,
 } from "./construction";
 import { dismantlingStageMinutes, type DismantlingStage } from "./dismantling";
-import { readExpedition, type ExpeditionSnapshot } from "./expeditions";
+import {
+  readExpedition,
+  readExpeditionForecasts,
+  type ExpeditionForecast,
+  type ExpeditionSnapshot,
+} from "./expeditions";
 import {
   exportsCarriedBy,
   readExportLoading,
@@ -460,6 +465,14 @@ export interface Snapshot {
    * brought back is in the base's stock, or undefined if there is none.
    */
   readonly expedition: ExpeditionSnapshot | undefined;
+  /**
+   * What an Expedition of each type would cost the Rover if it were started
+   * now: how long it would be away and the Condition it would come back
+   * at, or that it wouldn't come back, so that starting one is refused. One
+   * for each type in the data catalogue, in its order; none while an
+   * Expedition is under way, or if the base has no Rover.
+   */
+  readonly expeditionForecasts: readonly ExpeditionForecast[];
   /** The dark and radio-quiet sites Surveys have found, in the order they were. */
   readonly observingSites: readonly ObservingSiteSnapshot[];
   /** Machines and Rovers being parked where they can plug in, or waiting for the Robot to park them. */
@@ -608,6 +621,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
     maintenance: readMaintenance(state),
     parking: readParking(state),
     expedition: readExpedition(state),
+    expeditionForecasts: readExpeditionForecasts(state),
     observingSites: readObservingSites(state),
   };
 }

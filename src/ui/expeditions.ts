@@ -1,10 +1,11 @@
 import { catalogue, type ExpeditionType } from "../catalogue";
 import { designLabel, type Campaign, type Snapshot } from "../simulation";
 import { setText } from "./dom";
-import { formatDuration } from "./format";
+import { holdHeight } from "./hold";
 import {
   describeExpedition,
   describeExpeditionReward,
+  describeRoverCost,
 } from "./status-panel-expedition-text";
 import type { MapFinder } from "./map-finder";
 import {
@@ -49,14 +50,25 @@ export function createExpeditionsScreen(
   status.setAttribute("aria-label", "Expedition under way");
   card.append(heading, status);
 
-  // Each type, with how long it takes and what it brings back. Its button stays
-  // while another is under way, so that starting it says why it can't.
+  // Each type, with what it brings back and what it costs the Rover. Its
+  // button stays while another is under way, or the Rover is too worn for
+  // it, so that starting it says why it can't.
   const types = catalogue.expeditions.types.map((type: ExpeditionType) => {
     const row = document.createElement("section");
     row.className = "expeditions__type";
     row.setAttribute("aria-label", type.label);
     const about = document.createElement("p");
-    about.textContent = `${type.label}: ${type.description} Away for ${formatDuration(type.awayEarthDays * 24 * 60)}, back with ${describeExpeditionReward(type)}.`;
+    about.textContent = `${type.label}: ${type.description} It comes back with ${describeExpeditionReward(type)}.`;
+    // The Rover's Condition now, how long it would be away at that Condition
+    // and the Condition it would come back at. It keeps the tallest height it
+    // has taken, so that the row holds still as its figures change.
+    const cost = document.createElement("p");
+    cost.className = "expeditions__cost";
+    cost.setAttribute("role", "status");
+    cost.setAttribute("aria-label", `${type.label}: what it costs the Rover`);
+    cost.setAttribute("aria-live", "off");
+    cost.dataset["row"] = `${type.label} cost`;
+    holdHeight(cost);
     // What a Survey will find as well, once a telescope's Design is unlocked.
     const finds = document.createElement("p");
     finds.className = "expeditions__note";
@@ -69,8 +81,8 @@ export function createExpeditionsScreen(
       const result = campaign.startExpedition(type.id);
       screen.refuse(result.ok ? undefined : result.message);
     });
-    row.append(about, finds, start);
-    return { type, row, start, finds };
+    row.append(about, cost, finds, start);
+    return { type, row, start, finds, cost };
   });
   // The observing sites Surveys have found, each with a button that shows it on
   // the map. Hidden until one has been found.
@@ -124,9 +136,17 @@ export function createExpeditionsScreen(
         snapshot.unlockedDesignIds,
         snapshot.observingSites,
       );
-      for (const { type, row, start, finds } of types) {
+      for (const { type, row, start, finds, cost } of types) {
         row.hidden = !offered(type);
         start.classList.toggle("screen__button--primary", !underWay);
+        setText(cost, describeRoverCost(snapshot, type.id));
+        // Picked out while starting it would be refused for the Rover's wear.
+        cost.classList.toggle(
+          "expeditions__cost--refused",
+          snapshot.expeditionForecasts.some(
+            ({ typeId, comesBack }) => typeId === type.id && !comesBack,
+          ),
+        );
         const willFind = type.kind === "science" ? nextSite : undefined;
         finds.hidden = willFind === undefined;
         setText(finds, willFind ?? "");

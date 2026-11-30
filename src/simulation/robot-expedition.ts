@@ -22,7 +22,8 @@ import { obstaclesFor, stepTowards } from "./walking";
 /**
  * Lets the Robot do one game-minute of an Expedition: it walks to the
  * Rover, drives it to the nearest map edge and off the map, is away for the
- * data catalogue's time, then drives back onto the map to the ice store and
+ * data catalogue's time, or longer as the Rover's Condition as it leaves has
+ * cut its performance, then drives back onto the map to the ice store and
  * unloads what it brought back, which joins the base's stock. A Rover
  * Broken before it is driven off calls the Expedition off. Returns any
  * events.
@@ -107,7 +108,9 @@ export function goOnExpedition(
       const exit = expedition.exitPoint ?? exitPointFrom(rover.position);
       if (!drive(exit)) return [];
       expedition.stage = "away";
-      expedition.returnsAtMinute = atMinute + awayMinutes(expedition);
+      // Set once, here: a worn Rover is away longer, and how much longer
+      // doesn't change as it wears on while it is away.
+      expedition.returnsAtMinute = atMinute + awayMinutes(expedition, rover);
       return [
         {
           kind: "expedition-left",

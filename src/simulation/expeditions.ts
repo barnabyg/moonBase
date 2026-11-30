@@ -1,5 +1,6 @@
 import {
   catalogue,
+  inSentence,
   type ExpeditionType,
   type GroundPosition,
 } from "../catalogue";
@@ -7,7 +8,7 @@ import type { CampaignState } from "./campaign";
 import { MINUTES_PER_EARTH_DAY } from "./clock";
 import { iceStoreGround } from "./ice-store";
 import { regolithHeapGround } from "./regolith-heap";
-import { isRoverBroken, type RoverState } from "./rovers";
+import { isRoverBroken, roverPerformance, type RoverState } from "./rovers";
 import { spotClearOf } from "./stockpile";
 import { designLabel, isDesignUnlocked } from "./tech-tree";
 
@@ -61,9 +62,30 @@ export type ExpeditionReward =
     }
   | { readonly kind: "science"; readonly science: number };
 
+/**
+ * What an Expedition of one type would cost the Rover if it were started
+ * now, from where the Rover stands and at its Condition: either how long it
+ * would be away and the Condition it would come back at, or that its wear
+ * would take the Rover to 0% before it was back, so that it isn't sent.
+ */
+export type ExpeditionForecast =
+  | {
+      readonly typeId: string;
+      readonly comesBack: true;
+      /**
+       * The game-minutes it would be away beyond the base: as long as its
+       * type says at full performance, and longer as the Rover's has fallen.
+       */
+      readonly awayMinutes: number;
+      /** The Rover's Condition as it stops beside the stockpile to unload. */
+      readonly returnConditionPercent: number;
+    }
+  | { readonly typeId: string; readonly comesBack: false };
+
 export type StartExpeditionRefusal =
   | "under-way"
   | "rover-broken"
+  | "rover-too-worn"
   | "no-rover"
   | "campaign-ended"
   | "unknown-type"
@@ -82,12 +104,21 @@ export type StartExpeditionResult =
 const BEYOND_EDGE_METRES = 10;
 
 /**
+ * The Condition an Expedition's wear stops at. An Expedition whose wear
+ * would take the Rover to 0% is refused, so this is only a net: for one
+ * already under way in a save from before they were refused, and for
+ * whatever else wears the Rover between the start and the map edge.
+ */
+const WEAR_FLOOR_PERCENT = 1;
+
+/**
  * Starts an Expedition with the first Rover and the first Robot that is
  * free: holding no Work Order, not repairing itself, and not still arriving
  * from the Lander. Failing that it takes a Robot that is arriving, or else
- * the first Robot. It refuses if one is already under way or the Rover is
- * Broken, or its type's Design isn't unlocked. With no type asked for, it goes
- * for water ice. The Robot finishes the Work Order it holds before it leaves.
+ * the first Robot. It refuses if one is already under way, the Rover is
+ * Broken or too worn to come back from it, or its type's Design isn't
+ * unlocked. With no type asked for, it goes for water ice. The Robot
+ * finishes the Work Order it holds before it leaves.
  */
 export function startExpedition(
   state: CampaignState,
@@ -125,6 +156,13 @@ export function startExpedition(
     return refuse(
       "rover-broken",
       "The Rover is Broken, and can't be driven until it has been maintained.",
+    );
+  }
+  const [forecast] = forecastExpeditions(state, rover, [type]);
+  if (forecast?.comesBack !== true) {
+    return refuse(
+      "rover-too-worn",
+      `The Rover wouldn't make it back: its Condition is ${wholePercent(rover.conditionPercent)}, and ${inWords(type)} would take more than that. Maintain it first.`,
     );
   }
   state.expedition = {
@@ -205,10 +243,34 @@ function rewardOf(type: ExpeditionType): ExpeditionReward {
       };
 }
 
-/** The game-minutes an Expedition is away. */
-export function awayMinutes(expedition: ExpeditionState): number {
+/**
+ * The game-minutes an Expedition of a type is away with the Rover at a
+ * Condition as it leaves the map: its type's time at full performance, and
+ * as much longer as the Rover's performance has fallen, so twice as long at
+ * half. Without end for a Broken Rover.
+ */
+export function awayMinutesAt(
+  type: ExpeditionType,
+  conditionPercent: number,
+): number {
   return Math.round(
-    expeditionTypeOf(expedition).awayEarthDays * MINUTES_PER_EARTH_DAY,
+    (type.awayEarthDays * MINUTES_PER_EARTH_DAY) /
+      roverPerformance({ conditionPercent }),
+  );
+}
+
+/**
+ * The game-minutes an Expedition is away, set once as its Rover leaves the
+ * map, from the Rover's Condition then.
+ */
+export function awayMinutes(
+  expedition: ExpeditionState,
+  rover: Pick<RoverState, "conditionPercent">,
+): number {
+  return awayMinutesAt(
+    expeditionTypeOf(expedition),
+    // No lower than its wear stops, so that the time always has an end.
+    Math.max(rover.conditionPercent, WEAR_FLOOR_PERCENT),
   );
 }
 
@@ -286,13 +348,104 @@ export function returnSpot(
 /**
  * Wears the Rover down by Dust for a game-minute of an Expedition, on
  * which it is driven all the way, out to the map edge, while it is away
- * and back; never below 1%, so that it always comes back.
+ * and back; never below the wear's floor, so that it always comes back.
  */
 export function wearRoverOnExpedition(rover: RoverState): void {
   rover.conditionPercent = Math.max(
     rover.conditionPercent - catalogue.rover.dustWearPercentPerDrivingHour / 60,
-    Math.min(rover.conditionPercent, 1),
+    Math.min(rover.conditionPercent, WEAR_FLOOR_PERCENT),
   );
+}
+
+/**
+ * The Rover's Condition once it has been driven from one spot straight to
+ * another, a game-minute at a time as a Robot drives it on an Expedition:
+ * as fast as its Condition lets it go each game-minute, and worn by Dust
+ * for each. Nothing if the wear takes it to 0% on the way. What stands in
+ * its way isn't gone round, which would add a few metres at most.
+ */
+function conditionAfterDrive(
+  from: GroundPosition,
+  to: GroundPosition,
+  conditionPercent: number,
+): number {
+  const { drivingSpeedMetresPerHour } = catalogue.rover;
+  const wearPerMinute = catalogue.rover.dustWearPercentPerDrivingHour / 60;
+  let { x, y } = from;
+  let condition = conditionPercent;
+  while (condition > 0) {
+    const step =
+      (drivingSpeedMetresPerHour *
+        roverPerformance({ conditionPercent: condition })) /
+      60;
+    const dx = to.x - x;
+    const dy = to.y - y;
+    const gap = Math.sqrt(dx * dx + dy * dy);
+    condition -= wearPerMinute;
+    if (gap <= step) return Math.max(condition, 0);
+    x += (dx / gap) * step;
+    y += (dy / gap) * step;
+  }
+  return 0;
+}
+
+/**
+ * What an Expedition of each of these types would cost a Rover if it were
+ * started now: the Rover is driven off the nearest map edge, is away for as
+ * long as its Condition as it leaves makes it, and is driven back to the ice
+ * store, worn by Dust all the way. Starting one asks here whether the Rover
+ * would come back, and what the Expeditions screen says beforehand is read
+ * from here too, so that the two can't disagree.
+ *
+ * It counts the wear as the game does, game-minute by game-minute, so with
+ * a clear way to the map edge and back the Rover comes back at this
+ * Condition. A Structure to drive round, or anything else that wears the
+ * Rover before it leaves the map, isn't forecast.
+ */
+export function forecastExpeditions(
+  state: { readonly stockpile: { readonly position: GroundPosition } },
+  rover: Pick<RoverState, "position" | "conditionPercent">,
+  types: readonly ExpeditionType[],
+): ExpeditionForecast[] {
+  const exit = exitPointFrom(rover.position);
+  const leaving = conditionAfterDrive(
+    rover.position,
+    exit,
+    rover.conditionPercent,
+  );
+  const spot = returnSpot(state, exit);
+  const wearPerMinute = catalogue.rover.dustWearPercentPerDrivingHour / 60;
+  return types.map((type): ExpeditionForecast => {
+    const lost = { typeId: type.id, comesBack: false } as const;
+    if (leaving <= 0) return lost;
+    const away = awayMinutesAt(type, leaving);
+    // It wears for every game-minute away but the one it leaves in, which
+    // the drive out has already counted.
+    const comingBack = leaving - (away - 1) * wearPerMinute;
+    if (!(comingBack > 0)) return lost;
+    const returnConditionPercent = conditionAfterDrive(exit, spot, comingBack);
+    if (returnConditionPercent <= 0) return lost;
+    return {
+      typeId: type.id,
+      comesBack: true,
+      awayMinutes: away,
+      returnConditionPercent,
+    };
+  });
+}
+
+/**
+ * What an Expedition of each type in the data catalogue would cost the
+ * Rover if it were started now, in the catalogue's order, whether or not
+ * its Design is unlocked. None while an Expedition is under way, as the
+ * Rover is spoken for, or if the base has no Rover.
+ */
+export function readExpeditionForecasts(
+  state: CampaignState,
+): ExpeditionForecast[] {
+  const [rover] = state.rovers;
+  if (rover === undefined || state.expedition !== undefined) return [];
+  return forecastExpeditions(state, rover, catalogue.expeditions.types);
 }
 
 export function readExpedition(
@@ -310,6 +463,21 @@ export function readExpedition(
     label: type.label,
     reward: rewardOf(type),
   };
+}
+
+/** A Condition to the whole percent, as the panels show it: only a Broken one is 0%. */
+function wholePercent(conditionPercent: number): string {
+  if (conditionPercent <= 0) return "0%";
+  return `${Math.min(Math.max(Math.round(conditionPercent), 1), 100)}%`;
+}
+
+/** A type of Expedition within a sentence: "a Survey", or "an Expedition for water ice". */
+function inWords(type: ExpeditionType): string {
+  if (type.kind === "science") return `a ${type.label}`;
+  const resource = catalogue.bulkResources.find(
+    ({ id }) => id === type.resourceId,
+  );
+  return `an Expedition for ${inSentence(resource?.label ?? type.label)}`;
 }
 
 function refuse(
