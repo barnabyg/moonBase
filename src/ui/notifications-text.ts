@@ -25,6 +25,7 @@ import {
 } from "./format";
 import { describeCause } from "./game-over-text";
 import {
+  componentInSentence,
   dismantlingReturn,
   formatComponents,
   formatExportLines,
@@ -194,6 +195,16 @@ export function formatEvent(
       return event.observingSiteKindId === undefined
         ? `Survey back, earning ${event.science} Science`
         : `Survey back, earning ${event.science} Science, and ${formatSiteFound(event.observingSiteKindId)}. The Expeditions screen shows it on the map`;
+    case "landmark-surveyed": {
+      const label =
+        catalogue.expeditions.types.find(({ id }) => id === event.typeId)
+          ?.label ?? event.typeId;
+      const from = `Expedition back from the ${inSentence(label)}`;
+      const { reward } = event;
+      return reward.kind === "science"
+        ? `${from}, earning ${formatScience(reward.science)}. The Landmark is surveyed`
+        : `${from} with ${reward.count} ${componentInSentence(reward.componentId)}${reward.count === 1 ? "" : "s"}, now in the base's stock. The Landmark is surveyed`;
+    }
     case "expedition-called-off":
       return "Expedition called off: the Rover is Broken";
     case "research-task-completed":

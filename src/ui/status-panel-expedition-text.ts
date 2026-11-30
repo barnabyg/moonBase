@@ -5,18 +5,26 @@ import type {
   Snapshot,
 } from "../simulation";
 import { formatCondition, formatDuration, formatKilograms } from "./format";
-import { inSentence, resourceLabel } from "./labels";
+import { componentInSentence, inSentence, resourceLabel } from "./labels";
 import type { Stat } from "./stat";
 import { minutesUntil } from "./status-panel-text";
 import { warnsOfWornRover } from "./status-warnings";
 
 // The words that describe Expeditions.
 
-/** Says what a type of Expedition brings back, for example "200 kg of water ice" or "25 Science". */
+/**
+ * Says what a type of Expedition brings back, for example "200 kg of water
+ * ice", "25 Science" or "15 spare Components".
+ */
 export function describeExpeditionReward(reward: ExpeditionReward): string {
-  return reward.kind === "science"
-    ? `${reward.science} Science`
-    : `${formatKilograms(reward.kilograms)} of ${inSentence(resourceLabel(reward.resourceId))}`;
+  switch (reward.kind) {
+    case "science":
+      return `${reward.science} Science`;
+    case "bulk-resource":
+      return `${formatKilograms(reward.kilograms)} of ${inSentence(resourceLabel(reward.resourceId))}`;
+    case "components":
+      return `${reward.count} ${componentInSentence(reward.componentId)}${reward.count === 1 ? "" : "s"}`;
+  }
 }
 
 /**

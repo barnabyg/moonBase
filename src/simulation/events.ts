@@ -1,4 +1,4 @@
-import type { ComponentCount, ResourceRef } from "../catalogue";
+import type { ComponentCount, LandmarkReward, ResourceRef } from "../catalogue";
 import type { ExportLine } from "./exports";
 import type { ManifestLine } from "./launch-manifest";
 import type { MaintenanceSubject } from "./maintenance";
@@ -337,6 +337,18 @@ export type GameEvent =
       readonly science: number;
       /** The kind of observing site it found, if it found one. */
       readonly observingSiteKindId: string | undefined;
+    }
+  | {
+      /**
+       * An Expedition to a Landmark is over: the Robot has handed over what it
+       * found, or unloaded what it salvaged into the base's stock, and the
+       * Landmark is surveyed.
+       */
+      readonly kind: "landmark-surveyed";
+      readonly atMinute: number;
+      /** The Landmark's type of Expedition, in the data catalogue. */
+      readonly typeId: string;
+      readonly reward: LandmarkReward;
     }
   | {
       /** The Rover was Broken before the Robot could drive it off, so the Expedition is off. */

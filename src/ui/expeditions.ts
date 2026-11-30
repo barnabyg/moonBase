@@ -1,6 +1,12 @@
 import { catalogue, type ExpeditionType } from "../catalogue";
-import { designLabel, type Campaign, type Snapshot } from "../simulation";
+import {
+  designLabel,
+  expeditionReward,
+  type Campaign,
+  type Snapshot,
+} from "../simulation";
 import { setText } from "./dom";
+import { listInWords } from "./format";
 import { createExpeditionTrack } from "./expedition-track";
 import { holdHeight } from "./hold";
 import {
@@ -61,13 +67,18 @@ export function createExpeditionsScreen(
 
   // Each type, with what it brings back and what it costs the Rover. Its
   // button stays while another is under way, or the Rover is too worn for
-  // it, so that starting it says why it can't.
+  // it, so that starting it says why it can't. A Landmark's row, once it has
+  // been surveyed, says so in place of the cost, and has no button.
   const types = catalogue.expeditions.types.map((type: ExpeditionType) => {
     const row = document.createElement("section");
     row.className = "expeditions__type";
     row.setAttribute("aria-label", type.label);
     const about = document.createElement("p");
-    about.textContent = `${type.label}: ${type.description} It comes back with ${describeExpeditionReward(type)}.`;
+    const brings = describeExpeditionReward(expeditionReward(type));
+    about.textContent =
+      type.kind === "landmark"
+        ? `${type.label}, a Landmark: ${type.description} It comes back with ${brings}, and is surveyed only once.`
+        : `${type.label}: ${type.description} It comes back with ${brings}.`;
     // The Rover's Condition now, how long it would be away at that Condition
     // and the Condition it would come back at. It keeps the tallest height it
     // has taken, so that the row holds still as its figures change.
@@ -92,8 +103,14 @@ export function createExpeditionsScreen(
       screen.refuse(result.ok ? undefined : result.message);
     });
     row.append(about, cost, finds, start);
-    return { type, row, start, finds, cost };
+    return { type, row, start, finds, cost, brings };
   });
+  // The Landmarks follow the types that can be sent again and again, under a
+  // heading of their own while any is offered.
+  const landmarksHeading = document.createElement("p");
+  landmarksHeading.className = "screen__eyebrow";
+  landmarksHeading.textContent = "Landmarks, each surveyed once";
+  landmarksHeading.hidden = true;
   /** Shows something found on the map, closing the screen, or says why not. */
   const showOnMap = (subject: Parameters<MapFinder["find"]>[0]): void => {
     const shown = map.find(subject);
@@ -118,7 +135,13 @@ export function createExpeditionsScreen(
 
   screen.body.append(
     card,
-    ...types.map(({ row }) => row),
+    ...types
+      .filter(({ type }) => type.kind !== "landmark")
+      .map(({ row }) => row),
+    landmarksHeading,
+    ...types
+      .filter(({ type }) => type.kind === "landmark")
+      .map(({ row }) => row),
     deposits.section,
     sites.section,
     actions,
@@ -149,30 +172,55 @@ export function createExpeditionsScreen(
         track.update(snapshot.expedition, snapshot);
       }
       card.classList.toggle("screen__card--idle", !underWay);
+      const locked = (type: ExpeditionType): string[] =>
+        [
+          ...(type.designId === undefined ? [] : [type.designId]),
+          ...(type.alsoNeedsDesignIds ?? []),
+        ].filter((designId) => !snapshot.unlockedDesignIds.includes(designId));
       const offered = (type: ExpeditionType): boolean =>
-        type.designId === undefined ||
-        snapshot.unlockedDesignIds.includes(type.designId);
+        locked(type).length === 0;
       const nextSite = describeNextSite(
         snapshot.unlockedDesignIds,
         snapshot.observingSites,
       );
-      for (const { type, row, start, finds, cost } of types) {
+      for (const { type, row, start, finds, cost, brings } of types) {
         row.hidden = !offered(type);
+        const surveyed =
+          type.kind === "landmark" &&
+          snapshot.surveyedLandmarkIds.includes(type.id);
+        row.classList.toggle("expeditions__type--surveyed", surveyed);
+        if (start.hidden !== surveyed) start.hidden = surveyed;
         start.classList.toggle("screen__button--primary", !underWay);
-        setText(cost, describeRoverCost(snapshot, type.id));
+        setText(
+          cost,
+          surveyed
+            ? `Surveyed: it brought back ${brings}.`
+            : describeRoverCost(snapshot, type.id),
+        );
         // Picked out while starting it would be refused for the Rover's wear.
         cost.classList.toggle(
           "expeditions__cost--refused",
-          snapshot.expeditionForecasts.some(
-            ({ typeId, comesBack }) => typeId === type.id && !comesBack,
-          ),
+          !surveyed &&
+            snapshot.expeditionForecasts.some(
+              ({ typeId, comesBack }) => typeId === type.id && !comesBack,
+            ),
         );
+        // A Survey may find an observing site, and Prospecting a Deposit; a
+        // Landmark finds neither.
         const willFind =
           type.kind === "science"
             ? nextSite
-            : describeNextDeposit(type.id, snapshot.deposits);
+            : type.kind === "bulk-resource"
+              ? describeNextDeposit(type.id, snapshot.deposits)
+              : undefined;
         finds.hidden = willFind === undefined;
         setText(finds, willFind ?? "");
+      }
+      const landmarksOffered = types.some(
+        ({ type }) => type.kind === "landmark" && offered(type),
+      );
+      if (landmarksHeading.hidden === landmarksOffered) {
+        landmarksHeading.hidden = !landmarksOffered;
       }
       sites.update(
         snapshot.observingSites.map((site) => ({
@@ -192,18 +240,12 @@ export function createExpeditionsScreen(
           },
         })),
       );
-      const designs = [
-        ...new Set(
-          catalogue.expeditions.types.flatMap((type) =>
-            type.designId === undefined || offered(type) ? [] : [type.designId],
-          ),
-        ),
-      ];
+      const designs = [...new Set(catalogue.expeditions.types.flatMap(locked))];
       setText(
         toCome,
         designs.length === 0
           ? ""
-          : `More types come with ${designs.map(designLabel).join(" and ")} on the Tech Tree.`,
+          : `More types come with ${listInWords(designs.map(designLabel))} on the Tech Tree.`,
       );
       note.hidden = snapshot.robots.length > 1;
     },

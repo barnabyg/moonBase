@@ -15,6 +15,8 @@ export type {
   DustCoatingRules,
   ExpeditionRules,
   ExpeditionType,
+  LandmarkExpedition,
+  LandmarkReward,
   Export,
   GameSpeed,
   GroundPosition,

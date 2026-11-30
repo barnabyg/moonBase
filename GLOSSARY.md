@@ -277,7 +277,7 @@ A vehicle a Robot drives, mainly to go on Expeditions.
 _Avoid_: buggy, truck, vehicle
 
 **Expedition**:
-A trip a Robot makes in a Rover beyond the base, returning some time later with resources or, on a Survey, Science.
+A trip a Robot makes in a Rover beyond the base, returning some time later with resources, Science, or, from a Landmark, spare Components.
 _Avoid_: sortie, trip, run
 
 **Crew**:
@@ -325,7 +325,7 @@ The loose rock and soil covering the lunar surface, treated as a resource, such 
 _Avoid_: soil, dirt, sand
 
 **Survey**:
-A type of Expedition that studies a distant site and earns Science, bringing nothing back to store, and may find an Observing site.
+A type of Expedition that studies the ground far from the base and earns Science, bringing nothing back to store, and may find an Observing site. It can be sent again and again, unlike an Expedition to a Landmark.
 _Avoid_: study, scouting
 
 **Observing site**:
@@ -335,6 +335,10 @@ _Avoid_: dark zone, quiet zone, observatory site
 **Deposit**:
 A circle on the map where the ground is richer in a resource, a metals Deposit or a silicon Deposit, that the first Prospecting Expedition back for that resource finds. An extraction plant or a large extraction plant standing wholly on it makes more of that resource while it runs for metals and silicon. It doesn't run out, and every Deposit is of the one grade the data catalogue sets.
 _Avoid_: node, vein, resource patch
+
+**Landmark**:
+A named place beyond the map that a Robot can survey once, on an Expedition to it, such as the old landing site, the lava tube skylight or the far crater rim. It brings back Science or spare Components, and finds no Observing site or Deposit. It is not an Observing site or a Deposit, which are on the map.
+_Avoid_: destination, point of interest, site
 
 **Prospecting**:
 A type of Expedition that brings back metals or silicon from a site richer than the base's own Regolith. The first one back for a resource also finds that resource's Deposit.

@@ -326,14 +326,12 @@ describe("starting an Expedition the Rover wouldn't come back from", () => {
   });
 
   it("takes a longer type's refusal at a higher Condition", () => {
-    const lowest = types.map(lowestSent);
+    // Landmarks among them, which come after the types sent again and again.
+    const byLength = types
+      .toSorted((a, b) => a.awayEarthDays - b.awayEarthDays)
+      .map(lowestSent);
 
-    expect(lowest).toEqual(
-      types
-        .map((type) => ({ type, at: lowestSent(type) }))
-        .toSorted((a, b) => a.type.awayEarthDays - b.type.awayEarthDays)
-        .map(({ at }) => at),
-    );
+    expect(byLength).toEqual(byLength.toSorted((a, b) => a - b));
     expect(lowestSent(survey)).toBeGreaterThan(lowestSent(waterIce));
   });
 

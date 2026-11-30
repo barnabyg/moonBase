@@ -478,6 +478,8 @@ export interface Snapshot {
   readonly observingSites: readonly ObservingSiteSnapshot[];
   /** The Deposits Prospecting has found, in the order they were. */
   readonly deposits: readonly DepositSnapshot[];
+  /** The Landmarks surveyed, each once, in the order they were. */
+  readonly surveyedLandmarkIds: readonly string[];
   /** Machines and Rovers being parked where they can plug in, or waiting for the Robot to park them. */
   readonly parking: readonly ParkingSnapshot[];
 }
@@ -627,6 +629,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
     expeditionForecasts: readExpeditionForecasts(state),
     observingSites: readObservingSites(state),
     deposits: readDeposits(state),
+    surveyedLandmarkIds: [...state.surveyedLandmarkIds],
   };
 }
 

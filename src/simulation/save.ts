@@ -969,6 +969,12 @@ const simulationFields = object({
       position: groundPosition,
     }),
   ),
+  surveyedLandmarkIds: list(
+    catalogueId(
+      catalogue.expeditions.types.filter(({ kind }) => kind === "landmark"),
+      "Landmark",
+    ),
+  ),
 }) satisfies Decoder<Omit<CampaignState, "random">>;
 
 /**
@@ -1029,6 +1035,24 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         `is a second "${deposit.kindId}" Deposit, though Prospecting finds only one of each kind`,
       );
     }
+  }
+  const surveyed = state.surveyedLandmarkIds;
+  for (const [index, id] of surveyed.entries()) {
+    if (surveyed.indexOf(id) !== index) {
+      throw refuse(
+        at(at(path, "surveyedLandmarkIds"), index),
+        `names "${id}" twice, though a Landmark is surveyed only once`,
+      );
+    }
+  }
+  if (
+    state.expedition !== undefined &&
+    surveyed.includes(state.expedition.typeId)
+  ) {
+    throw refuse(
+      at(at(path, "expedition"), "typeId"),
+      `is "${state.expedition.typeId}", a Landmark already surveyed`,
+    );
   }
   const field = at(path, "researchQueue");
   const queue = state.researchQueue;

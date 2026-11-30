@@ -13,6 +13,7 @@ import {
   solarArrayComponentEffects,
 } from "../catalogue";
 import {
+  designLabel,
   isPlannedAsItself,
   reserveKilograms,
   SOLAR_ARRAY_ID,
@@ -353,10 +354,14 @@ export function describeUnlocks(design: Design): string[] {
     ...structures.map(
       (type) => `Unlocks the ${type.label}. ${describeStructure(type)}`,
     ),
-    ...expeditionTypes.map(
-      (type) =>
-        `Offers an Expedition: ${type.label}, away for ${type.awayEarthDays} Earth Days.`,
-    ),
+    ...expeditionTypes.map((type) => {
+      const also = (type.alsoNeedsDesignIds ?? []).map(designLabel);
+      const needs =
+        also.length === 0 ? "" : `, with ${listInWords(also)} unlocked as well`;
+      return type.kind === "landmark"
+        ? `Offers an Expedition to a Landmark, surveyed once: the ${inSentence(type.label)}, away for ${type.awayEarthDays} Earth Days${needs}.`
+        : `Offers an Expedition: ${type.label}, away for ${type.awayEarthDays} Earth Days${needs}.`;
+    }),
     ...(items.length === 0
       ? []
       : [`On the Launch manifest: ${listInWords(items)}.`]),

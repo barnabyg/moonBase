@@ -129,6 +129,11 @@
   color: var(--warning);
 }
 
+/* A Landmark already surveyed: done, so set back from those still to send. */
+.expeditions__type--surveyed > p:first-child {
+  color: var(--text-muted);
+}
+
 .expeditions__type .expeditions__note {
   order: 2;
 }

@@ -116,11 +116,51 @@ export const expeditions: Catalogue["expeditions"] = {
     {
       id: "survey",
       label: "Survey",
-      description: "Studies a lava tube far from the base.",
+      description: "Studies the ground far from the base.",
       designId: "survey-expeditions",
       awayEarthDays: 10,
       kind: "science",
       science: 25,
+    },
+
+    // Landmarks (ADR-0015, #352): named places beyond the map, each surveyed
+    // once, one coming with each stretch of the Campaign. Each pays well above
+    // what the same Earth Days of Research Tasks would (about 6 Science an
+    // Earth Day late on), as it pays once and takes a Robot and the Rover: the
+    // two Science ones 12.5 and 20 an Earth Day. All three together are 550
+    // Science, under 3% of what the Tech Tree costs. The old landing site's
+    // 15 spare Components would cost $15M and 300 kg on a Launch.
+    {
+      id: "old-landing-site",
+      label: "Old landing site",
+      description:
+        "Salvages spare Components from a lander that came down long before the base.",
+      designId: "survey-expeditions",
+      awayEarthDays: 8,
+      kind: "landmark",
+      reward: { kind: "components", componentId: "spare-component", count: 15 },
+    },
+    {
+      id: "lava-tube-skylight",
+      label: "Lava tube skylight",
+      description:
+        "Studies a lava tube through the hole where its roof fell in.",
+      designId: "buried-habitat",
+      alsoNeedsDesignIds: ["survey-expeditions"],
+      awayEarthDays: 12,
+      kind: "landmark",
+      reward: { kind: "science", science: 150 },
+    },
+    {
+      id: "far-crater-rim",
+      label: "Far crater rim",
+      description:
+        "Studies the layers laid bare in the rim of a crater far from the base.",
+      designId: "cold-trap-mining",
+      alsoNeedsDesignIds: ["survey-expeditions"],
+      awayEarthDays: 20,
+      kind: "landmark",
+      reward: { kind: "science", science: 400 },
     },
   ],
   // A Survey also finds where the late telescopes do best (ADR-0009, #264): once

@@ -75,14 +75,22 @@ export interface ExpeditionSnapshot {
   readonly reward: ExpeditionReward;
 }
 
-/** What a type of Expedition brings back. */
+/**
+ * What a type of Expedition brings back: a bulk resource, Science, or, from a
+ * Landmark, Components for the base's stock.
+ */
 export type ExpeditionReward =
   | {
       readonly kind: "bulk-resource";
       readonly resourceId: string;
       readonly kilograms: number;
     }
-  | { readonly kind: "science"; readonly science: number };
+  | { readonly kind: "science"; readonly science: number }
+  | {
+      readonly kind: "components";
+      readonly componentId: string;
+      readonly count: number;
+    };
 
 /**
  * What an Expedition of one type would cost the Rover if it were started
@@ -111,7 +119,8 @@ export type StartExpeditionRefusal =
   | "no-rover"
   | "campaign-ended"
   | "unknown-type"
-  | "design-locked";
+  | "design-locked"
+  | "surveyed";
 
 export type StartExpeditionResult =
   | { readonly ok: true }
@@ -138,28 +147,44 @@ const WEAR_FLOOR_PERCENT = 1;
  * free: holding no Work Order, not repairing itself, and not still arriving
  * from the Lander. Failing that it takes a Robot that is arriving, or else
  * the first Robot. It refuses if one is already under way, the Rover is
- * Broken or too worn to come back from it, or its type's Design isn't
- * unlocked. With no type asked for, it goes for water ice. The Robot
- * finishes the Work Order it holds before it leaves.
+ * Broken or too worn to come back from it, or its type's Designs aren't
+ * unlocked, and for a Landmark already surveyed. With no type asked for, it
+ * goes for water ice. The Robot finishes the Work Order it holds before it
+ * leaves.
  */
 export function startExpedition(
   state: CampaignState,
   typeId: string = catalogue.expeditions.types[0].id,
 ): StartExpeditionResult {
-  if (state.expedition !== undefined) {
-    return refuse("under-way", "An Expedition is already under way.");
-  }
   const type = catalogue.expeditions.types.find(({ id }) => id === typeId);
+  if (state.expedition !== undefined) {
+    return refuse(
+      "under-way",
+      type?.kind === "landmark" && state.expedition.typeId === type.id
+        ? `An Expedition to the ${inSentence(type.label)} is already under way.`
+        : "An Expedition is already under way.",
+    );
+  }
   if (type === undefined) {
     return refuse(
       "unknown-type",
       `There is no type of Expedition called "${typeId}".`,
     );
   }
-  if (type.designId !== undefined && !isDesignUnlocked(state, type.designId)) {
+  if (isSurveyed(state, type)) {
+    return refuse(
+      "surveyed",
+      `The ${inSentence(type.label)} has already been surveyed, and a Landmark is surveyed only once.`,
+    );
+  }
+  const locked = [
+    ...(type.designId === undefined ? [] : [type.designId]),
+    ...(type.alsoNeedsDesignIds ?? []),
+  ].find((designId) => !isDesignUnlocked(state, designId));
+  if (locked !== undefined) {
     return refuse(
       "design-locked",
-      `${type.label} needs the ${designLabel(type.designId)} Design unlocked first.`,
+      `${type.label} needs the ${designLabel(locked)} Design unlocked first.`,
     );
   }
   const free = state.robots.filter(
@@ -256,14 +281,29 @@ export function expeditionTypeOf(expedition: ExpeditionState): ExpeditionType {
 }
 
 /** What a type of Expedition brings back. */
-function rewardOf(type: ExpeditionType): ExpeditionReward {
-  return type.kind === "science"
-    ? { kind: "science", science: type.science }
-    : {
+export function expeditionReward(type: ExpeditionType): ExpeditionReward {
+  switch (type.kind) {
+    case "science":
+      return { kind: "science", science: type.science };
+    case "bulk-resource":
+      return {
         kind: "bulk-resource",
         resourceId: type.resourceId,
         kilograms: type.kilograms,
       };
+    case "landmark":
+      return { ...type.reward };
+  }
+}
+
+/** Whether a type of Expedition goes to a Landmark that has been surveyed already. */
+export function isSurveyed(
+  state: Pick<CampaignState, "surveyedLandmarkIds">,
+  type: ExpeditionType,
+): boolean {
+  return (
+    type.kind === "landmark" && state.surveyedLandmarkIds.includes(type.id)
+  );
 }
 
 /**
@@ -502,7 +542,7 @@ export function readExpedition(
       ),
     typeId: type.id,
     label: type.label,
-    reward: rewardOf(type),
+    reward: expeditionReward(type),
   };
 }
 
@@ -512,9 +552,15 @@ function wholePercent(conditionPercent: number): string {
   return `${Math.min(Math.max(Math.round(conditionPercent), 1), 100)}%`;
 }
 
-/** A type of Expedition within a sentence: "a Survey", or "an Expedition for water ice". */
+/**
+ * A type of Expedition within a sentence: "a Survey", "an Expedition for water
+ * ice", or "an Expedition to the old landing site".
+ */
 function inWords(type: ExpeditionType): string {
   if (type.kind === "science") return `a ${type.label}`;
+  if (type.kind === "landmark") {
+    return `an Expedition to the ${inSentence(type.label)}`;
+  }
   const resource = catalogue.bulkResources.find(
     ({ id }) => id === type.resourceId,
   );

@@ -885,11 +885,11 @@ export interface RoverType {
  * game-hour it is driven, there and back as on the map.
  */
 export interface ExpeditionRules {
-  /** The types the player can choose from: water ice, always there, first. */
-  readonly types: readonly [
-    BulkResourceExpedition,
-    ...(BulkResourceExpedition | ScienceExpedition)[],
-  ];
+  /**
+   * The types the player can choose from: water ice, always there, first.
+   * Landmarks are types too, each surveyed once.
+   */
+  readonly types: readonly [BulkResourceExpedition, ...ExpeditionType[]];
   /**
    * The Robot's working time to unload it at the stockpile, in game-hours.
    * Must come to a whole number of game-minutes.
@@ -967,6 +967,8 @@ interface ExpeditionBasics {
   readonly description: string;
   /** The Design that offers it; with none, it is offered from the start. */
   readonly designId?: string;
+  /** Other Designs it needs unlocked as well before it is offered. */
+  readonly alsoNeedsDesignIds?: readonly string[];
   /**
    * How long the Robot and the Rover are away, from driving off the map to
    * driving back onto it. Must come to a whole number of game-minutes.
@@ -988,7 +990,30 @@ export interface ScienceExpedition extends ExpeditionBasics {
   readonly science: number;
 }
 
-export type ExpeditionType = BulkResourceExpedition | ScienceExpedition;
+/**
+ * What a Landmark brings back: Science, as the Robot hands over what it found,
+ * or Components, unloaded beside the stockpile into the base's stock.
+ */
+export type LandmarkReward =
+  | { readonly kind: "science"; readonly science: number }
+  | {
+      readonly kind: "components";
+      readonly componentId: string;
+      readonly count: number;
+    };
+
+/**
+ * An Expedition to a Landmark (ADR-0015): a named place beyond the map that a
+ * Robot surveys once. Once one is back, the Landmark is surveyed and can't be
+ * sent to again. It finds no observing site and no Deposit.
+ */
+export interface LandmarkExpedition extends ExpeditionBasics {
+  readonly kind: "landmark";
+  readonly reward: LandmarkReward;
+}
+
+export type ExpeditionType =
+  BulkResourceExpedition | ScienceExpedition | LandmarkExpedition;
 
 /** A bulk resource, such as Regolith, that the base keeps a stock of in kilograms. */
 export interface BulkResource {

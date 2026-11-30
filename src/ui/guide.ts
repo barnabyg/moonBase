@@ -8,10 +8,12 @@ import {
 import { formatSiteSpeedUp, siteName } from "./observing-sites-text";
 import {
   designLabel,
+  expeditionReward,
   reserveKilograms,
   isPlannedAsItself,
   type Snapshot,
 } from "../simulation";
+import { describeExpeditionReward } from "./status-panel-expedition-text";
 import {
   describeBuild,
   describeComponentUse,
@@ -440,11 +442,24 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
         "The last Designs in the Tech Tree cost more than Research Tasks pay: more Greenhouses reach them sooner, for the water and power they take from everything else, and the ice lines, water-processing plants, tanks and battery banks that bring it are where a rich base's Funding goes.",
         "An Expedition can go for more than water ice: Designs add Prospecting, for metals or silicon, and a Survey, for Science. Each ties up a Robot and the Rover while it is away. Prospecting is cheap and needs only Robots, so it can bring metals and silicon before the first extraction plant comes, though until a second Robot lands the base has none while it is away; it brings less than an extraction plant makes in the time, so once the Plants run it only tops the base up.",
         describeDeposits(),
+        describeLandmarks(),
         "A technology changes only what can be bought from then on: arrays already built, and Components at the base or on a Lander, stay as they are. Each solar array is as good as the Components it is built from.",
         "The Technologies tab lists every Design and what unlocking it brings. The Tech Tree screen draws them as a tree, each below the Designs it needs first: click one there to see every Design still to unlock to reach it, in an order to unlock them, and what that all costs.",
       ],
     },
   ];
+}
+
+/** The Landmarks, which Designs bring each, and what each brings back. */
+function describeLandmarks(): string {
+  const landmarks = catalogue.expeditions.types.flatMap((type) =>
+    type.kind === "landmark" ? [type] : [],
+  );
+  const each = landmarks.map(
+    (type) =>
+      `the ${inSentence(type.label)}${type.designId === undefined ? "" : ` (with ${designLabel(type.designId)})`}, ${type.awayEarthDays} Earth Days away for ${describeExpeditionReward(expeditionReward(type))}`,
+  );
+  return `Landmarks are named places beyond the map that a Robot surveys once, on an Expedition like any other: ${listInWords(each)}. Each pays well for the Earth Days it takes, but only once: the Expeditions screen shows those surveyed as done. A Landmark finds no observing site and no Deposit, so only the Survey goes on finding observing sites.`;
 }
 
 /** What Prospecting finds, and what a Deposit does for an extraction plant on it. */

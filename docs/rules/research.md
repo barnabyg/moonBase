@@ -72,7 +72,9 @@ The Designs beyond the starting ones:
 | Industry     | Radio astronomy              | A radio telescope array, which works through Daylight and Night away from Plants (see [Research and the Tech Tree](#research-and-the-tech-tree)) |
 | Mobility     | Robots                       | Extra Robots on the Launch manifest (see [Robots](robots.md))                                                                                    |
 | Mobility     | Landing pad lights           | A lit landing pad, whose lights come on at Night so you can see the Lander land and be unloaded                                                  |
-| Mobility     | Survey Expeditions           | A Survey: an Expedition that earns Science                                                                                                       |
+| Mobility     | Survey Expeditions           | A Survey, an Expedition that earns Science, and the old landing site Landmark                                                                    |
 | Mobility     | Prospecting Expeditions      | Prospecting: Expeditions for metals or silicon                                                                                                   |
+
+The Buried Habitat and Cold-trap mining Designs each also offer a Landmark, with Survey Expeditions unlocked as well: the lava tube skylight and the far crater rim (see [Landmarks](bulk-resources.md)).
 
 A hardened Structure does the same job as the one it is based on, on the same footprint, but wears down more slowly, and the Mission Director can move into a hardened Habitat and shield it as usual. Unlocking some Designs also offers new Research Tasks.

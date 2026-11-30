@@ -18,6 +18,7 @@ import type { RobotState } from "./robot";
 import { besideDriven, samePlace, walkRobotToDriven } from "./robot-walking";
 import { isRoverBroken, roverPerformance } from "./rovers";
 import { robotPerformance } from "./self-repair";
+import { addToStock } from "./stockpile";
 import { obstaclesFor, stepTowards } from "./walking";
 
 /**
@@ -138,6 +139,21 @@ export function goOnExpedition(
       if (expedition.workedMinutes < unloadingMinutes()) return [];
       const type = expeditionTypeOf(expedition);
       state.expedition = undefined;
+      if (type.kind === "landmark") {
+        // Surveyed once, finding no observing site and no Deposit.
+        const { reward } = type;
+        if (reward.kind === "science") state.science += reward.science;
+        else addToStock(state, [reward]);
+        state.surveyedLandmarkIds.push(type.id);
+        return [
+          {
+            kind: "landmark-surveyed",
+            atMinute,
+            typeId: type.id,
+            reward: { ...reward },
+          },
+        ];
+      }
       if (type.kind === "science") {
         state.science += type.science;
         return [

@@ -313,7 +313,7 @@ export interface Campaign {
    * Robot finishes the Work Order it holds, then drives the Rover off the
    * map, and comes back some time later with what its type brings, by default
    * water ice. It is refused while one is under way, the Rover is Broken or
-   * the type's Design isn't unlocked.
+   * the type's Designs aren't unlocked, and for a Landmark already surveyed.
    */
   startExpedition(typeId?: string): StartExpeditionResult;
   /**
@@ -443,6 +443,8 @@ export interface CampaignState {
   observingSites: ObservingSiteState[];
   /** The Deposits Prospecting has found, in the order they were. */
   deposits: DepositState[];
+  /** The Landmarks surveyed, each once, in the order they were. */
+  surveyedLandmarkIds: string[];
 }
 
 export function createCampaign(options: CampaignOptions): Campaign {
@@ -514,6 +516,7 @@ export function createCampaign(options: CampaignOptions): Campaign {
     expedition: undefined,
     observingSites: [],
     deposits: [],
+    surveyedLandmarkIds: [],
   });
 }
 

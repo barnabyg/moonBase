@@ -45,7 +45,7 @@ export const exemptions: readonly Exemption[] = [
     rule: "design-has-a-purpose",
     item: "survey-expeditions",
     reason:
-      "Offers an Expedition for Science, a real choice of what to send the Rover for, which the rule can't see as it counts only Structures and Launch items. The long game goes for water ice.",
+      "Offers an Expedition for Science, and the old landing site Landmark, a real choice of what to send the Rover for, which the rule can't see as it counts only Structures and Launch items. The long game goes for water ice, and sends no Landmark: the skylight's and the crater rim's own Designs, the Buried Habitat and Cold-trap mining, are ones it uses for their Structures, so they break no rule.",
   },
   {
     rule: "design-has-a-purpose",

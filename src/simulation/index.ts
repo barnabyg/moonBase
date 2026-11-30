@@ -133,6 +133,7 @@ export type { DiggingHold } from "./digging";
 export type { SelfSufficiencySnapshot } from "./self-sufficiency";
 export type { MilestoneMeasure, MilestonesSnapshot } from "./milestones";
 export type { ScienceForecast, ScienceSource } from "./science-forecast";
+export { expeditionReward } from "./expeditions";
 export type {
   ExpeditionForecast,
   ExpeditionReward,

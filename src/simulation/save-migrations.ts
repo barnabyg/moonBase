@@ -1144,6 +1144,15 @@ export const migrations: readonly Migration[] = [
     if (!isRecord(state)) return { ...document };
     return { ...document, state: { ...state, deposits: [] } };
   },
+  // 53 to 54: Landmarks, named places beyond the map a Robot surveys once,
+  // kept as `surveyedLandmarkIds`. There were none to send to before, so an
+  // older save has surveyed none, and an Expedition under way in it, a Survey
+  // among them, comes back as it would have.
+  (document) => {
+    const state = document["state"];
+    if (!isRecord(state)) return { ...document };
+    return { ...document, state: { ...state, surveyedLandmarkIds: [] } };
+  },
 ];
 
 /**
