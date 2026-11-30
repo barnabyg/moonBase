@@ -66,13 +66,13 @@ describe("the types of Expedition", () => {
     expect(game.state.expedition?.typeId).toBe("water-ice");
   });
 
-  it("allows only one under way, whatever its type", () => {
+  it("allows one under way for each Rover, whatever its type", () => {
     const game = baseWith([SURVEYS]);
     game.campaign.startExpedition("water-ice");
 
     expect(game.campaign.startExpedition("survey")).toMatchObject({
       ok: false,
-      reason: "under-way",
+      reason: "no-free-rover",
     });
   });
 
@@ -240,9 +240,17 @@ describe("the types of Expedition", () => {
     game.campaign.startExpedition("water-ice");
     const save = JSON.parse(game.campaign.save()) as {
       version: number;
-      state: { expedition: { typeId?: string } };
+      state: {
+        expedition?: { typeId?: string };
+        expeditions?: { typeId?: string }[];
+      };
     };
-    delete save.state.expedition.typeId;
+    // As format version 45 kept it: one Expedition, with no type.
+    const [expedition] = save.state.expeditions ?? [];
+    if (expedition === undefined) throw new Error("expected one under way");
+    delete expedition.typeId;
+    delete save.state.expeditions;
+    save.state.expedition = expedition;
     save.version = 45;
 
     const loaded = loadCampaign(JSON.stringify(save));

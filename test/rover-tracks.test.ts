@@ -76,7 +76,7 @@ function seen(
         powered: false,
       },
     ],
-    expedition: under,
+    expeditions: under === undefined ? [] : [under],
   };
 }
 
@@ -418,7 +418,7 @@ describe("the Rover's tracks in a Campaign", () => {
     const loaded = loadCampaign(campaign.save());
     if (!loaded.ok) throw new Error("expected the save to load");
     const snapshot = loaded.campaign.snapshot();
-    const { expedition: under } = snapshot;
+    const [under] = snapshot.expeditions;
     if (under?.exitPoint === undefined || under.returnSpot === undefined) {
       throw new Error("expected an Expedition away");
     }

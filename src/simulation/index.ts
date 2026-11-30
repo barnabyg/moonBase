@@ -59,6 +59,7 @@ export type {
   ExperimentsLabsSnapshot,
 } from "./experiments-labs";
 export { robotNumber } from "./arrival";
+export { roverNumber } from "./rovers";
 export { lunationMinutes } from "./lunation";
 export { MAX_SEED } from "./random";
 export { recipeOf, workingRecipeOf } from "./plants";

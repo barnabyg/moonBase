@@ -25,8 +25,8 @@ import {
 } from "./construction";
 import { dismantlingStageMinutes, type DismantlingStage } from "./dismantling";
 import {
-  readExpedition,
   readExpeditionForecasts,
+  readExpeditions,
   type ExpeditionForecast,
   type ExpeditionSnapshot,
 } from "./expeditions";
@@ -462,16 +462,24 @@ export interface Snapshot {
    */
   readonly maintenance: readonly MaintenanceSnapshot[];
   /**
-   * The Expedition under way, from the player starting it until what it
-   * brought back is in the base's stock, or undefined if there is none.
+   * The Expeditions under way, each from the player starting it until what
+   * it brought back is in the base's stock, in the order they were started:
+   * at most one for each Rover.
+   */
+  readonly expeditions: readonly ExpeditionSnapshot[];
+  /**
+   * The first of the Expeditions under way, the one started earliest, or
+   * undefined if there is none: all a base with one Rover has to know, as
+   * the play guides' does.
    */
   readonly expedition: ExpeditionSnapshot | undefined;
   /**
-   * What an Expedition of each type would cost the Rover if it were started
-   * now: how long it would be away and the Condition it would come back
-   * at, or that it wouldn't come back, so that starting one is refused. One
-   * for each type in the data catalogue, in its order; none while an
-   * Expedition is under way, or if the base has no Rover.
+   * What an Expedition of each type would cost the Rover that would go if it
+   * were started now, the nearest free one that would come back (see
+   * `startExpedition`): how long it would be away and the Condition it would
+   * come back at, or that it wouldn't come back, so that starting one is
+   * refused. One for each type in the data catalogue, in its order; none
+   * while every Rover is on an Expedition, or if the base has no Rover.
    */
   readonly expeditionForecasts: readonly ExpeditionForecast[];
   /** The dark and radio-quiet sites Surveys have found, in the order they were. */
@@ -493,6 +501,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
     readLunation(state.elapsedMinutes - 1, catalogue.lunation).part === "night";
   const savingPower = nightLoadsSavingPower(state, suppliedAtNight);
   const runningOnAndOff = plantsRunningOnAndOff(state, suppliedAtNight);
+  const expeditions = readExpeditions(state);
   return {
     clock: readClock(state.elapsedMinutes),
     lunation,
@@ -625,7 +634,8 @@ export function readSnapshot(state: CampaignState): Snapshot {
     },
     maintenance: readMaintenance(state),
     parking: readParking(state),
-    expedition: readExpedition(state),
+    expeditions,
+    expedition: expeditions[0],
     expeditionForecasts: readExpeditionForecasts(state),
     observingSites: readObservingSites(state),
     deposits: readDeposits(state),

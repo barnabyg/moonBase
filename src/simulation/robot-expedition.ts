@@ -7,6 +7,7 @@ import type { Driven } from "./driven";
 import type { GameEvent } from "./events";
 import {
   awayMinutes,
+  endExpedition,
   exitPointFrom,
   expeditionTypeOf,
   returnSpot,
@@ -39,7 +40,7 @@ export function goOnExpedition(
     (candidate) => candidate.id === expedition.roverId,
   );
   if (rover === undefined) {
-    state.expedition = undefined;
+    endExpedition(state, expedition);
     robot.activity = { kind: "idle" };
     return [];
   }
@@ -73,7 +74,7 @@ export function goOnExpedition(
   switch (expedition.stage) {
     case "boarding": {
       if (isRoverBroken(rover)) {
-        state.expedition = undefined;
+        endExpedition(state, expedition);
         robot.activity = { kind: "idle" };
         return [{ kind: "expedition-called-off", atMinute }];
       }
@@ -138,7 +139,9 @@ export function goOnExpedition(
       expedition.workedMinutes += robotPerformance(robot);
       if (expedition.workedMinutes < unloadingMinutes()) return [];
       const type = expeditionTypeOf(expedition);
-      state.expedition = undefined;
+      // Over as it is unloaded, so that what it finds follows the order the
+      // Expeditions come back in (ADR-0016).
+      endExpedition(state, expedition);
       if (type.kind === "landmark") {
         // Surveyed once, finding no observing site and no Deposit.
         const { reward } = type;

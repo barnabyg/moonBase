@@ -614,7 +614,7 @@ export function createStatusPanel(
       sendLander.hidden = snapshot.lander.legEndsAtMinute !== undefined;
       // Shown as a warning while the Rover is too worn to be sent.
       const roverTooWorn = warnsOfWornRover(snapshot);
-      if (snapshot.expedition !== undefined || roverTooWorn) {
+      if (snapshot.expeditions.length > 0 || roverTooWorn) {
         expedition.element.hidden = false;
       }
       expedition.show(formatExpeditionLine(snapshot));
@@ -681,7 +681,7 @@ export function createStatusPanel(
       travelSection.summarise(
         summariseTravel(
           snapshot.lander,
-          snapshot.expedition,
+          snapshot.expeditions,
           snapshot.clock.elapsedMinutes,
         ),
       );

@@ -336,14 +336,14 @@ describe("skipping to the next event", () => {
 });
 
 describe("starting an Expedition", () => {
-  it("is refused while one is under way", () => {
+  it("is refused while the base's one Rover is on one, saying so", () => {
     const { campaign } = scenario();
     start(campaign);
 
     expect(campaign.startExpedition()).toEqual({
       ok: false,
-      reason: "under-way",
-      message: "An Expedition is already under way.",
+      reason: "no-free-rover",
+      message: "No Rover is free: the Rover is on an Expedition.",
     });
   });
 

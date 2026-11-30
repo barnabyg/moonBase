@@ -38,7 +38,7 @@ test("an Expedition started from the Expeditions screen comes back with water ic
   // A second one is refused, with the reason.
   await screen.getByRole("button", { name: "Start: Water ice" }).click();
   await expect(screen.getByRole("alert")).toHaveText(
-    "An Expedition is already under way.",
+    "No Rover is free: the Rover is on an Expedition.",
   );
   await screen.getByRole("button", { name: "Close" }).click();
 

@@ -277,11 +277,11 @@ A piece of automated equipment that carries out a process, such as printing a St
 _Avoid_: device, equipment, building
 
 **Rover**:
-A vehicle a Robot drives, mainly to go on Expeditions.
+What a Robot drives, mainly to go on Expeditions, one at a time. The base starts with one; the Rovers Design ships more by Launch, each parked, maintained and sent like the first, and named by its number once there is more than one.
 _Avoid_: buggy, truck, vehicle
 
 **Expedition**:
-A trip a Robot makes in a Rover beyond the base, returning some time later with resources, Science, or, from a Landmark, spare Components.
+A journey a Robot makes in a Rover beyond the base, returning some time later with resources, Science, or, from a Landmark, spare Components. Each takes a Rover and a Robot of its own, so a base has as many under way at once as it has free Rovers and Robots.
 _Avoid_: sortie, trip, run
 
 **Crew**:

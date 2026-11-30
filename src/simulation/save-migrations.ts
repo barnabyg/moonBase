@@ -1161,6 +1161,22 @@ export const migrations: readonly Migration[] = [
     if (!isRecord(state)) return { ...document };
     return { ...document, state: { ...state, exportsSold: [] } };
   },
+  // 55 to 56: an Expedition for each Rover (ADR-0016), so the one Expedition,
+  // `expedition`, becomes a list, `expeditions`. An older save's one under way
+  // is the list's only one, and carries on as it was; with none, it is empty.
+  (document) => {
+    const state = document["state"];
+    if (!isRecord(state)) return { ...document };
+    const { expedition, ...rest } = state;
+    return {
+      ...document,
+      state: {
+        ...rest,
+        expeditions:
+          expedition === null || expedition === undefined ? [] : [expedition],
+      },
+    };
+  },
 ];
 
 /**

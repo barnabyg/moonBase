@@ -14,7 +14,7 @@ import {
   describeRepair,
 } from "./base-panel-text";
 import { formatCondition, LOW_CONDITION_PERCENT } from "./format";
-import { machineLabel, robotLabel, structureLabel } from "./labels";
+import { machineLabel, robotLabel, roverLabel, structureLabel } from "./labels";
 import type { MapFinder } from "./map-finder";
 import { holdHeight } from "./hold";
 import { createPanelSection, type PanelSection } from "./panel-section";
@@ -495,7 +495,10 @@ export function createBasePanel(
           robot.id,
           robotLabel(robot.id, snapshot.robots),
           describeRepair("robot"),
-        ).show(formatRobot(robot, snapshot.expedition), robot.conditionPercent);
+        ).show(
+          formatRobot(robot, snapshot.expeditions),
+          robot.conditionPercent,
+        );
       }
       for (const machine of snapshot.machines) {
         entryFor(
@@ -516,7 +519,7 @@ export function createBasePanel(
           rovers,
           "rover",
           rover.id,
-          catalogue.rover.label,
+          roverLabel(rover.id, snapshot.rovers),
           describeRepair("maintained"),
         ).show(
           formatRover(rover, snapshot.maintenance),

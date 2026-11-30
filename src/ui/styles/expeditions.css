@@ -9,6 +9,19 @@
   font-size: 0.95rem;
 }
 
+/* How many Rovers and Robots are free, above the cards. */
+.expeditions__fleet {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* A card for each Expedition under way, closer together than a lone card
+   sits above what follows it. */
+.expeditions__cards .screen__card:not(:last-child) {
+  margin-bottom: 10px;
+}
+
 /* An Expedition's legs side by side, out, away and back, each a bar that
    fills as the Rover goes along it. Every line is one line high whatever it
    says, so that the card keeps its height as the track moves. */

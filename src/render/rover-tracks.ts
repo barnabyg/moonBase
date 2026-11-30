@@ -36,7 +36,7 @@ export interface TrackPiece {
 /** What of a Snapshot tracks are laid from. */
 export type TrackedSnapshot = Pick<
   Snapshot,
-  "clock" | "map" | "rovers" | "expedition"
+  "clock" | "map" | "rovers" | "expeditions"
 >;
 
 /** What of a Snapshot hides tracks: every Structure standing or planned, as with the Regolith heap, or being dismantled. */
@@ -281,10 +281,9 @@ export function createRoverTracks(): RoverTracks {
     record(snapshot) {
       const nowMinute = snapshot.clock.elapsedMinutes;
       for (const rover of snapshot.rovers) {
-        const expedition =
-          snapshot.expedition?.roverId === rover.id
-            ? snapshot.expedition
-            : undefined;
+        const expedition = snapshot.expeditions.find(
+          ({ roverId }) => roverId === rover.id,
+        );
         let trail = trails.get(rover.id);
         // Seen at an earlier stage than the last, it is another Expedition,
         // and the last is over.

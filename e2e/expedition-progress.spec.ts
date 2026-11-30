@@ -89,7 +89,8 @@ test("the Expeditions screen shows how far along the Expedition under way is, le
   await expect(leg("out")).toHaveText("Outdone");
   await expect(leg("away")).toHaveAttribute("data-state", "under-way");
   await expect(leg("away")).toHaveText("Away3d left");
-  const card = screen.locator(".screen__card");
+  // The card of the one under way, the card saying none is being hidden.
+  const card = screen.locator(".screen__card:not([hidden])");
   const height = (await card.boundingBox())?.height;
   await screen.getByRole("button", { name: "Close" }).click();
 

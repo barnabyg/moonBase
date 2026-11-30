@@ -39,6 +39,10 @@ describe("the sample save of format version 54", () => {
     });
     expect(campaign.startExpedition("old-landing-site")).toMatchObject({
       ok: false,
+      reason: "surveyed",
+    });
+    expect(campaign.startExpedition("lava-tube-skylight")).toMatchObject({
+      ok: false,
       reason: "under-way",
     });
     const before = campaign.snapshot().science;

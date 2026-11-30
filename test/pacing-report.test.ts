@@ -582,11 +582,11 @@ describe("the pacing report on today's catalogue", () => {
 
   it("gives the Research Tasks' length and the Designs' cost", () => {
     expect(report).toContain("2979 Earth Days");
-    expect(report).toContain("22588 Science");
+    expect(report).toContain("22648 Science");
   });
 
   it("gives how many Launches' profit buys one of every Launch item", () => {
-    expect(report).toContain("$13673M");
+    expect(report).toContain("$13723M");
     expect(report).toMatch(/Circuit boards.*92 Launches/);
   });
 

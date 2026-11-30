@@ -230,8 +230,8 @@ describe("sending a Robot to a Landmark", () => {
     });
     expect(campaign.startExpedition(SKYLIGHT)).toEqual({
       ok: false,
-      reason: "under-way",
-      message: "An Expedition is already under way.",
+      reason: "no-free-rover",
+      message: "No Rover is free: the Rover is on an Expedition.",
     });
   });
 
@@ -259,7 +259,7 @@ describe("sending a Robot to a Landmark", () => {
       loaded.campaign
         .snapshot()
         .expeditionForecasts.find(({ typeId }) => typeId === CRATER_RIM),
-    ).toEqual({ typeId: CRATER_RIM, comesBack: false });
+    ).toEqual({ typeId: CRATER_RIM, roverId: "rover-1", comesBack: false });
   });
 });
 

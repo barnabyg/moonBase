@@ -148,13 +148,15 @@ export const researchTasks: Catalogue["researchTasks"] = [
     science: 66,
     requiresDesignId: "large-battery-banks",
   },
-  // These three pay back at least what their Designs cost, as the Tech Tree's
+  // These four pay back at least what their Designs cost, as the Tech Tree's
   // Science is tight: 120 more with nothing to pay for it put its last Designs
   // out of reach. The Deposit assay survey kept its 80 when Prospecting
   // Expeditions came down to 30 (#249).
-  // Their 20 Earth Days come from the Grinding line yield survey, as research
-  // already takes up nearly the whole Campaign: 15 for the first two, and 5 for
-  // the Sample container seal trial, which came with Sample return (#354).
+  // Their 27 Earth Days come from the Grinding line yield survey, as research
+  // already takes up nearly the whole Campaign: 15 for the first two, 5 for
+  // the Sample container seal trial, which came with Sample return (#354), and
+  // 7 for the Rover fleet trial, which came with Rovers (#355), as long as the
+  // Low-frequency radio survey, which pays as much.
   {
     id: "rover-instrument-trial",
     label: "Rover instrument trial",
@@ -175,6 +177,13 @@ export const researchTasks: Catalogue["researchTasks"] = [
     lengthHours: 120,
     science: 40,
     requiresDesignId: "sample-return",
+  },
+  {
+    id: "rover-fleet-trial",
+    label: "Rover fleet trial",
+    lengthHours: 168,
+    science: 60,
+    requiresDesignId: "rovers",
   },
   {
     id: "deployment-hinge-fatigue-study",
@@ -294,7 +303,7 @@ export const researchTasks: Catalogue["researchTasks"] = [
   {
     id: "grinding-line-yield-survey",
     label: "Grinding line yield survey",
-    lengthHours: 13200,
+    lengthHours: 13032,
     science: 1900,
     requiresDesignId: "optics-grinding-line",
   },
@@ -1000,9 +1009,8 @@ export const designs: Catalogue["designs"] = [
     scienceCost: 20,
     prerequisiteDesignIds: [],
   },
-  // Planned as a Rover with a cabin, but the base has the one Rover and
-  // no rule for another, so this Mobility Design lights a landing pad
-  // instead.
+  // Planned as a Rover with a cabin; more Rovers came later, as Rovers
+  // (#355), so this Mobility Design lights a landing pad instead.
   {
     id: "survey-expeditions",
     label: "Survey Expeditions",
@@ -1043,6 +1051,19 @@ export const designs: Catalogue["designs"] = [
     // its 40 back, as Science is full (#354).
     scienceCost: 40,
     prerequisiteDesignIds: ["survey-expeditions"],
+  },
+  {
+    id: "rovers",
+    label: "Rovers",
+    description:
+      "More Rovers, shipped from Earth, so that each can take a Robot on an Expedition of its own and several can be under way at once.",
+    category: "mobility",
+    starting: false,
+    // Past both Designs that give a Rover something more to go for, so that
+    // there is more than one reason to buy a second. The Rover fleet trial
+    // pays its 60 back, as Science is full (#355).
+    scienceCost: 60,
+    prerequisiteDesignIds: ["survey-expeditions", "prospecting-expeditions"],
   },
   {
     id: "landing-pad-lights",

@@ -111,7 +111,7 @@ export interface ItemHeld {
 
 /**
  * Says what the base already has of a Launch item: what it brings, as Components in
- * the stockpile, a life support stock or Robots, and apart from that what is
+ * the stockpile, a life support stock, Robots or Rovers, and apart from that what is
  * on a Lander that has left Earth or is still waiting to be unloaded. What is
  * only on a manifest that can still change isn't counted.
  */
@@ -119,7 +119,12 @@ export function describeItemHeld(
   item: LaunchItem,
   snapshot: Pick<
     Snapshot,
-    "stockpile" | "lifeSupport" | "robots" | "lander" | "launchManifest"
+    | "stockpile"
+    | "lifeSupport"
+    | "robots"
+    | "rovers"
+    | "lander"
+    | "launchManifest"
   >,
 ): ItemHeld {
   const { brings } = item;
@@ -143,9 +148,11 @@ export function describeItemHeld(
   const count =
     brings.kind === "robot"
       ? snapshot.robots.length
-      : (snapshot.stockpile.components.find(
-          (stock) => stock.componentId === brings.componentId,
-        )?.count ?? 0);
+      : brings.kind === "rover"
+        ? snapshot.rovers.length
+        : (snapshot.stockpile.components.find(
+            (stock) => stock.componentId === brings.componentId,
+          )?.count ?? 0);
   const aboard =
     brings.kind === "component"
       ? (snapshot.lander.cargo.find(

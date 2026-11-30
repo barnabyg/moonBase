@@ -1,5 +1,6 @@
 import { catalogue, type LaunchItem } from "../catalogue";
 import { deliverRobots } from "./arrival";
+import { deliverRovers } from "./rovers";
 import type { GameEvent } from "./events";
 import type { CampaignState } from "./campaign";
 import { valueAboard, valueToLoad, valueToSell } from "./exports";
@@ -250,7 +251,8 @@ export function payForLaunch(state: CampaignState): number {
  * water join the life support stocks, as far as their limits, what doesn't fit
  * being lost, Components join the base's stock at the stockpile beside the
  * landing site, or, on a landing pad, stay aboard for the Robot to carry there,
- * and Robots climb down from it, wherever it has landed. A new, empty manifest
+ * and Robots climb down from it and Rovers are set down beside it, wherever it
+ * has landed. A new, empty manifest
  * starts, and what was delivered, and what was lost of it, is returned.
  */
 export function deliverLaunch(
@@ -280,6 +282,8 @@ export function deliverLaunch(
       }
     } else if (brings?.kind === "robot") {
       deliverRobots(state, count);
+    } else if (brings?.kind === "rover") {
+      deliverRovers(state, count);
     }
   }
   state.launchManifest = [];
@@ -409,6 +413,7 @@ export function millionDollars(value: number): string {
 export function launchItemLabel(item: LaunchItem): string {
   const { brings } = item;
   if (brings.kind === "robot") return "Robot";
+  if (brings.kind === "rover") return catalogue.rover.label;
   if (brings.kind === "component") {
     return (
       catalogue.componentTypes.find((type) => type.id === brings.componentId)

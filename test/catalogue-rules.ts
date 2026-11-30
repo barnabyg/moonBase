@@ -69,6 +69,12 @@ export const exemptions: readonly Exemption[] = [
   },
   {
     rule: "design-has-a-purpose",
+    item: "rovers",
+    reason:
+      "Ships more Rovers, so that more than one Expedition can be under way at once, a real choice of how many Robots to send off the map, which the rule can't see as it counts only Launch items that bring a resource. The reference Campaign and the long game keep to the one Rover the base starts with.",
+  },
+  {
+    rule: "design-has-a-purpose",
     item: "water-electrolysis",
     reason:
       "Makes oxygen from water rather than from Regolith, a real choice the rule can't see, as the extraction plant also makes metals and silicon, so the two don't count as the same job. The long game runs the extraction plant instead.",

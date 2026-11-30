@@ -11,6 +11,7 @@ import {
 import {
   inSentence,
   machineLabel,
+  roverLabel,
   resourceRefLabel,
   stockLabel,
   structureLabel,
@@ -138,7 +139,7 @@ function wornThings(
       conditionPercent,
     })),
     ...snapshot.rovers.map(({ id, conditionPercent }) => ({
-      label: catalogue.rover.label,
+      label: roverLabel(id, snapshot.rovers),
       subject: { kind: "rover", id } as const,
       conditionPercent,
     })),
@@ -218,9 +219,13 @@ function statusWarnings(
     );
   }
   if (warnsOfWornRover(snapshot)) {
+    const [waterIce] = catalogue.expeditions.types;
+    const roverId = snapshot.expeditionForecasts.find(
+      ({ typeId }) => typeId === waterIce.id,
+    )?.roverId;
     warn(
       "worn-rover",
-      `${catalogue.rover.label} is too worn to go for ${inSentence(catalogue.expeditions.types[0].label)}`,
+      `${roverLabel(roverId ?? "", snapshot.rovers)} is too worn to go for ${inSentence(waterIce.label)}`,
     );
   }
   return lines;

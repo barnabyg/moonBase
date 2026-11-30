@@ -59,7 +59,7 @@ export const machineTypes: Catalogue["machineTypes"] = [
 export const rover: Catalogue["rover"] = {
   label: "Rover",
   description:
-    "Carries a Robot off the map on Expeditions, for water ice and, with the Tech Tree, whatever else its Designs offer.",
+    "Carries a Robot off the map on Expeditions, for water ice and, with the Tech Tree, whatever else its Designs offer. The base starts with one; the Rovers Design ships more, each taking a Robot on an Expedition of its own.",
   footprintRadiusMetres: 1.5,
   drivingSpeedMetresPerHour: 240,
   dustWearPercentPerDrivingHour: 0.1,

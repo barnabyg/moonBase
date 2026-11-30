@@ -309,11 +309,14 @@ export interface Campaign {
     setting: PlantSwitchSetting,
   ): SwitchPlantResult;
   /**
-   * Starts an Expedition with a Robot that is free, if there is one: the
-   * Robot finishes the Work Order it holds, then drives the Rover off the
-   * map, and comes back some time later with what its type brings, by default
-   * water ice. It is refused while one is under way, the Rover is Broken or
-   * the type's Designs aren't unlocked, and for a Landmark already surveyed.
+   * Starts an Expedition with a free Rover and a free Robot, if there are
+   * both: the nearest free Rover goes, with the Robot that would reach it
+   * soonest, which finishes the Work Order it holds, then drives the Rover
+   * off the map, and comes back some time later with what its type brings,
+   * by default water ice. One can be under way for each Rover. It is refused
+   * with no free Rover or Robot, saying which is missing, with every free
+   * Rover Broken or too worn to come back, while the type's Designs aren't
+   * unlocked, and for a Landmark already surveyed or under way.
    */
   startExpedition(typeId?: string): StartExpeditionResult;
   /**
@@ -442,8 +445,11 @@ export interface CampaignState {
   maintenance: MaintenanceState[];
   /** "Park" Work Orders, for Machines and Rovers, in the order they were raised. */
   parking: ParkingState[];
-  /** The Expedition under way, if any. */
-  expedition: ExpeditionState | undefined;
+  /**
+   * The Expeditions under way, in the order they were started: at most one
+   * for each Rover, and one for each Robot.
+   */
+  expeditions: ExpeditionState[];
   /** The dark and radio-quiet sites Surveys have found, in the order they were. */
   observingSites: ObservingSiteState[];
   /** The Deposits Prospecting has found, in the order they were. */
@@ -519,7 +525,7 @@ export function createCampaign(options: CampaignOptions): Campaign {
     reconnections: [],
     maintenance: [],
     parking: [],
-    expedition: undefined,
+    expeditions: [],
     observingSites: [],
     deposits: [],
     surveyedLandmarkIds: [],

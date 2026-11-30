@@ -155,13 +155,14 @@ const landerLegWords: Readonly<
 };
 
 /**
- * Sums up the Lander and any Expedition under way for their folded
- * section, with when each next arrives or leaves, for example "landed" or
- * "lands in 2d · Rover back in 5h".
+ * Sums up the Lander and any Expeditions under way for their folded
+ * section, with when each next arrives or leaves, for example "landed",
+ * "lands in 2d · Rover back in 5h" or, with more than one under way,
+ * "landed · 2 Rovers out, next back in 5h".
  */
 export function summariseTravel(
   lander: LanderSnapshot,
-  expedition: ExpeditionSnapshot | undefined,
+  expeditions: readonly ExpeditionSnapshot[],
   elapsedMinutes: number,
 ): string {
   const left = (atMinute: number | undefined): string =>
@@ -170,10 +171,20 @@ export function summariseTravel(
     lander.state === "landed-occupied" || lander.state === "landed-free"
       ? "landed"
       : `${landerLegWords[lander.state].nextInShort} in ${left(lander.legEndsAtMinute)}`;
+  const [expedition] = expeditions;
   if (expedition === undefined) return where;
-  return expedition.stage === "away"
-    ? `${where} · Rover back in ${left(expedition.returnsAtMinute)}`
-    : `${where} · Rover on Expedition`;
+  if (expeditions.length === 1) {
+    return expedition.stage === "away"
+      ? `${where} · Rover back in ${left(expedition.returnsAtMinute)}`
+      : `${where} · Rover on Expedition`;
+  }
+  const returns = expeditions.flatMap(({ stage, returnsAtMinute }) =>
+    stage === "away" && returnsAtMinute !== undefined ? [returnsAtMinute] : [],
+  );
+  const out = `${where} · ${expeditions.length} Rovers out`;
+  return returns.length === 0
+    ? out
+    : `${out}, next back in ${left(Math.min(...returns))}`;
 }
 
 /**

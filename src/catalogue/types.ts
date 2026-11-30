@@ -491,10 +491,11 @@ export interface LaunchItem {
    */
   readonly retiredByDesignIds?: readonly string[];
   /**
-   * What one of it brings: a Component, a set amount of oxygen or water, or
-   * a Robot, which climbs down from the Lander as it lands and joins the
-   * others at work. A Robot isn't a Component, so it never joins the base's
-   * stock.
+   * What one of it brings: a Component, a set amount of oxygen or water, a
+   * Robot, which climbs down from the Lander as it lands and joins the
+   * others at work, or a Rover, which is set down beside the Lander as it
+   * lands, to be parked and sent on Expeditions like the first. Neither is a
+   * Component, so neither joins the base's stock.
    */
   readonly brings:
     | { readonly kind: "component"; readonly componentId: string }
@@ -503,7 +504,8 @@ export interface LaunchItem {
         readonly stockId: string;
         readonly kilograms: number;
       }
-    | { readonly kind: "robot" };
+    | { readonly kind: "robot" }
+    | { readonly kind: "rover" };
   /** Its mass, packing and any tank included, which counts towards the Payload Mass. */
   readonly massKilograms: number;
   readonly priceMillionDollars: number;

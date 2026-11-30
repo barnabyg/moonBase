@@ -374,7 +374,7 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
         `You never repair anything yourself: the Robot does it. Dust, the cold of Night, Micrometeorites and the Lander's Plume Ejecta wear everything down, and below ${catalogue.structurePerformance.thresholdPercent}% Condition a thing works less well.`,
         `Once a Structure, Machine or Rover is below ${maintenance.thresholdPercent}% Condition, or Broken, the Robot repairs it by itself, ahead of other work: it collects spare Components at the stockpile and brings it back to 100%, using one for every ${maintenance.conditionPercentPerSpareComponent} percentage points. A Robot below ${robot.selfRepairThresholdPercent}% repairs itself where the Mission Director lives.`,
         "Without enough spare Components, Maintenance waits, so keep them coming on the Launch manifest, or make them from metals in a Workshop, once you have its Design; the status panel shows how long they will last, or that they are rising, and beside Self-sufficient whether the base makes as many as it uses. The Robot cleans Dust off solar arrays the same way, with no spares.",
-        `An Expedition wears the Rover by ${catalogue.rover.dustWearPercentPerDrivingHour} of a percentage point for every hour, as it is driven all the way. A Rover below ${catalogue.machinePerformance.thresholdPercent}% Condition as it leaves the map is slower, so it is away longer, as much longer as its performance has fallen, and worn the more for it. Each type's row on the Expeditions screen says the Rover's Condition now, how long it would be away and the Condition it would come back at. One it wouldn't come back from isn't started, and the status panel warns once the Rover is too worn to go for ${inSentence(catalogue.expeditions.types[0].label)}, so see that it is maintained first.`,
+        `An Expedition wears the Rover by ${catalogue.rover.dustWearPercentPerDrivingHour} of a percentage point for every hour, as it is driven all the way. A Rover below ${catalogue.machinePerformance.thresholdPercent}% Condition as it leaves the map is slower, so it is away longer, as much longer as its performance has fallen, and worn the more for it. Each type's row on the Expeditions screen says the Condition now of the Rover that would go, how long it would be away and the Condition it would come back at. The nearest free Rover goes, passing over one that is Broken or too worn for it. One that no free Rover would come back from isn't started, and the status panel warns once none is fit to go for ${inSentence(catalogue.expeditions.types[0].label)}, so see that they are maintained first.`,
       ],
     },
     {
@@ -448,7 +448,8 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
                 ],
         ),
         "The last Designs in the Tech Tree cost more than Research Tasks pay: more Greenhouses reach them sooner, for the water and power they take from everything else, and the ice lines, water-processing plants, tanks and battery banks that bring it are where a rich base's Funding goes.",
-        "An Expedition can go for more than water ice: Designs add Prospecting, for metals or silicon, a Survey, for Science, and sample return, for samples to sell as an Export. Each ties up a Robot and the Rover while it is away. Prospecting is cheap and needs only Robots, so it can bring metals and silicon before the first extraction plant comes, though until a second Robot lands the base has none while it is away; it brings less than an extraction plant makes in the time, so once the Plants run it only tops the base up.",
+        "An Expedition can go for more than water ice: Designs add Prospecting, for metals or silicon, a Survey, for Science, and sample return, for samples to sell as an Export. Each ties up a Robot and a Rover while it is away. Prospecting is cheap and needs only Robots, so it can bring metals and silicon before the first extraction plant comes, though until a second Robot lands the base has none while it is away; it brings less than an extraction plant makes in the time, so once the Plants run it only tops the base up.",
+        describeMoreRovers(),
         describeDeposits(),
         describeLandmarks(),
         "A technology changes only what can be bought from then on: arrays already built, and Components at the base or on a Lander, stay as they are. Each solar array is as good as the Components it is built from.",
@@ -458,7 +459,23 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
   ];
 }
 
-/** The Landmarks, which Designs bring each, and what each brings back. */
+/**
+ * Says what more Rovers bring: an Expedition for each, with a Robot each, as
+ * the Rovers Design ships them.
+ */
+function describeMoreRovers(): string {
+  const item = catalogue.launch.items.find(
+    ({ brings }) => brings.kind === "rover",
+  );
+  if (item === undefined) return "";
+  const design = catalogue.designs.find(({ id }) => id === item.designId);
+  const after = (design?.prerequisiteDesignIds ?? []).map(designLabel);
+  return `The ${designLabel(item.designId)} Design${after.length === 0 ? "" : `, past ${listInWords(after)},`} puts more Rovers on the Launch manifest, at ${item.massKilograms} kg and $${item.priceMillionDollars}M each. A Rover is set down beside the Lander as it lands, and is parked and maintained like the first. Each free Rover can take a free Robot on an Expedition of its own, the same type twice if you like, so several can be under way at once: the nearest free Rover goes, with the Robot that would reach it soonest. What a Survey or Prospecting finds goes to the first of them back. Each Rover's heater draws ${catalogue.rover.heaterKilowatts} kW through the Night.`;
+}
+
+/**
+ * Says what Landmarks are, which Designs bring each, and what each brings back.
+ */
 function describeLandmarks(): string {
   const landmarks = catalogue.expeditions.types.flatMap((type) =>
     type.kind === "landmark" ? [type] : [],

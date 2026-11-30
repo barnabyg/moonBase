@@ -264,16 +264,16 @@ describe("a folded Lander & Expeditions section", () => {
 
   it("shows where the Lander is and when it next arrives or leaves", () => {
     const twoDays = toGameMinutes({ earthDays: 2, hours: 3 });
-    expect(summariseTravel(landed, undefined, now)).toBe("landed");
-    expect(
-      summariseTravel(away("travelling-to-earth", twoDays), undefined, now),
-    ).toBe("at Earth in 2d");
-    expect(summariseTravel(away("turnaround", twoDays), undefined, now)).toBe(
+    expect(summariseTravel(landed, [], now)).toBe("landed");
+    expect(summariseTravel(away("travelling-to-earth", twoDays), [], now)).toBe(
+      "at Earth in 2d",
+    );
+    expect(summariseTravel(away("turnaround", twoDays), [], now)).toBe(
       "leaves Earth in 2d",
     );
-    expect(
-      summariseTravel(away("travelling-to-moon", twoDays), undefined, now),
-    ).toBe("lands in 2d");
+    expect(summariseTravel(away("travelling-to-moon", twoDays), [], now)).toBe(
+      "lands in 2d",
+    );
   });
 
   it("adds the Rover on an Expedition, and when it is back", () => {
@@ -289,16 +289,49 @@ describe("a folded Lander & Expeditions section", () => {
       label: "Water ice",
       reward: { kind: "bulk-resource", resourceId: "water-ice", kilograms: 0 },
     };
-    expect(summariseTravel(landed, expedition, now)).toBe(
+    expect(summariseTravel(landed, [expedition], now)).toBe(
       "landed · Rover back in 5h",
     );
     expect(
       summariseTravel(
         landed,
-        { ...expedition, stage: "driving-out", returnsAtMinute: undefined },
+        [{ ...expedition, stage: "driving-out", returnsAtMinute: undefined }],
         now,
       ),
     ).toBe("landed · Rover on Expedition");
+  });
+
+  it("counts the Rovers out once more than one is, and says when the next is back", () => {
+    const expedition: ExpeditionSnapshot = {
+      robotId: "r1",
+      roverId: "v1",
+      stage: "away",
+      exitPoint: undefined,
+      returnsAtMinute: now + toGameMinutes({ hours: 30 }),
+      returnSpot: undefined,
+      awayMinutes: toGameMinutes({ hours: 72 }),
+      typeId: "water-ice",
+      label: "Water ice",
+      reward: { kind: "bulk-resource", resourceId: "water-ice", kilograms: 0 },
+    };
+    const boarding: ExpeditionSnapshot = {
+      ...expedition,
+      robotId: "r2",
+      roverId: "v2",
+      stage: "boarding",
+      returnsAtMinute: undefined,
+    };
+
+    expect(summariseTravel(landed, [boarding, expedition], now)).toBe(
+      "landed · 2 Rovers out, next back in 1d",
+    );
+    expect(
+      summariseTravel(
+        landed,
+        [boarding, { ...boarding, robotId: "r3", roverId: "v3" }],
+        now,
+      ),
+    ).toBe("landed · 2 Rovers out");
   });
 });
 

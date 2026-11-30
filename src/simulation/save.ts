@@ -934,7 +934,7 @@ const simulationFields = object({
       destination: groundPosition,
     }),
   ),
-  expedition: optional(
+  expeditions: list(
     object({
       robotId: text,
       roverId: text,
@@ -1046,14 +1046,41 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       );
     }
   }
-  if (
-    state.expedition !== undefined &&
-    surveyed.includes(state.expedition.typeId)
-  ) {
-    throw refuse(
-      at(at(path, "expedition"), "typeId"),
-      `is "${state.expedition.typeId}", a Landmark already surveyed`,
-    );
+  for (const [index, expedition] of state.expeditions.entries()) {
+    const where = at(at(path, "expeditions"), index);
+    if (surveyed.includes(expedition.typeId)) {
+      throw refuse(
+        at(where, "typeId"),
+        `is "${expedition.typeId}", a Landmark already surveyed`,
+      );
+    }
+    const earlier = state.expeditions.slice(0, index);
+    if (earlier.some(({ roverId }) => roverId === expedition.roverId)) {
+      throw refuse(
+        at(where, "roverId"),
+        `names "${expedition.roverId}" again, though a Rover goes on one Expedition at a time`,
+      );
+    }
+    if (earlier.some(({ robotId }) => robotId === expedition.robotId)) {
+      throw refuse(
+        at(where, "robotId"),
+        `names "${expedition.robotId}" again, though a Robot goes on one Expedition at a time`,
+      );
+    }
+    if (
+      earlier.some(
+        ({ typeId }) =>
+          typeId === expedition.typeId &&
+          catalogue.expeditions.types.some(
+            (type) => type.id === typeId && type.kind === "landmark",
+          ),
+      )
+    ) {
+      throw refuse(
+        at(where, "typeId"),
+        `is "${expedition.typeId}" again, though a Landmark is gone to once at a time`,
+      );
+    }
   }
   const field = at(path, "researchQueue");
   const queue = state.researchQueue;

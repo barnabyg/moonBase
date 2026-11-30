@@ -340,6 +340,8 @@ export function describeUnlocks(design: Design): string[] {
               return stockLabel(brings.stockId).toLowerCase();
             case "robot":
               return "Robots";
+            case "rover":
+              return "Rovers";
           }
         }),
     ),
@@ -424,6 +426,8 @@ export function describeLaunchItemUse(item: LaunchItem): string {
     }
     case "robot":
       return "Another Robot, which shares the Work Orders with the rest.";
+    case "rover":
+      return "Another Rover, set down beside the Lander, which takes a Robot on an Expedition of its own, so that one more can be under way at once. It is parked and maintained like the first.";
   }
 }
 

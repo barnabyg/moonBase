@@ -208,17 +208,18 @@ export function createWorkPanel(
 
   return {
     update(snapshot, frameMs) {
-      // Every Work Order waits while the Robot is on an Expedition; with
-      // more than one, the others carry on with them.
+      // Every Work Order waits while every Robot is on an Expedition; while
+      // any is at the base, it carries on with them.
       const away = isEveryRobotOnExpedition(
         snapshot.robots,
-        snapshot.expedition,
+        snapshot.expeditions,
       );
+      const awayWords =
+        snapshot.robots.length === 1
+          ? "Waiting: the Robot is on an Expedition"
+          : "Waiting: every Robot is on an Expedition";
       const showWork = (row: Row, work: () => string) => {
-        setText(
-          row.work,
-          away ? "Waiting: the Robot is on an Expedition" : work(),
-        );
+        setText(row.work, away ? awayWords : work());
       };
       const seen = new Set<string>();
       for (const maintenance of snapshot.maintenance) {

@@ -66,6 +66,7 @@ export function crowdedSave(): SaveFile {
       "water-ice": 200,
       propellant: 150,
       "precision-optics": 20,
+      samples: 40,
     };
     const known = Object.keys(kilograms);
     const madeUp = Array.from(

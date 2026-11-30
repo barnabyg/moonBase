@@ -3,15 +3,21 @@ import {
   designLabel,
   expeditionReward,
   type Campaign,
+  type ExpeditionSnapshot,
   type Snapshot,
 } from "../simulation";
 import { setText } from "./dom";
 import { listInWords } from "./format";
-import { createExpeditionTrack } from "./expedition-track";
+import {
+  createExpeditionTrack,
+  type ExpeditionTrack,
+} from "./expedition-track";
 import { holdHeight } from "./hold";
+import { roverLabel } from "./labels";
 import {
   describeExpedition,
   describeExpeditionReward,
+  describeFleet,
   describeRoverCost,
 } from "./status-panel-expedition-text";
 import type { MapFinder } from "./map-finder";
@@ -33,11 +39,11 @@ export interface ExpeditionsScreen {
 }
 
 /**
- * The Expeditions screen, where the player sends a Robot off the map in the
- * Rover, and sees how the Expedition under way is going and when it will
- * be back. It only sends the choice to start one to the Campaign, which
- * decides whether it is allowed and says why not. The game runs on while
- * it is open.
+ * The Expeditions screen, where the player sends a Robot off the map in a
+ * Rover, and sees how each Expedition under way is going and when it will be
+ * back, on a card of its own. It only sends the choice to start one to the
+ * Campaign, which decides whether it is allowed and says why not. The game
+ * runs on while it is open.
  */
 export function createExpeditionsScreen(
   container: HTMLElement,
@@ -49,21 +55,32 @@ export function createExpeditionsScreen(
     title: "Expeditions",
   });
   screen.lead.textContent =
-    "Choose what to go for. A Robot finishes the Work Order it holds, then drives the Rover off the map, and one Expedition can be under way at a time.";
+    "Choose what to go for. A Robot finishes the Work Order it holds, then drives a Rover off the map. Each Rover can be on an Expedition of its own, with a Robot of its own.";
 
-  // The one under way, or that none is.
-  const card = document.createElement("section");
-  card.className = "screen__card";
-  const heading = document.createElement("p");
-  heading.className = "screen__eyebrow";
-  const status = document.createElement("p");
-  status.className = "expeditions__status";
-  status.setAttribute("role", "status");
-  status.setAttribute("aria-label", "Expedition under way");
-  // Its legs, and how far along them it is, while one is under way.
-  const track = createExpeditionTrack();
-  track.element.hidden = true;
-  card.append(heading, status, track.element);
+  // How many Rovers and Robots are free, and how many Robots sending one
+  // would leave at the base. It keeps the tallest height it has taken.
+  const fleet = document.createElement("p");
+  fleet.className = "expeditions__fleet";
+  fleet.setAttribute("role", "status");
+  fleet.setAttribute("aria-label", "Rovers and Robots free");
+  fleet.setAttribute("aria-live", "off");
+  holdHeight(fleet);
+  // A card for each Expedition under way, in the order they were started,
+  // or one saying that none is.
+  const cards = document.createElement("div");
+  cards.className = "expeditions__cards";
+  const idle = document.createElement("section");
+  idle.className = "screen__card screen__card--idle";
+  const idleHeading = document.createElement("p");
+  idleHeading.className = "screen__eyebrow";
+  idleHeading.textContent = "None under way";
+  const idleStatus = document.createElement("p");
+  idleStatus.className = "expeditions__status";
+  idleStatus.setAttribute("role", "status");
+  idleStatus.setAttribute("aria-label", "Expedition under way");
+  idle.append(idleHeading, idleStatus);
+  cards.append(idle);
+  const underWayCards = new Map<string, ExpeditionCard>();
 
   // Each type, with what it brings back and what it costs the Rover. Its
   // button stays while another is under way, or the Rover is too worn for
@@ -134,7 +151,8 @@ export function createExpeditionsScreen(
   actions.append(note, toCome);
 
   screen.body.append(
-    card,
+    fleet,
+    cards,
     ...types
       .filter(({ type }) => type.kind !== "landmark")
       .map(({ row }) => row),
@@ -152,26 +170,40 @@ export function createExpeditionsScreen(
       screen.open();
     },
     update(snapshot) {
-      const underWay = snapshot.expedition !== undefined;
-      setText(
-        heading,
-        snapshot.expedition === undefined
-          ? "None under way"
-          : `Under way: ${snapshot.expedition.label}`,
-      );
-      const described =
-        snapshot.expedition === undefined
-          ? "A Robot and the Rover are ready to go."
-          : describeExpedition(
-              snapshot.expedition,
-              snapshot.clock.elapsedMinutes,
-            );
-      setText(status, described.charAt(0).toUpperCase() + described.slice(1));
-      if (track.element.hidden === underWay) track.element.hidden = !underWay;
-      if (snapshot.expedition !== undefined) {
-        track.update(snapshot.expedition, snapshot);
+      const { expeditions } = snapshot;
+      setText(fleet, describeFleet(snapshot));
+      if (idle.hidden !== expeditions.length > 0) {
+        idle.hidden = expeditions.length > 0;
       }
-      card.classList.toggle("screen__card--idle", !underWay);
+      setText(
+        idleStatus,
+        snapshot.rovers.length > 1
+          ? "A Robot and a Rover are ready to go."
+          : "A Robot and the Rover are ready to go.",
+      );
+      const seen = new Set<string>();
+      for (const expedition of expeditions) {
+        const key = expedition.robotId;
+        seen.add(key);
+        let card = underWayCards.get(key);
+        if (card === undefined) {
+          card = createExpeditionCard();
+          underWayCards.set(key, card);
+          cards.append(card.element);
+        }
+        card.update(expedition, snapshot);
+      }
+      for (const [key, card] of underWayCards) {
+        if (seen.has(key)) continue;
+        card.element.remove();
+        underWayCards.delete(key);
+      }
+      // Picked out while a Rover and a Robot are free to go.
+      const canSend =
+        snapshot.expeditionForecasts.length > 0 &&
+        snapshot.robots.some(
+          ({ id }) => !expeditions.some(({ robotId }) => robotId === id),
+        );
       const locked = (type: ExpeditionType): string[] =>
         [
           ...(type.designId === undefined ? [] : [type.designId]),
@@ -190,7 +222,7 @@ export function createExpeditionsScreen(
           snapshot.surveyedLandmarkIds.includes(type.id);
         row.classList.toggle("expeditions__type--surveyed", surveyed);
         if (start.hidden !== surveyed) start.hidden = surveyed;
-        start.classList.toggle("screen__button--primary", !underWay);
+        start.classList.toggle("screen__button--primary", canSend);
         setText(
           cost,
           surveyed
@@ -248,6 +280,48 @@ export function createExpeditionsScreen(
           : `More types come with ${listInWords(designs.map(designLabel))} on the Tech Tree.`,
       );
       note.hidden = snapshot.robots.length > 1;
+    },
+  };
+}
+
+/** The card of one Expedition under way. */
+interface ExpeditionCard {
+  readonly element: HTMLElement;
+  update(expedition: ExpeditionSnapshot, snapshot: Snapshot): void;
+}
+
+/**
+ * The card of one Expedition under way: what it went for, with the Rover's
+ * name once the base has more than one, how it is going in a sentence, and
+ * its progress track.
+ */
+function createExpeditionCard(): ExpeditionCard {
+  const element = document.createElement("section");
+  element.className = "screen__card";
+  const heading = document.createElement("p");
+  heading.className = "screen__eyebrow";
+  const status = document.createElement("p");
+  status.className = "expeditions__status";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-label", "Expedition under way");
+  // Its legs, and how far along them it is.
+  const track: ExpeditionTrack = createExpeditionTrack();
+  element.append(heading, status, track.element);
+  return {
+    element,
+    update(expedition, snapshot) {
+      setText(
+        heading,
+        snapshot.rovers.length > 1
+          ? `Under way: ${expedition.label}, ${roverLabel(expedition.roverId, snapshot.rovers)}`
+          : `Under way: ${expedition.label}`,
+      );
+      const described = describeExpedition(
+        expedition,
+        snapshot.clock.elapsedMinutes,
+      );
+      setText(status, described.charAt(0).toUpperCase() + described.slice(1));
+      track.update(expedition, snapshot);
     },
   };
 }
