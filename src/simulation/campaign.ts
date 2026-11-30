@@ -395,6 +395,11 @@ export interface CampaignState {
    * base's stock.
    */
   exportsToLoad: { resourceId: string; kilograms: number }[];
+  /**
+   * The kilograms sold so far of each Export whose price falls as more is
+   * sold, such as samples, in catalogue order, leaving out any of none.
+   */
+  exportsSold: { resourceId: string; kilograms: number }[];
   /** The base's Science, earned by completing Research Tasks. */
   science: number;
   /** The Research Task running, if any. */
@@ -473,6 +478,7 @@ export function createCampaign(options: CampaignOptions): Campaign {
     launchManifest: [],
     launchFeePaidMillionDollars: undefined,
     exportsToLoad: [],
+    exportsSold: [],
     science: 0,
     researchTask: undefined,
     researchQueue: [],

@@ -122,7 +122,21 @@ export const expeditions: Catalogue["expeditions"] = {
       kind: "science",
       science: 25,
     },
-
+    // Samples to sell, at a price that falls with the kilograms sold
+    // (resources.ts): the first 40 kg sell for a third of the Launch fee, and
+    // a Lunation of them at the floor for half of it, so it earns Funding
+    // without paying for the Launches that carry them away (#354).
+    {
+      id: "sample-return",
+      label: "Sample return",
+      description:
+        "Gathers rock and Regolith from sites scientists on Earth have asked for, to sell to them.",
+      designId: "sample-return",
+      awayEarthDays: 8,
+      kind: "bulk-resource",
+      resourceId: "samples",
+      kilograms: 40,
+    },
     // Landmarks (ADR-0015, #352): named places beyond the map, each surveyed
     // once, one coming with each stretch of the Campaign. Each pays well above
     // what the same Earth Days of Research Tasks would (about 6 Science an

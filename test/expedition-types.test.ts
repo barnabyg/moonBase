@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { catalogue, type ExpeditionType } from "../src/catalogue";
-import { loadCampaign } from "../src/simulation";
+import { loadCampaign, saleValue } from "../src/simulation";
 import { scenarioOf, type Scenario } from "./scenario";
 import { freshSaveWith } from "./try-scenarios";
 
@@ -149,6 +149,37 @@ describe("the types of Expedition", () => {
     expect(type.kilograms * price).toBeLessThan(
       catalogue.launch.feeMillionDollars,
     );
+  });
+
+  describe("sample return can't pay for the Launches that carry its samples away", () => {
+    const type = typeOf("sample-return");
+    if (type.kind !== "bulk-resource") throw new Error("expected a resource");
+    const sold = catalogue.exports.find(
+      ({ resourceId }) => resourceId === type.resourceId,
+    );
+    if (sold?.priceFalls === undefined) {
+      throw new Error("expected samples to be an Export whose price falls");
+    }
+    const fee = catalogue.launch.feeMillionDollars;
+
+    it("sells the first for no more than a third of the Launch fee", () => {
+      expect(saleValue(sold, type.kilograms, 0)).toBeLessThanOrEqual(fee / 3);
+    });
+
+    it("sells a Lunation of them sent without a pause, at the lowest price, for less than the Launch fee", () => {
+      const { daylightEarthDays, nightEarthDays } = catalogue.lunation;
+      const lunation = daylightEarthDays + nightEarthDays;
+      const floor = sold.priceFalls?.thenMillionDollarsPerKilogram.at(-1);
+      const sentInALunation = (lunation / type.awayEarthDays) * type.kilograms;
+      // However many were sold before.
+      const lots = 1_000_000;
+
+      expect(floor).toBeDefined();
+      expect(saleValue(sold, sentInALunation, lots)).toBeLessThan(fee);
+      expect(saleValue(sold, sentInALunation, lots)).toBeCloseTo(
+        sentInALunation * (floor ?? Infinity),
+      );
+    });
   });
 
   it("comes only past a Design that has to be earned, so that Prospecting can't be how a base starts", () => {

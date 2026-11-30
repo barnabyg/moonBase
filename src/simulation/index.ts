@@ -22,6 +22,7 @@ export {
   milestoneLabel,
 } from "./milestones";
 export { exportsCountedInWords, launchItemLabel } from "./launch-manifest";
+export { priceAfter, saleValue } from "./exports";
 export { researchTaskMinutes } from "./research";
 export { isTelescope, roundMinutes } from "./observing";
 export { isGreenhouse } from "./greenhouses";

@@ -1023,11 +1023,23 @@ export interface BulkResource {
 
 /**
  * A bulk resource the base can sell as an Export: loaded onto the Lander
- * within its Return Mass, and sold at a fixed price when it reaches Earth.
+ * within its Return Mass, and sold when it reaches Earth, at a fixed price or
+ * at one that falls as more of it is sold.
  */
 export interface Export {
   readonly resourceId: string;
+  /** The price of a kilogram, or of the first kilograms sold if it falls. */
   readonly priceMillionDollarsPerKilogram: number;
+  /**
+   * For an Export that sells for less the more of it has been sold: once each
+   * `everyKilograms` more of it are sold, a kilogram sells for the next of
+   * these prices, and for the last from then on. Kilograms sold at once that
+   * cross a step sell part at each price.
+   */
+  readonly priceFalls?: {
+    readonly everyKilograms: number;
+    readonly thenMillionDollarsPerKilogram: readonly number[];
+  };
 }
 
 /**

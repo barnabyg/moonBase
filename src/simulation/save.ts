@@ -778,6 +778,7 @@ const simulationFields = object({
   ),
   launchFeePaidMillionDollars: optional(amount),
   exportsToLoad: list(exportLine),
+  exportsSold: list(exportLine),
   science: wholeNumber,
   researchTask: optional(object({ researchTaskId, workedMinutes: amount })),
   researchQueue: list(researchTaskId),

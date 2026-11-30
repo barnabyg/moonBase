@@ -81,7 +81,7 @@ The fixed lump of Funding the Mission Director starts the Campaign with, and the
 _Avoid_: starting money, seed funding, budget
 
 **Export**:
-A product manufactured at the base and sold off the Moon for Funding, such as circuit boards or metals. It is carried away within the Lander's Return Mass.
+A product manufactured at the base, or brought back by an Expedition as samples are, and sold off the Moon for Funding, such as circuit boards or metals. It is carried away within the Lander's Return Mass.
 _Avoid_: trade good, sale item
 
 **Import**:
@@ -99,6 +99,10 @@ _Avoid_: payload, load
 **Return Mass**:
 The mass of Exports the Lander can carry off the Moon when it leaves: 100 kg on what it brings from Earth, and up to 400 kg as it burns propellant made at the base.
 _Avoid_: downmass, return cargo
+
+**Samples**:
+Rock and Regolith gathered by sample return, a bulk resource that no Plant makes or uses, sold as an Export to scientists on Earth. They sell for less the more have been sold. They can't be studied for Science at the base.
+_Avoid_: specimens, rocks, souvenirs
 
 **Precision optics**:
 The last Act's Export: optical parts made in the Moon's vacuum, worth far more for their mass than circuit boards.
@@ -343,6 +347,10 @@ _Avoid_: destination, point of interest, site
 **Prospecting**:
 A type of Expedition that brings back metals or silicon from a site richer than the base's own Regolith. The first one back for a resource also finds that resource's Deposit.
 _Avoid_: scanning, exploring
+
+**Sample return**:
+A type of Expedition that brings back samples to sell as an Export, and the Design that offers it.
+_Avoid_: sample run, collecting
 
 **Storage limit**:
 How much of a life support stock, of propellant or of Regolith the base can hold, as the data catalogue sets: of a stock, in the base's own tanks and its storage tanks; of propellant, in its propellant plants and propellant tanks; and of Regolith, in its heap and Regolith bins. What doesn't fit is lost. A Plant that makes only that stock waits for room instead of making more, and the status panel says the stock is holding full. Water ice and the other bulk resources have none.

@@ -1153,6 +1153,14 @@ export const migrations: readonly Migration[] = [
     if (!isRecord(state)) return { ...document };
     return { ...document, state: { ...state, surveyedLandmarkIds: [] } };
   },
+  // 54 to 55: the kilograms sold so far of each Export whose price falls as
+  // more is sold, kept as `exportsSold`. Samples, the first such Export, came
+  // with this version, so an older save has sold none.
+  (document) => {
+    const state = document["state"];
+    if (!isRecord(state)) return { ...document };
+    return { ...document, state: { ...state, exportsSold: [] } };
+  },
 ];
 
 /**

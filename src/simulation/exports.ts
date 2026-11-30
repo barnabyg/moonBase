@@ -41,6 +41,11 @@ export interface ExportsSnapshot {
   readonly aboard: readonly ExportLine[];
   /** What the Exports aboard will sell for: nothing once they are sold. */
   readonly valueAboardMillionDollars: number;
+  /**
+   * The kilograms sold so far of each Export whose price falls as more is
+   * sold, in catalogue order, leaving out any of none.
+   */
+  readonly sold: readonly ExportLine[];
 }
 
 export type LoadExportsRefusal =
@@ -243,25 +248,35 @@ export function sellExports(state: CampaignState): {
   earnedMillionDollars: number;
 } {
   const sold = state.lander.exports;
-  const earnedMillionDollars = valueOf(sold);
+  const earnedMillionDollars = valueOf(sold, state.exportsSold);
   state.fundingMillionDollars += earnedMillionDollars;
+  state.exportsSold = inCatalogueOrder([
+    ...state.exportsSold,
+    ...sold.filter(
+      ({ resourceId }) => findExport(resourceId)?.priceFalls !== undefined,
+    ),
+  ]);
   state.lander.exports = [];
   return { sold, earnedMillionDollars };
 }
 
 /** What the Exports aboard the Lander will sell for as it reaches Earth. */
 export function valueAboard(state: CampaignState): number {
-  return valueOf(state.lander.exports);
+  return valueOf(state.lander.exports, state.exportsSold);
 }
 
 /**
  * What the Exports to load will sell for as the Lander reaches Earth: as
  * much of each as the base still has in stock, as no more goes aboard, or,
  * once the Robot has loaded them at the stockpile, what it carries. They
- * fit within the Return Mass, as they were refused otherwise.
+ * fit within the Return Mass, as they were refused otherwise. Those whose
+ * price falls sell after any of the same already sold or aboard.
  */
 export function valueToLoad(state: CampaignState): number {
-  return valueOf(toLoadAsTaken(state));
+  return valueOf(
+    toLoadAsTaken(state),
+    inCatalogueOrder([...state.exportsSold, ...state.lander.exports]),
+  );
 }
 
 /**
@@ -273,7 +288,58 @@ export function valueToLoad(state: CampaignState): number {
 export function valueToSell(state: CampaignState): number {
   return valueOf(
     inCatalogueOrder([...state.lander.exports, ...toLoadAsTaken(state)]),
+    state.exportsSold,
   );
+}
+
+/**
+ * What a kilogram of an Export sells for once this many kilograms of it have
+ * been sold: its price, or, for one whose price falls, the price of the step
+ * those kilograms have reached.
+ */
+export function priceAfter(sold: Export, soldKilograms: number): number {
+  const { priceFalls } = sold;
+  if (priceFalls === undefined) return sold.priceMillionDollarsPerKilogram;
+  const prices = [
+    sold.priceMillionDollarsPerKilogram,
+    ...priceFalls.thenMillionDollarsPerKilogram,
+  ];
+  const step = Math.floor(soldKilograms / priceFalls.everyKilograms);
+  return prices[Math.min(step, prices.length - 1)] ?? 0;
+}
+
+/**
+ * What these kilograms of an Export sell for, once this many kilograms of it
+ * have been sold before them. One whose price falls sells each kilogram at the
+ * price of the step it falls in, so kilograms that cross a step sell part at
+ * each price. Every value the game gives an Export, sold or to sell, comes
+ * from here.
+ */
+export function saleValue(
+  sold: Export,
+  kilograms: number,
+  soldKilograms: number,
+): number {
+  const { priceFalls } = sold;
+  if (priceFalls === undefined) {
+    return sold.priceMillionDollarsPerKilogram * kilograms;
+  }
+  const { everyKilograms } = priceFalls;
+  const lastStep = priceFalls.thenMillionDollarsPerKilogram.length;
+  let value = 0;
+  let before = soldKilograms;
+  let left = kilograms;
+  while (left > 0) {
+    const step = Math.floor(before / everyKilograms);
+    const inStep =
+      step >= lastStep
+        ? left
+        : Math.min(left, (step + 1) * everyKilograms - before);
+    value += priceAfter(sold, before) * inStep;
+    before += inStep;
+    left -= inStep;
+  }
+  return value;
 }
 
 /**
@@ -329,6 +395,7 @@ export function readExports(state: CampaignState): ExportsSnapshot {
     valueMillionDollars: valueToLoad(state),
     aboard: state.lander.exports.map((line) => ({ ...line })),
     valueAboardMillionDollars: valueAboard(state),
+    sold: state.exportsSold.map((line) => ({ ...line })),
   };
 }
 
@@ -351,13 +418,24 @@ function massOf(lines: readonly ExportLine[]): number {
   return lines.reduce((total, line) => total + line.kilograms, 0);
 }
 
-function valueOf(lines: readonly ExportLine[]): number {
-  return lines.reduce(
-    (total, { resourceId, kilograms }) =>
-      total +
-      (findExport(resourceId)?.priceMillionDollarsPerKilogram ?? 0) * kilograms,
-    0,
-  );
+/**
+ * What these lines will sell for, after the kilograms of each already sold or
+ * to be sold before them, which only an Export whose price falls heeds.
+ */
+function valueOf(
+  lines: readonly ExportLine[],
+  before: readonly ExportLine[],
+): number {
+  return lines.reduce((total, { resourceId, kilograms }) => {
+    const sold = findExport(resourceId);
+    return sold === undefined
+      ? total
+      : total + saleValue(sold, kilograms, kilogramsOf(before, resourceId));
+  }, 0);
+}
+
+function kilogramsOf(lines: readonly ExportLine[], resourceId: string): number {
+  return massOf(lines.filter((line) => line.resourceId === resourceId));
 }
 
 /** An amount in kilograms, to the nearest tenth, as a refusal gives it. */

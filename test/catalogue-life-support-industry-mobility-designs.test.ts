@@ -253,8 +253,8 @@ describe("the data catalogue", () => {
       (design) => design.category === "mobility" && !design.starting,
     );
 
-    it("has four beyond the starting ones, some needing another that isn't a starting one first", () => {
-      expect(mobility).toHaveLength(4);
+    it("has five beyond the starting ones, some needing another that isn't a starting one first", () => {
+      expect(mobility).toHaveLength(5);
       expect(
         mobility.some((design) =>
           design.prerequisiteDesignIds.some((id) => !designOf(id).starting),
