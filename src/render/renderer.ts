@@ -12,6 +12,7 @@ import { toScene, type Frame } from "./interpolation";
 import { createLighting } from "./lighting";
 import { createMachineViews } from "./machine-views";
 import { createMapMarker, type MapSubject, type Marked } from "./map-marker";
+import { createDepositViews } from "./deposit-views";
 import { createObservingSiteViews } from "./observing-site-views";
 import { createMissionDirectorView } from "./mission-director-view";
 import { pickStructure } from "./picking";
@@ -178,15 +179,17 @@ export function createRenderer(
   const placementPreview = createPlacementPreview(scene);
   const marker = createMapMarker(scene);
   const observingSites = createObservingSiteViews(scene);
+  const deposits = createDepositViews(scene);
 
   /** How far the mark goes round a Robot, a Machine and a Rover, in metres. */
   const MARK_RADIUS_METRES = { robot: 1.2, machine: 3, rover: 2.5 };
 
   /** Where something on the base map was last drawn, if it is on it. */
   function where(subject: MapSubject): Marked | undefined {
-    if (subject.kind === "observing-site") {
-      const position = observingSites.positionOf(subject.id);
-      const radiusMetres = observingSites.radiusOf(subject.id);
+    if (subject.kind === "observing-site" || subject.kind === "deposit") {
+      const found = subject.kind === "deposit" ? deposits : observingSites;
+      const position = found.positionOf(subject.id);
+      const radiusMetres = found.radiusOf(subject.id);
       return position === undefined || radiusMetres === undefined
         ? undefined
         : { position, radiusMetres };
@@ -268,6 +271,7 @@ export function createRenderer(
       );
       regolithHeap.update(frame);
       observingSites.update(current.observingSites);
+      deposits.update(current.deposits);
       iceStore.update(frame);
       roverTracks.update(frame);
       robots.update(frame, realSeconds);
@@ -342,6 +346,7 @@ export function createRenderer(
       constructions.clear();
       marker.clear();
       observingSites.clear();
+      deposits.clear();
     },
   };
 }

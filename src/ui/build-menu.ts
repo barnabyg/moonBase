@@ -1,4 +1,5 @@
 import { catalogue, type StructureType } from "../catalogue";
+import { formatDepositFor } from "./deposits-text";
 import { formatSiteFor } from "./observing-sites-text";
 import type { Renderer } from "../render/renderer";
 import {
@@ -72,6 +73,8 @@ export function createBuildMenu(
   let structures: Snapshot["structures"] = [];
   /** The observing sites Surveys have found, as of the latest snapshot. */
   let observingSites: Snapshot["observingSites"] = [];
+  /** The Deposits Prospecting has found, as of the latest snapshot. */
+  let deposits: Snapshot["deposits"] = [];
   /** How many more of each Structure the base's stock can supply, as of the latest snapshot. */
   const available = new Map<string, number>();
   /** What each Structure's badge shows, as of the latest snapshot. */
@@ -198,9 +201,14 @@ export function createBuildMenu(
       : ` It won't work here: ${words}.`;
   }
 
-  /** Says whether a telescope a site suits would stand on one here. */
+  /**
+   * Says whether a telescope a site suits would stand on one here, or an
+   * extraction plant on a Deposit.
+   */
   function siteNote(type: StructureType, at: GroundPosition): string {
-    const words = formatSiteFor(type.id, at, observingSites);
+    const words =
+      formatSiteFor(type.id, at, observingSites) ??
+      formatDepositFor(type.id, at, deposits);
     return words === undefined
       ? ""
       : ` ${words.charAt(0).toUpperCase()}${words.slice(1)}.`;
@@ -302,7 +310,7 @@ export function createBuildMenu(
 
   function update(snapshot: Snapshot): void {
     latest = snapshot;
-    ({ plumeEjecta, structures, observingSites } = snapshot);
+    ({ plumeEjecta, structures, observingSites, deposits } = snapshot);
     shielding.hidden = !canShieldBatteryBanks(snapshot.unlockedDesignIds);
     for (const { type, button, stock, count, meaning } of buttons) {
       // Not offered until its Design is unlocked.

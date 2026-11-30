@@ -33,6 +33,14 @@ export type {
 } from "./infrared-telescopes";
 export { isRadioArray } from "./radio-telescope-arrays";
 export {
+  depositFactor,
+  depositKind,
+  depositsUnder,
+  isSuitedToDeposits,
+  type DepositSnapshot,
+  type DepositState,
+} from "./deposits";
+export {
   observingSiteKind,
   observingSiteKindFor,
   observingSiteUnder,

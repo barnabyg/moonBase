@@ -1135,6 +1135,15 @@ export const migrations: readonly Migration[] = [
       },
     };
   },
+  // 52 to 53: Deposits, the places Prospecting finds where an extraction plant
+  // makes more, kept as `deposits`. No Expedition found one before, so an older
+  // save has found none, and its extraction plants work as they did until its
+  // first Prospecting Expedition back for a resource finds that resource's.
+  (document) => {
+    const state = document["state"];
+    if (!isRecord(state)) return { ...document };
+    return { ...document, state: { ...state, deposits: [] } };
+  },
 ];
 
 /**

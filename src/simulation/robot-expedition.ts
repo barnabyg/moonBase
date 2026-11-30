@@ -2,6 +2,7 @@ import { catalogue, type GroundPosition } from "../catalogue";
 import { findObservingSite } from "./observing-sites";
 import { addBulk } from "./bulk-resources";
 import type { CampaignState } from "./campaign";
+import { findDeposit } from "./deposits";
 import type { Driven } from "./driven";
 import type { GameEvent } from "./events";
 import {
@@ -150,7 +151,15 @@ export function goOnExpedition(
       }
       const { resourceId, kilograms } = type;
       addBulk(state, resourceId, kilograms);
-      return [{ kind: "expedition-returned", atMinute, resourceId, kilograms }];
+      return [
+        {
+          kind: "expedition-returned",
+          atMinute,
+          resourceId,
+          kilograms,
+          depositKindId: findDeposit(state, type.id)?.kindId,
+        },
+      ];
     }
   }
 }

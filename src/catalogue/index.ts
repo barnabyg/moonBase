@@ -33,6 +33,8 @@ export type {
   ObservingRounds,
   ObservingSiteKind,
   ObservingSiteRules,
+  DepositKind,
+  DepositRules,
   RadioArray,
   AntennaField,
   Milestone,

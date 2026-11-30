@@ -333,11 +333,11 @@ A circle on the map, a dark site or a radio-quiet site, that a Survey finds once
 _Avoid_: dark zone, quiet zone, observatory site
 
 **Deposit**:
-Planned: a concentration of a resource at a specific place on the map, such as water ice in a shadowed crater. Its location and grade would be unknown until it has been prospected.
+A circle on the map where the ground is richer in a resource, a metals Deposit or a silicon Deposit, that the first Prospecting Expedition back for that resource finds. An extraction plant or a large extraction plant standing wholly on it makes more of that resource while it runs for metals and silicon. It doesn't run out, and every Deposit is of the one grade the data catalogue sets.
 _Avoid_: node, vein, resource patch
 
 **Prospecting**:
-A type of Expedition that brings back metals or silicon from a site richer than the base's own Regolith. Planned: surveying an area to find Deposits and estimate how rich they are.
+A type of Expedition that brings back metals or silicon from a site richer than the base's own Regolith. The first one back for a resource also finds that resource's Deposit.
 _Avoid_: scanning, exploring
 
 **Storage limit**:

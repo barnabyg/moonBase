@@ -5,7 +5,7 @@ import {
 } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import { type StructureState, findStructureType } from "./construction";
-import { nextFraction, seedRandom } from "./random";
+import { nextFraction, seedRandom, type RandomState } from "./random";
 import { isDesignUnlocked } from "./tech-tree";
 
 // Observing sites (ADR-0009, #264): the dark and radio-quiet places a Survey
@@ -36,8 +36,72 @@ export interface ObservingSiteSnapshot {
   readonly fromLanderMetres: number;
 }
 
-/** How many places are tried for a site clear of those found before. */
-const TRIES = 20;
+/**
+ * How many places are tried for a site clear of those found before, and for a
+ * Deposit likewise.
+ */
+export const PLACE_TRIES = 20;
+
+/**
+ * Draws a place evenly over the ground between two distances from the Lander,
+ * as a site's centre is drawn, and a Deposit's.
+ */
+export function drawPlaceFromLander(
+  draws: RandomState,
+  lander: GroundPosition,
+  { least, most }: { readonly least: number; readonly most: number },
+): GroundPosition {
+  const angle = nextFraction(draws) * 2 * Math.PI;
+  const distance = Math.sqrt(
+    least * least + nextFraction(draws) * (most * most - least * least),
+  );
+  return {
+    x: lander.x + distance * Math.cos(angle),
+    y: lander.y + distance * Math.sin(angle),
+  };
+}
+
+/** How far apart two places on the ground are, in metres. */
+export function metresBetween(a: GroundPosition, b: GroundPosition): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+/**
+ * Whether the whole footprint of a Structure of a type at a position stands
+ * within a circle on the map, as it must to gain by a site or a Deposit.
+ */
+export function standsWhollyWithin(
+  circle: { readonly position: GroundPosition; readonly radiusMetres: number },
+  structure: Pick<StructureState, "structureTypeId" | "position">,
+): boolean {
+  const type = findStructureType(structure.structureTypeId);
+  return (
+    type !== undefined &&
+    metresBetween(circle.position, structure.position) +
+      type.footprintRadiusMetres <=
+      circle.radiusMetres
+  );
+}
+
+/**
+ * How far a site of a kind and a Deposit are kept apart, centre to centre
+ * (ADR-0014): far enough that a Plant standing anywhere on the Deposit is
+ * outside the radius the telescopes the site suits must be kept clear within,
+ * wherever on the site they stand.
+ */
+export function siteClearOfDepositsMetres(kindId: string): number {
+  const keptClearWithin = catalogue.structureTypes
+    .filter((type) => observingSiteKindFor(type.id)?.id === kindId)
+    .reduce(
+      (most, type) => Math.max(most, type.keepClear?.radiusMetres ?? 0),
+      0,
+    );
+  return (
+    catalogue.expeditions.observingSites.radiusMetres +
+    catalogue.expeditions.deposits.radiusMetres +
+    keptClearWithin
+  );
+}
 
 /** The kind of site with this id; a kind gone from the catalogue is refused on loading. */
 export function observingSiteKind(
@@ -87,26 +151,19 @@ export function findObservingSite(
   const { a, b, c, d } = state.random;
   const draws = seedRandom((a ^ b ^ c ^ d ^ (index + 1)) >>> 0);
   const lander = state.lander.position;
-  const { least, most } = fromLanderMetres;
+  const clearOfDeposits = siteClearOfDepositsMetres(kind.id);
   let position: GroundPosition = lander;
-  for (let tries = 0; tries < TRIES; tries++) {
-    const angle = nextFraction(draws) * 2 * Math.PI;
-    // Evenly over the ground between the two distances.
-    const distance = Math.sqrt(
-      least * least + nextFraction(draws) * (most * most - least * least),
-    );
-    position = {
-      x: lander.x + distance * Math.cos(angle),
-      y: lander.y + distance * Math.sin(angle),
-    };
-    const clear = state.observingSites.every(
-      (found) =>
-        Math.hypot(
-          found.position.x - position.x,
-          found.position.y - position.y,
-        ) >=
-        2 * radiusMetres,
-    );
+  for (let tries = 0; tries < PLACE_TRIES; tries++) {
+    position = drawPlaceFromLander(draws, lander, fromLanderMetres);
+    // Clear of the other site, and of any Deposit found before it. With no
+    // Deposit found, a site lies where it did before there were any.
+    const clear =
+      state.observingSites.every(
+        (found) => metresBetween(found.position, position) >= 2 * radiusMetres,
+      ) &&
+      state.deposits.every(
+        (found) => metresBetween(found.position, position) >= clearOfDeposits,
+      );
     if (clear) break;
   }
   const site = { kindId: kind.id, position };
@@ -124,18 +181,12 @@ export function observingSiteUnder(
   structure: Pick<StructureState, "structureTypeId" | "position">,
 ): ObservingSiteState | undefined {
   const kind = observingSiteKindFor(structure.structureTypeId);
-  const type = findStructureType(structure.structureTypeId);
-  if (kind === undefined || type === undefined) return undefined;
+  if (kind === undefined) return undefined;
   const { radiusMetres } = catalogue.expeditions.observingSites;
   return sites.find(
     (site) =>
       site.kindId === kind.id &&
-      Math.hypot(
-        site.position.x - structure.position.x,
-        site.position.y - structure.position.y,
-      ) +
-        type.footprintRadiusMetres <=
-        radiusMetres,
+      standsWhollyWithin({ position: site.position, radiusMetres }, structure),
   );
 }
 
@@ -167,10 +218,7 @@ export function readObservingSites(
         position: { ...site.position },
         radiusMetres,
         keptClearOf: kind.keptClearOf,
-        fromLanderMetres: Math.hypot(
-          site.position.x - lander.x,
-          site.position.y - lander.y,
-        ),
+        fromLanderMetres: metresBetween(site.position, lander),
       },
     ];
   });

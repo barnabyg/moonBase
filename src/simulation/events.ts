@@ -321,6 +321,8 @@ export type GameEvent =
       readonly atMinute: number;
       readonly resourceId: string;
       readonly kilograms: number;
+      /** The kind of Deposit it found, if it found one. */
+      readonly depositKindId: string | undefined;
     }
   | {
       /** A Design has replaced these items, so they have come off the manifest. */

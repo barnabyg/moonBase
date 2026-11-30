@@ -6,10 +6,12 @@ import * as THREE from "three";
 
 /**
  * Something on the base map that the player can ask to be shown: a Structure,
- * Robot, Machine or Rover, by its id, or an observing site, by its kind's id.
+ * Robot, Machine or Rover, by its id, or an observing site or a Deposit, by its
+ * kind's id.
  */
 export interface MapSubject {
-  readonly kind: "structure" | "robot" | "machine" | "rover" | "observing-site";
+  readonly kind:
+    "structure" | "robot" | "machine" | "rover" | "observing-site" | "deposit";
   readonly id: string;
 }
 

@@ -152,4 +152,43 @@ export const expeditions: Catalogue["expeditions"] = {
     roundsFasterBy: 0.5,
     fromLanderMetres: { least: 250, most: 420 },
   },
+  // Prospecting also finds where the ground is richer (ADR-0014, #351): the
+  // first Expedition back for metals finds the metals Deposit, and the first
+  // back for silicon the silicon Deposit. An extraction plant, of either size,
+  // standing wholly on one makes half as much again of its resource while it
+  // runs for metals and silicon: 0.9 kg of metals an hour, or 0.6 kg of
+  // silicon, from the same Regolith and power, so two on a Deposit make what
+  // three make elsewhere, and the whole-number ratios still fit. A 25 m circle
+  // holds several. Its centre is 120 m to 250 m from the Lander, which is 20 to
+  // 42 hours of a Robot's cable at 6 m an hour, and 10 to 21 of walking each
+  // way: nearer than an observing site, as Prospecting comes to a young base.
+  // The extra metals of one extraction plant, 144 kg in a Daylight, don't pay
+  // a Launch fee: metals sell against the Return Mass, not the Plant's rate
+  // (docs/balancing.md, "Deposits").
+  deposits: {
+    kinds: [
+      {
+        id: "metals",
+        label: "Metals Deposit",
+        expeditionTypeId: "prospecting-metals",
+        resourceId: "metals",
+      },
+      {
+        id: "silicon",
+        label: "Silicon Deposit",
+        expeditionTypeId: "prospecting-silicon",
+        resourceId: "silicon",
+      },
+    ],
+    radiusMetres: 25,
+    makesMoreBy: 0.5,
+    fromLanderMetres: { least: 120, most: 250 },
+    plants: [
+      { structureTypeId: "extraction-plant", recipeId: "metals-and-silicon" },
+      {
+        structureTypeId: "large-extraction-plant",
+        recipeId: "metals-and-silicon",
+      },
+    ],
+  },
 };

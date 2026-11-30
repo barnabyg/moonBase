@@ -10,6 +10,11 @@ import {
 } from "./status-panel-expedition-text";
 import type { MapFinder } from "./map-finder";
 import {
+  depositName,
+  describeFoundDeposit,
+  describeNextDeposit,
+} from "./deposits-text";
+import {
   describeFoundSite,
   describeNextSite,
   siteName,
@@ -73,7 +78,8 @@ export function createExpeditionsScreen(
     cost.setAttribute("aria-live", "off");
     cost.dataset["row"] = `${type.label} cost`;
     holdHeight(cost);
-    // What a Survey will find as well, once a telescope's Design is unlocked.
+    // What a Survey will find as well, once a telescope's Design is unlocked,
+    // or Prospecting, until it has found its Deposit.
     const finds = document.createElement("p");
     finds.className = "expeditions__note";
     finds.hidden = true;
@@ -88,17 +94,17 @@ export function createExpeditionsScreen(
     row.append(about, cost, finds, start);
     return { type, row, start, finds, cost };
   });
-  // The observing sites Surveys have found, each with a button that shows it on
-  // the map. Hidden until one has been found.
-  const sites = document.createElement("section");
-  sites.className = "expeditions__sites";
-  sites.setAttribute("aria-label", "Observing sites");
-  sites.hidden = true;
-  const sitesHeading = document.createElement("p");
-  sitesHeading.className = "screen__eyebrow";
-  sitesHeading.textContent = "Observing sites found";
-  sites.append(sitesHeading);
-  const siteRows = new Map<string, HTMLElement>();
+  /** Shows something found on the map, closing the screen, or says why not. */
+  const showOnMap = (subject: Parameters<MapFinder["find"]>[0]): void => {
+    const shown = map.find(subject);
+    if (shown.ok) screen.dialog.close();
+    else screen.refuse(shown.message);
+  };
+  // The observing sites Surveys have found, and the Deposits Prospecting has,
+  // each with a button that shows it on the map. Each list is hidden until one
+  // has been found.
+  const sites = createFoundList("Observing sites", "Observing sites found");
+  const deposits = createFoundList("Deposits", "Deposits found");
   // What the Tech Tree could add, so that the player knows there is more.
   const toCome = document.createElement("p");
   toCome.className = "expeditions__note";
@@ -110,7 +116,13 @@ export function createExpeditionsScreen(
   actions.className = "expeditions__actions";
   actions.append(note, toCome);
 
-  screen.body.append(card, ...types.map(({ row }) => row), sites, actions);
+  screen.body.append(
+    card,
+    ...types.map(({ row }) => row),
+    deposits.section,
+    sites.section,
+    actions,
+  );
 
   return {
     open() {
@@ -155,30 +167,31 @@ export function createExpeditionsScreen(
             ({ typeId, comesBack }) => typeId === type.id && !comesBack,
           ),
         );
-        const willFind = type.kind === "science" ? nextSite : undefined;
+        const willFind =
+          type.kind === "science"
+            ? nextSite
+            : describeNextDeposit(type.id, snapshot.deposits);
         finds.hidden = willFind === undefined;
         setText(finds, willFind ?? "");
       }
-      for (const site of snapshot.observingSites) {
-        if (siteRows.has(site.kindId)) continue;
-        const row = document.createElement("p");
-        row.className = "expeditions__site";
-        const about = document.createElement("span");
-        about.textContent = `${describeFoundSite(site)} `;
-        const show = document.createElement("button");
-        show.type = "button";
-        show.className = "screen__button";
-        show.textContent = `Show the ${siteName(site.kindId)} on the map`;
-        show.addEventListener("click", () => {
-          const shown = map.find({ kind: "observing-site", id: site.kindId });
-          if (shown.ok) screen.dialog.close();
-          else screen.refuse(shown.message);
-        });
-        row.append(about, show);
-        sites.append(row);
-        siteRows.set(site.kindId, row);
-      }
-      sites.hidden = siteRows.size === 0;
+      sites.update(
+        snapshot.observingSites.map((site) => ({
+          about: describeFoundSite(site),
+          name: siteName(site.kindId),
+          show: () => {
+            showOnMap({ kind: "observing-site", id: site.kindId });
+          },
+        })),
+      );
+      deposits.update(
+        snapshot.deposits.map((deposit) => ({
+          about: describeFoundDeposit(deposit),
+          name: depositName(deposit.kindId),
+          show: () => {
+            showOnMap({ kind: "deposit", id: deposit.kindId });
+          },
+        })),
+      );
       const designs = [
         ...new Set(
           catalogue.expeditions.types.flatMap((type) =>
@@ -193,6 +206,63 @@ export function createExpeditionsScreen(
           : `More types come with ${designs.map(designLabel).join(" and ")} on the Tech Tree.`,
       );
       note.hidden = snapshot.robots.length > 1;
+    },
+  };
+}
+
+/** One row of a list of what Expeditions have found. */
+interface FoundRow {
+  /** What it is, how far it is from the Lander, and what it is good for. */
+  readonly about: string;
+  /** Its name in a sentence, for its button. */
+  readonly name: string;
+  /** Shows it on the map. */
+  readonly show: () => void;
+}
+
+/**
+ * A list of what Expeditions have found, under a heading: a row each, with a
+ * button that shows it on the map. Observing sites and Deposits are listed the
+ * same way. Hidden until something has been found.
+ */
+function createFoundList(
+  label: string,
+  heading: string,
+): { section: HTMLElement; update(rows: readonly FoundRow[]): void } {
+  const section = document.createElement("section");
+  section.className = "expeditions__sites";
+  section.setAttribute("aria-label", label);
+  section.hidden = true;
+  const title = document.createElement("p");
+  title.className = "screen__eyebrow";
+  title.textContent = heading;
+  section.append(title);
+  let listed = "";
+  return {
+    section,
+    update(rows) {
+      // Drawn again only when what was found changes, as with a Campaign
+      // loaded in place of the last.
+      const now = rows.map(({ about }) => about).join("\n");
+      if (now === listed) return;
+      listed = now;
+      section.replaceChildren(
+        title,
+        ...rows.map((found) => {
+          const row = document.createElement("p");
+          row.className = "expeditions__site";
+          const about = document.createElement("span");
+          about.textContent = `${found.about} `;
+          const show = document.createElement("button");
+          show.type = "button";
+          show.className = "screen__button";
+          show.textContent = `Show the ${found.name} on the map`;
+          show.addEventListener("click", found.show);
+          row.append(about, show);
+          return row;
+        }),
+      );
+      section.hidden = rows.length === 0;
     },
   };
 }

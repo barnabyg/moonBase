@@ -960,6 +960,15 @@ const simulationFields = object({
       position: groundPosition,
     }),
   ),
+  deposits: list(
+    object({
+      kindId: catalogueId(
+        catalogue.expeditions.deposits.kinds,
+        "kind of Deposit",
+      ),
+      position: groundPosition,
+    }),
+  ),
 }) satisfies Decoder<Omit<CampaignState, "random">>;
 
 /**
@@ -1007,6 +1016,17 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       throw refuse(
         at(at(path, "observingSites"), index),
         `is a second "${site.kindId}" site, though a Survey finds only one of each kind`,
+      );
+    }
+  }
+  const { deposits } = state;
+  for (const [index, deposit] of deposits.entries()) {
+    if (
+      deposits.findIndex(({ kindId }) => kindId === deposit.kindId) !== index
+    ) {
+      throw refuse(
+        at(at(path, "deposits"), index),
+        `is a second "${deposit.kindId}" Deposit, though Prospecting finds only one of each kind`,
       );
     }
   }

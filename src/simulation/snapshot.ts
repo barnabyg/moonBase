@@ -4,6 +4,7 @@ import {
   type GroundPosition,
   type MapSize,
 } from "../catalogue";
+import { readDeposits, type DepositSnapshot } from "./deposits";
 import {
   readObservingSites,
   type ObservingSiteSnapshot,
@@ -475,6 +476,8 @@ export interface Snapshot {
   readonly expeditionForecasts: readonly ExpeditionForecast[];
   /** The dark and radio-quiet sites Surveys have found, in the order they were. */
   readonly observingSites: readonly ObservingSiteSnapshot[];
+  /** The Deposits Prospecting has found, in the order they were. */
+  readonly deposits: readonly DepositSnapshot[];
   /** Machines and Rovers being parked where they can plug in, or waiting for the Robot to park them. */
   readonly parking: readonly ParkingSnapshot[];
 }
@@ -623,6 +626,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
     expedition: readExpedition(state),
     expeditionForecasts: readExpeditionForecasts(state),
     observingSites: readObservingSites(state),
+    deposits: readDeposits(state),
   };
 }
 

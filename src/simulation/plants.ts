@@ -10,6 +10,7 @@ import {
 } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import { structurePerformance } from "./condition";
+import { depositFactor } from "./deposits";
 import {
   isBroken,
   type StructureState,
@@ -151,6 +152,15 @@ export interface PlantSnapshot {
    */
   readonly batch:
     { readonly recipeId: string; readonly minutesLeft: number } | undefined;
+  /**
+   * What it makes more of for standing wholly on a Deposit, with the recipe it
+   * is working, each with how many times as much (see `depositFactor`); left
+   * out for a Plant that gains by none.
+   */
+  readonly makesMore?: readonly {
+    readonly resource: ResourceRef;
+    readonly times: number;
+  }[];
 }
 
 export type SetRecipeRefusal =
@@ -333,6 +343,31 @@ function batchKilograms(recipe: PlantRecipe, flow: ResourceFlow): number {
   return flow.kilogramsPerHour * batchHoursOf(recipe);
 }
 
+/**
+ * What a Plant makes of each resource in an hour of a recipe, where it stands:
+ * the recipe's own rates, with more of a Deposit's resource for a Plant standing
+ * wholly on it (see `depositFactor`).
+ */
+function outputsOf(
+  state: Pick<CampaignState, "deposits">,
+  structure: Pick<StructureState, "structureTypeId" | "position">,
+  recipe: PlantRecipe | undefined,
+): readonly ResourceFlow[] {
+  const flows = resourceOutputs(recipe);
+  if (recipe === undefined || state.deposits.length === 0) return flows;
+  return flows.map((flow) => {
+    const times = depositFactor(
+      state.deposits,
+      structure,
+      recipe.id,
+      flow.resource,
+    );
+    return times === 1
+      ? flow
+      : { ...flow, kilogramsPerHour: flow.kilogramsPerHour * times };
+  });
+}
+
 /** Kilograms too few to count, from rounding in adding up a stock. */
 const AMOUNT_TOLERANCE = 1e-9;
 
@@ -397,7 +432,7 @@ function makingKilograms(state: CampaignState, resource: ResourceRef): number {
     if (recipe === undefined) return sum;
     return (
       sum +
-      resourceOutputs(recipe)
+      outputsOf(state, structure, recipe)
         .filter((flow) => isSameResource(flow.resource, resource))
         .reduce((total, flow) => total + batchKilograms(recipe, flow), 0)
     );
@@ -431,12 +466,13 @@ function hasRoomForBatch(
  */
 function fullOutput(
   state: CampaignState,
+  structure: StructureState,
   recipe: PlantRecipe,
   claims: BatchClaims,
 ): ResourceRef | undefined {
   if (
     componentOutputs(recipe).length > 0 ||
-    resourceOutputs(recipe).some((flow) =>
+    outputsOf(state, structure, recipe).some((flow) =>
       hasRoomForBatch(state, recipe, flow, claims),
     )
   ) {
@@ -484,7 +520,7 @@ export function plantCantRun(
   if (short !== undefined) {
     return { reason: "no-input", resource: { ...short } };
   }
-  const full = fullOutput(state, recipe, claims);
+  const full = fullOutput(state, structure, recipe, claims);
   return full === undefined
     ? undefined
     : { reason: "output-full", resource: { ...full } };
@@ -495,6 +531,7 @@ export function plantCantRun(
  * this game-minute, if it has none started.
  */
 export function claimBatchInputs(
+  state: CampaignState,
   structure: StructureState,
   claims: BatchClaims,
 ): void {
@@ -505,7 +542,7 @@ export function claimBatchInputs(
     const key = claimKey(flow.resource);
     claims.set(key, (claims.get(key) ?? 0) + batchKilograms(recipe, flow));
   }
-  for (const flow of resourceOutputs(recipe)) {
+  for (const flow of outputsOf(state, structure, recipe)) {
     const key = spaceClaimKey(flow.resource);
     claims.set(key, (claims.get(key) ?? 0) + batchKilograms(recipe, flow));
   }
@@ -526,6 +563,8 @@ export function plantDrawKilowatts(
  * done after its recipe's length of work at full performance, when its
  * outputs are added to the base's stocks, any Components among them, as far as
  * each stock's limit, what doesn't fit being lost, though still counted as made.
+ * A Plant standing wholly on a Deposit makes more of its resource (see
+ * `outputsOf`).
  * A batch keeps the work done on it while its Plant has no power, as at Night, or is
  * Broken.
  */
@@ -548,7 +587,7 @@ export function runPlants(state: CampaignState): void {
     ) {
       continue;
     }
-    for (const flow of resourceOutputs(working)) {
+    for (const flow of outputsOf(state, structure, working)) {
       const made = batchKilograms(working, flow);
       addWithinLimit(state, flow.resource, made);
       if (flow.resource.kind === "life-support") {
@@ -573,7 +612,9 @@ export function productionPerHour(
   state: CampaignState,
   resource: ResourceRef,
 ): number {
-  return flowPerHour(state, resource, resourceOutputs);
+  return flowPerHour(state, resource, (recipe, structure) =>
+    outputsOf(state, structure, recipe),
+  );
 }
 
 /**
@@ -622,7 +663,7 @@ export function kilogramsToCountOn(
       return (
         sum +
         kilograms(recipe.inputs) * held -
-        kilograms(resourceOutputs(recipe)) * (1 - done)
+        kilograms(outputsOf(state, structure, recipe)) * (1 - done)
       );
     },
     amountOf(state, resource),
@@ -722,14 +763,17 @@ function countsOnPlant(structure: StructureState): boolean {
 function flowPerHour(
   state: CampaignState,
   resource: ResourceRef,
-  flows: (recipe: PlantRecipe) => readonly ResourceFlow[],
+  flows: (
+    recipe: PlantRecipe,
+    structure: StructureState,
+  ) => readonly ResourceFlow[],
 ): number {
   return state.structures.reduce((sum, structure) => {
     if (!countsOnPlant(structure)) return sum;
     const recipe = workingRecipeOf(structure);
     if (recipe === undefined) return sum;
     let moved = 0;
-    for (const flow of flows(recipe)) {
+    for (const flow of flows(recipe, structure)) {
       if (isSameResource(flow.resource, resource)) {
         moved += flow.kilogramsPerHour;
       }
@@ -750,7 +794,7 @@ export function waitingForSpacePerHour(
 ): number {
   return state.structures.reduce((sum, structure) => {
     if (structure.plantStop?.reason !== "output-full") return sum;
-    const moved = resourceOutputs(recipeOf(structure))
+    const moved = outputsOf(state, structure, recipeOf(structure))
       .filter((flow) => isSameResource(flow.resource, resource))
       .reduce((total, flow) => total + flow.kilogramsPerHour, 0);
     return sum + moved * structurePerformance(structure);
@@ -768,7 +812,7 @@ export function isHeldFull(
 ): boolean {
   return state.structures.some((structure) => {
     const recipe = workingRecipeOf(structure);
-    const flow = resourceOutputs(recipe).find((output) =>
+    const flow = outputsOf(state, structure, recipe).find((output) =>
       isSameResource(output.resource, resource),
     );
     if (
@@ -832,15 +876,23 @@ export function readPlant(
   const recipe = recipeOf(structure);
   if (recipe === undefined) return undefined;
   const batch = readBatch(structure);
+  const more = readMakesMore(state, structure);
   // Switched off between batches, it starts no other: it says so at once.
   if (
     structure.switchedOff &&
     structure.batch === undefined &&
     !isBroken(structure)
   ) {
-    return { running: false, stoppedFor: { reason: "switched-off" }, batch };
+    return {
+      running: false,
+      stoppedFor: { reason: "switched-off" },
+      batch,
+      ...more,
+    };
   }
-  if (structure.powered) return { running: true, stoppedFor: undefined, batch };
+  if (structure.powered) {
+    return { running: true, stoppedFor: undefined, batch, ...more };
+  }
   return {
     running: false,
     stoppedFor: readStop(
@@ -849,7 +901,27 @@ export function readPlant(
       structure.plantStop ?? stopOf(state, structure),
     ),
     batch,
+    ...more,
   };
+}
+
+/** What a Plant makes more of on a Deposit, with the recipe it is working, if anything. */
+function readMakesMore(
+  state: CampaignState,
+  structure: StructureState,
+): Pick<PlantSnapshot, "makesMore"> {
+  const recipe = workingRecipeOf(structure);
+  if (recipe === undefined || state.deposits.length === 0) return {};
+  const makesMore = resourceOutputs(recipe).flatMap((flow) => {
+    const times = depositFactor(
+      state.deposits,
+      structure,
+      recipe.id,
+      flow.resource,
+    );
+    return times === 1 ? [] : [{ resource: { ...flow.resource }, times }];
+  });
+  return makesMore.length === 0 ? {} : { makesMore };
 }
 
 function readBatch(structure: StructureState): PlantSnapshot["batch"] {

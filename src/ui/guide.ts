@@ -1,4 +1,10 @@
 import { catalogue, resourceOutputs, type ResourceRef } from "../catalogue";
+import {
+  depositName,
+  formatDepositGain,
+  plantsSuited,
+  whileItRunsFor,
+} from "./deposits-text";
 import { formatSiteSpeedUp, siteName } from "./observing-sites-text";
 import {
   designLabel,
@@ -433,9 +439,18 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
         ),
         "The last Designs in the Tech Tree cost more than Research Tasks pay: more Greenhouses reach them sooner, for the water and power they take from everything else, and the ice lines, water-processing plants, tanks and battery banks that bring it are where a rich base's Funding goes.",
         "An Expedition can go for more than water ice: Designs add Prospecting, for metals or silicon, and a Survey, for Science. Each ties up a Robot and the Rover while it is away. Prospecting is cheap and needs only Robots, so it can bring metals and silicon before the first extraction plant comes, though until a second Robot lands the base has none while it is away; it brings less than an extraction plant makes in the time, so once the Plants run it only tops the base up.",
+        describeDeposits(),
         "A technology changes only what can be bought from then on: arrays already built, and Components at the base or on a Lander, stay as they are. Each solar array is as good as the Components it is built from.",
         "The Technologies tab lists every Design and what unlocking it brings. The Tech Tree screen draws them as a tree, each below the Designs it needs first: click one there to see every Design still to unlock to reach it, in an order to unlock them, and what that all costs.",
       ],
     },
   ];
+}
+
+/** What Prospecting finds, and what a Deposit does for an extraction plant on it. */
+function describeDeposits(): string {
+  const { kinds, radiusMetres, fromLanderMetres } =
+    catalogue.expeditions.deposits;
+  const suited = plantsSuited();
+  return `Prospecting also finds Deposits, where the ground is richer: the first Expedition back for a resource finds that resource's, ${listInWords(kinds.map(({ id }) => `a ${depositName(id)}`))} in a Campaign. Each is a circle ${radiusMetres} m in radius, ${fromLanderMetres.least} m to ${fromLanderMetres.most} m from the Lander. ${suited.charAt(0).toUpperCase()}${suited.slice(1)} built wholly on one makes ${formatDepositGain()} more of its resource ${whileItRunsFor()}, from the same Regolith and power, at the cost of a long cable and the Robots' walk out to it. The Expeditions screen shows a found Deposit on the map, and the build menu's hint says whether a plant would stand on it.`;
 }

@@ -1,4 +1,5 @@
 import { catalogue } from "../catalogue";
+import { formatDepositFound } from "./deposits-text";
 import { formatSiteFound } from "./observing-sites-text";
 import {
   actAsks,
@@ -174,8 +175,12 @@ export function formatEvent(
       return `${robots.length > 1 ? robotLabel(event.robotId, robots) : "A Robot"} has arrived from Earth, and is ready for work at the stockpile`;
     case "expedition-left":
       return `Expedition left the map, back in ${formatDuration(event.returnsAtMinute - event.atMinute)}`;
-    case "expedition-returned":
-      return `Expedition back with ${formatKilograms(event.kilograms)} of ${resourceLabel(event.resourceId).toLowerCase()}, now in the base's stock`;
+    case "expedition-returned": {
+      const back = `Expedition back with ${formatKilograms(event.kilograms)} of ${resourceLabel(event.resourceId).toLowerCase()}, now in the base's stock`;
+      return event.depositKindId === undefined
+        ? back
+        : `${back}. It ${formatDepositFound(event.depositKindId)}. The Expeditions screen shows it on the map`;
+    }
     case "launch-items-retired":
       return `No longer made, so off the Launch manifest: ${event.itemIds
         .map((id) => {

@@ -103,6 +103,7 @@ import {
   type PlantSwitchSetting,
   type SwitchPlantResult,
 } from "./plants";
+import type { DepositState } from "./deposits";
 import type { ObservingSiteState } from "./observing-sites";
 import { seedRandom, type RandomState } from "./random";
 import {
@@ -440,6 +441,8 @@ export interface CampaignState {
   expedition: ExpeditionState | undefined;
   /** The dark and radio-quiet sites Surveys have found, in the order they were. */
   observingSites: ObservingSiteState[];
+  /** The Deposits Prospecting has found, in the order they were. */
+  deposits: DepositState[];
 }
 
 export function createCampaign(options: CampaignOptions): Campaign {
@@ -510,6 +513,7 @@ export function createCampaign(options: CampaignOptions): Campaign {
     parking: [],
     expedition: undefined,
     observingSites: [],
+    deposits: [],
   });
 }
 

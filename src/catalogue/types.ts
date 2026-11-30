@@ -897,6 +897,39 @@ export interface ExpeditionRules {
   readonly unloadingHours: number;
   /** The dark and radio-quiet sites a Survey finds for the telescopes. */
   readonly observingSites: ObservingSiteRules;
+  /** The Deposits Prospecting finds, where extraction plants make more. */
+  readonly deposits: DepositRules;
+}
+
+/**
+ * Deposits (ADR-0014): the first Expedition of a kind's type to come back finds
+ * that kind's Deposit, a circle on the map some way from the Lander, as well as
+ * bringing its load. A Plant among `plants`, while its whole footprint stands
+ * within a found Deposit and it works the recipe named for it, makes more of
+ * the Deposit's resource, from the same inputs and power.
+ */
+export interface DepositRules {
+  readonly kinds: readonly DepositKind[];
+  readonly radiusMetres: number;
+  /** How much more of its resource a Plant on a Deposit makes: 0.5 is half as much again. */
+  readonly makesMoreBy: number;
+  /** How far from the Lander a Deposit's centre is drawn from, evenly over the ground between. */
+  readonly fromLanderMetres: { readonly least: number; readonly most: number };
+  /** The Plants a Deposit suits, each with the recipe that gains by it. */
+  readonly plants: readonly {
+    readonly structureTypeId: string;
+    readonly recipeId: string;
+  }[];
+}
+
+export interface DepositKind {
+  readonly id: string;
+  /** What the player calls it, such as "Metals Deposit". */
+  readonly label: string;
+  /** The type of Expedition that finds it, the first time one comes back. */
+  readonly expeditionTypeId: string;
+  /** The bulk resource a Plant standing on it makes more of. */
+  readonly resourceId: string;
 }
 
 /**

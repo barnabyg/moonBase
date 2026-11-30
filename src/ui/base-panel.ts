@@ -70,6 +70,7 @@ const FINDS = {
   machine: "Click to show it on the map.",
   rover: "Click to show it on the map.",
   "observing-site": "Click to show it on the map.",
+  deposit: "Click to show it on the map.",
 } satisfies Record<MapSubject["kind"], string>;
 
 /**
