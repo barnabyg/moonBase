@@ -1,6 +1,7 @@
 import { catalogue, type ExpeditionType } from "../catalogue";
 import { designLabel, type Campaign, type Snapshot } from "../simulation";
 import { setText } from "./dom";
+import { createExpeditionTrack } from "./expedition-track";
 import { holdHeight } from "./hold";
 import {
   describeExpedition,
@@ -48,7 +49,10 @@ export function createExpeditionsScreen(
   status.className = "expeditions__status";
   status.setAttribute("role", "status");
   status.setAttribute("aria-label", "Expedition under way");
-  card.append(heading, status);
+  // Its legs, and how far along them it is, while one is under way.
+  const track = createExpeditionTrack();
+  track.element.hidden = true;
+  card.append(heading, status, track.element);
 
   // Each type, with what it brings back and what it costs the Rover. Its
   // button stays while another is under way, or the Rover is too worn for
@@ -128,6 +132,10 @@ export function createExpeditionsScreen(
               snapshot.clock.elapsedMinutes,
             );
       setText(status, described.charAt(0).toUpperCase() + described.slice(1));
+      if (track.element.hidden === underWay) track.element.hidden = !underWay;
+      if (snapshot.expedition !== undefined) {
+        track.update(snapshot.expedition, snapshot);
+      }
       card.classList.toggle("screen__card--idle", !underWay);
       const offered = (type: ExpeditionType): boolean =>
         type.designId === undefined ||

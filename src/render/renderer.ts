@@ -24,6 +24,7 @@ import {
 import { createIceStoreView } from "./ice-store-view";
 import { createRegolithHeapView } from "./regolith-heap-view";
 import { createRobotViews } from "./robot-views";
+import { createRoverTrackViews } from "./rover-track-views";
 import { createRoverViews } from "./rover-views";
 import { createEarth, createGround } from "./scenery";
 import { createStars } from "./stars";
@@ -167,6 +168,7 @@ export function createRenderer(
   scene.add(stockpile.group);
   const regolithHeap = createRegolithHeapView(scene, ground.material);
   const iceStore = createIceStoreView(scene);
+  const roverTracks = createRoverTrackViews(scene);
   const missionDirector = createMissionDirectorView(scene);
   const robots = createRobotViews(scene);
   const machines = createMachineViews(scene);
@@ -267,6 +269,7 @@ export function createRenderer(
       regolithHeap.update(frame);
       observingSites.update(current.observingSites);
       iceStore.update(frame);
+      roverTracks.update(frame);
       robots.update(frame, realSeconds);
       machines.update(frame, realSeconds);
       rovers.update(frame);
@@ -285,6 +288,11 @@ export function createRenderer(
       const { dataset } = webgl.domElement;
       if (marked === undefined) delete dataset["marked"];
       else if (dataset["marked"] !== marked) dataset["marked"] = marked;
+      // And how many pieces of the Rover's tracks are drawn.
+      const tracksDrawn = `${roverTracks.drawn}`;
+      if (dataset["roverTracks"] !== tracksDrawn) {
+        dataset["roverTracks"] = tracksDrawn;
+      }
       webgl.render(scene, camera);
     },
     pickGround(clientX, clientY) {
@@ -329,6 +337,7 @@ export function createRenderer(
       robots.clear();
       machines.clear();
       rovers.clear();
+      roverTracks.clear();
       cables.clear();
       constructions.clear();
       marker.clear();

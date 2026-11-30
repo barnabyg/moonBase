@@ -45,8 +45,24 @@ export interface ExpeditionSnapshot {
   readonly robotId: string;
   readonly roverId: string;
   readonly stage: ExpeditionStage;
+  /**
+   * Where the Rover drives off the map and back onto it, just beyond the map
+   * edge, once the Robot has set off in it.
+   */
+  readonly exitPoint: GroundPosition | undefined;
+  /**
+   * Where the Rover stops on its way back, beside the ice store, for the
+   * Robot to unload, once the Robot has set off in it.
+   */
+  readonly returnSpot: GroundPosition | undefined;
   /** The game-minute it comes back onto the map, once it has left it. */
   readonly returnsAtMinute: number | undefined;
+  /**
+   * The game-minutes it is away beyond the base, from leaving the map to
+   * coming back onto it: the time added to the minute it left to give
+   * returnsAtMinute.
+   */
+  readonly awayMinutes: number;
   readonly typeId: string;
   readonly label: string;
   /** What it brings back, as its type says. */
@@ -458,7 +474,21 @@ export function readExpedition(
     robotId: expedition.robotId,
     roverId: expedition.roverId,
     stage: expedition.stage,
+    exitPoint:
+      expedition.exitPoint === undefined
+        ? undefined
+        : { ...expedition.exitPoint },
+    returnSpot:
+      expedition.exitPoint === undefined
+        ? undefined
+        : returnSpot(state, expedition.exitPoint),
     returnsAtMinute: expedition.returnsAtMinute,
+    awayMinutes: awayMinutes(
+      expedition,
+      state.rovers.find(({ id }) => id === expedition.roverId) ?? {
+        conditionPercent: 100,
+      },
+    ),
     typeId: type.id,
     label: type.label,
     reward: rewardOf(type),
