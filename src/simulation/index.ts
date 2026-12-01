@@ -22,6 +22,7 @@ export {
   milestoneLabel,
 } from "./milestones";
 export { exportsCountedInWords, launchItemLabel } from "./launch-manifest";
+export { priceAfter, saleValue } from "./exports";
 export { researchTaskMinutes } from "./research";
 export { isTelescope, roundMinutes } from "./observing";
 export { isGreenhouse } from "./greenhouses";
@@ -32,6 +33,14 @@ export type {
   InfraredTelescopeSnapshot,
 } from "./infrared-telescopes";
 export { isRadioArray } from "./radio-telescope-arrays";
+export {
+  depositFactor,
+  depositKind,
+  depositsUnder,
+  isSuitedToDeposits,
+  type DepositSnapshot,
+  type DepositState,
+} from "./deposits";
 export {
   observingSiteKind,
   observingSiteKindFor,
@@ -50,6 +59,7 @@ export type {
   ExperimentsLabsSnapshot,
 } from "./experiments-labs";
 export { robotNumber } from "./arrival";
+export { roverNumber } from "./rovers";
 export { lunationMinutes } from "./lunation";
 export { MAX_SEED } from "./random";
 export { recipeOf, workingRecipeOf } from "./plants";
@@ -125,7 +135,9 @@ export type { DiggingHold } from "./digging";
 export type { SelfSufficiencySnapshot } from "./self-sufficiency";
 export type { MilestoneMeasure, MilestonesSnapshot } from "./milestones";
 export type { ScienceForecast, ScienceSource } from "./science-forecast";
+export { expeditionReward } from "./expeditions";
 export type {
+  ExpeditionForecast,
   ExpeditionReward,
   ExpeditionSnapshot,
   ExpeditionStage,

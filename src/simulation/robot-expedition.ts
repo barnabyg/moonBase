@@ -2,10 +2,12 @@ import { catalogue, type GroundPosition } from "../catalogue";
 import { findObservingSite } from "./observing-sites";
 import { addBulk } from "./bulk-resources";
 import type { CampaignState } from "./campaign";
+import { findDeposit } from "./deposits";
 import type { Driven } from "./driven";
 import type { GameEvent } from "./events";
 import {
   awayMinutes,
+  endExpedition,
   exitPointFrom,
   expeditionTypeOf,
   returnSpot,
@@ -17,12 +19,14 @@ import type { RobotState } from "./robot";
 import { besideDriven, samePlace, walkRobotToDriven } from "./robot-walking";
 import { isRoverBroken, roverPerformance } from "./rovers";
 import { robotPerformance } from "./self-repair";
+import { addToStock } from "./stockpile";
 import { obstaclesFor, stepTowards } from "./walking";
 
 /**
  * Lets the Robot do one game-minute of an Expedition: it walks to the
  * Rover, drives it to the nearest map edge and off the map, is away for the
- * data catalogue's time, then drives back onto the map to the ice store and
+ * data catalogue's time, or longer as the Rover's Condition as it leaves has
+ * cut its performance, then drives back onto the map to the ice store and
  * unloads what it brought back, which joins the base's stock. A Rover
  * Broken before it is driven off calls the Expedition off. Returns any
  * events.
@@ -36,7 +40,7 @@ export function goOnExpedition(
     (candidate) => candidate.id === expedition.roverId,
   );
   if (rover === undefined) {
-    state.expedition = undefined;
+    endExpedition(state, expedition);
     robot.activity = { kind: "idle" };
     return [];
   }
@@ -70,7 +74,7 @@ export function goOnExpedition(
   switch (expedition.stage) {
     case "boarding": {
       if (isRoverBroken(rover)) {
-        state.expedition = undefined;
+        endExpedition(state, expedition);
         robot.activity = { kind: "idle" };
         return [{ kind: "expedition-called-off", atMinute }];
       }
@@ -107,7 +111,10 @@ export function goOnExpedition(
       const exit = expedition.exitPoint ?? exitPointFrom(rover.position);
       if (!drive(exit)) return [];
       expedition.stage = "away";
-      expedition.returnsAtMinute = atMinute + awayMinutes(expedition);
+      // Set once, here: a worn Rover is away longer, and how much longer
+      // doesn't change as it wears on while it is away.
+      expedition.awayMinutes = awayMinutes(expedition, rover);
+      expedition.returnsAtMinute = atMinute + expedition.awayMinutes;
       return [
         {
           kind: "expedition-left",
@@ -132,7 +139,24 @@ export function goOnExpedition(
       expedition.workedMinutes += robotPerformance(robot);
       if (expedition.workedMinutes < unloadingMinutes()) return [];
       const type = expeditionTypeOf(expedition);
-      state.expedition = undefined;
+      // Over as it is unloaded, so that what it finds follows the order the
+      // Expeditions come back in (ADR-0016).
+      endExpedition(state, expedition);
+      if (type.kind === "landmark") {
+        // Surveyed once, finding no observing site and no Deposit.
+        const { reward } = type;
+        if (reward.kind === "science") state.science += reward.science;
+        else addToStock(state, [reward]);
+        state.surveyedLandmarkIds.push(type.id);
+        return [
+          {
+            kind: "landmark-surveyed",
+            atMinute,
+            typeId: type.id,
+            reward: { ...reward },
+          },
+        ];
+      }
       if (type.kind === "science") {
         state.science += type.science;
         return [
@@ -146,7 +170,15 @@ export function goOnExpedition(
       }
       const { resourceId, kilograms } = type;
       addBulk(state, resourceId, kilograms);
-      return [{ kind: "expedition-returned", atMinute, resourceId, kilograms }];
+      return [
+        {
+          kind: "expedition-returned",
+          atMinute,
+          resourceId,
+          kilograms,
+          depositKindId: findDeposit(state, type.id)?.kindId,
+        },
+      ];
     }
   }
 }

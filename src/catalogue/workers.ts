@@ -59,7 +59,7 @@ export const machineTypes: Catalogue["machineTypes"] = [
 export const rover: Catalogue["rover"] = {
   label: "Rover",
   description:
-    "Carries a Robot off the map on Expeditions, for water ice and, with the Tech Tree, whatever else its Designs offer.",
+    "Carries a Robot off the map on Expeditions, for water ice and, with the Tech Tree, whatever else its Designs offer. The base starts with one; the Rovers Design ships more, each taking a Robot on an Expedition of its own.",
   footprintRadiusMetres: 1.5,
   drivingSpeedMetresPerHour: 240,
   dustWearPercentPerDrivingHour: 0.1,
@@ -116,11 +116,65 @@ export const expeditions: Catalogue["expeditions"] = {
     {
       id: "survey",
       label: "Survey",
-      description: "Studies a lava tube far from the base.",
+      description: "Studies the ground far from the base.",
       designId: "survey-expeditions",
       awayEarthDays: 10,
       kind: "science",
       science: 25,
+    },
+    // Samples to sell, at a price that falls with the kilograms sold
+    // (resources.ts): the first 40 kg sell for a third of the Launch fee, and
+    // a Lunation of them at the floor for half of it, so it earns Funding
+    // without paying for the Launches that carry them away (#354).
+    {
+      id: "sample-return",
+      label: "Sample return",
+      description:
+        "Gathers rock and Regolith from sites scientists on Earth have asked for, to sell to them.",
+      designId: "sample-return",
+      awayEarthDays: 8,
+      kind: "bulk-resource",
+      resourceId: "samples",
+      kilograms: 40,
+    },
+    // Landmarks (ADR-0015, #352): named places beyond the map, each surveyed
+    // once, one coming with each stretch of the Campaign. Each pays well above
+    // what the same Earth Days of Research Tasks would (about 6 Science an
+    // Earth Day late on), as it pays once and takes a Robot and the Rover: the
+    // two Science ones 12.5 and 20 an Earth Day. All three together are 550
+    // Science, under 3% of what the Tech Tree costs. The old landing site's
+    // 15 spare Components would cost $15M and 300 kg on a Launch.
+    {
+      id: "old-landing-site",
+      label: "Old landing site",
+      description:
+        "Salvages spare Components from a lander that came down long before the base.",
+      designId: "survey-expeditions",
+      awayEarthDays: 8,
+      kind: "landmark",
+      reward: { kind: "components", componentId: "spare-component", count: 15 },
+    },
+    {
+      id: "lava-tube-skylight",
+      label: "Lava tube skylight",
+      description:
+        "Studies a lava tube through the hole where its roof fell in.",
+      designId: "buried-habitat",
+      alsoNeedsDesignIds: ["survey-expeditions"],
+      awayEarthDays: 12,
+      kind: "landmark",
+      reward: { kind: "science", science: 150 },
+    },
+    {
+      id: "far-crater-rim",
+      label: "Far crater rim",
+      description:
+        "Studies the layers laid bare in the rim of a crater far from the base.",
+      designId: "cold-trap-mining",
+      alsoNeedsDesignIds: ["survey-expeditions"],
+      awayEarthDays: 20,
+      kind: "landmark",
+      reward: { kind: "science", science: 400 },
     },
   ],
   // A Survey also finds where the late telescopes do best (ADR-0009, #264): once
@@ -151,5 +205,44 @@ export const expeditions: Catalogue["expeditions"] = {
     radiusMetres: 40,
     roundsFasterBy: 0.5,
     fromLanderMetres: { least: 250, most: 420 },
+  },
+  // Prospecting also finds where the ground is richer (ADR-0014, #351): the
+  // first Expedition back for metals finds the metals Deposit, and the first
+  // back for silicon the silicon Deposit. An extraction plant, of either size,
+  // standing wholly on one makes half as much again of its resource while it
+  // runs for metals and silicon: 0.9 kg of metals an hour, or 0.6 kg of
+  // silicon, from the same Regolith and power, so two on a Deposit make what
+  // three make elsewhere, and the whole-number ratios still fit. A 25 m circle
+  // holds several. Its centre is 120 m to 250 m from the Lander, which is 20 to
+  // 42 hours of a Robot's cable at 6 m an hour, and 10 to 21 of walking each
+  // way: nearer than an observing site, as Prospecting comes to a young base.
+  // The extra metals of one extraction plant, 144 kg in a Daylight, don't pay
+  // a Launch fee: metals sell against the Return Mass, not the Plant's rate
+  // (docs/balancing.md, "Deposits").
+  deposits: {
+    kinds: [
+      {
+        id: "metals",
+        label: "Metals Deposit",
+        expeditionTypeId: "prospecting-metals",
+        resourceId: "metals",
+      },
+      {
+        id: "silicon",
+        label: "Silicon Deposit",
+        expeditionTypeId: "prospecting-silicon",
+        resourceId: "silicon",
+      },
+    ],
+    radiusMetres: 25,
+    makesMoreBy: 0.5,
+    fromLanderMetres: { least: 120, most: 250 },
+    plants: [
+      { structureTypeId: "extraction-plant", recipeId: "metals-and-silicon" },
+      {
+        structureTypeId: "large-extraction-plant",
+        recipeId: "metals-and-silicon",
+      },
+    ],
   },
 };

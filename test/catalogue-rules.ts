@@ -1,4 +1,4 @@
-import { resourceOutputs } from "../src/catalogue";
+import { resourceOutputs, type ExpeditionType } from "../src/catalogue";
 import { LONG_GAME_END_EARTH_DAY } from "./long-game";
 import {
   beatenDesigns,
@@ -11,6 +11,14 @@ import {
 // a bad addition fails with a clear reason and nobody has to replay the game
 // to find it. `catalogue-rules.test.ts` holds the real catalogue to them. See
 // docs/balancing.md.
+
+/**
+ * The parts of the data catalogue the rules read: the pacing report's, and the
+ * types of Expedition, which a made-up catalogue may leave out.
+ */
+export type RuledCatalogue = PacedCatalogue & {
+  readonly expeditions?: { readonly types: readonly ExpeditionType[] };
+};
 
 /** Something in the catalogue that breaks a rule. */
 export interface Breach {
@@ -45,13 +53,25 @@ export const exemptions: readonly Exemption[] = [
     rule: "design-has-a-purpose",
     item: "survey-expeditions",
     reason:
-      "Offers an Expedition for Science, a real choice of what to send the Rover for, which the rule can't see as it counts only Structures and Launch items. The long game goes for water ice.",
+      "Offers an Expedition for Science, and the old landing site Landmark, a real choice of what to send the Rover for, which the rule can't see as it counts only Structures and Launch items. The long game goes for water ice, and sends no Landmark: the skylight's and the crater rim's own Designs, the Buried Habitat and Cold-trap mining, are ones it uses for their Structures, so they break no rule.",
   },
   {
     rule: "design-has-a-purpose",
     item: "prospecting-expeditions",
     reason:
       "Offers an Expedition for metals or silicon, a real choice of what to send the Rover for, which the rule can't see as it counts only Structures and Launch items. The long game has its Plants make them.",
+  },
+  {
+    rule: "design-has-a-purpose",
+    item: "sample-return",
+    reason:
+      "Offers an Expedition for samples to sell as an Export, a real choice of what to send the Rover for, which the rule can't see as it counts only Structures and Launch items. The long game earns its Funding from its Plants.",
+  },
+  {
+    rule: "design-has-a-purpose",
+    item: "rovers",
+    reason:
+      "Ships more Rovers, so that more than one Expedition can be under way at once, a real choice of how many Robots to send off the map, which the rule can't see as it counts only Launch items that bring a resource. The reference Campaign and the long game keep to the one Rover the base starts with.",
   },
   {
     rule: "design-has-a-purpose",
@@ -124,8 +144,11 @@ function designsBeaten(catalogue: PacedCatalogue): Breach[] {
   );
 }
 
-/** Every Export can be made by some Plant, and sold within the Return Mass. */
-function exportsThatCantBeSold(catalogue: PacedCatalogue): Breach[] {
+/**
+ * Every Export can be made by some Plant, or brought back by some type of
+ * Expedition, and sold within the Return Mass.
+ */
+function exportsThatCantBeSold(catalogue: RuledCatalogue): Breach[] {
   return catalogue.exports.flatMap(
     ({ resourceId, priceMillionDollarsPerKilogram }) => {
       const made = catalogue.structureTypes.some((type) =>
@@ -137,8 +160,14 @@ function exportsThatCantBeSold(catalogue: PacedCatalogue): Breach[] {
           ),
         ),
       );
+      const broughtBack = (catalogue.expeditions?.types ?? []).some(
+        (type) =>
+          type.kind === "bulk-resource" && type.resourceId === resourceId,
+      );
       const problems = [
-        ...(made ? [] : ["no Plant makes it"]),
+        ...(made || broughtBack
+          ? []
+          : ["no Plant makes it, and no Expedition brings it back"]),
         ...(catalogue.lander.returnMassKilograms > 0
           ? []
           : ["the Lander has no Return Mass to carry it"]),
@@ -203,7 +232,7 @@ function researchPastTheEnd(catalogue: PacedCatalogue): Breach[] {
 
 /** Everything in a catalogue that breaks a rule, exempt or not. */
 export function breaches(
-  catalogue: PacedCatalogue,
+  catalogue: RuledCatalogue,
   designsUsed: readonly string[],
 ): Breach[] {
   return [
@@ -221,7 +250,7 @@ export function breaches(
  * breach, so that the list can't go stale.
  */
 export function ruleFailures(
-  catalogue: PacedCatalogue,
+  catalogue: RuledCatalogue,
   designsUsed: readonly string[],
   agreed: readonly Exemption[],
 ): string[] {

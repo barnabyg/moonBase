@@ -1,12 +1,31 @@
 import { catalogue, type ExpeditionType } from "../catalogue";
-import { designLabel, type Campaign, type Snapshot } from "../simulation";
+import {
+  designLabel,
+  expeditionReward,
+  type Campaign,
+  type ExpeditionSnapshot,
+  type Snapshot,
+} from "../simulation";
 import { setText } from "./dom";
-import { formatDuration } from "./format";
+import { listInWords } from "./format";
+import {
+  createExpeditionTrack,
+  type ExpeditionTrack,
+} from "./expedition-track";
+import { holdHeight } from "./hold";
+import { roverLabel } from "./labels";
 import {
   describeExpedition,
   describeExpeditionReward,
+  describeFleet,
+  describeRoverCost,
 } from "./status-panel-expedition-text";
 import type { MapFinder } from "./map-finder";
+import {
+  depositName,
+  describeFoundDeposit,
+  describeNextDeposit,
+} from "./deposits-text";
 import {
   describeFoundSite,
   describeNextSite,
@@ -20,11 +39,11 @@ export interface ExpeditionsScreen {
 }
 
 /**
- * The Expeditions screen, where the player sends a Robot off the map in the
- * Rover, and sees how the Expedition under way is going and when it will
- * be back. It only sends the choice to start one to the Campaign, which
- * decides whether it is allowed and says why not. The game runs on while
- * it is open.
+ * The Expeditions screen, where the player sends a Robot off the map in a
+ * Rover, and sees how each Expedition under way is going and when it will be
+ * back, on a card of its own. It only sends the choice to start one to the
+ * Campaign, which decides whether it is allowed and says why not. The game
+ * runs on while it is open.
  */
 export function createExpeditionsScreen(
   container: HTMLElement,
@@ -36,28 +55,59 @@ export function createExpeditionsScreen(
     title: "Expeditions",
   });
   screen.lead.textContent =
-    "Choose what to go for. A Robot finishes the Work Order it holds, then drives the Rover off the map, and one Expedition can be under way at a time.";
+    "Choose what to go for. A Robot finishes the Work Order it holds, then drives a Rover off the map. Each Rover can be on an Expedition of its own, with a Robot of its own.";
 
-  // The one under way, or that none is.
-  const card = document.createElement("section");
-  card.className = "screen__card";
-  const heading = document.createElement("p");
-  heading.className = "screen__eyebrow";
-  const status = document.createElement("p");
-  status.className = "expeditions__status";
-  status.setAttribute("role", "status");
-  status.setAttribute("aria-label", "Expedition under way");
-  card.append(heading, status);
+  // How many Rovers and Robots are free, and how many Robots sending one
+  // would leave at the base. It keeps the tallest height it has taken.
+  const fleet = document.createElement("p");
+  fleet.className = "expeditions__fleet";
+  fleet.setAttribute("role", "status");
+  fleet.setAttribute("aria-label", "Rovers and Robots free");
+  fleet.setAttribute("aria-live", "off");
+  holdHeight(fleet);
+  // A card for each Expedition under way, in the order they were started,
+  // or one saying that none is.
+  const cards = document.createElement("div");
+  cards.className = "expeditions__cards";
+  const idle = document.createElement("section");
+  idle.className = "screen__card screen__card--idle";
+  const idleHeading = document.createElement("p");
+  idleHeading.className = "screen__eyebrow";
+  idleHeading.textContent = "None under way";
+  const idleStatus = document.createElement("p");
+  idleStatus.className = "expeditions__status";
+  idleStatus.setAttribute("role", "status");
+  idleStatus.setAttribute("aria-label", "Expedition under way");
+  idle.append(idleHeading, idleStatus);
+  cards.append(idle);
+  const underWayCards = new Map<string, ExpeditionCard>();
 
-  // Each type, with how long it takes and what it brings back. Its button stays
-  // while another is under way, so that starting it says why it can't.
+  // Each type, with what it brings back and what it costs the Rover. Its
+  // button stays while another is under way, or the Rover is too worn for
+  // it, so that starting it says why it can't. A Landmark's row, once it has
+  // been surveyed, says so in place of the cost, and has no button.
   const types = catalogue.expeditions.types.map((type: ExpeditionType) => {
     const row = document.createElement("section");
     row.className = "expeditions__type";
     row.setAttribute("aria-label", type.label);
     const about = document.createElement("p");
-    about.textContent = `${type.label}: ${type.description} Away for ${formatDuration(type.awayEarthDays * 24 * 60)}, back with ${describeExpeditionReward(type)}.`;
-    // What a Survey will find as well, once a telescope's Design is unlocked.
+    const brings = describeExpeditionReward(expeditionReward(type));
+    about.textContent =
+      type.kind === "landmark"
+        ? `${type.label}, a Landmark: ${type.description} It comes back with ${brings}, and is surveyed only once.`
+        : `${type.label}: ${type.description} It comes back with ${brings}.`;
+    // The Rover's Condition now, how long it would be away at that Condition
+    // and the Condition it would come back at. It keeps the tallest height it
+    // has taken, so that the row holds still as its figures change.
+    const cost = document.createElement("p");
+    cost.className = "expeditions__cost";
+    cost.setAttribute("role", "status");
+    cost.setAttribute("aria-label", `${type.label}: what it costs the Rover`);
+    cost.setAttribute("aria-live", "off");
+    cost.dataset["row"] = `${type.label} cost`;
+    holdHeight(cost);
+    // What a Survey will find as well, once a telescope's Design is unlocked,
+    // or Prospecting, until it has found its Deposit.
     const finds = document.createElement("p");
     finds.className = "expeditions__note";
     finds.hidden = true;
@@ -69,20 +119,26 @@ export function createExpeditionsScreen(
       const result = campaign.startExpedition(type.id);
       screen.refuse(result.ok ? undefined : result.message);
     });
-    row.append(about, finds, start);
-    return { type, row, start, finds };
+    row.append(about, cost, finds, start);
+    return { type, row, start, finds, cost, brings };
   });
-  // The observing sites Surveys have found, each with a button that shows it on
-  // the map. Hidden until one has been found.
-  const sites = document.createElement("section");
-  sites.className = "expeditions__sites";
-  sites.setAttribute("aria-label", "Observing sites");
-  sites.hidden = true;
-  const sitesHeading = document.createElement("p");
-  sitesHeading.className = "screen__eyebrow";
-  sitesHeading.textContent = "Observing sites found";
-  sites.append(sitesHeading);
-  const siteRows = new Map<string, HTMLElement>();
+  // The Landmarks follow the types that can be sent again and again, under a
+  // heading of their own while any is offered.
+  const landmarksHeading = document.createElement("p");
+  landmarksHeading.className = "screen__eyebrow";
+  landmarksHeading.textContent = "Landmarks, each surveyed once";
+  landmarksHeading.hidden = true;
+  /** Shows something found on the map, closing the screen, or says why not. */
+  const showOnMap = (subject: Parameters<MapFinder["find"]>[0]): void => {
+    const shown = map.find(subject);
+    if (shown.ok) screen.dialog.close();
+    else screen.refuse(shown.message);
+  };
+  // The observing sites Surveys have found, and the Deposits Prospecting has,
+  // each with a button that shows it on the map. Each list is hidden until one
+  // has been found.
+  const sites = createFoundList("Observing sites", "Observing sites found");
+  const deposits = createFoundList("Deposits", "Deposits found");
   // What the Tech Tree could add, so that the player knows there is more.
   const toCome = document.createElement("p");
   toCome.className = "expeditions__note";
@@ -94,77 +150,235 @@ export function createExpeditionsScreen(
   actions.className = "expeditions__actions";
   actions.append(note, toCome);
 
-  screen.body.append(card, ...types.map(({ row }) => row), sites, actions);
+  screen.body.append(
+    fleet,
+    cards,
+    ...types
+      .filter(({ type }) => type.kind !== "landmark")
+      .map(({ row }) => row),
+    landmarksHeading,
+    ...types
+      .filter(({ type }) => type.kind === "landmark")
+      .map(({ row }) => row),
+    deposits.section,
+    sites.section,
+    actions,
+  );
 
   return {
     open() {
       screen.open();
     },
     update(snapshot) {
-      const underWay = snapshot.expedition !== undefined;
+      const { expeditions } = snapshot;
+      setText(fleet, describeFleet(snapshot));
+      if (idle.hidden !== expeditions.length > 0) {
+        idle.hidden = expeditions.length > 0;
+      }
       setText(
-        heading,
-        snapshot.expedition === undefined
-          ? "None under way"
-          : `Under way: ${snapshot.expedition.label}`,
+        idleStatus,
+        snapshot.rovers.length > 1
+          ? "A Robot and a Rover are ready to go."
+          : "A Robot and the Rover are ready to go.",
       );
-      const described =
-        snapshot.expedition === undefined
-          ? "A Robot and the Rover are ready to go."
-          : describeExpedition(
-              snapshot.expedition,
-              snapshot.clock.elapsedMinutes,
-            );
-      setText(status, described.charAt(0).toUpperCase() + described.slice(1));
-      card.classList.toggle("screen__card--idle", !underWay);
+      const seen = new Set<string>();
+      for (const expedition of expeditions) {
+        const key = expedition.robotId;
+        seen.add(key);
+        let card = underWayCards.get(key);
+        if (card === undefined) {
+          card = createExpeditionCard();
+          underWayCards.set(key, card);
+          cards.append(card.element);
+        }
+        card.update(expedition, snapshot);
+      }
+      for (const [key, card] of underWayCards) {
+        if (seen.has(key)) continue;
+        card.element.remove();
+        underWayCards.delete(key);
+      }
+      // Picked out while a Rover and a Robot are free to go.
+      const canSend =
+        snapshot.expeditionForecasts.length > 0 &&
+        snapshot.robots.some(
+          ({ id }) => !expeditions.some(({ robotId }) => robotId === id),
+        );
+      const locked = (type: ExpeditionType): string[] =>
+        [
+          ...(type.designId === undefined ? [] : [type.designId]),
+          ...(type.alsoNeedsDesignIds ?? []),
+        ].filter((designId) => !snapshot.unlockedDesignIds.includes(designId));
       const offered = (type: ExpeditionType): boolean =>
-        type.designId === undefined ||
-        snapshot.unlockedDesignIds.includes(type.designId);
+        locked(type).length === 0;
       const nextSite = describeNextSite(
         snapshot.unlockedDesignIds,
         snapshot.observingSites,
       );
-      for (const { type, row, start, finds } of types) {
+      for (const { type, row, start, finds, cost, brings } of types) {
         row.hidden = !offered(type);
-        start.classList.toggle("screen__button--primary", !underWay);
-        const willFind = type.kind === "science" ? nextSite : undefined;
+        const surveyed =
+          type.kind === "landmark" &&
+          snapshot.surveyedLandmarkIds.includes(type.id);
+        row.classList.toggle("expeditions__type--surveyed", surveyed);
+        if (start.hidden !== surveyed) start.hidden = surveyed;
+        start.classList.toggle("screen__button--primary", canSend);
+        setText(
+          cost,
+          surveyed
+            ? `Surveyed: it brought back ${brings}.`
+            : describeRoverCost(snapshot, type.id),
+        );
+        // Picked out while starting it would be refused for the Rover's wear.
+        cost.classList.toggle(
+          "expeditions__cost--refused",
+          !surveyed &&
+            snapshot.expeditionForecasts.some(
+              ({ typeId, comesBack }) => typeId === type.id && !comesBack,
+            ),
+        );
+        // A Survey may find an observing site, and Prospecting a Deposit; a
+        // Landmark finds neither.
+        const willFind =
+          type.kind === "science"
+            ? nextSite
+            : type.kind === "bulk-resource"
+              ? describeNextDeposit(type.id, snapshot.deposits)
+              : undefined;
         finds.hidden = willFind === undefined;
         setText(finds, willFind ?? "");
       }
-      for (const site of snapshot.observingSites) {
-        if (siteRows.has(site.kindId)) continue;
-        const row = document.createElement("p");
-        row.className = "expeditions__site";
-        const about = document.createElement("span");
-        about.textContent = `${describeFoundSite(site)} `;
-        const show = document.createElement("button");
-        show.type = "button";
-        show.className = "screen__button";
-        show.textContent = `Show the ${siteName(site.kindId)} on the map`;
-        show.addEventListener("click", () => {
-          const shown = map.find({ kind: "observing-site", id: site.kindId });
-          if (shown.ok) screen.dialog.close();
-          else screen.refuse(shown.message);
-        });
-        row.append(about, show);
-        sites.append(row);
-        siteRows.set(site.kindId, row);
+      const landmarksOffered = types.some(
+        ({ type }) => type.kind === "landmark" && offered(type),
+      );
+      if (landmarksHeading.hidden === landmarksOffered) {
+        landmarksHeading.hidden = !landmarksOffered;
       }
-      sites.hidden = siteRows.size === 0;
-      const designs = [
-        ...new Set(
-          catalogue.expeditions.types.flatMap((type) =>
-            type.designId === undefined || offered(type) ? [] : [type.designId],
-          ),
-        ),
-      ];
+      sites.update(
+        snapshot.observingSites.map((site) => ({
+          about: describeFoundSite(site),
+          name: siteName(site.kindId),
+          show: () => {
+            showOnMap({ kind: "observing-site", id: site.kindId });
+          },
+        })),
+      );
+      deposits.update(
+        snapshot.deposits.map((deposit) => ({
+          about: describeFoundDeposit(deposit),
+          name: depositName(deposit.kindId),
+          show: () => {
+            showOnMap({ kind: "deposit", id: deposit.kindId });
+          },
+        })),
+      );
+      const designs = [...new Set(catalogue.expeditions.types.flatMap(locked))];
       setText(
         toCome,
         designs.length === 0
           ? ""
-          : `More types come with ${designs.map(designLabel).join(" and ")} on the Tech Tree.`,
+          : `More types come with ${listInWords(designs.map(designLabel))} on the Tech Tree.`,
       );
       note.hidden = snapshot.robots.length > 1;
+    },
+  };
+}
+
+/** The card of one Expedition under way. */
+interface ExpeditionCard {
+  readonly element: HTMLElement;
+  update(expedition: ExpeditionSnapshot, snapshot: Snapshot): void;
+}
+
+/**
+ * The card of one Expedition under way: what it went for, with the Rover's
+ * name once the base has more than one, how it is going in a sentence, and
+ * its progress track.
+ */
+function createExpeditionCard(): ExpeditionCard {
+  const element = document.createElement("section");
+  element.className = "screen__card";
+  const heading = document.createElement("p");
+  heading.className = "screen__eyebrow";
+  const status = document.createElement("p");
+  status.className = "expeditions__status";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-label", "Expedition under way");
+  // Its legs, and how far along them it is.
+  const track: ExpeditionTrack = createExpeditionTrack();
+  element.append(heading, status, track.element);
+  return {
+    element,
+    update(expedition, snapshot) {
+      setText(
+        heading,
+        snapshot.rovers.length > 1
+          ? `Under way: ${expedition.label}, ${roverLabel(expedition.roverId, snapshot.rovers)}`
+          : `Under way: ${expedition.label}`,
+      );
+      const described = describeExpedition(
+        expedition,
+        snapshot.clock.elapsedMinutes,
+      );
+      setText(status, described.charAt(0).toUpperCase() + described.slice(1));
+      track.update(expedition, snapshot);
+    },
+  };
+}
+
+/** One row of a list of what Expeditions have found. */
+interface FoundRow {
+  /** What it is, how far it is from the Lander, and what it is good for. */
+  readonly about: string;
+  /** Its name in a sentence, for its button. */
+  readonly name: string;
+  /** Shows it on the map. */
+  readonly show: () => void;
+}
+
+/**
+ * A list of what Expeditions have found, under a heading: a row each, with a
+ * button that shows it on the map. Observing sites and Deposits are listed the
+ * same way. Hidden until something has been found.
+ */
+function createFoundList(
+  label: string,
+  heading: string,
+): { section: HTMLElement; update(rows: readonly FoundRow[]): void } {
+  const section = document.createElement("section");
+  section.className = "expeditions__sites";
+  section.setAttribute("aria-label", label);
+  section.hidden = true;
+  const title = document.createElement("p");
+  title.className = "screen__eyebrow";
+  title.textContent = heading;
+  section.append(title);
+  let listed = "";
+  return {
+    section,
+    update(rows) {
+      // Drawn again only when what was found changes, as with a Campaign
+      // loaded in place of the last.
+      const now = rows.map(({ about }) => about).join("\n");
+      if (now === listed) return;
+      listed = now;
+      section.replaceChildren(
+        title,
+        ...rows.map((found) => {
+          const row = document.createElement("p");
+          row.className = "expeditions__site";
+          const about = document.createElement("span");
+          about.textContent = `${found.about} `;
+          const show = document.createElement("button");
+          show.type = "button";
+          show.className = "screen__button";
+          show.textContent = `Show the ${found.name} on the map`;
+          show.addEventListener("click", found.show);
+          row.append(about, show);
+          return row;
+        }),
+      );
+      section.hidden = rows.length === 0;
     },
   };
 }

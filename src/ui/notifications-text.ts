@@ -1,4 +1,5 @@
 import { catalogue } from "../catalogue";
+import { formatDepositFound } from "./deposits-text";
 import { formatSiteFound } from "./observing-sites-text";
 import {
   actAsks,
@@ -9,6 +10,7 @@ import {
   type GameEvent,
   type ManifestLine,
   type RobotSnapshot,
+  type RoverSnapshot,
   type StrikeTarget,
   findStructureType,
 } from "../simulation";
@@ -24,6 +26,7 @@ import {
 } from "./format";
 import { describeCause } from "./game-over-text";
 import {
+  componentInSentence,
   dismantlingReturn,
   formatComponents,
   formatExportLines,
@@ -32,6 +35,7 @@ import {
   resourceLabel,
   resourceRefLabel,
   robotLabel,
+  roverLabel,
   stockLabel,
   structureLabel,
   subjectLabel,
@@ -68,6 +72,7 @@ const RADIO_ROUND_LOST = {
 export function formatEvent(
   event: GameEvent,
   robots: readonly Pick<RobotSnapshot, "id">[] = [],
+  rovers: readonly Pick<RoverSnapshot, "id">[] = [],
 ): string {
   switch (event.kind) {
     case "night-started":
@@ -140,7 +145,7 @@ export function formatEvent(
     case "machine-broken":
       return `${machineLabel(event.machineTypeId)} is Broken, and has stopped where it stood until the Robot repairs it`;
     case "rover-broken":
-      return `${catalogue.rover.label} is Broken, and has stopped where it stood until the Robot repairs it`;
+      return `${roverLabel(event.roverId, rovers)} is Broken, and has stopped where it stood until the Robot repairs it`;
     case "maintenance-needed":
       return `${subjectLabel(event.target)} needs Maintenance: ${listInWords([
         ...(event.restoresCondition
@@ -174,8 +179,12 @@ export function formatEvent(
       return `${robots.length > 1 ? robotLabel(event.robotId, robots) : "A Robot"} has arrived from Earth, and is ready for work at the stockpile`;
     case "expedition-left":
       return `Expedition left the map, back in ${formatDuration(event.returnsAtMinute - event.atMinute)}`;
-    case "expedition-returned":
-      return `Expedition back with ${formatKilograms(event.kilograms)} of ${resourceLabel(event.resourceId).toLowerCase()}, now in the base's stock`;
+    case "expedition-returned": {
+      const back = `Expedition back with ${formatKilograms(event.kilograms)} of ${resourceLabel(event.resourceId).toLowerCase()}, now in the base's stock`;
+      return event.depositKindId === undefined
+        ? back
+        : `${back}. It ${formatDepositFound(event.depositKindId)}. The Expeditions screen shows it on the map`;
+    }
     case "launch-items-retired":
       return `No longer made, so off the Launch manifest: ${event.itemIds
         .map((id) => {
@@ -189,6 +198,16 @@ export function formatEvent(
       return event.observingSiteKindId === undefined
         ? `Survey back, earning ${event.science} Science`
         : `Survey back, earning ${event.science} Science, and ${formatSiteFound(event.observingSiteKindId)}. The Expeditions screen shows it on the map`;
+    case "landmark-surveyed": {
+      const label =
+        catalogue.expeditions.types.find(({ id }) => id === event.typeId)
+          ?.label ?? event.typeId;
+      const from = `Expedition back from the ${inSentence(label)}`;
+      const { reward } = event;
+      return reward.kind === "science"
+        ? `${from}, earning ${formatScience(reward.science)}. The Landmark is surveyed`
+        : `${from} with ${reward.count} ${componentInSentence(reward.componentId)}${reward.count === 1 ? "" : "s"}, now in the base's stock. The Landmark is surveyed`;
+    }
     case "expedition-called-off":
       return "Expedition called off: the Rover is Broken";
     case "research-task-completed":
@@ -218,7 +237,7 @@ export function formatEvent(
     case "spare-components-warning":
       return `Spare Components will run out in ${formatDuration(event.minutesUntilEmpty)}, with ${event.inStock} in stock`;
     case "micrometeorite-strike":
-      return `Micrometeorite struck ${strikeTargetLabel(event.target, robots)}, leaving it at ${formatCondition(event.conditionPercent)} Condition`;
+      return `Micrometeorite struck ${strikeTargetLabel(event.target, robots, rovers)}, leaving it at ${formatCondition(event.conditionPercent)} Condition`;
     case "mission-director-died":
       return `The Mission Director has died: ${describeCause(event.cause)}`;
   }
@@ -253,6 +272,7 @@ function selfSufficiencySubject(stockId: string): string {
 function strikeTargetLabel(
   target: StrikeTarget,
   robots: readonly Pick<RobotSnapshot, "id">[],
+  rovers: readonly Pick<RoverSnapshot, "id">[],
 ): string {
   switch (target.kind) {
     case "structure":
@@ -260,7 +280,9 @@ function strikeTargetLabel(
     case "machine":
       return `the ${machineLabel(target.machineTypeId).toLowerCase()}`;
     case "rover":
-      return `the ${catalogue.rover.label}`;
+      return rovers.length > 1
+        ? roverLabel(target.roverId, rovers)
+        : `the ${catalogue.rover.label}`;
     case "robot":
       return robots.length > 1
         ? robotLabel(target.robotId, robots)

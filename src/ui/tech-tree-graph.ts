@@ -115,6 +115,8 @@ export function designBrings(design: Design): string[] {
               return stockLabel(brings.stockId);
             case "robot":
               return "Robots";
+            case "rover":
+              return "Rovers";
           }
         }),
     ),

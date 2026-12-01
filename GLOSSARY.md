@@ -81,7 +81,7 @@ The fixed lump of Funding the Mission Director starts the Campaign with, and the
 _Avoid_: starting money, seed funding, budget
 
 **Export**:
-A product manufactured at the base and sold off the Moon for Funding, such as circuit boards or metals. It is carried away within the Lander's Return Mass.
+A product manufactured at the base, or brought back by an Expedition as samples are, and sold off the Moon for Funding, such as circuit boards or metals. It is carried away within the Lander's Return Mass.
 _Avoid_: trade good, sale item
 
 **Import**:
@@ -99,6 +99,10 @@ _Avoid_: payload, load
 **Return Mass**:
 The mass of Exports the Lander can carry off the Moon when it leaves: 100 kg on what it brings from Earth, and up to 400 kg as it burns propellant made at the base.
 _Avoid_: downmass, return cargo
+
+**Samples**:
+Rock and Regolith gathered by sample return, a bulk resource that no Plant makes or uses, sold as an Export to scientists on Earth. They sell for less the more have been sold. They can't be studied for Science at the base.
+_Avoid_: specimens, rocks, souvenirs
 
 **Precision optics**:
 The last Act's Export: optical parts made in the Moon's vacuum, worth far more for their mass than circuit boards.
@@ -273,11 +277,11 @@ A piece of automated equipment that carries out a process, such as printing a St
 _Avoid_: device, equipment, building
 
 **Rover**:
-A vehicle a Robot drives, mainly to go on Expeditions.
+What a Robot drives, mainly to go on Expeditions, one at a time. The base starts with one; the Rovers Design ships more by Launch, each parked, maintained and sent like the first, and named by its number once there is more than one.
 _Avoid_: buggy, truck, vehicle
 
 **Expedition**:
-A trip a Robot makes in a Rover beyond the base, returning some time later with resources or, on a Survey, Science.
+A journey a Robot makes in a Rover beyond the base, returning some time later with resources, Science, or, from a Landmark, spare Components. Each takes a Rover and a Robot of its own, so a base has as many under way at once as it has free Rovers and Robots.
 _Avoid_: sortie, trip, run
 
 **Crew**:
@@ -325,7 +329,7 @@ The loose rock and soil covering the lunar surface, treated as a resource, such 
 _Avoid_: soil, dirt, sand
 
 **Survey**:
-A type of Expedition that studies a distant site and earns Science, bringing nothing back to store, and may find an Observing site.
+A type of Expedition that studies the ground far from the base and earns Science, bringing nothing back to store, and may find an Observing site. It can be sent again and again, unlike an Expedition to a Landmark.
 _Avoid_: study, scouting
 
 **Observing site**:
@@ -333,12 +337,20 @@ A circle on the map, a dark site or a radio-quiet site, that a Survey finds once
 _Avoid_: dark zone, quiet zone, observatory site
 
 **Deposit**:
-Planned: a concentration of a resource at a specific place on the map, such as water ice in a shadowed crater. Its location and grade would be unknown until it has been prospected.
+A circle on the map where the ground is richer in a resource, a metals Deposit or a silicon Deposit, that the first Prospecting Expedition back for that resource finds. An extraction plant or a large extraction plant standing wholly on it makes more of that resource while it runs for metals and silicon. It doesn't run out, and every Deposit is of the one grade the data catalogue sets.
 _Avoid_: node, vein, resource patch
 
+**Landmark**:
+A named place beyond the map that a Robot can survey once, on an Expedition to it, such as the old landing site, the lava tube skylight or the far crater rim. It brings back Science or spare Components, and finds no Observing site or Deposit. It is not an Observing site or a Deposit, which are on the map.
+_Avoid_: destination, point of interest, site
+
 **Prospecting**:
-A type of Expedition that brings back metals or silicon from a site richer than the base's own Regolith. Planned: surveying an area to find Deposits and estimate how rich they are.
+A type of Expedition that brings back metals or silicon from a site richer than the base's own Regolith. The first one back for a resource also finds that resource's Deposit.
 _Avoid_: scanning, exploring
+
+**Sample return**:
+A type of Expedition that brings back samples to sell as an Export, and the Design that offers it.
+_Avoid_: sample run, collecting
 
 **Storage limit**:
 How much of a life support stock, of propellant or of Regolith the base can hold, as the data catalogue sets: of a stock, in the base's own tanks and its storage tanks; of propellant, in its propellant plants and propellant tanks; and of Regolith, in its heap and Regolith bins. What doesn't fit is lost. A Plant that makes only that stock waits for room instead of making more, and the status panel says the stock is holding full. Water ice and the other bulk resources have none.

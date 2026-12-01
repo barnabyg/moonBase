@@ -9,7 +9,9 @@ import {
   plural,
 } from "./format";
 import {
+  inSentence,
   machineLabel,
+  roverLabel,
   resourceRefLabel,
   stockLabel,
   structureLabel,
@@ -21,6 +23,7 @@ import {
   warnsOfLifeSupport,
   warnsOfRadiationDose,
   warnsOfSpareComponents,
+  warnsOfWornRover,
 } from "./status-warnings";
 import { isToBeDismantled } from "./structure-state";
 
@@ -31,14 +34,16 @@ import { isToBeDismantled } from "./structure-state";
 /**
  * A line of the status panel that shows as a warning, which a line of the
  * needs-attention list leads to: a Solar Particle Event, the Habitat's power,
- * a life support stock by its id, the Radiation Dose or the spare Components.
+ * a life support stock by its id, the Radiation Dose, the spare Components or
+ * a Rover too worn for an Expedition.
  */
 export type StatusLine =
   | "solar-particle-event"
   | "habitat-power"
   | `life-support:${string}`
   | "radiation-dose"
-  | "spare-components";
+  | "spare-components"
+  | "worn-rover";
 
 /** Every kind of line the needs-attention list can hold, by its id, most urgent first. */
 export const ATTENTION_ORDER: readonly string[] = [
@@ -47,6 +52,7 @@ export const ATTENTION_ORDER: readonly string[] = [
   ...catalogue.lifeSupportStocks.map(({ id }) => `life-support:${id}`),
   "radiation-dose",
   "spare-components",
+  "worn-rover",
   "broken",
   "constructions-waiting",
   "plants-waiting",
@@ -133,7 +139,7 @@ function wornThings(
       conditionPercent,
     })),
     ...snapshot.rovers.map(({ id, conditionPercent }) => ({
-      label: catalogue.rover.label,
+      label: roverLabel(id, snapshot.rovers),
       subject: { kind: "rover", id } as const,
       conditionPercent,
     })),
@@ -143,7 +149,8 @@ function wornThings(
 /**
  * What the status panel's own lines warn of, in the panel's order, each
  * leading to its line: a Solar Particle Event, the Habitat's power, the life
- * support stocks, the Radiation Dose and the spare Components.
+ * support stocks, the Radiation Dose, the spare Components and a Rover too
+ * worn to come back from an Expedition for water ice.
  */
 function statusWarnings(
   snapshot: Snapshot,
@@ -209,6 +216,16 @@ function statusWarnings(
       left === 0
         ? "Spare Components: too few for the wear"
         : `Spare Components run out in ${formatShortDuration(left)}`,
+    );
+  }
+  if (warnsOfWornRover(snapshot)) {
+    const [waterIce] = catalogue.expeditions.types;
+    const roverId = snapshot.expeditionForecasts.find(
+      ({ typeId }) => typeId === waterIce.id,
+    )?.roverId;
+    warn(
+      "worn-rover",
+      `${roverLabel(roverId ?? "", snapshot.rovers)} is too worn to go for ${inSentence(waterIce.label)}`,
     );
   }
   return lines;

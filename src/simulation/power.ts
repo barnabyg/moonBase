@@ -601,7 +601,7 @@ export function supplyPower(state: CampaignState, daylight: boolean): void {
       if (plant.powered) {
         spare = Math.max(spare - drawn, 0);
         left = Math.max(left - drawn, 0);
-        claimBatchInputs(plant, claims);
+        claimBatchInputs(state, plant, claims);
       }
       plant.plantStop = plant.powered
         ? undefined

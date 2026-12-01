@@ -18,7 +18,7 @@ import {
   formatBulkResources,
   summariseBulkResources,
 } from "./status-panel-bulk-text";
-import { describeExpedition } from "./status-panel-expedition-text";
+import { formatExpeditionLine } from "./status-panel-expedition-text";
 import {
   formatAct,
   formatMilestoneMeasure,
@@ -73,6 +73,7 @@ import {
   warnsOfLifeSupport,
   warnsOfRadiationDose,
   warnsOfSpareComponents,
+  warnsOfWornRover,
 } from "./status-warnings";
 import { designsToUnlock } from "./tech-tree-text";
 
@@ -328,10 +329,15 @@ export function createStatusPanel(
   sendLander.addEventListener("click", () => {
     showResult(campaign.sendLander());
   });
-  // No line until the first Expedition is under way; from then on it
-  // stays, so that the lines below move only that once.
+  // No line until the first Expedition is under way, or the Rover is first
+  // too worn for one; from then on it stays, so that the lines below move
+  // only that once.
   const expedition = createStatLine("Expedition");
   expedition.element.hidden = true;
+  warningLines.set("worn-rover", {
+    section: travelSection,
+    line: expedition.element,
+  });
   const expeditions = document.createElement("button");
   expeditions.type = "button";
   expeditions.className = "panel-button";
@@ -606,13 +612,13 @@ export function createStatusPanel(
         ),
       );
       sendLander.hidden = snapshot.lander.legEndsAtMinute !== undefined;
-      if (snapshot.expedition !== undefined) expedition.element.hidden = false;
-      expedition.show({
-        value: describeExpedition(
-          snapshot.expedition,
-          snapshot.clock.elapsedMinutes,
-        ),
-      });
+      // Shown as a warning while the Rover is too worn to be sent.
+      const roverTooWorn = warnsOfWornRover(snapshot);
+      if (snapshot.expeditions.length > 0 || roverTooWorn) {
+        expedition.element.hidden = false;
+      }
+      expedition.show(formatExpeditionLine(snapshot));
+      expedition.warn(roverTooWorn);
 
       researchTask.show(formatResearchTask(snapshot.researchTask));
       researchTask.fill(snapshot.researchTask?.progress);
@@ -675,7 +681,7 @@ export function createStatusPanel(
       travelSection.summarise(
         summariseTravel(
           snapshot.lander,
-          snapshot.expedition,
+          snapshot.expeditions,
           snapshot.clock.elapsedMinutes,
         ),
       );

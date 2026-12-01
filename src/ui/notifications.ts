@@ -16,8 +16,8 @@ export interface NotificationList {
 /**
  * The notification list: what has happened lately, newest last. It only ever
  * shows events, and never pauses the game or waits for the player. It reads
- * the base's Robots from the Campaign as the events come, to say which
- * Robot each is about when there are several.
+ * the base's Robots and Rovers from the Campaign as the events come, to say
+ * which each is about when there are several.
  */
 export function createNotificationList(
   container: HTMLElement,
@@ -35,7 +35,7 @@ export function createNotificationList(
 
   return {
     add(events) {
-      const { robots } = campaign.snapshot();
+      const { robots, rovers } = campaign.snapshot();
       for (const event of events) {
         const item = document.createElement("p");
         item.className = "notifications__item";
@@ -65,7 +65,7 @@ export function createNotificationList(
         const time = document.createElement("span");
         time.className = "notifications__time";
         time.textContent = formatMoment(event.atMinute);
-        item.append(time, ` ${formatEvent(event, robots)}`);
+        item.append(time, ` ${formatEvent(event, robots, rovers)}`);
         list.append(item);
       }
       while (list.childElementCount > MAX_NOTIFICATIONS) {

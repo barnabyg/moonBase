@@ -53,7 +53,7 @@ test("the Tech Tree draws every Design in one tree, and picking one says what it
     screen.getByRole("status", { name: "Science to spend" }),
   ).toHaveText("5 Science to spend");
   // Every category is a column of the one tree, with how many are unlocked.
-  for (const category of ["Power 2/7", "Mobility 2/6"]) {
+  for (const category of ["Power 2/7", "Mobility 2/8"]) {
     await expect(screen.getByRole("group", { name: "Designs" })).toContainText(
       category,
     );

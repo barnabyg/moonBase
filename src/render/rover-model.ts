@@ -13,7 +13,7 @@ export interface RoverModel {
 }
 
 /** How far each of a Rover's wheels stands from its middle, across and fore and aft. */
-const ROVER_WHEEL_AT = 0.95;
+export const ROVER_WHEEL_AT = 0.95;
 const ROVER_WHEEL_RADIUS = 0.42;
 /** How far each side of a Rover's frame stands out from its middle. */
 const ROVER_FRAME_SIDE = 0.58;

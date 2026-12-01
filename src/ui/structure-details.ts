@@ -40,6 +40,7 @@ import {
   formatKeptClearOf,
   radiusName,
 } from "./keep-clear-text";
+import { formatDepositFor } from "./deposits-text";
 import { formatSiteFor } from "./observing-sites-text";
 import type { MeterKind, Stat } from "./stat";
 import { formatPower } from "./status-panel-power-text";
@@ -684,13 +685,18 @@ function clearanceLine(
   };
 }
 
-/** Whether it stands on an observing site that speeds its rounds, for a telescope one suits. */
+/**
+ * Whether it stands on an observing site that speeds its rounds, for a telescope
+ * one suits, or on a Deposit where it makes more, for an extraction plant.
+ */
 function siteLines(
   snapshot: Snapshot,
   type: StructureType,
   position: GroundPosition,
 ): DetailLine[] {
-  const value = formatSiteFor(type.id, position, snapshot.observingSites);
+  const value =
+    formatSiteFor(type.id, position, snapshot.observingSites) ??
+    formatDepositFor(type.id, position, snapshot.deposits);
   return value === undefined ? [] : [{ label: "Site", stat: { value } }];
 }
 

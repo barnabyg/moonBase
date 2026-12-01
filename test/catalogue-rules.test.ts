@@ -179,14 +179,62 @@ describe("the rule that every Export can be sold", () => {
     expect(breaches(madeUp(sellable), ["base"])).toEqual([]);
   });
 
-  it("fails one no Plant makes, naming it and the rule", () => {
+  it("fails one no Plant makes and no Expedition brings back, naming it and the rule", () => {
     expect(
       breaches(madeUp({ ...sellable, structureTypes: [] }), ["base"]),
     ).toContainEqual({
       rule: "export-can-be-sold",
       item: "gems",
-      message: "export-can-be-sold: gems can't be sold: no Plant makes it.",
+      message:
+        "export-can-be-sold: gems can't be sold: no Plant makes it, and no Expedition brings it back.",
     });
+  });
+
+  it("passes one no Plant makes that an Expedition brings back", () => {
+    expect(
+      breaches(
+        {
+          ...madeUp({ ...sellable, structureTypes: [] }),
+          expeditions: {
+            types: [
+              {
+                id: "dig",
+                label: "Dig",
+                description: "Digs gems.",
+                awayEarthDays: 1,
+                kind: "bulk-resource",
+                resourceId: "gems",
+                kilograms: 1,
+              },
+            ],
+          },
+        },
+        ["base"],
+      ),
+    ).toEqual([]);
+  });
+
+  it("fails one only an Expedition for Science goes near", () => {
+    expect(
+      breaches(
+        {
+          ...madeUp({ ...sellable, structureTypes: [] }),
+          expeditions: {
+            types: [
+              {
+                id: "look",
+                label: "Look",
+                description: "Looks at gems.",
+                awayEarthDays: 1,
+                kind: "science",
+                science: 1,
+              },
+            ],
+          },
+        },
+        ["base"],
+      ).map(({ rule }) => rule),
+    ).toContain("export-can-be-sold");
   });
 
   it("fails one the Lander has no Return Mass to carry", () => {

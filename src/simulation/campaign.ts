@@ -103,6 +103,7 @@ import {
   type PlantSwitchSetting,
   type SwitchPlantResult,
 } from "./plants";
+import type { DepositState } from "./deposits";
 import type { ObservingSiteState } from "./observing-sites";
 import { seedRandom, type RandomState } from "./random";
 import {
@@ -308,11 +309,14 @@ export interface Campaign {
     setting: PlantSwitchSetting,
   ): SwitchPlantResult;
   /**
-   * Starts an Expedition with a Robot that is free, if there is one: the
-   * Robot finishes the Work Order it holds, then drives the Rover off the
-   * map, and comes back some time later with what its type brings, by default
-   * water ice. It is refused while one is under way, the Rover is Broken or
-   * the type's Design isn't unlocked.
+   * Starts an Expedition with a free Rover and a free Robot, if there are
+   * both: the nearest free Rover goes, with the Robot that would reach it
+   * soonest, which finishes the Work Order it holds, then drives the Rover
+   * off the map, and comes back some time later with what its type brings,
+   * by default water ice. One can be under way for each Rover. It is refused
+   * with no free Rover or Robot, saying which is missing, with every free
+   * Rover Broken or too worn to come back, while the type's Designs aren't
+   * unlocked, and for a Landmark already surveyed or under way.
    */
   startExpedition(typeId?: string): StartExpeditionResult;
   /**
@@ -394,6 +398,11 @@ export interface CampaignState {
    * base's stock.
    */
   exportsToLoad: { resourceId: string; kilograms: number }[];
+  /**
+   * The kilograms sold so far of each Export whose price falls as more is
+   * sold, such as samples, in catalogue order, leaving out any of none.
+   */
+  exportsSold: { resourceId: string; kilograms: number }[];
   /** The base's Science, earned by completing Research Tasks. */
   science: number;
   /** The Research Task running, if any. */
@@ -436,10 +445,17 @@ export interface CampaignState {
   maintenance: MaintenanceState[];
   /** "Park" Work Orders, for Machines and Rovers, in the order they were raised. */
   parking: ParkingState[];
-  /** The Expedition under way, if any. */
-  expedition: ExpeditionState | undefined;
+  /**
+   * The Expeditions under way, in the order they were started: at most one
+   * for each Rover, and one for each Robot.
+   */
+  expeditions: ExpeditionState[];
   /** The dark and radio-quiet sites Surveys have found, in the order they were. */
   observingSites: ObservingSiteState[];
+  /** The Deposits Prospecting has found, in the order they were. */
+  deposits: DepositState[];
+  /** The Landmarks surveyed, each once, in the order they were. */
+  surveyedLandmarkIds: string[];
 }
 
 export function createCampaign(options: CampaignOptions): Campaign {
@@ -468,6 +484,7 @@ export function createCampaign(options: CampaignOptions): Campaign {
     launchManifest: [],
     launchFeePaidMillionDollars: undefined,
     exportsToLoad: [],
+    exportsSold: [],
     science: 0,
     researchTask: undefined,
     researchQueue: [],
@@ -508,8 +525,10 @@ export function createCampaign(options: CampaignOptions): Campaign {
     reconnections: [],
     maintenance: [],
     parking: [],
-    expedition: undefined,
+    expeditions: [],
     observingSites: [],
+    deposits: [],
+    surveyedLandmarkIds: [],
   });
 }
 

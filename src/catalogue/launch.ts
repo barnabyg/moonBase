@@ -636,5 +636,14 @@ export const launch: Catalogue["launch"] = {
       massKilograms: 300,
       priceMillionDollars: 50,
     },
+    // Another Rover, crated as a Robot is and costing what one does, so that
+    // a second Expedition at once costs a Robot and a Rover (#355).
+    {
+      id: "rover",
+      designId: "rovers",
+      brings: { kind: "rover" },
+      massKilograms: 300,
+      priceMillionDollars: 50,
+    },
   ],
 };

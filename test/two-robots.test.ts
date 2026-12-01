@@ -431,7 +431,10 @@ describe("an Expedition with two Robots", () => {
     game.campaign.startExpedition();
     runUntil(game, (state) => state.expedition?.stage === "away", 24 * 60);
     const loaded = scenarioOf(worn(game.campaign, "rover-1", 50));
-    expect(loaded.state.expedition?.robotId).toBe("robot-1");
+    const goes = loaded.state.expedition?.robotId;
+    const other = loaded.state.robots.find(({ id }) => id !== goes)?.id;
+    expect(goes).toBeDefined();
+    expect(other).toBeDefined();
 
     const states = runUntil(
       loaded,
@@ -440,19 +443,36 @@ describe("an Expedition with two Robots", () => {
     );
 
     for (const state of states.filter(({ expedition }) => expedition)) {
-      expect(handlers(state, "rover-1")).not.toContain("robot-2");
+      expect(handlers(state, "rover-1")).not.toContain(other);
     }
     // Once back, it is maintained.
     runUntil(loaded, (state) => state.maintenance.length === 0, 24 * 60);
     expect(loaded.state.rovers[0]?.conditionPercent).toBe(100);
   });
 
-  it("takes the first Robot when both are free", () => {
+  it("takes the Robot nearest the Rover when both are free", () => {
     const game = scenario();
+    const [rover] = game.state.rovers;
+    if (rover === undefined) throw new Error("expected a Rover");
+    const [nearest, further] = [...game.state.robots].sort(
+      (a, b) =>
+        Math.hypot(
+          a.position.x - rover.position.x,
+          a.position.y - rover.position.y,
+        ) -
+        Math.hypot(
+          b.position.x - rover.position.x,
+          b.position.y - rover.position.y,
+        ),
+    );
+    if (nearest === undefined || further === undefined) {
+      throw new Error("expected two Robots");
+    }
+    expect(nearest.position).not.toEqual(further.position);
 
     game.campaign.startExpedition();
 
-    expect(game.state.expedition?.robotId).toBe("robot-1");
+    expect(game.state.expedition?.robotId).toBe(nearest.id);
   });
 });
 
@@ -542,10 +562,15 @@ describe("the interface with two Robots", () => {
   it("has the Work Orders wait for an Expedition only while every Robot is on it", () => {
     const game = scenario();
     game.campaign.startExpedition();
-    runUntil(game, (state) => state.expedition?.stage === "away", 24 * 60);
-    const { robots, expedition } = game.state;
+    runUntil(game, (state) => state.expeditions[0]?.stage === "away", 24 * 60);
+    const { robots, expeditions } = game.state;
 
-    expect(isEveryRobotOnExpedition(robots, expedition)).toBe(false);
-    expect(isEveryRobotOnExpedition(robots.slice(0, 1), expedition)).toBe(true);
+    expect(isEveryRobotOnExpedition(robots, expeditions)).toBe(false);
+    expect(
+      isEveryRobotOnExpedition(
+        robots.filter(({ id }) => id === expeditions[0]?.robotId),
+        expeditions,
+      ),
+    ).toBe(true);
   });
 });

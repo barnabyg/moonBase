@@ -18,6 +18,7 @@ import { holdHeight } from "./hold";
 import { formatExportLines, resourceLabel } from "./labels";
 import {
   describeItemHeld,
+  describePriceFalls,
   formatExportPrice,
   formatExportsValue,
   formatItemsShown,
@@ -269,7 +270,9 @@ export function createLaunchManifestScreen(
     aboard.className = "launch-manifest__count";
     const price = document.createElement("td");
     price.className = "launch-manifest__details";
-    price.textContent = formatExportPrice(sold);
+    // One whose price falls says how, on hovering over it.
+    const falls = describePriceFalls(sold);
+    if (falls !== undefined) price.title = falls;
     const amount = document.createElement("td");
     const input = document.createElement("input");
     input.type = "number";
@@ -283,7 +286,7 @@ export function createLaunchManifestScreen(
     amount.append(input);
     row.append(name, inStock, aboard, price, amount);
     exportsTable.body.append(row);
-    return { sold, row, inStock, aboard, input };
+    return { sold, row, inStock, aboard, price, input };
   });
 
   return {
@@ -350,7 +353,8 @@ export function createLaunchManifestScreen(
       // Once the Robot has loaded them, they can't change until they're aboard.
       const carried = snapshot.exportLoading?.collected === true;
       setText(exportsIntro, describeExports(snapshot));
-      for (const { sold, row, inStock, aboard, input } of exportRows) {
+      for (const { sold, row, inStock, aboard, price, input } of exportRows) {
+        setText(price, formatExportPrice(sold, snapshot.exports));
         setText(
           inStock,
           formatExportStock(

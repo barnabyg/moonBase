@@ -101,11 +101,11 @@ function notes(parts: readonly (string | undefined)[]): { note?: string } {
  */
 export function formatRobot(
   robot: RobotSnapshot,
-  expedition?: ExpeditionSnapshot,
+  expeditions: readonly ExpeditionSnapshot[] = [],
 ): Stat {
   const { activity, selfRepair } = robot;
   const performance = notes([formatPerformance(robot.performance)]);
-  if (isOnExpedition(robot.id, expedition)) {
+  if (isOnExpedition(robot.id, expeditions)) {
     return { value: "on an Expedition", ...performance };
   }
   if (activity.kind === "climbing-down") {
@@ -136,12 +136,11 @@ export function formatRobot(
  */
 export function isOnExpedition(
   robotId: string,
-  expedition: ExpeditionSnapshot | undefined,
+  expeditions: readonly ExpeditionSnapshot[],
 ): boolean {
-  return (
-    expedition !== undefined &&
-    expedition.robotId === robotId &&
-    expedition.stage !== "boarding"
+  return expeditions.some(
+    (expedition) =>
+      expedition.robotId === robotId && expedition.stage !== "boarding",
   );
 }
 
@@ -151,11 +150,11 @@ export function isOnExpedition(
  */
 export function isEveryRobotOnExpedition(
   robots: readonly Pick<RobotSnapshot, "id">[],
-  expedition: ExpeditionSnapshot | undefined,
+  expeditions: readonly ExpeditionSnapshot[],
 ): boolean {
   return (
     robots.length > 0 &&
-    robots.every((robot) => isOnExpedition(robot.id, expedition))
+    robots.every((robot) => isOnExpedition(robot.id, expeditions))
   );
 }
 

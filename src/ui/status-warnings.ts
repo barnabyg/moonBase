@@ -70,6 +70,27 @@ export function warnsOfRadiationDose(
   );
 }
 
+/**
+ * Whether the Rover that would go for the Expedition offered from the start,
+ * for water ice, is too worn to come back from it, so that starting one would
+ * be refused: the nearest free Rover, when no free one that isn't Broken
+ * would come back. Not while every Rover is on an Expedition, nor once the
+ * free Rovers are all Broken, which is reported with everything else that is.
+ */
+export function warnsOfWornRover(
+  snapshot: Pick<Snapshot, "rovers" | "expeditionForecasts">,
+): boolean {
+  const forecast = snapshot.expeditionForecasts.find(
+    ({ typeId }) => typeId === catalogue.expeditions.types[0].id,
+  );
+  const rover = snapshot.rovers.find(({ id }) => id === forecast?.roverId);
+  return (
+    rover !== undefined &&
+    rover.conditionPercent > 0 &&
+    forecast?.comesBack === false
+  );
+}
+
 /** Whether the spare Components are forecast to run out within the first warning's time. */
 export function warnsOfSpareComponents(
   forecast: Forecasts["spareComponents"],

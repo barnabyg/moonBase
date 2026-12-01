@@ -273,6 +273,7 @@ describe("the sample save of format version 22", () => {
       valueMillionDollars: 30 * waferPrice,
       aboard: [],
       valueAboardMillionDollars: 0,
+      sold: [],
     });
   });
 

@@ -13,6 +13,7 @@ import {
   solarArrayComponentEffects,
 } from "../catalogue";
 import {
+  designLabel,
   isPlannedAsItself,
   reserveKilograms,
   SOLAR_ARRAY_ID,
@@ -339,6 +340,8 @@ export function describeUnlocks(design: Design): string[] {
               return stockLabel(brings.stockId).toLowerCase();
             case "robot":
               return "Robots";
+            case "rover":
+              return "Rovers";
           }
         }),
     ),
@@ -353,10 +356,14 @@ export function describeUnlocks(design: Design): string[] {
     ...structures.map(
       (type) => `Unlocks the ${type.label}. ${describeStructure(type)}`,
     ),
-    ...expeditionTypes.map(
-      (type) =>
-        `Offers an Expedition: ${type.label}, away for ${type.awayEarthDays} Earth Days.`,
-    ),
+    ...expeditionTypes.map((type) => {
+      const also = (type.alsoNeedsDesignIds ?? []).map(designLabel);
+      const needs =
+        also.length === 0 ? "" : `, with ${listInWords(also)} unlocked as well`;
+      return type.kind === "landmark"
+        ? `Offers an Expedition to a Landmark, surveyed once: the ${inSentence(type.label)}, away for ${type.awayEarthDays} Earth Days${needs}.`
+        : `Offers an Expedition: ${type.label}, away for ${type.awayEarthDays} Earth Days${needs}.`;
+    }),
     ...(items.length === 0
       ? []
       : [`On the Launch manifest: ${listInWords(items)}.`]),
@@ -419,6 +426,8 @@ export function describeLaunchItemUse(item: LaunchItem): string {
     }
     case "robot":
       return "Another Robot, which shares the Work Orders with the rest.";
+    case "rover":
+      return "Another Rover, set down beside the Lander, which takes a Robot on an Expedition of its own, so that one more can be under way at once. It is parked and maintained like the first.";
   }
 }
 

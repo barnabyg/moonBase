@@ -1,12 +1,17 @@
 import { catalogue, type Export, type LaunchItem } from "../catalogue";
 import {
   exportsCountedInWords,
+  priceAfter,
   type ExportsSnapshot,
   type LaunchManifestSnapshot,
   type Snapshot,
 } from "../simulation";
-import { formatKilogramAmount, formatMillionDollars } from "./format";
-import { stockLabel } from "./labels";
+import {
+  formatKilogramAmount,
+  formatMillionDollars,
+  listInWords,
+} from "./format";
+import { resourceLabel, stockLabel } from "./labels";
 
 // What the Launch manifest carries, costs and earns, in words, for the
 // Launch manifest screen and the Guide.
@@ -106,7 +111,7 @@ export interface ItemHeld {
 
 /**
  * Says what the base already has of a Launch item: what it brings, as Components in
- * the stockpile, a life support stock or Robots, and apart from that what is
+ * the stockpile, a life support stock, Robots or Rovers, and apart from that what is
  * on a Lander that has left Earth or is still waiting to be unloaded. What is
  * only on a manifest that can still change isn't counted.
  */
@@ -114,7 +119,12 @@ export function describeItemHeld(
   item: LaunchItem,
   snapshot: Pick<
     Snapshot,
-    "stockpile" | "lifeSupport" | "robots" | "lander" | "launchManifest"
+    | "stockpile"
+    | "lifeSupport"
+    | "robots"
+    | "rovers"
+    | "lander"
+    | "launchManifest"
   >,
 ): ItemHeld {
   const { brings } = item;
@@ -138,9 +148,11 @@ export function describeItemHeld(
   const count =
     brings.kind === "robot"
       ? snapshot.robots.length
-      : (snapshot.stockpile.components.find(
-          (stock) => stock.componentId === brings.componentId,
-        )?.count ?? 0);
+      : brings.kind === "rover"
+        ? snapshot.rovers.length
+        : (snapshot.stockpile.components.find(
+            (stock) => stock.componentId === brings.componentId,
+          )?.count ?? 0);
   const aboard =
     brings.kind === "component"
       ? (snapshot.lander.cargo.find(
@@ -209,9 +221,53 @@ export function formatLaunchStorage(
   return `${lines.join(" ")} What doesn't fit is lost on landing.`;
 }
 
-/** Says an Export's price, for example "$1.5M a kg". */
-export function formatExportPrice(sold: Export): string {
-  return `${formatMillionDollars(sold.priceMillionDollarsPerKilogram)} a kg`;
+/**
+ * Says an Export's price, for example "$1.5M a kg", or for one whose price
+ * falls as more is sold, what the next kilogram would sell for, after those
+ * sold, aboard and to load, for example "$1M a kg next".
+ */
+export function formatExportPrice(
+  sold: Export,
+  exports: ExportsSnapshot,
+): string {
+  if (sold.priceFalls === undefined) {
+    return `${formatPrice(sold.priceMillionDollarsPerKilogram)} a kg`;
+  }
+  const before = [...exports.sold, ...exports.aboard, ...exports.toLoad]
+    .filter((line) => line.resourceId === sold.resourceId)
+    .reduce((total, line) => total + line.kilograms, 0);
+  return `${formatPrice(priceAfter(sold, before))} a kg next`;
+}
+
+/**
+ * Says how an Export's price falls as more is sold, for example "Samples sell
+ * for less as more are sold: $1.25M a kg for the first 40 kg, $1M for the
+ * next 40 kg, $0.75M for the next 40 kg and $0.5M from 120 kg on.", or
+ * nothing for one at a fixed price.
+ */
+export function describePriceFalls(sold: Export): string | undefined {
+  const { priceFalls } = sold;
+  if (priceFalls === undefined) return undefined;
+  const { everyKilograms, thenMillionDollarsPerKilogram: then } = priceFalls;
+  const step = `${formatKilogramAmount(everyKilograms)} kg`;
+  const prices = [
+    `${formatPrice(sold.priceMillionDollarsPerKilogram)} a kg for the first ${step}`,
+    ...then
+      .slice(0, -1)
+      .map((price) => `${formatPrice(price)} for the next ${step}`),
+    ...then
+      .slice(-1)
+      .map(
+        (price) =>
+          `${formatPrice(price)} from ${formatKilogramAmount(everyKilograms * then.length)} kg on`,
+      ),
+  ];
+  return `${resourceLabel(sold.resourceId)} sell for less as more are sold: ${listInWords(prices)}.`;
+}
+
+/** A price in millions of dollars to two decimal places, for example "$1.25M". */
+function formatPrice(millionDollars: number): string {
+  return `$${Math.round(millionDollars * 100) / 100}M`;
 }
 
 /**

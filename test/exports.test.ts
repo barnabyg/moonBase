@@ -125,6 +125,7 @@ describe("the Exports to load", () => {
       valueMillionDollars: 0,
       aboard: [],
       valueAboardMillionDollars: 0,
+      sold: [],
     });
   });
 
@@ -143,6 +144,7 @@ describe("the Exports to load", () => {
       valueMillionDollars: 40 * waferPrice,
       aboard: [],
       valueAboardMillionDollars: 0,
+      sold: [],
     });
     expect(wafersInStock(state)).toBe(60);
   });
@@ -271,6 +273,7 @@ describe("the Lander taking off", () => {
       valueMillionDollars: 0,
       aboard: wafers(40),
       valueAboardMillionDollars: 40 * waferPrice,
+      sold: [],
     });
     expect(
       formatLander(

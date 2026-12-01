@@ -1,11 +1,13 @@
 import { catalogue, type ResourceRef } from "../catalogue";
 import {
   robotNumber,
+  roverNumber,
   type ComponentCount,
   type DrivenSubject,
   type ExportLine,
   type MaintenanceSubject,
   type RobotSnapshot,
+  type RoverSnapshot,
   findStructureType,
 } from "../simulation";
 import { formatKilograms, listInWords } from "./format";
@@ -129,6 +131,24 @@ export function robotLabel(
     robotNumber(robotId) ??
     robots.findIndex((robot) => robot.id === robotId) + 1;
   return `Robot ${number}`;
+}
+
+/**
+ * Names a Rover, for the Base panel, the Expeditions screen and the
+ * needs-attention list: "Rover" while it is the only one, otherwise numbered
+ * by its id, for example "Rover 2", so that its name never changes. A Rover
+ * whose id has no number is numbered by where it comes in the list.
+ */
+export function roverLabel(
+  roverId: string,
+  rovers: readonly Pick<RoverSnapshot, "id">[],
+): string {
+  const { label } = catalogue.rover;
+  if (rovers.length <= 1) return label;
+  const number =
+    roverNumber(roverId) ??
+    rovers.findIndex((rover) => rover.id === roverId) + 1;
+  return `${label} ${number}`;
 }
 
 /** Names a Machine or Rover, for example "Excavator" or "Rover". */

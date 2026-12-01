@@ -491,10 +491,11 @@ export interface LaunchItem {
    */
   readonly retiredByDesignIds?: readonly string[];
   /**
-   * What one of it brings: a Component, a set amount of oxygen or water, or
-   * a Robot, which climbs down from the Lander as it lands and joins the
-   * others at work. A Robot isn't a Component, so it never joins the base's
-   * stock.
+   * What one of it brings: a Component, a set amount of oxygen or water, a
+   * Robot, which climbs down from the Lander as it lands and joins the
+   * others at work, or a Rover, which is set down beside the Lander as it
+   * lands, to be parked and sent on Expeditions like the first. Neither is a
+   * Component, so neither joins the base's stock.
    */
   readonly brings:
     | { readonly kind: "component"; readonly componentId: string }
@@ -503,7 +504,8 @@ export interface LaunchItem {
         readonly stockId: string;
         readonly kilograms: number;
       }
-    | { readonly kind: "robot" };
+    | { readonly kind: "robot" }
+    | { readonly kind: "rover" };
   /** Its mass, packing and any tank included, which counts towards the Payload Mass. */
   readonly massKilograms: number;
   readonly priceMillionDollars: number;
@@ -885,11 +887,11 @@ export interface RoverType {
  * game-hour it is driven, there and back as on the map.
  */
 export interface ExpeditionRules {
-  /** The types the player can choose from: water ice, always there, first. */
-  readonly types: readonly [
-    BulkResourceExpedition,
-    ...(BulkResourceExpedition | ScienceExpedition)[],
-  ];
+  /**
+   * The types the player can choose from: water ice, always there, first.
+   * Landmarks are types too, each surveyed once.
+   */
+  readonly types: readonly [BulkResourceExpedition, ...ExpeditionType[]];
   /**
    * The Robot's working time to unload it at the stockpile, in game-hours.
    * Must come to a whole number of game-minutes.
@@ -897,6 +899,39 @@ export interface ExpeditionRules {
   readonly unloadingHours: number;
   /** The dark and radio-quiet sites a Survey finds for the telescopes. */
   readonly observingSites: ObservingSiteRules;
+  /** The Deposits Prospecting finds, where extraction plants make more. */
+  readonly deposits: DepositRules;
+}
+
+/**
+ * Deposits (ADR-0014): the first Expedition of a kind's type to come back finds
+ * that kind's Deposit, a circle on the map some way from the Lander, as well as
+ * bringing its load. A Plant among `plants`, while its whole footprint stands
+ * within a found Deposit and it works the recipe named for it, makes more of
+ * the Deposit's resource, from the same inputs and power.
+ */
+export interface DepositRules {
+  readonly kinds: readonly DepositKind[];
+  readonly radiusMetres: number;
+  /** How much more of its resource a Plant on a Deposit makes: 0.5 is half as much again. */
+  readonly makesMoreBy: number;
+  /** How far from the Lander a Deposit's centre is drawn from, evenly over the ground between. */
+  readonly fromLanderMetres: { readonly least: number; readonly most: number };
+  /** The Plants a Deposit suits, each with the recipe that gains by it. */
+  readonly plants: readonly {
+    readonly structureTypeId: string;
+    readonly recipeId: string;
+  }[];
+}
+
+export interface DepositKind {
+  readonly id: string;
+  /** What the player calls it, such as "Metals Deposit". */
+  readonly label: string;
+  /** The type of Expedition that finds it, the first time one comes back. */
+  readonly expeditionTypeId: string;
+  /** The bulk resource a Plant standing on it makes more of. */
+  readonly resourceId: string;
 }
 
 /**
@@ -934,6 +969,8 @@ interface ExpeditionBasics {
   readonly description: string;
   /** The Design that offers it; with none, it is offered from the start. */
   readonly designId?: string;
+  /** Other Designs it needs unlocked as well before it is offered. */
+  readonly alsoNeedsDesignIds?: readonly string[];
   /**
    * How long the Robot and the Rover are away, from driving off the map to
    * driving back onto it. Must come to a whole number of game-minutes.
@@ -955,7 +992,30 @@ export interface ScienceExpedition extends ExpeditionBasics {
   readonly science: number;
 }
 
-export type ExpeditionType = BulkResourceExpedition | ScienceExpedition;
+/**
+ * What a Landmark brings back: Science, as the Robot hands over what it found,
+ * or Components, unloaded beside the stockpile into the base's stock.
+ */
+export type LandmarkReward =
+  | { readonly kind: "science"; readonly science: number }
+  | {
+      readonly kind: "components";
+      readonly componentId: string;
+      readonly count: number;
+    };
+
+/**
+ * An Expedition to a Landmark (ADR-0015): a named place beyond the map that a
+ * Robot surveys once. Once one is back, the Landmark is surveyed and can't be
+ * sent to again. It finds no observing site and no Deposit.
+ */
+export interface LandmarkExpedition extends ExpeditionBasics {
+  readonly kind: "landmark";
+  readonly reward: LandmarkReward;
+}
+
+export type ExpeditionType =
+  BulkResourceExpedition | ScienceExpedition | LandmarkExpedition;
 
 /** A bulk resource, such as Regolith, that the base keeps a stock of in kilograms. */
 export interface BulkResource {
@@ -965,11 +1025,23 @@ export interface BulkResource {
 
 /**
  * A bulk resource the base can sell as an Export: loaded onto the Lander
- * within its Return Mass, and sold at a fixed price when it reaches Earth.
+ * within its Return Mass, and sold when it reaches Earth, at a fixed price or
+ * at one that falls as more of it is sold.
  */
 export interface Export {
   readonly resourceId: string;
+  /** The price of a kilogram, or of the first kilograms sold if it falls. */
   readonly priceMillionDollarsPerKilogram: number;
+  /**
+   * For an Export that sells for less the more of it has been sold: once each
+   * `everyKilograms` more of it are sold, a kilogram sells for the next of
+   * these prices, and for the last from then on. Kilograms sold at once that
+   * cross a step sell part at each price.
+   */
+  readonly priceFalls?: {
+    readonly everyKilograms: number;
+    readonly thenMillionDollarsPerKilogram: readonly number[];
+  };
 }
 
 /**

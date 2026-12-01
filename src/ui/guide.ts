@@ -1,11 +1,19 @@
 import { catalogue, resourceOutputs, type ResourceRef } from "../catalogue";
+import {
+  depositName,
+  formatDepositGain,
+  plantsSuited,
+  whileItRunsFor,
+} from "./deposits-text";
 import { formatSiteSpeedUp, siteName } from "./observing-sites-text";
 import {
   designLabel,
+  expeditionReward,
   reserveKilograms,
   isPlannedAsItself,
   type Snapshot,
 } from "../simulation";
+import { describeExpeditionReward } from "./status-panel-expedition-text";
 import {
   describeBuild,
   describeComponentUse,
@@ -29,7 +37,7 @@ import {
   stockLabel,
   structureLabel,
 } from "./labels";
-import { formatLaunchItem } from "./launch-manifest-text";
+import { describePriceFalls, formatLaunchItem } from "./launch-manifest-text";
 import { describeDesignState } from "./tech-tree-text";
 import { createScreen } from "./screen";
 
@@ -366,6 +374,7 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
         `You never repair anything yourself: the Robot does it. Dust, the cold of Night, Micrometeorites and the Lander's Plume Ejecta wear everything down, and below ${catalogue.structurePerformance.thresholdPercent}% Condition a thing works less well.`,
         `Once a Structure, Machine or Rover is below ${maintenance.thresholdPercent}% Condition, or Broken, the Robot repairs it by itself, ahead of other work: it collects spare Components at the stockpile and brings it back to 100%, using one for every ${maintenance.conditionPercentPerSpareComponent} percentage points. A Robot below ${robot.selfRepairThresholdPercent}% repairs itself where the Mission Director lives.`,
         "Without enough spare Components, Maintenance waits, so keep them coming on the Launch manifest, or make them from metals in a Workshop, once you have its Design; the status panel shows how long they will last, or that they are rising, and beside Self-sufficient whether the base makes as many as it uses. The Robot cleans Dust off solar arrays the same way, with no spares.",
+        `An Expedition wears the Rover by ${catalogue.rover.dustWearPercentPerDrivingHour} of a percentage point for every hour, as it is driven all the way. A Rover below ${catalogue.machinePerformance.thresholdPercent}% Condition as it leaves the map is slower, so it is away longer, as much longer as its performance has fallen, and worn the more for it. Each type's row on the Expeditions screen says the Condition now of the Rover that would go, how long it would be away and the Condition it would come back at. The nearest free Rover goes, passing over one that is Broken or too worn for it. One that no free Rover would come back from isn't started, and the status panel warns once none is fit to go for ${inSentence(catalogue.expeditions.types[0].label)}, so see that they are maintained first.`,
       ],
     },
     {
@@ -382,6 +391,14 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
       paragraphs: [
         `The Lander can fly to Earth and back once the Mission Director has moved into a Habitat. Each Launch costs a ${formatMillionDollars(launch.feeMillionDollars)} fee plus the price of what it brings, up to ${launch.payloadMassLimitKilograms} kg; choose it on the Launch manifest.`,
         `Funding starts with the ${formatMillionDollars(catalogue.programmeGrantMillionDollars)} Programme Grant. Exports, such as wafers, circuit boards, metals, propellant and precision optics, earn more: load them on the Launch manifest's Exports tab, and they sell as the Lander reaches Earth, before the next Launch is paid for. What the Exports aboard and to load will sell for counts towards what it can cost, so the Lander can't leave if they fall short of it. A landing pad stops it blasting Plume Ejecta over the base.`,
+        ...catalogue.exports.flatMap((sold) => {
+          const falls = describePriceFalls(sold);
+          return falls === undefined
+            ? []
+            : [
+                `${falls} The Exports tab says what the next kilogram sells for, and counts what those to load will sell for at the prices they will fetch.`,
+              ];
+        }),
       ],
     },
     {
@@ -431,10 +448,49 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
                 ],
         ),
         "The last Designs in the Tech Tree cost more than Research Tasks pay: more Greenhouses reach them sooner, for the water and power they take from everything else, and the ice lines, water-processing plants, tanks and battery banks that bring it are where a rich base's Funding goes.",
-        "An Expedition can go for more than water ice: Designs add Prospecting, for metals or silicon, and a Survey, for Science. Each ties up a Robot and the Rover while it is away. Prospecting is cheap and needs only Robots, so it can bring metals and silicon before the first extraction plant comes, though until a second Robot lands the base has none while it is away; it brings less than an extraction plant makes in the time, so once the Plants run it only tops the base up.",
+        "An Expedition can go for more than water ice: Designs add Prospecting, for metals or silicon, a Survey, for Science, and sample return, for samples to sell as an Export. Each ties up a Robot and a Rover while it is away. Prospecting is cheap and needs only Robots, so it can bring metals and silicon before the first extraction plant comes, though until a second Robot lands the base has none while it is away; it brings less than an extraction plant makes in the time, so once the Plants run it only tops the base up.",
+        describeMoreRovers(),
+        describeDeposits(),
+        describeLandmarks(),
         "A technology changes only what can be bought from then on: arrays already built, and Components at the base or on a Lander, stay as they are. Each solar array is as good as the Components it is built from.",
         "The Technologies tab lists every Design and what unlocking it brings. The Tech Tree screen draws them as a tree, each below the Designs it needs first: click one there to see every Design still to unlock to reach it, in an order to unlock them, and what that all costs.",
       ],
     },
   ];
+}
+
+/**
+ * Says what more Rovers bring: an Expedition for each, with a Robot each, as
+ * the Rovers Design ships them.
+ */
+function describeMoreRovers(): string {
+  const item = catalogue.launch.items.find(
+    ({ brings }) => brings.kind === "rover",
+  );
+  if (item === undefined) return "";
+  const design = catalogue.designs.find(({ id }) => id === item.designId);
+  const after = (design?.prerequisiteDesignIds ?? []).map(designLabel);
+  return `The ${designLabel(item.designId)} Design${after.length === 0 ? "" : `, past ${listInWords(after)},`} puts more Rovers on the Launch manifest, at ${item.massKilograms} kg and $${item.priceMillionDollars}M each. A Rover is set down beside the Lander as it lands, and is parked and maintained like the first. Each free Rover can take a free Robot on an Expedition of its own, the same type twice if you like, so several can be under way at once: the nearest free Rover goes, with the Robot that would reach it soonest. What a Survey or Prospecting finds goes to the first of them back. Each Rover's heater draws ${catalogue.rover.heaterKilowatts} kW through the Night.`;
+}
+
+/**
+ * Says what Landmarks are, which Designs bring each, and what each brings back.
+ */
+function describeLandmarks(): string {
+  const landmarks = catalogue.expeditions.types.flatMap((type) =>
+    type.kind === "landmark" ? [type] : [],
+  );
+  const each = landmarks.map(
+    (type) =>
+      `the ${inSentence(type.label)}${type.designId === undefined ? "" : ` (with ${designLabel(type.designId)})`}, ${type.awayEarthDays} Earth Days away for ${describeExpeditionReward(expeditionReward(type))}`,
+  );
+  return `Landmarks are named places beyond the map that a Robot surveys once, on an Expedition like any other: ${listInWords(each)}. Each pays well for the Earth Days it takes, but only once: the Expeditions screen shows those surveyed as done. A Landmark finds no observing site and no Deposit, so only the Survey goes on finding observing sites.`;
+}
+
+/** What Prospecting finds, and what a Deposit does for an extraction plant on it. */
+function describeDeposits(): string {
+  const { kinds, radiusMetres, fromLanderMetres } =
+    catalogue.expeditions.deposits;
+  const suited = plantsSuited();
+  return `Prospecting also finds Deposits, where the ground is richer: the first Expedition back for a resource finds that resource's, ${listInWords(kinds.map(({ id }) => `a ${depositName(id)}`))} in a Campaign. Each is a circle ${radiusMetres} m in radius, ${fromLanderMetres.least} m to ${fromLanderMetres.most} m from the Lander. ${suited.charAt(0).toUpperCase()}${suited.slice(1)} built wholly on one makes ${formatDepositGain()} more of its resource ${whileItRunsFor()}, from the same Regolith and power, at the cost of a long cable and the Robots' walk out to it. The Expeditions screen shows a found Deposit on the map, and the build menu's hint says whether a plant would stand on it.`;
 }

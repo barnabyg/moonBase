@@ -17,7 +17,7 @@ describe("the data catalogue", () => {
     );
   });
 
-  it("can ship every Component once, oxygen and water in set amounts, and a Robot, each with a mass and a price that one Launch on the Programme Grant can carry", () => {
+  it("can ship every Component once, oxygen and water in set amounts, a Robot and a Rover, each with a mass and a price that one Launch on the Programme Grant can carry", () => {
     const { items, payloadMassLimitKilograms, feeMillionDollars } =
       catalogue.launch;
 
@@ -30,6 +30,8 @@ describe("the data catalogue", () => {
           return brings.stockId;
         case "robot":
           return "a Robot";
+        case "rover":
+          return "a Rover";
       }
     });
     // Each Component as one item; oxygen and water in tanks of more than
@@ -39,6 +41,7 @@ describe("the data catalogue", () => {
       [
         ...catalogue.componentTypes.map((type) => type.id),
         "a Robot",
+        "a Rover",
       ].toSorted(),
     );
     expect(new Set(shipped.filter((id) => stockIds.includes(id)))).toEqual(

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { catalogue, type ExpeditionType } from "../src/catalogue";
-import { loadCampaign } from "../src/simulation";
+import { loadCampaign, saleValue } from "../src/simulation";
 import { scenarioOf, type Scenario } from "./scenario";
 import { freshSaveWith } from "./try-scenarios";
 
@@ -66,13 +66,13 @@ describe("the types of Expedition", () => {
     expect(game.state.expedition?.typeId).toBe("water-ice");
   });
 
-  it("allows only one under way, whatever its type", () => {
+  it("allows one under way for each Rover, whatever its type", () => {
     const game = baseWith([SURVEYS]);
     game.campaign.startExpedition("water-ice");
 
     expect(game.campaign.startExpedition("survey")).toMatchObject({
       ok: false,
-      reason: "under-way",
+      reason: "no-free-rover",
     });
   });
 
@@ -151,6 +151,37 @@ describe("the types of Expedition", () => {
     );
   });
 
+  describe("sample return can't pay for the Launches that carry its samples away", () => {
+    const type = typeOf("sample-return");
+    if (type.kind !== "bulk-resource") throw new Error("expected a resource");
+    const sold = catalogue.exports.find(
+      ({ resourceId }) => resourceId === type.resourceId,
+    );
+    if (sold?.priceFalls === undefined) {
+      throw new Error("expected samples to be an Export whose price falls");
+    }
+    const fee = catalogue.launch.feeMillionDollars;
+
+    it("sells the first for no more than a third of the Launch fee", () => {
+      expect(saleValue(sold, type.kilograms, 0)).toBeLessThanOrEqual(fee / 3);
+    });
+
+    it("sells a Lunation of them sent without a pause, at the lowest price, for less than the Launch fee", () => {
+      const { daylightEarthDays, nightEarthDays } = catalogue.lunation;
+      const lunation = daylightEarthDays + nightEarthDays;
+      const floor = sold.priceFalls?.thenMillionDollarsPerKilogram.at(-1);
+      const sentInALunation = (lunation / type.awayEarthDays) * type.kilograms;
+      // However many were sold before.
+      const lots = 1_000_000;
+
+      expect(floor).toBeDefined();
+      expect(saleValue(sold, sentInALunation, lots)).toBeLessThan(fee);
+      expect(saleValue(sold, sentInALunation, lots)).toBeCloseTo(
+        sentInALunation * (floor ?? Infinity),
+      );
+    });
+  });
+
   it("comes only past a Design that has to be earned, so that Prospecting can't be how a base starts", () => {
     const prerequisites = catalogue.designs.filter((design) =>
       catalogue.designs
@@ -209,9 +240,17 @@ describe("the types of Expedition", () => {
     game.campaign.startExpedition("water-ice");
     const save = JSON.parse(game.campaign.save()) as {
       version: number;
-      state: { expedition: { typeId?: string } };
+      state: {
+        expedition?: { typeId?: string };
+        expeditions?: { typeId?: string }[];
+      };
     };
-    delete save.state.expedition.typeId;
+    // As format version 45 kept it: one Expedition, with no type.
+    const [expedition] = save.state.expeditions ?? [];
+    if (expedition === undefined) throw new Error("expected one under way");
+    delete expedition.typeId;
+    delete save.state.expeditions;
+    save.state.expedition = expedition;
     save.version = 45;
 
     const loaded = loadCampaign(JSON.stringify(save));

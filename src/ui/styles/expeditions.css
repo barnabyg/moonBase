@@ -9,12 +9,111 @@
   font-size: 0.95rem;
 }
 
+/* How many Rovers and Robots are free, above the cards. */
+.expeditions__fleet {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* A card for each Expedition under way, closer together than a lone card
+   sits above what follows it. */
+.expeditions__cards .screen__card:not(:last-child) {
+  margin-bottom: 10px;
+}
+
+/* An Expedition's legs side by side, out, away and back, each a bar that
+   fills as the Rover goes along it. Every line is one line high whatever it
+   says, so that the card keeps its height as the track moves. */
+.expedition-track {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.expedition-track[hidden] {
+  display: none;
+}
+
+.expedition-track__leg {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.expedition-track__bar {
+  display: block;
+  height: 6px;
+  margin: 3px 0;
+  background: var(--meter-track);
+  border-radius: 3px;
+}
+
+.expedition-track__fill {
+  position: relative;
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+}
+
+/* The mark where the Rover is, at the end of what its leg has filled. */
+.expedition-track__leg[data-state="under-way"] .expedition-track__fill::after {
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  content: "";
+  background: var(--text);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.expedition-track__label,
+.expedition-track__note {
+  display: block;
+  overflow: hidden;
+  height: 1.3em;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.expedition-track__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.expedition-track__leg[data-state="under-way"] .expedition-track__label {
+  color: var(--accent);
+}
+
+.expedition-track__note {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.expedition-track__leg[data-state="under-way"] .expedition-track__note {
+  color: var(--text);
+}
+
 .expeditions__type {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px 14px;
+  /* Sets each type off from the next, as its row ends in what it costs. */
+  padding-bottom: 6px;
   font-size: 0.9rem;
 }
 
@@ -30,6 +129,26 @@
 .expeditions__type .screen__button {
   padding: 6px 14px;
   font-size: 0.9rem;
+}
+
+/* What it costs the Rover: a line of its own under the type and its button,
+   so that it has the row's whole width and seldom needs a second line. */
+.expeditions__type .expeditions__cost {
+  flex-basis: 100%;
+  order: 1;
+  color: var(--text-muted);
+}
+.expeditions__type .expeditions__cost--refused {
+  color: var(--warning);
+}
+
+/* A Landmark already surveyed: done, so set back from those still to send. */
+.expeditions__type--surveyed > p:first-child {
+  color: var(--text-muted);
+}
+
+.expeditions__type .expeditions__note {
+  order: 2;
 }
 
 .expeditions__actions {

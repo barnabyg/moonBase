@@ -98,6 +98,7 @@ describe("the sample saves from before Exports", () => {
         valueMillionDollars: 0,
         aboard: [],
         valueAboardMillionDollars: 0,
+        sold: [],
       });
     },
   );

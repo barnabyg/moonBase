@@ -12,6 +12,7 @@ import { toScene, type Frame } from "./interpolation";
 import { createLighting } from "./lighting";
 import { createMachineViews } from "./machine-views";
 import { createMapMarker, type MapSubject, type Marked } from "./map-marker";
+import { createDepositViews } from "./deposit-views";
 import { createObservingSiteViews } from "./observing-site-views";
 import { createMissionDirectorView } from "./mission-director-view";
 import { pickStructure } from "./picking";
@@ -24,6 +25,7 @@ import {
 import { createIceStoreView } from "./ice-store-view";
 import { createRegolithHeapView } from "./regolith-heap-view";
 import { createRobotViews } from "./robot-views";
+import { createRoverTrackViews } from "./rover-track-views";
 import { createRoverViews } from "./rover-views";
 import { createEarth, createGround } from "./scenery";
 import { createStars } from "./stars";
@@ -167,6 +169,7 @@ export function createRenderer(
   scene.add(stockpile.group);
   const regolithHeap = createRegolithHeapView(scene, ground.material);
   const iceStore = createIceStoreView(scene);
+  const roverTracks = createRoverTrackViews(scene);
   const missionDirector = createMissionDirectorView(scene);
   const robots = createRobotViews(scene);
   const machines = createMachineViews(scene);
@@ -176,15 +179,17 @@ export function createRenderer(
   const placementPreview = createPlacementPreview(scene);
   const marker = createMapMarker(scene);
   const observingSites = createObservingSiteViews(scene);
+  const deposits = createDepositViews(scene);
 
   /** How far the mark goes round a Robot, a Machine and a Rover, in metres. */
   const MARK_RADIUS_METRES = { robot: 1.2, machine: 3, rover: 2.5 };
 
   /** Where something on the base map was last drawn, if it is on it. */
   function where(subject: MapSubject): Marked | undefined {
-    if (subject.kind === "observing-site") {
-      const position = observingSites.positionOf(subject.id);
-      const radiusMetres = observingSites.radiusOf(subject.id);
+    if (subject.kind === "observing-site" || subject.kind === "deposit") {
+      const found = subject.kind === "deposit" ? deposits : observingSites;
+      const position = found.positionOf(subject.id);
+      const radiusMetres = found.radiusOf(subject.id);
       return position === undefined || radiusMetres === undefined
         ? undefined
         : { position, radiusMetres };
@@ -266,7 +271,9 @@ export function createRenderer(
       );
       regolithHeap.update(frame);
       observingSites.update(current.observingSites);
+      deposits.update(current.deposits);
       iceStore.update(frame);
+      roverTracks.update(frame);
       robots.update(frame, realSeconds);
       machines.update(frame, realSeconds);
       rovers.update(frame);
@@ -285,6 +292,11 @@ export function createRenderer(
       const { dataset } = webgl.domElement;
       if (marked === undefined) delete dataset["marked"];
       else if (dataset["marked"] !== marked) dataset["marked"] = marked;
+      // And how many pieces of the Rover's tracks are drawn.
+      const tracksDrawn = `${roverTracks.drawn}`;
+      if (dataset["roverTracks"] !== tracksDrawn) {
+        dataset["roverTracks"] = tracksDrawn;
+      }
       webgl.render(scene, camera);
     },
     pickGround(clientX, clientY) {
@@ -329,10 +341,12 @@ export function createRenderer(
       robots.clear();
       machines.clear();
       rovers.clear();
+      roverTracks.clear();
       cables.clear();
       constructions.clear();
       marker.clear();
       observingSites.clear();
+      deposits.clear();
     },
   };
 }
