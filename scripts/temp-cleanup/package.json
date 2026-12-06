@@ -1,0 +1,6 @@
+{
+  "name": "rimraf",
+  "version": "2.6.3+moonbase",
+  "private": true,
+  "main": "index.cjs"
+}

@@ -90,3 +90,7 @@ npm.cmd run verify
 - `e2e/`: Playwright end-to-end tests, run in Chromium against the dev server as a quick stand-in for the desktop app's window. Those in `e2e/desktop/` launch the desktop app's production build instead (`npm.cmd run test:desktop`), with their fixtures in `fixtures.ts`, and the one in `e2e/packaged/` launches the packaged app that `npm.cmd run package:win` builds.
 - `assets/`: the desktop app's icon (`assets/icon/`, drawn by `scripts/make-icon.mjs`) and the installer's NSIS script (`assets/installer/installer.nsh`).
 - `.claude/launch.json`: tells the Claude desktop app how to start the dev server for its browser preview.
+
+## Shared project hygiene
+
+Codex and Claude Code share the [review policy](.hygiene/config.json). Only the registered clone runs automatic reviews. Keep one publishing clone per repository. After five qualifying closures, the next startup or resume can launch an audit. Use the shared project-hygiene runner with `status` to inspect pending work.
