@@ -55,7 +55,7 @@
     "vitest": "5.0.3"
   },
   "overrides": {
-    "minimatch": "11.0.3"
+    "minimatch": "11.0.10"
   },
   "build": {
     "appId": "io.github.barnabyg.moonbase",
