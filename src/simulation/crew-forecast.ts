@@ -10,7 +10,7 @@ import { readFood } from "./food";
 import { nextHarvest } from "./crops";
 import { reserveKilograms } from "./life-support-reserve";
 import { readLifeSupport } from "./life-support";
-import { readLunation } from "./lunation";
+import { lunationMinutes, readLunation } from "./lunation";
 import { occupiedNetworks } from "./crew-power";
 import { readLaunchManifest } from "./launch-manifest";
 import { readLander, sendLander } from "./lander";
@@ -35,12 +35,12 @@ export function flight(state: CampaignState) {
           ? home
           : 0);
   const then = readLunation(state.elapsedMinutes + landing, catalogue.lunation);
+  const { daylight, lunation } = lunationMinutes(catalogue.lunation);
+  // A night-time arrival still needs a complete Night after the next dusk.
   const dawn =
     landing +
     then.minutesRemaining +
-    (then.part === "night"
-      ? 0
-      : Math.round(catalogue.lunation.nightEarthDays * day));
+    (then.part === "night" ? lunation : lunation - daylight);
   return { landing, horizon: Math.max(dawn, landing + roundTrip + day) };
 }
 
