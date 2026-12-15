@@ -1,3 +1,4 @@
+import { loadPausedCampaign } from "./paused-campaign";
 import { expect, test } from "@playwright/test";
 import { sustainability } from "../test/try-scenarios/sustainability";
 import { structureEntry, structurePopUp } from "./base-panel";
@@ -6,19 +7,7 @@ test("check the supply window, ration food and see the clock restart", async ({
   page,
 }) => {
   const save = sustainability.save();
-  await page.goto("/?seed=1");
-  const button = (name: string) =>
-    page.getByRole("button", { name, exact: true });
-  await button("Pause").click();
-  const chooser = page.waitForEvent("filechooser");
-  await button("Load").click();
-  await (
-    await chooser
-  ).setFiles({
-    name: "population.moonbase",
-    mimeType: "application/json",
-    buffer: Buffer.from(save),
-  });
+  const button = await loadPausedCampaign(page, 1, save);
   await button("Crew jobs").click();
   const summary = page.getByText("Sustainable population", { exact: true });
   await summary.click();

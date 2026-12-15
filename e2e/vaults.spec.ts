@@ -1,3 +1,4 @@
+import { loadPausedCampaign } from "./paused-campaign";
 import { expect, test } from "@playwright/test";
 import { vaults } from "../test/try-scenarios/vaults";
 
@@ -5,19 +6,7 @@ test("inspect vaults, split a team and partially evacuate a Broken vault", async
   page,
 }) => {
   const save = vaults.save();
-  await page.goto("/?seed=1");
-  const button = (name: string) =>
-    page.getByRole("button", { name, exact: true });
-  await button("Pause").click();
-  const chooser = page.waitForEvent("filechooser");
-  await button("Load").click();
-  await (
-    await chooser
-  ).setFiles({
-    name: "vaults.moonbase",
-    mimeType: "application/json",
-    buffer: Buffer.from(save),
-  });
+  const button = await loadPausedCampaign(page, 1, save);
   await button("Crew jobs").click();
   const summary = page.getByText("Crew vaults", { exact: true });
   await summary.click();

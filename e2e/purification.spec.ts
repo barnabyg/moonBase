@@ -1,22 +1,11 @@
+import { loadPausedCampaign } from "./paused-campaign";
 import { expect, test } from "@playwright/test";
 import { purificationSave } from "../test/try-scenarios/purification";
 test("pair an engineer with a scientist and upgrade a working plant", async ({
   page,
 }) => {
   const save = purificationSave();
-  await page.goto("/?seed=1");
-  const button = (name: string) =>
-    page.getByRole("button", { name, exact: true });
-  await button("Pause").click();
-  const chooser = page.waitForEvent("filechooser");
-  await button("Load").click();
-  await (
-    await chooser
-  ).setFiles({
-    name: "study.moonbase",
-    mimeType: "application/json",
-    buffer: Buffer.from(save),
-  });
+  const button = await loadPausedCampaign(page, 1, save);
   await button("Crew jobs").click();
   await page
     .getByLabel("Engineers to assign", { exact: true })

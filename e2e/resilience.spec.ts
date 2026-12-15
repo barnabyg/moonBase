@@ -1,3 +1,4 @@
+import { loadPausedCampaign } from "./paused-campaign";
 import { expect, test } from "@playwright/test";
 import { purificationSave } from "../test/try-scenarios/purification";
 
@@ -5,20 +6,7 @@ test("compare water recovery failure and relief without sending the Lander", asy
   page,
 }) => {
   const save = purificationSave();
-  await page.goto("/?seed=1");
-  await page
-    .getByRole("group", { name: "Game speed" })
-    .getByRole("button", { name: "Pause" })
-    .click();
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Load", exact: true }).click();
-  await (
-    await chooser
-  ).setFiles({
-    name: "water.moonbase",
-    mimeType: "application/json",
-    buffer: Buffer.from(save),
-  });
+  await loadPausedCampaign(page, 1, save);
   const send = page.getByRole("button", { name: "Send the Lander" });
   await expect(send).toBeVisible();
   await page.getByRole("button", { name: "Launch manifest" }).click();

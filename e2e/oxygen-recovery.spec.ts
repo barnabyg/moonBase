@@ -1,3 +1,4 @@
+import { loadPausedCampaign } from "./paused-campaign";
 import { placeOnClearGround } from "./placement";
 import { pickDesign } from "./tech-tree";
 import { expect, test } from "@playwright/test";
@@ -7,19 +8,7 @@ test("finish Carbon dioxide processing, build and recover breathable oxygen", as
   page,
 }) => {
   const save = oxygenSave();
-  await page.goto("/?seed=1");
-  const button = (name: string) =>
-    page.getByRole("button", { name, exact: true });
-  await button("Pause").click();
-  const chooser = page.waitForEvent("filechooser");
-  await button("Load").click();
-  await (
-    await chooser
-  ).setFiles({
-    name: "oxygen.moonbase",
-    mimeType: "application/json",
-    buffer: Buffer.from(save),
-  });
+  const button = await loadPausedCampaign(page, 1, save);
   const research = button("Research Tasks");
   await research.click();
   await page.getByRole("tab", { name: "Staffed projects" }).click();
