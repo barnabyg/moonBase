@@ -1,3 +1,4 @@
+import { listAttention } from "../src/ui/attention-text";
 import { loadSample } from "./sample-saves";
 import { worn } from "./worn";
 import { expect, it, beforeAll } from "vitest";
@@ -61,10 +62,19 @@ it("requires the Design and every minute of engineering work, paying inputs once
       ?.kilograms ?? 0;
   const before = metal(game);
   game.advance(480);
+  const staffing = () =>
+    listAttention(game.snapshot(), game.forecasts()).find(
+      (l) => l.id === "plants-staffing",
+    );
+  expect(staffing()).toMatchObject({
+    text: expect.stringContaining("engineer") as string,
+    leadsTo: { kind: "map", subject: { kind: "structure", id: works } },
+  });
   expect(metal(game)).toBe(before);
   expect(panels(game)).toBe(1);
   expect(game.reserveCrew("engineer-0", works)).toEqual({ ok: true });
   game.advance(60);
+  expect(staffing()).toBeUndefined();
   expect(before - metal(game)).toBeCloseTo(24);
   game.setCrewJob("engineer", 0, 1);
   const resumed = load(game.save());
