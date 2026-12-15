@@ -125,6 +125,7 @@ export function createCrewJobsScreen(
     roster.replaceChildren();
     const { crew } = snapshot;
     const place = (id: string) => {
+      if (id === "field-geology") return "Analyse returned samples";
       if (id === "advanced-purification") return "Advanced purification";
       if (id === "maintenance") return "Maintenance";
       const s = snapshot.structures.find((s) => s.id === id);
@@ -235,6 +236,16 @@ export function createCrewJobsScreen(
           const names = current.workers
             .map((id) => snap.crew.residents.find((p) => p.id === id)?.name)
             .join(", ");
+          if (current.id === "field-geology") {
+            setText(
+              detail,
+              label +
+                " · " +
+                (names ||
+                  "Pair a geologist with scientists during Field geology for extra progress."),
+            );
+            return;
+          }
           if (current.id === "advanced-purification") {
             setText(
               detail,

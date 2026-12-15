@@ -41,7 +41,7 @@ Sample analysis measures the minerals in that sample. The local mineral profile 
 
 In Research Tasks → Staffed projects, **Cultivation trials** takes one unit of crop evidence on starting. Keep some of an Experimental [harvest](plants.md) first. One scientist-day earns 15 Science. Repeat with evidence from another trial.
 
-**Field geology** takes one unit of field evidence on starting. Send a geologist to a known Deposit in [Expeditions](bulk-resources.md) and wait for unloading. Two scientist-days earn 10 Science. Repeat with another return, even from the same Deposit.
+**Field geology** takes one unit of field evidence on starting. Send a geologist to a known Deposit in [Expeditions](bulk-resources.md) and wait for unloading. Two scientist-days earn 10 Science. In Crew jobs, assign one geologist to **Analyse returned samples** during Field geology. Each minute alongside a working scientist adds the geologist’s own work rate to the project. Without the geologist, scientists proceed alone. Repeat with another return, even from the same Deposit.
 
 **Thermal study** is a repeatable applied study. At an idle laboratory choose Start Thermal study, then Repeat Thermal study after completion. Each round measures cooling in a fresh 2 kg Regolith sample from the excavator, takes one person-day and pays 5 Science and $1M Funding. Repeat even after every Design has been unlocked.
 

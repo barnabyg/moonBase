@@ -159,3 +159,28 @@ it("keeps the return request clock running on full field rations", () => {
       .crew.residents.find((p) => p.id === person)?.wellbeing,
   ).toMatchObject({ requestedReturn: true, target: 90, restrictedMinutes: 0 });
 });
+
+it("analyses returned samples until dispatch leaves the home assignment uncovered", () => {
+  const doc = JSON.parse(ready) as {
+    state: import("../src/simulation/campaign").CampaignState;
+  };
+  if (!doc.state.crew) throw Error();
+  doc.state.crew.fieldEvidence = 1;
+  const game = load(JSON.stringify(doc));
+  const lab = game.snapshot().crew.labs[0];
+  if (!lab) throw Error();
+  expect(game.startProject("field-geology", lab.id).ok).toBe(true);
+  expect(game.setCrewJob("scientist", 1, 1).ok).toBe(true);
+  expect(game.reserveCrew(person, "field-geology").ok).toBe(true);
+  game.advance(1);
+  const resumed = load(game.save());
+  expect(resumed.snapshot().crew.projects[0]?.workedMinutes).toBe(2);
+  expect(
+    resumed.snapshot().crew.residents.find((p) => p.id === person)?.fieldCover,
+  ).toContain("uncovered");
+  expect(resumed.startFieldwork(type, person).ok).toBe(true);
+  resumed.advance(1);
+  expect(load(resumed.save()).snapshot().crew.projects[0]?.workedMinutes).toBe(
+    3,
+  );
+});

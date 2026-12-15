@@ -1504,6 +1504,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
             )) ||
           ((j.id === "maintenance" ||
             j.id === "technician" ||
+            j.id === "field-geology" ||
             j.id === "advanced-purification") &&
             j.target > 1) ||
           (j.target > 1 &&
@@ -1514,6 +1515,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
                   facility(s.structureTypeId)),
             )) ||
           (j.id !== "maintenance" &&
+            j.id !== "field-geology" &&
             j.id !== "advanced-purification" &&
             !roles.some((r) => r === j.id) &&
             !state.structures.some((s) => s.id === j.id)),

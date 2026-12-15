@@ -109,6 +109,15 @@ function workplaces(state: CampaignState): Workplace[] {
         !plantCantRun(state, s, new Map()),
     });
   }
+  const field = state.crew?.projects?.find((p) => p.id === "field-geology");
+  if (field && field.workedMinutes < catalogue.crew.shiftMinutes * 2) {
+    result.push({
+      id: field.id,
+      specialism: "geologist",
+      capacity: 1,
+      ready: result.some((j) => j.id === field.labId && j.ready),
+    });
+  }
   const study = state.crew?.projects?.find(
     (p) => p.id === "advanced-purification",
   );
@@ -304,6 +313,30 @@ export function scheduledSites(state: CampaignState) {
     [...assignments].filter(([, workers]) => workers.length).map(([id]) => id),
   );
 }
+export function fieldCover(
+  state: CampaignState,
+  person: Resident,
+  jobs: ReturnType<typeof readJobs>,
+) {
+  if (
+    !jobs.some(
+      (j) => j.id === "field-geology" && j.workers.includes(person.id),
+    ) ||
+    !state.crew
+  )
+    return;
+  const crew = {
+    ...state.crew,
+    residents: state.crew.residents.filter((p) => p !== person),
+  };
+  const cover = allocate(
+    { ...state, crew },
+    state.elapsedMinutes,
+  ).assignments.get("field-geology")?.[0];
+  return cover
+    ? cover.name + " takes over sample analysis."
+    : "Leaves sample analysis uncovered. Field geology continues with scientists alone.";
+}
 function allocateWorkers(
   state: CampaignState,
   minute: number,
@@ -352,6 +385,9 @@ function allocateWorkers(
     remaining.set(job.specialism, needed - workers.length);
     assignments.set(job.id, workers);
   }
+  const field = state.crew?.projects?.find((p) => p.id === "field-geology");
+  if (field?.labId && !assignments.get(field.labId)?.length)
+    assignments.delete(field.id);
   return { jobs, assignments };
 }
 /** Hold Robot speed and supplies constant, allowing for the specialist's remaining shift. */
@@ -490,7 +526,9 @@ function projectedFinish(state: CampaignState, id: string, remaining: number) {
       day - (now % day),
       ...working.map((p) => shift - minutesToday(p, now)),
     );
-    const scientists = assignments.get(id) ?? [];
+    const scientists = [...(assignments.get(id) ?? [])];
+    if (crew.projects?.some((p) => p.labId === id && p.id === "field-geology"))
+      scientists.push(...(assignments.get("field-geology") ?? []));
     for (let m = 0; m < interval && scientists.length; m++) {
       let rate = 0;
       for (const p of scientists) rate += crewWorkFactor(draft, p, m);

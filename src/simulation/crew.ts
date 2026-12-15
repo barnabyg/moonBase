@@ -30,6 +30,7 @@ import {
   availability,
   minutesToday,
   readJobs,
+  fieldCover,
   staffedSites,
   clinicalStaff,
   readTechnician,
@@ -234,6 +235,8 @@ export function readCrew(state: CampaignState) {
     residents: (state.crew?.residents ?? []).map((p) => ({
       ...copyPerson(p),
       visitDeadline: p.visitor ? visitDeadline(p.arrivedAtMinute) : undefined,
+      fieldCover:
+        p.specialism === "geologist" ? fieldCover(state, p, jobs) : undefined,
       wellbeing: readWellbeing(p, factors(p)),
       radiation: forecastCrewDose(
         state,

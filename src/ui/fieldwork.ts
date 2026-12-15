@@ -92,7 +92,7 @@ export function createFieldwork(
       }
       choose.hidden = !people.length;
       const person = people.find((p) => p.id === choose.value);
-      const job = crew.jobs.find((j) => j.workers.includes(choose.value));
+
       setText(
         detail,
         person
@@ -100,9 +100,7 @@ export function createFieldwork(
               " · " +
               (person.doseMillisieverts ?? 0).toFixed(2) +
               " mSv. " +
-              (job
-                ? "Leaves " + job.id + " uncovered."
-                : "No current job left uncovered.")
+              (person.fieldCover ?? "No current job left uncovered.")
           : "Book a geologist in Launch manifest.",
       );
       for (const { site, row, cost, station, extend } of sites) {
