@@ -1,3 +1,4 @@
+import { validSupplyHistory } from "./sustainability";
 import { MINUTES_PER_EARTH_DAY } from "./clock";
 import { arrivalMinutes, requiredResidents } from "./arrival-milestones";
 import { validReservations } from "./crew-jobs";
@@ -846,6 +847,7 @@ const person = {
 };
 const passenger = { ...person, vaultId: text, berth: wholeNumber };
 const resident = {
+  visitor: optional(boolean),
   reservation: optional(text),
   ...passenger,
   arrivedAtMinute: wholeNumber,
@@ -901,6 +903,52 @@ const simulationFields = object({
     object({
       arrival: optional(
         object({ minutes: wholeNumber, interruption: optional(text) }),
+      ),
+      sustainability: optional(
+        object({
+          minutes: wholeNumber,
+          totals: object({
+            minimum: wholeNumber,
+            consumerMinutes: wholeNumber,
+            food: amount,
+            water: amount,
+            oxygen: amount,
+          }),
+          belowTeamsAt: optional(wholeNumber),
+          imports: list(
+            object({
+              atMinute: wholeNumber,
+              food: amount,
+              water: amount,
+              oxygen: amount,
+            }),
+          ),
+          balances: list(
+            object({
+              minutes: wholeNumber,
+              food: amount,
+              water: amount,
+              oxygen: amount,
+              change: object({
+                food: finiteNumber,
+                water: finiteNumber,
+                oxygen: finiteNumber,
+              }),
+            }),
+          ),
+          runs: list(
+            object({
+              minutes: wholeNumber,
+              residents: wholeNumber,
+              consumers: wholeNumber,
+              food: amount,
+              water: amount,
+              oxygen: amount,
+            }),
+          ),
+          interruption: optional(text),
+          interruptedAt: optional(wholeNumber),
+        }),
       ),
       generations: list(wholeNumber),
       bookings: list(object(passenger)),
@@ -1191,6 +1239,8 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   }
   if (crew) {
     const field = at(path, "crew");
+    if (!validSupplyHistory(state))
+      throw refuse(field, "has an invalid supply history");
     const elapsed = crew.arrival?.minutes ?? 0;
     if (
       elapsed > Math.min(state.elapsedMinutes, arrivalMinutes) ||

@@ -8,6 +8,7 @@ import {
 } from "./crew-risk";
 import { reserveCrew, setCrewJob, workCrew } from "./crew-jobs";
 import { assistMaintenance } from "./technicians";
+import { openSupplyMinute, recordSupplyMinute } from "./sustainability";
 import { useCrewSupplies, settleCrew } from "./crew-supplies";
 import {
   setCrewReturn,
@@ -953,6 +954,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
     ...readSelfSufficiency(state),
     readSpareComponentSufficiency(state),
   ];
+  const opening = openSupplyMinute(state);
   state.elapsedMinutes += 1;
   // First, before anything changes whether they operate.
   events.push(...wearStructures(state));
@@ -1020,6 +1022,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   ];
   const death = dangers.find((event) => event.kind === "mission-director-died");
   events.push(...(death === undefined ? dangers : [death]));
+  if (opening && supplies) recordSupplyMinute(state, opening, supplies);
   if (death === undefined) {
     watchCrewForecast(state, events);
     events.push(...watchSelfSufficiency(state, selfSufficiencyBefore));

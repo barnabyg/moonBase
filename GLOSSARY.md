@@ -319,6 +319,9 @@ Workplaces for the same Crew specialism. A staffing target limits how many peopl
 **Productive shift**:
 Eight hours of actual work by one resident, accumulated across interruptions and jobs. The daily limit resets at midnight.
 
+**Sustainable population**:
+The minimum number of residents supplied continuously at full rations and normal power over a rolling Lunation. Visitors use supplies but do not count towards the minimum.
+
 **Half rations**:
 An order for all resident Crew to eat 0.4 kg of food each per Earth Day and work at 75% output. Each day adds half a day of food deficit.
 

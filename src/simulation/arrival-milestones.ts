@@ -55,10 +55,24 @@ export function recordArrival(
   if (!crew || crew.arrival?.minutes === arrivalMinutes) return;
   if (!crew.arrival && crew.residents.length < requiredResidents) return;
   const present = crew.residents.filter(
-    (p) => p.arrivedAtMinute < state.elapsedMinutes,
+    (p) => !p.visitor && p.arrivedAtMinute < state.elapsedMinutes,
   ).length;
   if (!crew.arrival && present < requiredResidents) return;
   const clock = (crew.arrival ??= { minutes: 0 });
+  const reason = supplyInterruption(state, supplies, present);
+  if (reason) {
+    if (clock.minutes || !clock.interruption) clock.interruption = reason;
+    clock.minutes = 0;
+  } else clock.minutes++;
+}
+
+export function supplyInterruption(
+  state: CampaignState,
+  supplies: Map<string, CrewSupply>,
+  present: number,
+) {
+  const crew = state.crew;
+  if (!crew) return "No residents";
   let reason: string | undefined;
   if (crew.casualties?.at(-1)?.atMinute === state.elapsedMinutes)
     reason = "Crew death";
@@ -75,8 +89,5 @@ export function recordArrival(
       else if (supply.food < 1 - 1e-8) reason = "Food shortage";
       if (reason) break;
     }
-  if (reason) {
-    if (clock.minutes || !clock.interruption) clock.interruption = reason;
-    clock.minutes = 0;
-  } else clock.minutes++;
+  return reason;
 }

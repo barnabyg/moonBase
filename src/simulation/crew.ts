@@ -1,3 +1,4 @@
+import { readSustainability, type SupplyHistory } from "./sustainability";
 import { readWaterRecovery, type WaterRecovery } from "./water-recovery";
 import { expansionForecast } from "./crew-forecast";
 import { forecastCrewDose, medicalRemoval, recordEvent } from "./careers";
@@ -100,10 +101,12 @@ export interface Passenger extends Candidate {
   berth: number;
 }
 export interface Resident extends Passenger {
+  visitor?: boolean | undefined;
   reservation?: string | undefined;
   arrivedAtMinute: number;
 }
 export interface CrewState {
+  sustainability?: SupplyHistory | undefined;
   arrival?: { minutes: number; interruption?: string | undefined } | undefined;
   waterRecovery?: WaterRecovery | undefined;
   projects?: import("./projects").Project[] | undefined;
@@ -153,6 +156,7 @@ export function readCrew(state: CampaignState) {
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
     waterRecovery: readWaterRecovery(state),
+    sustainability: readSustainability(state),
     forecast: expansionForecast(state, jobs),
     returnPreview:
       !state.lander.trip &&
@@ -378,6 +382,7 @@ function personRecord(p: Candidate): Candidate {
   delete record.vaultId;
   delete record.arrivedAtMinute;
   delete record.reservation;
+  delete record.visitor;
   return record;
 }
 function isNew(crew: CrewState, p: Candidate) {
