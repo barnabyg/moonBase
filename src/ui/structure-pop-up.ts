@@ -30,6 +30,7 @@ export interface StructurePopUp {
    * Structure on the map does.
    */
   open(structureId: string): void;
+  focus(): void;
   /** Shows the latest snapshot, beside where the Structure was last drawn. Call after drawing the frame. */
   update(snapshot: Snapshot): void;
   /** Closes it, for a Campaign loaded in place of the last, which may give the same ids to other Structures. */
@@ -278,6 +279,9 @@ export function createStructurePopUp(
 
   return {
     open,
+    focus() {
+      close.focus();
+    },
     update(snapshot) {
       latest = snapshot;
       show(snapshot);

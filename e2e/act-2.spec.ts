@@ -1,10 +1,14 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { catalogue } from "../src/catalogue";
+import {
+  freshSaveWith,
+  unlockEverything,
+} from "../test/try-scenarios/save-editing";
 import { tryScenarios } from "../test/try-scenarios";
 import type { SaveFile } from "./crowded";
 import { placeOnClearGround } from "./placement";
-import { pickDesign } from "./tech-tree";
+import { designInTree, pickDesign } from "./tech-tree";
 
 // Act 2, on the real data catalogue, as the player meets it.
 
@@ -245,4 +249,70 @@ test("the Guide covers Act 2's Structures, and the Launch manifest offers their 
   await expect(
     structures.getByRole("article", { name: "Cold-trap ice line" }),
   ).toContainText("making 0.4 kg of water ice an hour from the ground");
+});
+
+test("keyboard guidance keeps the objective through Workshop prerequisites", async ({
+  page,
+}) => {
+  await loadAct2(page);
+  const step = page.getByRole("status", { name: "First step" });
+  await expect(step).toContainText("Molten regolith electrolysis");
+  await page.getByText("Act checklist", { exact: true }).click();
+  const tree = page.getByRole("dialog", { name: "Tech Tree" });
+  for (const label of ["Molten regolith electrolysis", "Parts machining"]) {
+    await expect(step).toContainText(label);
+    const find = page.getByRole("button", { name: "Find Design" });
+    await find.press("Enter");
+    await expect(designInTree(tree, label)).toBeFocused();
+    await tree.getByRole("button", { name: "Unlock " + label }).press("Enter");
+    await page.keyboard.press("Escape");
+  }
+  await expect(step).toContainText("Machine tool");
+  const manifest = page.getByRole("dialog", { name: "Launch manifest" });
+  const shortcut = page.getByRole("button", { name: "Find Import" });
+  await shortcut.press("Enter");
+  await expect(
+    manifest.getByRole("button", { name: "Add one Machine tool" }),
+  ).toBeFocused();
+  await expect(
+    manifest.getByRole("button", { name: "Remove one Machine tool" }),
+  ).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(shortcut).toBeFocused();
+  await expect(
+    page.getByRole("list", { name: "Act Milestones" }),
+  ).toBeVisible();
+});
+
+test("the shortcut finds the machine tool past a filter and restores that filter on close", async ({
+  page,
+}) => {
+  await page.goto("/?seed=1");
+  await speed(page, "Pause");
+  await load(page, {
+    name: "all-designs.moonbase",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      freshSaveWith((state) => {
+        unlockEverything(state);
+        state.reachedMilestoneIds = act1Ids;
+      }),
+    ),
+  });
+  await expect(page.getByRole("status", { name: "First step" })).toContainText(
+    "Machine tool",
+  );
+  const launch = page.getByRole("button", { name: "Launch manifest" });
+  await launch.click();
+  const manifest = page.getByRole("dialog", { name: "Launch manifest" });
+  const filter = manifest.getByRole("searchbox");
+  await filter.fill("oxygen");
+  await manifest.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Find Import" }).press("Enter");
+  await expect(
+    manifest.getByRole("button", { name: "Add one Machine tool" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await launch.click();
+  await expect(filter).toHaveValue("oxygen");
 });

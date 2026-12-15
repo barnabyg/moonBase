@@ -34,7 +34,7 @@ import {
 import { createScreen } from "./screen";
 
 export interface ExpeditionsScreen {
-  open(): void;
+  open(id?: string): void;
   update(snapshot: Snapshot): void;
 }
 
@@ -166,8 +166,9 @@ export function createExpeditionsScreen(
   );
 
   return {
-    open() {
+    open(id) {
       screen.open();
+      if (id) types.find((t) => t.type.id === id)?.start.focus();
     },
     update(snapshot) {
       const { expeditions } = snapshot;

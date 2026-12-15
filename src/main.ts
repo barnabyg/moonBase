@@ -174,6 +174,39 @@ const statusPanel = createStatusPanel(
     expeditions.open();
   },
   findOnMap,
+  (target) => {
+    switch (target.kind) {
+      case "build":
+        if (buildMenu) buildMenu.focus(target.id);
+        else
+          showResult({
+            ok: false,
+            message:
+              "Building needs the 3D map. Enable hardware acceleration and reload.",
+          });
+        break;
+      case "structure":
+        showResult(findOnMap.find({ kind: "structure", id: target.id }));
+        structurePopUp.focus();
+        break;
+      case "design":
+        techTree.open(target.id);
+        break;
+      case "research":
+        researchTasks.open(true);
+        break;
+      case "import":
+      case "export":
+        launchManifest.open(target);
+        break;
+      case "expeditions":
+        expeditions.open("water-ice");
+        break;
+      case "skip":
+        topBar.focusSkip();
+        break;
+    }
+  },
 );
 // A new Campaign starts the page afresh, keeping any ?seed= in the address.
 const gameOver = createGameOverScreen(

@@ -11,6 +11,7 @@ import type { FullScreen } from "./full-screen";
 import type { ChoiceResult } from "./refusal";
 
 export interface TopBar {
+  focusSkip(): void;
   update(snapshot: Snapshot): void;
 }
 
@@ -159,6 +160,9 @@ export function createTopBar(
   showSelectedSpeed();
 
   return {
+    focusSkip() {
+      skip.focus();
+    },
     update(snapshot) {
       showSelectedSpeed();
       setText(clock, formatClock(snapshot.clock));

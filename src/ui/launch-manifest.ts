@@ -35,7 +35,7 @@ import {
 import { createGauge, createScreen } from "./screen";
 
 export interface LaunchManifestScreen {
-  open(): void;
+  open(target?: { kind: string; id: string }): void;
   update(snapshot: Snapshot): void;
 }
 
@@ -308,8 +308,37 @@ export function createLaunchManifestScreen(
   });
 
   return {
-    open() {
+    open(target) {
       screen.open();
+      if (!target) return;
+      const previous = importsTab.panel.hidden ? exportsTab : importsTab;
+      const filter = find.input.value;
+      const scroll = screen.body.scrollTop;
+      let focus: HTMLElement | undefined;
+      if (target.kind === "export") {
+        exportsTab.tab.click();
+        focus = exportRows.find((r) => r.sold.resourceId === target.id)?.input;
+      } else {
+        importsTab.tab.click();
+        const entry = rows.find((r) => r.item.id === target.id);
+        if (entry?.row.hidden) {
+          find.input.value = "";
+          showRows();
+        }
+        focus = entry?.add.disabled ? entry.remove : entry?.add;
+      }
+      focus?.focus();
+      focus?.scrollIntoView({ block: "center" });
+      screen.dialog.addEventListener(
+        "close",
+        () => {
+          find.input.value = filter;
+          showRows();
+          previous.tab.click();
+          screen.body.scrollTop = scroll;
+        },
+        { once: true },
+      );
     },
     update(snapshot) {
       setText(

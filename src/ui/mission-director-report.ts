@@ -1,4 +1,5 @@
 import type { Forecasts, Snapshot } from "../simulation";
+import { objective } from "./milestone-guidance";
 import { setText } from "./dom";
 import { writeMissionDirectorReport } from "./mission-director-report-text";
 import { createScreen } from "./screen";
@@ -37,12 +38,17 @@ export function createMissionDirectorReportScreen(
     "Nothing at the moment.",
   );
 
+  const goal = document.createElement("p");
+  goal.className = "screen__lead";
+  screen.body.append(goal);
+
   return {
     open() {
       screen.open();
     },
     update(snapshot, forecasts) {
       if (!screen.dialog.open) return;
+      setText(goal, objective(snapshot));
       const report = writeMissionDirectorReport(snapshot, forecasts);
       pleased.show(report.pleased);
       concerned.show(report.concerned);

@@ -19,7 +19,7 @@ import { createScreen } from "./screen";
 import { createMeter } from "./stat";
 
 export interface ResearchTasksScreen {
-  open(): void;
+  open(findTask?: boolean): void;
   update(snapshot: Snapshot): void;
 }
 
@@ -205,8 +205,10 @@ export function createResearchTasksScreen(
   });
 
   return {
-    open() {
+    open(findTask) {
       screen.open();
+      if (findTask)
+        cards.find((c) => !c.start.hidden && !c.card.hidden)?.start.focus();
     },
     update(snapshot) {
       setText(screen.figure, formatScience(snapshot.science));

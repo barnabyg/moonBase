@@ -23,15 +23,25 @@ test("a fresh game shows power storage as the current Milestone, and commissioni
     "Next Habitat commissioned, Mission Director moved in",
   );
 
-  await page
+  const shortcut = page.getByRole("button", { name: "Find build option" });
+  await shortcut.press("Enter");
+  const battery = page
     .getByRole("complementary", { name: "Build menu" })
-    .getByRole("button", { name: /Battery bank/ })
-    .click();
+    .getByRole("button", { name: /Battery bank/ });
+  await expect(battery).toBeFocused();
+  await expect(battery).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Escape");
+  await expect(shortcut).toBeFocused();
+  await battery.click();
   await placeOnClearGround(page);
   await expect(page.getByRole("status", { name: "Placement" })).toHaveText(
     "Battery bank planned. The Robot will carry out its Construction.",
   );
 
+  await page.getByRole("button", { name: "Find Skip" }).press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Skip to next event" }),
+  ).toBeFocused();
   // Skip from event to event until the Milestone is reached, which stops
   // the skip there.
   const skip = page.getByRole("button", { name: "Skip to next event" });
@@ -57,6 +67,20 @@ test("a fresh game shows power storage as the current Milestone, and commissioni
   await expect(place).toHaveText("Milestone 2 of 9");
   await expect(hint).toContainText("inflatable Habitat");
   await expect(next).toHaveText("Next Lander departs");
+  await page.getByRole("button", { name: "20x", exact: true }).click();
+  const panel = page.getByRole("complementary", { name: "Status panel" });
+  await panel.getByText("Milestones", { exact: true }).click();
+  const goal = "Habitat commissioned, Mission Director moved in";
+  await expect(
+    panel.getByRole("status", { name: "Milestones summary" }),
+  ).toHaveText(goal);
+  for (const name of ["Guide", "Mission Director's Report"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.getByRole("dialog", { name })).toContainText(
+      goal + " · Plan Inflatable Habitat",
+    );
+    await page.keyboard.press("Escape");
+  }
 });
 
 test("a Milestone with something to measure shows how far along it is, under its name", async ({

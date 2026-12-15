@@ -22,6 +22,7 @@ import {
   designOf,
   formatHours,
 } from "./describe";
+import { objective } from "./milestone-guidance";
 import { setText } from "./dom";
 import {
   formatMillionDollars,
@@ -141,6 +142,11 @@ export function createGuideScreen(container: HTMLElement): GuideScreen {
   }
 
   const topics = createGrid(basics.panel);
+  const current = createCard("Current Milestone", [
+    "In Milestones, open the Act checklist to see early achievements. The shortcut finds the first step without taking it. Press Esc to return.",
+  ]);
+  const instruction = current.addState();
+  topics.append(current.element);
   for (const topic of basicTopics()) {
     topics.append(createCard(topic.title, topic.paragraphs).element);
   }
@@ -224,6 +230,7 @@ export function createGuideScreen(container: HTMLElement): GuideScreen {
       screen.open();
     },
     update(snapshot) {
+      if (screen.dialog.open) setText(instruction, objective(snapshot));
       for (const { type, state } of structureCards) {
         // A Whipple-shielded large battery bank needs two Designs.
         const locked = [type.designId, ...(type.alsoNeedsDesignIds ?? [])]
