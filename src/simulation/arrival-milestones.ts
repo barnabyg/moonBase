@@ -1,4 +1,8 @@
-import { catalogue, type MilestoneCondition } from "../catalogue";
+import {
+  projectComplete,
+  catalogue,
+  type MilestoneCondition,
+} from "../catalogue";
 import type { CampaignState } from "./campaign";
 import type { CrewSupply } from "./crew-supplies";
 import { lunationMinutes } from "./lunation";
@@ -32,10 +36,7 @@ export function arrivalReached(
     case "first-discovery":
       return !!crew?.projects?.some((p) =>
         catalogue.crew.projects.some(
-          (spec) =>
-            !spec.repeatable &&
-            spec.id === p.id &&
-            p.workedMinutes >= spec.personDays * catalogue.crew.shiftMinutes,
+          (spec) => !spec.repeatable && projectComplete(spec, p),
         ),
       );
     case "recover-water":

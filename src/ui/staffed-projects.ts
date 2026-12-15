@@ -1,4 +1,4 @@
-import { catalogue } from "../catalogue";
+import { projectComplete, catalogue } from "../catalogue";
 import type { Campaign, Snapshot } from "../simulation";
 import { setText } from "./dom";
 import { formatDuration } from "./format";
@@ -97,7 +97,7 @@ export function createProjects(
     return (snapshot: Snapshot) => {
       const { crew } = snapshot;
       const project = crew.projects.find((p) => p.id === spec.id);
-      const done = project?.workedMinutes === spec.personDays * shiftMinutes;
+      const done = projectComplete(spec, project);
       const input =
         project && !done
           ? "Sample collected."

@@ -11,6 +11,24 @@ function load(text = ready) {
   if (!r.ok) throw Error(r.message);
   return r.campaign;
 }
+it("credits the discovery, Science and Design together on minute 480", () => {
+  const game = load();
+  const lab = game.snapshot().crew.labs[0];
+  if (!lab) throw Error("Expected laboratory");
+  game.startProject("sample-analysis", lab.id);
+  game.setCrewJob("scientist", 1, 1);
+  game.advance(479);
+  const before = game.snapshot();
+  expect(before.crew.projects[0]?.workedMinutes).toBe(479);
+  expect(before.milestones.reachedIds).not.toContain("first-discovery");
+  expect(game.unlockDesign("efficient-labs").ok).toBe(false);
+  const resumed = load(game.save());
+  resumed.advance(1);
+  expect(resumed.snapshot().milestones.reachedIds).toContain("first-discovery");
+  expect(resumed.snapshot().science).toBe(before.science + 10);
+  expect(resumed.unlockDesign("efficient-labs").ok).toBe(true);
+  expect(resumed.startProject("sample-analysis", lab.id).ok).toBe(false);
+});
 it("runs a staffed analysis with no Research Tasks left and pays once", () => {
   const game = load();
   const lab = game

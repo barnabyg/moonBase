@@ -5,7 +5,12 @@ import { survival } from "./crew-supplies";
 import { candidate, transitMinutes } from "./crew";
 import type { Specialism } from "../catalogue/crew";
 import { BERTHS, sealedVault } from "./vault-state";
-import { isStaffedLab, catalogue, type ResourceRef } from "../catalogue";
+import {
+  projectComplete,
+  isStaffedLab,
+  catalogue,
+  type ResourceRef,
+} from "../catalogue";
 import type { CampaignEnd, CampaignState } from "./campaign";
 import type {
   ConstructionStage,
@@ -1220,7 +1225,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         const required = spec.personDays * catalogue.crew.shiftMinutes;
         if (p.workedMinutes > required) return true;
         if (p.labId === undefined) return false;
-        if (p.workedMinutes === required || labs.has(p.labId)) return true;
+        if (projectComplete(spec, p) || labs.has(p.labId)) return true;
         labs.add(p.labId);
         return !state.structures.some(
           (s) => s.id === p.labId && isStaffedLab(s.structureTypeId),

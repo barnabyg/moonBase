@@ -1,4 +1,4 @@
-import { catalogue, type Design } from "../catalogue";
+import { projectComplete, catalogue, type Design } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import type { GameEvent } from "./events";
 
@@ -95,15 +95,7 @@ export function missingDiscovery(
   const spec = catalogue.crew.projects.find(
     (p) => p.id === design.requiresProjectId,
   );
-  if (
-    spec &&
-    projects.some(
-      (p) =>
-        p.id === spec.id &&
-        p.workedMinutes === spec.personDays * catalogue.crew.shiftMinutes,
-    )
-  )
-    return undefined;
+  if (spec && projects.some((p) => projectComplete(spec, p))) return undefined;
   return (
     "Complete " +
     (spec?.label ?? design.requiresProjectId) +

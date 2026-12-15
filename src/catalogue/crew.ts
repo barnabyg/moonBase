@@ -75,6 +75,16 @@ export const crew = {
   starter: specialisms.slice(0, 4),
 } as const;
 
+export function projectComplete(
+  spec: (typeof crew.projects)[number],
+  project: { readonly id: string; readonly workedMinutes: number } | undefined,
+) {
+  return (
+    project?.id === spec.id &&
+    project.workedMinutes >= spec.personDays * crew.shiftMinutes
+  );
+}
+
 export function isStaffedLab(id: string) {
   return id === "staffed-lab" || id === "efficient-lab";
 }

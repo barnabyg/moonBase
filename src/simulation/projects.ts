@@ -1,4 +1,4 @@
-import { isStaffedLab, catalogue } from "../catalogue";
+import { projectComplete, isStaffedLab, catalogue } from "../catalogue";
 import { addBulk, bulkInStock } from "./bulk-resources";
 import type { CampaignState } from "./campaign";
 import type { GameEvent } from "./events";
@@ -54,7 +54,7 @@ export function startProject(state: CampaignState, id: string, labId: string) {
   if (!lab || isDueToBeDismantled(state, labId))
     return refuse("Build a staffed laboratory first.");
   const project = crew.projects?.find((p) => p.id === id);
-  const finished = project?.workedMinutes === spec.personDays * shiftMinutes;
+  const finished = projectComplete(spec, project);
   if (finished && !spec.repeatable)
     return refuse("Discovery already recorded.");
   if (crew.projects?.some((p) => p.labId === labId))
@@ -84,7 +84,7 @@ export function runProjects(
     if (!spec) continue;
     const required = spec.personDays * shiftMinutes;
     project.workedMinutes = Math.min(required, project.workedMinutes + rate);
-    if (project.workedMinutes === required) {
+    if (projectComplete(spec, project)) {
       project.labId = undefined;
       state.science += spec.science;
       state.fundingMillionDollars += spec.grantMillionDollars;
