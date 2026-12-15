@@ -98,3 +98,15 @@ it("reserves the geologist and Rover until unloading, even after all Deposits ar
   expect(load(resumed.save()).snapshot().crew.fieldEvidence).toBe(0);
   expect(resumed.startFieldwork(type, person)).toEqual({ ok: true });
 });
+
+it("previews the 60-hour return from an ordinary work stop", () => {
+  const game = load();
+  expect(game.startFieldwork(type, person).ok).toBe(true);
+  game.advance(3 * 1440);
+  const trip = game.snapshot().expedition;
+  if (!trip) throw Error();
+  const eta = game.snapshot().clock.elapsedMinutes + 3600;
+  expect(trip.recallMapMinute).toBe(eta);
+  expect(game.recallFieldwork(trip.roverId).ok).toBe(true);
+  expect(game.snapshot().expedition?.returnsAtMinute).toBe(eta);
+});

@@ -380,7 +380,12 @@ function createExpeditionCard(onRecall: (id: string) => void): ExpeditionCard {
               ? "Recalled. Returning empty."
               : recall.hidden
                 ? "Returning with field evidence."
-                : "Recall retraces travel and forfeits cargo and evidence. Packed supplies are spent."),
+                : (expedition.recallMapMinute === undefined
+                    ? ""
+                    : "Recall now for map return " +
+                      formatMoment(expedition.recallMapMinute) +
+                      ". ") +
+                  "Recall retraces travel and forfeits cargo and evidence. Packed supplies are spent."),
         );
       }
       track.update(expedition, snapshot);

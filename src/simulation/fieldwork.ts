@@ -1,5 +1,5 @@
 import type { GameEvent } from "./events";
-import { stationFor, needsStation, shelterWindow } from "./field-station";
+import { stationFor, needsStation, recallMapMinute } from "./field-station";
 import { spares } from "./maintenance";
 import { takeFromStock } from "./stockpile";
 import { recordSpareComponents } from "./self-sufficiency";
@@ -106,7 +106,7 @@ export function recallFieldwork(state: CampaignState, roverId: string) {
     return refuse("The Rover is already returning. Wait for unloading.");
   if (journey.stage === "boarding") endExpedition(state, journey);
   else {
-    const window = shelterWindow(journey);
+    const eta = recallMapMinute(journey, state.elapsedMinutes);
     journey.recalled = true;
     if (journey.stage === "driving-out") journey.stage = "driving-back";
     else {
@@ -115,7 +115,7 @@ export function recallFieldwork(state: CampaignState, roverId: string) {
         (journey.returnsAtMinute ?? state.elapsedMinutes) -
         state.elapsedMinutes;
       const elapsed = (journey.awayMinutes ?? 0) - left;
-      const back = Math.min(left, elapsed, window?.drive ?? Infinity);
+      const back = (eta ?? state.elapsedMinutes) - state.elapsedMinutes;
       journey.returnsAtMinute = state.elapsedMinutes + back;
       journey.awayMinutes = elapsed + back;
     }
