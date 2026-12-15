@@ -85,111 +85,118 @@ export function validCommunity(
   );
 }
 
-export function communityMeasures(
+function count(item: string, n: number, target: number): MilestoneMeasure {
+  return { kind: "live-count", item, count: n, target };
+}
+function panelProduction(state: CampaignState) {
+  return state.production?.find(
+    (p) => p.componentId === "thin-film-solar-panel",
+  );
+}
+function windowMeasures(
   state: CampaignState,
-  goal: CommunityGoal,
+  health: boolean,
 ): MilestoneMeasure[] {
-  const count = (
-    item: string,
-    n: number,
-    target: number,
-  ): MilestoneMeasure => ({ kind: "live-count", item, count: n, target });
-  const { crew } = state;
   const w = communityWindows(state);
-  switch (goal) {
-    case "place-to-gather": {
-      const staffed = staffedSites(readJobs(state));
-      return [
-        count(
-          "Served together",
-          communityCoverage(state, staffed).together,
-          catalogue.crew.teamsResidents,
-        ),
-      ];
-    }
-    case "two-programmes":
-      return [
-        count(
-          "Projects assigned",
-          crew?.projects?.filter((p) => p.labId).length ?? 0,
-          2,
-        ),
-      ];
-    case "research-for-earth":
-      return [count("Contracts paid", crew?.contractsPaid ?? 0, 1)];
-    case "field-team-home":
-      return [count("Field evidence", crew?.fieldEvidence ?? 0, 1)];
-    case "made-on-the-moon":
-      return [
-        count(
-          "Panels fabricated",
-          state.production?.find(
-            (p) => p.componentId === "thin-film-solar-panel",
-          )?.made ?? 0,
-          1,
-        ),
-      ];
-    case "care-for-every-habitat": {
-      const clinicians = clinicalStaff(readJobs(state));
-      const { staffedBeds, requiredBeds } = readCare(state, clinicians);
-      return [
-        count("Residents", w.population, catalogue.crew.care.coverResidents),
-        count("Supplied beds", staffedBeds, Math.max(1, requiredBeds)),
-      ];
-    }
-    case "hundred-residents":
-    case "community-in-good-health": {
-      const health = goal === "community-in-good-health";
-      return [
-        {
-          kind: "arrival-time",
-          minutes: health ? w.healthy : w.minutes,
-          total: w.period,
-          residents: w.population,
-          required: catalogue.crew.communityResidents,
-          interruption: health ? w.healthInterruption : w.interruption,
-        },
-        ...(health
-          ? [count("Good wellbeing", w.good, Math.max(1, w.required))]
-          : []),
-      ];
-    }
-  }
+  return [
+    {
+      kind: "arrival-time",
+      minutes: health ? w.healthy : w.minutes,
+      total: w.period,
+      residents: w.population,
+      required: minimum,
+      interruption: health ? w.healthInterruption : w.interruption,
+    },
+    ...(health
+      ? [count("Good wellbeing", w.good, Math.max(1, w.required))]
+      : []),
+  ];
 }
 
+// Panels can show progress towards a different event, such as installing a fabricated panel.
+// Keep display calculations lazy. Tick checks already have the actual workers for this minute.
+interface Goal {
+  measures: (state: CampaignState) => MilestoneMeasure[];
+  reached: (
+    state: CampaignState,
+    clinicians: Set<string>,
+    staffed: ReadonlyMap<string, number>,
+  ) => boolean;
+}
+const goals: Record<CommunityGoal, Goal> = {
+  "place-to-gather": {
+    measures: (s) => [
+      count(
+        "Served together",
+        communityCoverage(s, staffedSites(readJobs(s))).together,
+        catalogue.crew.teamsResidents,
+      ),
+    ],
+    reached: (s, _clinicians, staffed) =>
+      (s.crew?.residents.length ?? 0) >= catalogue.crew.teamsResidents &&
+      staffed.size > 0 &&
+      communityCoverage(s, staffed).together >= catalogue.crew.teamsResidents,
+  },
+  "two-programmes": {
+    measures: (s) => [
+      count(
+        "Projects assigned",
+        s.crew?.projects?.filter((p) => p.labId).length ?? 0,
+        2,
+      ),
+    ],
+    reached: (s) => !!s.crew?.parallelResearch,
+  },
+  "research-for-earth": {
+    measures: (s) => [count("Contracts paid", s.crew?.contractsPaid ?? 0, 1)],
+    reached: (s) => (s.crew?.contractsPaid ?? 0) > 0,
+  },
+  "field-team-home": {
+    measures: (s) => [count("Field evidence", s.crew?.fieldEvidence ?? 0, 1)],
+    reached: (s) =>
+      s.crew?.projects?.some((p) => p.id === "field-geology") ?? false,
+  },
+  "made-on-the-moon": {
+    measures: (s) => [
+      count("Panels fabricated", panelProduction(s)?.made ?? 0, 1),
+    ],
+    reached: (s) => (panelProduction(s)?.installed ?? 0) > 0,
+  },
+  "care-for-every-habitat": {
+    measures: (s) => {
+      const { staffedBeds, requiredBeds } = readCare(
+        s,
+        clinicalStaff(readJobs(s)),
+      );
+      return [
+        count(
+          "Residents",
+          wellbeing(s).population,
+          catalogue.crew.care.coverResidents,
+        ),
+        count("Supplied beds", staffedBeds, Math.max(1, requiredBeds)),
+      ];
+    },
+    reached: (s, clinicians) =>
+      clinicians.size > 0 && readCare(s, clinicians).covered,
+  },
+  "hundred-residents": {
+    measures: (s) => windowMeasures(s, false),
+    reached: (s) => s.crew?.community?.minutes === period,
+  },
+  "community-in-good-health": {
+    measures: (s) => windowMeasures(s, true),
+    reached: (s) => s.crew?.community?.healthy === period,
+  },
+};
+export function communityMeasures(state: CampaignState, goal: CommunityGoal) {
+  return goals[goal].measures(state);
+}
 export function communityReached(
   state: CampaignState,
   goal: CommunityGoal,
   clinicians: Set<string>,
   staffed: ReadonlyMap<string, number>,
-): boolean {
-  const crew = state.crew;
-  if (!crew) return false;
-  switch (goal) {
-    case "place-to-gather":
-      return (
-        crew.residents.length >= catalogue.crew.teamsResidents &&
-        staffed.size > 0 &&
-        communityCoverage(state, staffed).together >=
-          catalogue.crew.teamsResidents
-      );
-    case "care-for-every-habitat":
-      return clinicians.size > 0 && readCare(state, clinicians).covered;
-    case "two-programmes":
-      return crew.parallelResearch === true;
-    case "research-for-earth":
-      return (crew.contractsPaid ?? 0) > 0;
-    case "field-team-home":
-      return crew.projects?.some((p) => p.id === "field-geology") ?? false;
-    case "made-on-the-moon":
-      return (
-        (state.production?.find(
-          (p) => p.componentId === "thin-film-solar-panel",
-        )?.installed ?? 0) > 0
-      );
-    case "hundred-residents":
-      return crew.community?.minutes === period;
-    case "community-in-good-health":
-      return crew.community?.healthy === period;
-  }
+) {
+  return !!state.crew && goals[goal].reached(state, clinicians, staffed);
 }
