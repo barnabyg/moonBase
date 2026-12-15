@@ -6,6 +6,9 @@ import { readLaunchManifest } from "./launch-manifest";
 import { catalogue } from "../catalogue";
 import { MINUTES_PER_EARTH_DAY as day } from "./clock";
 
+export function visitDeadline(arrival: number) {
+  return arrival + catalogue.crew.visit.days * day;
+}
 export function previewVisitor(state: CampaignState, vaultId: string) {
   const draft = { ...state };
   const result = editPlan(draft, (plan) => hostVisitor(plan, vaultId));
@@ -18,7 +21,7 @@ export function previewVisitor(state: CampaignState, vaultId: string) {
     name: guest.name,
     berth: guest.berth,
     arrival,
-    deadline: arrival + catalogue.crew.visit.days * day,
+    deadline: visitDeadline(arrival),
     total: readLaunchManifest(draft).costMillionDollars,
   };
 }

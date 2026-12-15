@@ -1,3 +1,4 @@
+import { visitDeadline } from "./visitors";
 import { fieldWindow } from "./field-station";
 import { recallFieldwork } from "./fieldwork";
 import {
@@ -249,10 +250,7 @@ export function settleCrew(
     const supply = supplies.get(p.vaultId);
     if (!supply || p.arrivedAtMinute === state.elapsedMinutes) continue;
     if (p.visitor && !forecast) {
-      const remaining =
-        p.arrivedAtMinute +
-        catalogue.crew.visit.days * day -
-        state.elapsedMinutes;
+      const remaining = visitDeadline(p.arrivedAtMinute) - state.elapsedMinutes;
       if (remaining === day || !remaining)
         events.push({
           kind: "crew-warning",

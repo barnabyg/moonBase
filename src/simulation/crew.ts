@@ -1,3 +1,4 @@
+import { visitDeadline } from "./visitors";
 import { stationFor } from "./field-station";
 import { hiringRefusal, readPayroll, type Payroll } from "./payroll";
 import { availableLocal } from "./fabrication";
@@ -232,6 +233,7 @@ export function readCrew(state: CampaignState) {
     projects: (state.crew?.projects ?? []).map((p) => ({ ...p })),
     residents: (state.crew?.residents ?? []).map((p) => ({
       ...copyPerson(p),
+      visitDeadline: p.visitor ? visitDeadline(p.arrivedAtMinute) : undefined,
       wellbeing: readWellbeing(p, factors(p)),
       radiation: forecastCrewDose(
         state,
@@ -583,8 +585,7 @@ export function departCrew(state: CampaignState): GameEvent[] {
     if (vault) vault.occupiedBerths--;
     if (p.visitor) {
       const paid =
-        state.elapsedMinutes <=
-          p.arrivedAtMinute + rules.visit.days * MINUTES_PER_EARTH_DAY &&
+        state.elapsedMinutes <= visitDeadline(p.arrivedAtMinute) &&
         (p.work?.productiveMinutes ?? 0) >= rules.shiftMinutes;
       if (paid) {
         state.fundingMillionDollars += rules.visit.grantMillionDollars;
