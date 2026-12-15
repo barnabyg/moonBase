@@ -75,7 +75,7 @@ function landing(state: CampaignState) {
   if (cargo.food || cargo.water || cargo.oxygen) return cargo;
 }
 
-function production(state: CampaignState) {
+function production(state: Pick<CampaignState, "food" | "crew">) {
   const crew = state.crew;
   return {
     food: state.food?.harvestedKilograms ?? 0,
@@ -302,7 +302,7 @@ export function readSustainability(state: CampaignState) {
 }
 
 export function validSupplyHistory(
-  state: Pick<CampaignState, "crew" | "elapsedMinutes">,
+  state: Pick<CampaignState, "crew" | "elapsedMinutes" | "food">,
 ) {
   const h = state.crew?.sustainability;
   if (!h) return true;
@@ -312,6 +312,7 @@ export function validSupplyHistory(
   let below = start;
   let cursor = start;
   const sum = empty().totals;
+  const lifetime = production(state);
   for (const run of h.runs) {
     cursor += run.minutes;
     sum.minimum = Math.min(sum.minimum || run.residents, run.residents);
@@ -326,7 +327,11 @@ export function validSupplyHistory(
     (h.interruptedAt ?? 0) <= start &&
     sum.minimum === h.totals.minimum &&
     sum.consumerMinutes === h.totals.consumerMinutes &&
-    goods.every((id) => Math.abs(sum[id] - h.totals[id]) < 1e-6) &&
+    goods.every(
+      (id) =>
+        Math.abs(sum[id] - h.totals[id]) < 1e-6 &&
+        h.totals[id] <= lifetime[id] + epsilon,
+    ) &&
     !!h.interruption === (h.interruptedAt !== undefined) &&
     Math.max(start, h.belowTeamsAt ?? 0) === below &&
     (state.crew?.casualties?.at(-1)?.atMinute ?? 0) <= start &&

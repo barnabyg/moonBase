@@ -54,6 +54,19 @@ it("starts fresh without historical evidence, excludes visitors from the minimum
   expect(s.population.minimum).toBe(12);
   expect(s.water.demand).toBeCloseTo((13 * 3.5) / 24);
 });
+it.each(["food", "water", "oxygen"] as const)(
+  "rejects %s runs that exceed all production even when the sum matches",
+  (resource) => {
+    const corrupt = edit(({ crew }) => {
+      const h = crew?.sustainability;
+      const run = h?.runs[0];
+      if (!h || !run) throw Error("Need production history");
+      run[resource] += 1;
+      h.totals[resource] += run.minutes;
+    });
+    expect(loadCampaign(corrupt).ok).toBe(false);
+  },
+);
 it("does not accept a fabricated time span", () => {
   const corrupt = edit(({ crew }) => {
     if (crew?.sustainability) crew.sustainability.minutes = 42480;
@@ -141,6 +154,19 @@ it("evaluates overlapping windows and expires a landing exactly one Lunation lat
       const start = s.elapsedMinutes - 42479;
       for (const resident of crew.residents) resident.arrivedAtMinute = 0;
       const change = { food: 0, water: 0, oxygen: 0 };
+      if (!s.food) throw Error("Need stocks");
+      s.food.harvestedKilograms = 1300;
+      crew.waterRecovery = {
+        grossKilograms: 5000,
+        returnedKilograms: 4300,
+        overflowKilograms: 0,
+      };
+      crew.oxygenRecovery = {
+        grossKilograms: 1500,
+        processedKilograms: 1500,
+        returnedKilograms: 900,
+        overflowKilograms: 0,
+      };
       crew.sustainability = {
         minutes: 42479,
         totals: {
