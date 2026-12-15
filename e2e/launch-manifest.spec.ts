@@ -385,11 +385,12 @@ test("on a catalogue of 100 Launch items, the player can find an item by what it
     await expect(inSight).toBeInViewport();
   }
 
-  // By what it is called, in any case.
-  await find.fill("MADE-UP PART 22");
+  // By what it is called, in any case. The number of made-up parts
+  // shrinks as the catalogue grows, so search for a real item.
+  await find.fill("TELESCOPE OPTICS");
   await expect(shown).toHaveText(`Showing 1 of ${CROWDED_LAUNCH_ITEMS} items`);
   await expect(
-    screen.getByRole("row", { name: /^Made-up part 22\b/ }),
+    screen.getByRole("row", { name: /^Telescope optics\b/ }),
   ).toBeVisible();
 
   // By what it is for: an array pack doesn't say "solar" in its name, only
