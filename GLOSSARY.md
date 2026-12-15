@@ -365,6 +365,9 @@ A Component imported by Launch. Assembly of an infirmary uses one kit. Each cour
 **Emergency air**:
 Six hours of personal oxygen for a Crew member whose vault cannot supply breathable air. Each person carries what is left when they move. Refilled from real oxygen stocks.
 
+**Visiting researcher**:
+A temporary scientist with a sponsored return flight. Visitors need a berth and supplies. Their work helps research, but they earn no resident wages and do not count towards resident goals.
+
 **Crew**:
 The people living at the base besides the Mission Director. Each resident needs a powered berth, oxygen, water and food.
 

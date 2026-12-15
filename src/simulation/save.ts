@@ -829,6 +829,7 @@ const lifeSupportRecord = object({
 const spareComponentRecord = object({ made: amount, used: amount });
 
 const person = {
+  visitor: optional(boolean),
   id: text,
   name: text,
   specialism: oneOf<Specialism>({
@@ -885,7 +886,6 @@ const resident = {
       restrictedMinutes: optional(wholeNumber),
     }),
   ),
-  visitor: optional(boolean),
   reservation: optional(text),
   ...passenger,
   arrivedAtMinute: wholeNumber,
@@ -1366,7 +1366,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       elapsed > Math.min(state.elapsedMinutes, arrivalMinutes) ||
       (elapsed > 0 &&
         elapsed < arrivalMinutes &&
-        (residents.length < requiredResidents ||
+        (residents.filter((p) => !p.visitor).length < requiredResidents ||
           (crew.casualties?.at(-1)?.atMinute ?? 0) >
             state.elapsedMinutes - elapsed))
     )
@@ -1502,6 +1502,27 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         },
       ];
     }
+    const guests = [
+      ...booked,
+      ...residents,
+      ...crew.stranded,
+      ...(crew.returning ?? []),
+    ].filter((p) => p.visitor);
+    if (
+      guests.length > 1 ||
+      guests.some((p) => p.specialism !== "scientist") ||
+      booked.some(
+        (p) => p.visitor && (p.work || p.history?.length || p.experienceDays),
+      ) ||
+      residents.some(
+        (p) =>
+          p.visitor &&
+          (p.work?.productiveMinutes ?? 0) >
+            state.elapsedMinutes - p.arrivedAtMinute,
+      ) ||
+      crew.alumni?.some((p) => p.visitor)
+    )
+      throw refuse(field, "has invalid visiting researchers");
     const ids = new Set<string>();
     for (const person of [
       ...booked,
@@ -1567,6 +1588,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         profile.id !== person.id ||
         profile.name !== person.name ||
         profile.portrait !== person.portrait ||
+        (pending && person.visitor && serial !== next - Number(locked)) ||
         (pending && !locked ? serial > next : serial >= next)
       )
         throw refuse(field, "has an invalid or duplicate passenger");

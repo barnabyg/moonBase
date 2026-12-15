@@ -282,7 +282,8 @@ function measuresOf(
             kind: "arrival-time",
             minutes: state.crew?.arrival?.minutes ?? 0,
             total: arrivalMinutes,
-            residents: state.crew?.residents.length ?? 0,
+            residents:
+              state.crew?.residents.filter((p) => !p.visitor).length ?? 0,
             interruption: state.crew?.arrival?.interruption,
           },
         ];

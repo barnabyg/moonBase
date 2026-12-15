@@ -13,6 +13,7 @@ import {
 } from "./format";
 import { resourceLabel, structureLabel } from "./labels";
 import { setText } from "./dom";
+import { visitStatus } from "./visitors";
 import { createCrewForecast } from "./crew-forecast";
 
 export type CrewChoices = Pick<
@@ -291,6 +292,7 @@ export function createCrewManifest(
           (medicalRemoval(p)
             ? " · Retired after radiation exposure. Choose another specialist."
             : "") +
+          (booked?.visitor ? " · Visiting researcher" : "") +
           (booked
             ? ` · Vault ${vaults.findIndex((s) => s.id === booked.vaultId) + 1}, berth ${booked.berth}`
             : "");
@@ -360,6 +362,7 @@ export function createCrewManifest(
       status,
       [
         actionReturn,
+        visitStatus(snapshot),
         ...crew.returning.map(
           (p) =>
             p.name +

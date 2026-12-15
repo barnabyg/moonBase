@@ -17,6 +17,14 @@ In Research Tasks → **Contracts**, compare the finish estimate for each idle l
 
 **Accept** takes the sample and starts a two Earth Day clock. Moving the project keeps the deadline. Losing power or resting costs time. Completing the work even in the final minute delivers the measurements automatically and adds Funding once. Otherwise the brief expires without payment. Either outcome frees the lab and offers another round, even after every discovery. The Task queue runs independently.
 
+### Visiting researcher
+
+In **Contracts**, choose a powered destination and **Host visitor**. One new scientist at a time takes a named berth, one inbound seat and 150 kg on the next Launch. Passage costs $20M plus the shared Launch fee. Remove the booking in Launch manifest before Earth departure to cancel. Review supplies before sending. A visitor consumes oxygen, water and food and uses normal medical care, without counting towards resident goals or wages.
+
+On moving in, the scientist gets a return seat on the next flight. Rescues come first. The seat uses 100 kg, leaving no room for Exports without extra propellant. Choose **Keep** to free it, then **Return** to book again. A stranded visitor needs relocation or rescue in Launch manifest. The visit clock starts only on moving in.
+
+In **Crew jobs**, reserve the visitor at a staffed laboratory. Start a project and check progress under Contracts. Selene University pays $185M once at actual take-off after at least 480 working minutes, within three Earth Days of moving in. The last minute can be used for take-off. Allow time to clear cargo and load Exports. Check the remaining work, medical advice and departing scientist's workplace before sending. Early or late departure earns nothing. A missed window leaves the visitor in their berth until they can fly. Their career continues at Earth and the offer returns.
+
 ### Sharing laboratories
 
 **Two programmes** records progress on different staffed projects in two laboratories during the same clock hour. Work before 09:00 and work starting at 09:00 belong to different hours. Moving one project between labs keeps its sample and work and cannot count twice. The Task queue runs independently.

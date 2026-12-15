@@ -219,6 +219,22 @@ export function settleCrew(
     }
     const supply = supplies.get(p.vaultId);
     if (!supply || p.arrivedAtMinute === state.elapsedMinutes) continue;
+    if (p.visitor && !forecast) {
+      const remaining =
+        p.arrivedAtMinute +
+        catalogue.crew.visit.days * day -
+        state.elapsedMinutes;
+      if (remaining === day || !remaining)
+        events.push({
+          kind: "crew-warning",
+          atMinute: state.elapsedMinutes,
+          message: remaining
+            ? p.name +
+              "'s visit expires in one Earth Day. Check work in Contracts and the return seat in Launch manifest."
+            : p.name +
+              " missed the return window. No payment. Keep supplying the visitor and send them home in Launch manifest.",
+        });
+    }
     const e: Exposure = (p.exposure ??= {
       foodDebt: 0,
       waterDebt: 0,

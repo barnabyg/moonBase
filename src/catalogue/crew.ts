@@ -12,6 +12,7 @@ export const crew = {
   respirationCapacityKilograms: 50,
   wastewaterCapacityKilograms: 200,
   shiftMinutes: 480,
+  visit: { sponsor: "Selene University", days: 3, grantMillionDollars: 185 },
   graceDays: 3,
   wellbeing: {
     arrearsPenalty: 70,

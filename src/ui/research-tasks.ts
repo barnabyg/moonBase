@@ -1,3 +1,4 @@
+import { createVisit } from "./visitors";
 import { createContracts } from "./contracts";
 import { createProjects } from "./staffed-projects";
 import { catalogue } from "../catalogue";
@@ -45,6 +46,8 @@ export function createResearchTasksScreen(
     | "upgradePurification"
     | "startProject"
     | "previewContract"
+    | "previewVisitor"
+    | "hostVisitor"
     | "queueResearchTask"
     | "removeQueuedResearchTask"
   >,
@@ -189,12 +192,15 @@ export function createResearchTasksScreen(
   projectsTab.panel.append(assign, projects.section);
   const staff = assign.cloneNode(true);
   staff.addEventListener("click", openScientistJobs);
-  contractsTab.panel.append(staff, contracts.section);
+  const visit = createVisit(campaign, (message) => {
+    screen.refuse(message);
+  });
+  contractsTab.panel.append(staff, contracts.section, visit.card);
   const taskLead = screen.lead.textContent;
   const updateLead = () => {
     screen.refuse(undefined);
     screen.lead.textContent = !contractsTab.panel.hidden
-      ? "Accept to start the clock. These scientists share time with other staffed projects. Estimates assume current conditions. Delivery is automatic. Late work earns nothing. Decline for free."
+      ? "Lab briefs start on acceptance and deliver automatically. A visitor needs a return flight. Check staffing and deadlines before committing."
       : projectsTab.panel.hidden
         ? taskLead
         : "Choose a project for each laboratory. Assign scientists in Crew jobs. Progress is kept while work is paused.";
@@ -264,8 +270,10 @@ export function createResearchTasksScreen(
       projects.update(snapshot);
       if (projects.section.hidden && tasksTab.panel.hidden)
         tasksTab.tab.click();
-      if (screen.dialog.open && !contractsTab.panel.hidden)
+      if (screen.dialog.open && !contractsTab.panel.hidden) {
         contracts.update(snapshot);
+        visit.update(snapshot);
+      }
       contractsTab.tab.hidden =
         projectsTab.tab.hidden =
         tasksTab.tab.hidden =

@@ -475,7 +475,8 @@ function harvestStep(s: Snapshot): Step | undefined {
 function arrivalStep(s: Snapshot, goal: string): Step | undefined {
   const home = find(s, "crew-habitat");
   if (!home) return build(s, "crew-habitat");
-  if (goal === "prepare-berth" || !s.crew.residents.length) {
+  const residents = s.crew.residents.filter((p) => !p.visitor);
+  if (goal === "prepare-berth" || !residents.length) {
     if (!home.conditionPercent)
       return locate(home, "Repair the Broken vault first.");
     const connected = s.power.networks.some(
@@ -497,7 +498,9 @@ function arrivalStep(s: Snapshot, goal: string): Step | undefined {
   }
   switch (goal) {
     case "first-shift": {
-      const busy = s.crew.jobs.find((j) => j.workers.length);
+      const busy = s.crew.jobs.find((j) =>
+        residents.some((p) => j.workers.includes(p.id)),
+      );
       if (busy)
         return wait(
           "Keep the " +
@@ -505,9 +508,7 @@ function arrivalStep(s: Snapshot, goal: string): Step | undefined {
             " working for eight productive hours in total.",
         );
       const ready = s.crew.jobs.find(
-        (j) =>
-          j.ready &&
-          s.crew.residents.some((p) => p.specialism === j.specialism),
+        (j) => j.ready && residents.some((p) => p.specialism === j.specialism),
       );
       if (ready)
         return jobStep(
@@ -547,11 +548,11 @@ function arrivalStep(s: Snapshot, goal: string): Step | undefined {
       return operate(s, "water-recovery-plant");
     }
     default:
-      if (s.crew.residents.length < catalogue.crew.arrivalResidents)
+      if (residents.length < catalogue.crew.arrivalResidents)
         return recruit(
           s,
           "another team (" +
-            String(catalogue.crew.arrivalResidents - s.crew.residents.length) +
+            String(catalogue.crew.arrivalResidents - residents.length) +
             " more residents needed)",
         );
       if (s.crew.halfRations)

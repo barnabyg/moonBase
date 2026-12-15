@@ -1,3 +1,4 @@
+import { previewVisitor } from "./visitors";
 import { runPayroll } from "./payroll";
 import { upgradePurification } from "./water-recovery";
 import { startFieldwork, recallFieldwork } from "./fieldwork";
@@ -24,6 +25,7 @@ import {
   checkTransit,
   relocateCrew,
   bookCrew,
+  hostVisitor,
   cancelCrew,
   suggestCrew,
   type CrewState,
@@ -314,6 +316,8 @@ export interface Campaign {
   /** Read-only comparison from now. Undefined yields let the UI share the clock. */
   resilience(): ReturnType<typeof resilience>;
   suggestCrew(vaultId: string, acceptRisk?: boolean): VaultResult;
+  previewVisitor(vaultId: string): ReturnType<typeof previewVisitor>;
+  hostVisitor(vaultId: string): VaultResult;
   bookCrew(
     candidateId: string,
     vaultId: string,
@@ -759,6 +763,14 @@ function campaignFrom(state: CampaignState): Campaign {
     suggestCrew(vaultId, accept) {
       return deepFreeze(
         editPlan(state, (draft) => suggestCrew(draft, vaultId), accept),
+      );
+    },
+    previewVisitor(vaultId) {
+      return deepFreeze(previewVisitor(state, vaultId));
+    },
+    hostVisitor(vaultId) {
+      return deepFreeze(
+        editPlan(state, (draft) => hostVisitor(draft, vaultId)),
       );
     },
     bookCrew(id, vaultId, accept) {

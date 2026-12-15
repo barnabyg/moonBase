@@ -30,7 +30,8 @@ export function readPayroll(state: CampaignState) {
   let minutesUntilPay: number | undefined;
   let nextMillionDollars = 0;
   let perLunation = 0;
-  let projectedRate = (state.crew?.bookings.length ?? 0) * rate;
+  let projectedRate =
+    (state.crew?.bookings.filter((p) => !p.visitor).length ?? 0) * rate;
   for (const person of state.crew?.residents ?? []) {
     if (person.visitor) continue;
     perLunation += rate;

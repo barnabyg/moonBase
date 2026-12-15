@@ -13,7 +13,9 @@ export const requiredResidents = catalogue.crew.arrivalResidents;
 export function longestShift(state: CampaignState) {
   return Math.max(
     0,
-    ...(state.crew?.residents.map((p) => p.work?.productiveMinutes ?? 0) ?? []),
+    ...(state.crew?.residents
+      .filter((p) => !p.visitor)
+      .map((p) => p.work?.productiveMinutes ?? 0) ?? []),
   );
 }
 
@@ -26,7 +28,7 @@ export function arrivalReached(
     case "prepare-berth":
       return state.structures.some((s) => s.vault?.passed);
     case "first-crew":
-      return !!crew?.residents.length;
+      return !!crew?.residents.some((p) => !p.visitor);
     case "first-shift":
       return !!crew && longestShift(state) >= catalogue.crew.shiftMinutes;
     case "staff-lab":

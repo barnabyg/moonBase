@@ -95,6 +95,7 @@ export function candidate(specialism: Specialism, generation: number) {
   };
 }
 export type Candidate = ReturnType<typeof candidate> & {
+  visitor?: boolean | undefined;
   doseMillisieverts?: number | undefined;
   doseWarningDays?: number | undefined;
   history?: { atMinute: number; event: string }[] | undefined;
@@ -109,7 +110,6 @@ export interface Passenger extends Candidate {
 export interface Resident extends Passenger {
   fieldRoverId?: string | undefined;
   wellbeing?: Wellbeing | undefined;
-  visitor?: boolean | undefined;
   reservation?: string | undefined;
   arrivedAtMinute: number;
 }
@@ -255,14 +255,35 @@ function freeBerth(crew: CrewState, vaultId: string) {
     if (!taken.has(berth)) return berth;
   return undefined;
 }
+export function hostVisitor(
+  state: CampaignState,
+  vaultId: string,
+): VaultResult {
+  const c = state.crew;
+  if (state.lander.trip)
+    return refuse("Wait for the Lander to land before arranging a visit.");
+  if (
+    c &&
+    [...c.bookings, ...c.residents, ...c.stranded].some((p) => p.visitor)
+  )
+    return refuse("Return the current visitor before accepting another visit.");
+  const scientist = recruits(state).find((p) => p.specialism === "scientist");
+  if (!scientist || c?.bookings.some((p) => p.id === scientist.id))
+    return refuse(
+      "Remove the new scientist from Launch manifest or wait for the next flight.",
+    );
+  return bookCrew(state, scientist.id, vaultId, true);
+}
+
 export function bookCrew(
   state: CampaignState,
   id: string,
   vaultId: string,
+  visitor = false,
 ): VaultResult {
   const message = unavailable(state);
   if (message) return refuse(message);
-  if (state.crew?.payroll?.arrears) return refuse(hiringRefusal);
+  if (state.crew?.payroll?.arrears && !visitor) return refuse(hiringRefusal);
   const crew = state.crew ?? {
     generations: rules.specialisms.map(() => 0),
     bookings: [],
@@ -291,7 +312,10 @@ export function bookCrew(
     true,
   );
   if (reason) return refuse(reason);
-  const bookings = [...crew.bookings, { ...person, vaultId, berth }];
+  const bookings = [
+    ...crew.bookings,
+    { ...person, vaultId, berth, ...(visitor && { visitor }) },
+  ];
   const check = setLaunchManifest(
     { ...state, crew: { ...crew, bookings } },
     state.launchManifest,
@@ -418,7 +442,6 @@ function personRecord(p: Candidate): Candidate {
   delete record.vaultId;
   delete record.arrivedAtMinute;
   delete record.reservation;
-  delete record.visitor;
   delete record.wellbeing;
   return record;
 }
@@ -515,14 +538,18 @@ export function relocateCrew(
     arrivedAtMinute: state.elapsedMinutes,
   });
   crew.stranded = crew.stranded.filter((person) => person !== p);
+  // Convert the rescue seat only if other stranded passengers still have priority.
+  if (p.visitor) setCrewReturn(state, p.id, true);
   if (!crew.stranded.length) crew.strandedAtMinute = undefined;
   crew.acceptedRisk = undefined;
   return { ok: true };
 }
 
-export function departCrew(state: CampaignState) {
+export function departCrew(state: CampaignState): GameEvent[] {
+  const events: GameEvent[] = [];
   const crew = state.crew;
-  if (!crew || (!crew.returnIds?.length && !crew.stranded.length)) return;
+  if (!crew || (!crew.returnIds?.length && !crew.stranded.length))
+    return events;
   const aboard = crew.stranded.splice(0, rescueSeats(state)).map(personRecord);
   for (const p of aboard) recordEvent(p, state.elapsedMinutes, "Left the Moon");
   if (!crew.stranded.length) crew.strandedAtMinute = undefined;
@@ -530,6 +557,26 @@ export function departCrew(state: CampaignState) {
     if (!crew.returnIds?.includes(p.id)) return true;
     const vault = state.structures.find((s) => s.id === p.vaultId)?.vault;
     if (vault) vault.occupiedBerths--;
+    if (p.visitor) {
+      const paid =
+        state.elapsedMinutes <=
+          p.arrivedAtMinute + rules.visit.days * MINUTES_PER_EARTH_DAY &&
+        (p.work?.productiveMinutes ?? 0) >= rules.shiftMinutes;
+      if (paid) {
+        state.fundingMillionDollars += rules.visit.grantMillionDollars;
+        crew.contractsPaid = (crew.contractsPaid ?? 0) + 1;
+      }
+      events.push(
+        notice(
+          state,
+          p.name +
+            " left the Moon. " +
+            (paid
+              ? `${rules.visit.sponsor} paid $${rules.visit.grantMillionDollars}M.`
+              : "Visit ended without payment."),
+        ),
+      );
+    }
     recordEvent(p, state.elapsedMinutes, "Left the Moon");
     aboard.push(personRecord(p));
     return false;
@@ -537,13 +584,16 @@ export function departCrew(state: CampaignState) {
   if (!crew.residents.length) crew.halfRations = false;
   crew.returning = aboard;
   crew.returnIds = [];
+  return events;
 }
 
 export function reachEarth(state: CampaignState) {
   const crew = state.crew;
   if (!crew?.returning?.length) return;
-  for (const p of crew.returning)
+  for (const p of crew.returning) {
+    delete p.visitor;
     recordEvent(p, state.elapsedMinutes, "Reached Earth");
+  }
   (crew.alumni ??= []).push(...crew.returning);
   crew.returning = [];
 }
@@ -595,6 +645,19 @@ export function landCrew(state: CampaignState): GameEvent[] {
         ),
       );
     }
+  }
+  const guest = crew.residents.find((p) => p.visitor);
+  if (guest && guest.arrivedAtMinute === state.elapsedMinutes) {
+    const seat = setCrewReturn(state, guest.id, true);
+    events.push(
+      notice(
+        state,
+        guest.name +
+          (seat.ok
+            ? " has a return seat. Reserve the visitor at a laboratory in Crew jobs."
+            : " needs a return seat. " + seat.message),
+      ),
+    );
   }
   return events;
 }

@@ -402,7 +402,7 @@ export function createCrewJobsScreen(
             .findIndex((s) => s.id === p.vaultId) + 1;
         setText(
           text,
-          `${p.name} · ${p.specialism} · Vault ${vault} · ${task} · ${p.minutesToday}/${catalogue.crew.shiftMinutes} min today · ${wellbeingTrend(p.wellbeing)}`,
+          `${p.name} · ${p.visitor ? "visiting " : ""}${p.specialism} · Vault ${vault} · ${task} · ${p.minutesToday}/${catalogue.crew.shiftMinutes} min today · ${wellbeingTrend(p.wellbeing)}`,
         );
       });
     }
