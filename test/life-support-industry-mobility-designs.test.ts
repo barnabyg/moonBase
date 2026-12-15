@@ -47,7 +47,7 @@ describe.each(structures)("the $label", (type) => {
     // The staffed Campaign exercises purchase and Construction after discovery.
     return;
   }
-  it("can be planned once its Design is unlocked, with every Component it needs shippable", () => {
+  it("passes the Design check after unlock, with every Component it needs shippable", () => {
     const { campaign } = scenarioWithScience();
     unlock(campaign, design.id);
 
@@ -58,15 +58,25 @@ describe.each(structures)("the $label", (type) => {
         campaign.setLaunchManifest([{ itemId: need.componentId, count: 1 }]),
       ).toEqual({ ok: true });
     }
-    // An antenna field joins an array, so with none to join it is refused
-    // for that, not for its Design (`test/antenna-field.test.ts`).
-    expect(
-      campaign.planConstruction({ structureTypeId: type.id, position: site }),
-    ).toMatchObject(
-      type.antennaField === undefined
-        ? { ok: true }
-        : { ok: false, reason: "not-beside-radio-array" },
-    );
+    // This site has neither a radio array nor a known Deposit. The antenna
+    // field and field station scenarios cover construction at suitable sites.
+    const result = campaign.planConstruction({
+      structureTypeId: type.id,
+      position: site,
+    });
+    if (type.antennaField !== undefined) {
+      expect(result).toMatchObject({
+        ok: false,
+        reason: "not-beside-radio-array",
+      });
+    } else if (type.id === "field-station") {
+      expect(result).toMatchObject({
+        ok: false,
+        reason: "outside-station-reach",
+      });
+    } else {
+      expect(result).toMatchObject({ ok: true });
+    }
   });
 });
 
