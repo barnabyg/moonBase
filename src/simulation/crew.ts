@@ -1,4 +1,5 @@
 import { readSustainability, type SupplyHistory } from "./sustainability";
+import { readCare, type Treatment } from "./medical-care";
 import { readWaterRecovery, type WaterRecovery } from "./water-recovery";
 import { expansionForecast } from "./crew-forecast";
 import { forecastCrewDose, medicalRemoval, recordEvent } from "./careers";
@@ -94,6 +95,7 @@ export type Candidate = ReturnType<typeof candidate> & {
   doseWarningDays?: number | undefined;
   history?: { atMinute: number; event: string }[] | undefined;
   work?: WorkRecord | undefined;
+  treatment?: Treatment | undefined;
   exposure?: Exposure | undefined;
 };
 export interface Passenger extends Candidate {
@@ -107,6 +109,7 @@ export interface Resident extends Passenger {
 }
 export interface CrewState {
   sustainability?: SupplyHistory | undefined;
+  careSeed?: number | undefined;
   arrival?: { minutes: number; interruption?: string | undefined } | undefined;
   waterRecovery?: WaterRecovery | undefined;
   projects?: import("./projects").Project[] | undefined;
@@ -143,6 +146,7 @@ function copyPerson<T extends Candidate>(p: T): T {
     ...p,
     ...(p.history && { history: p.history.map((e) => ({ ...e })) }),
     ...(p.work && { work: { ...p.work } }),
+    ...(p.treatment && { treatment: { ...p.treatment } }),
     ...(p.exposure && { exposure: { ...p.exposure } }),
   };
 }
@@ -155,6 +159,7 @@ export function readCrew(state: CampaignState) {
   const jobs = readJobs(state);
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
+    care: readCare(state, working),
     waterRecovery: readWaterRecovery(state),
     sustainability: readSustainability(state),
     forecast: expansionForecast(state, jobs),
@@ -266,6 +271,7 @@ export function bookCrew(
   state.crew = {
     ...crew,
     bookings,
+    careSeed: state.crew?.careSeed ?? state.random.a,
     alumni: crew.alumni?.filter((p) => p.id !== id),
   };
   vault.bookedBerths++;

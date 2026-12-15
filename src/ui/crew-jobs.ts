@@ -1,4 +1,5 @@
 import { supplyPanel } from "./sustainability";
+import { medicalPanel } from "./medical-care";
 import { createScreen } from "./screen";
 import { careerCard } from "./careers";
 import { laboratoryStatus } from "./staffed-projects";
@@ -21,7 +22,8 @@ export function createCrewJobsScreen(
   const departments = document.createElement("div");
   const roster = document.createElement("div");
   const supplies = supplyPanel();
-  screen.body.append(supplies.panel, departments, roster);
+  const medical = medicalPanel();
+  screen.body.append(supplies.panel, medical.element, departments, roster);
   const targets = new Map<string, HTMLSelectElement>();
   let previous = "";
   let updates: ((snap: Snapshot) => void)[] = [];
@@ -106,6 +108,7 @@ export function createCrewJobsScreen(
     roster.replaceChildren();
     const { crew } = snapshot;
     const place = (id: string) => {
+      if (id === "advanced-purification") return "Advanced purification";
       if (id === "maintenance") return "Maintenance";
       const s = snapshot.structures.find((s) => s.id === id);
       return s
@@ -117,7 +120,7 @@ export function createCrewJobsScreen(
       engineer: "Build a Plant that produces resources.",
       botanist: "Fit a cultivation kit to a Greenhouse or growing hall.",
       technician: "Waiting for a Robot Maintenance visit.",
-      medic: "Medical work is unavailable in this Act.",
+      medic: "Build an infirmary under Life Support.",
       geologist: "Fieldwork is unavailable in this Act.",
     };
     const rosters = new Map<string, HTMLElement>();
@@ -203,6 +206,16 @@ export function createCrewJobsScreen(
           const names = current.workers
             .map((id) => snap.crew.residents.find((p) => p.id === id)?.name)
             .join(", ");
+          if (current.id === "advanced-purification") {
+            setText(
+              detail,
+              label +
+                " · " +
+                (names ||
+                  "Pair one engineer with a scientist at a powered laboratory."),
+            );
+            return;
+          }
           if (current.id === "maintenance") {
             const task = snap.crew.technician;
             const hint =
@@ -245,6 +258,17 @@ export function createCrewJobsScreen(
               ? (formatPlant(s.plant, s.switchedOff) ??
                 "Check power, inputs and storage")
               : "Waiting";
+          if (s.structureTypeId === "infirmary") {
+            setText(
+              detail,
+              label +
+                " · " +
+                (current.ready
+                  ? status
+                  : "Restore power or repair the infirmary."),
+            );
+            return;
+          }
           if (s.crop) {
             const h = s.harvest;
             setText(
@@ -382,6 +406,7 @@ export function createCrewJobsScreen(
     },
     update(snapshot: Snapshot) {
       supplies.update(snapshot);
+      medical.update(snapshot);
       const { jobs, residents, departments } = snapshot.crew;
       const working = jobs.reduce((n, j) => n + j.workers.length, 0);
       setText(

@@ -45,7 +45,7 @@ function waterBalance({ crew }: Snapshot) {
       ". Optics coolant takes " +
       kg(w.opticsPerDay) +
       " from the same supply (24 kg per works or 60 kg per grinding line at full speed). Switch off optics to conserve water.",
-    "Each powered hour takes 4 kg of domestic wastewater and returns 2.8 kg. Leave room in shared water tanks. Check power and repair Broken plants to clear the backlog.",
+    "At full Condition each powered hour takes 4 kg of domestic wastewater and returns 2.8 kg, or 3.6 kg after upgrading. Check Crew jobs for progress towards 80% over a Lunation at 12+ residents. Leave room in shared water tanks. Check power and repair Broken plants to clear the backlog.",
   ].join(" ");
 }
 
@@ -53,6 +53,8 @@ function sampleInstructions(
   snapshot: Snapshot,
   spec: (typeof projects)[number],
 ) {
+  if ("evidenceKilograms" in spec)
+    return "Return at least 1 kg from a water recovery plant. Spend 10 Science at start. Pair an engineer with the scientists in Crew jobs. Keep the plant in repair.";
   if ("wastewaterKilograms" in spec)
     return "Supply Crew with water to collect domestic wastewater. Starting takes 1 kg once.";
   const stock =
@@ -62,7 +64,7 @@ function sampleInstructions(
 }
 
 export function createProjects(
-  campaign: Pick<Campaign, "startProject">,
+  campaign: Pick<Campaign, "startProject" | "upgradePurification">,
   refuse: (message: string | undefined) => void,
 ) {
   const section = document.createElement("section");
@@ -109,10 +111,13 @@ export function createProjects(
       const done = projectComplete(spec, project);
       const input =
         project && !done
-          ? "Sample collected."
+          ? spec.id === "advanced-purification"
+            ? "Study paid. Reserve an engineer for Advanced purification in Crew jobs."
+            : "Sample collected."
           : sampleInstructions(snapshot, spec);
       const result =
-        `${spec.result} · +${spec.science} Science` +
+        spec.result +
+        (spec.science ? ` · +${spec.science} Science` : "") +
         (spec.grantMillionDollars
           ? ` · +$${spec.grantMillionDollars}M Funding per study`
           : "");
@@ -124,12 +129,23 @@ export function createProjects(
               " from the build menu. Existing Structures stay unchanged."
             : `Unlock ${design.label} in the Tech Tree for ${design.scienceCost} Science${done ? "" : " after completion"}.`
           : "";
+      const upgrades = spec.id === "advanced-purification" && done;
+      const sites = upgrades
+        ? snapshot.structures.filter(
+            (s) => s.structureTypeId === "water-recovery-plant",
+          )
+        : [];
       setText(
         detail,
         [
           (done ? "Complete · " : "") + result + ".",
           done && !spec.repeatable ? "" : input,
           nextStep,
+          upgrades
+            ? sites.length
+              ? "Fit one spare water purifier per plant. The next Batch returns 3.6 kg from 4 kg."
+              : "Build a water recovery plant to upgrade it."
+            : "",
         ]
           .filter(Boolean)
           .join(" "),
@@ -160,10 +176,30 @@ export function createProjects(
         done,
         project?.labId,
         choices.map((l) => l.id),
+        sites.map((s) => [s.id, s.plant?.purified]),
       ]);
       if (next === key) return;
       key = next;
       actions.replaceChildren();
+      for (const site of sites) {
+        const location = `${site.position.x}, ${site.position.y} m`;
+        if (site.plant?.purified) {
+          const label = document.createElement("p");
+          label.textContent = location + " · 90% installed";
+          actions.append(label);
+          continue;
+        }
+        const upgrade = document.createElement("button");
+        upgrade.type = "button";
+        upgrade.className = "screen__button";
+        upgrade.textContent =
+          "Upgrade plant · " + location + " · 70% → 90% · 1 water purifier";
+        upgrade.addEventListener("click", () => {
+          const result = campaign.upgradePurification(site.id);
+          refuse(result.ok ? undefined : result.message);
+        });
+        actions.append(upgrade);
+      }
       for (const lab of choices) {
         const s = snapshot.structures.find((s) => s.id === lab.id);
         if (!s) continue;

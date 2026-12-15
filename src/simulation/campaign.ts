@@ -1,3 +1,4 @@
+import { upgradePurification } from "./water-recovery";
 import { startProject, runProjects } from "./projects";
 import { fitCropKit, chooseCrop, type CropMode, type Timing } from "./crops";
 import {
@@ -292,6 +293,7 @@ export interface Campaign {
   refillVault(structureId: string): VaultResult;
   connectVault(structureId: string): VaultResult;
   /** Zero stops the trial. */
+  upgradePurification(id: string): VaultResult;
   startProject(id: string, labId: string): VaultResult;
   reserveCrew(personId: string, id: string | undefined): VaultResult;
   fitCropKit(id: string): VaultResult;
@@ -685,6 +687,9 @@ function campaignFrom(state: CampaignState): Campaign {
       if (state.ended !== undefined)
         return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
       return deepFreeze(connectVault(state, id));
+    },
+    upgradePurification(id) {
+      return deepFreeze(upgradePurification(state, id));
     },
     startProject(id, labId) {
       return deepFreeze(startProject(state, id, labId));

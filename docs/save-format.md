@@ -2,6 +2,10 @@
 
 A `.moonbase` file is JSON: `"format": "moonbase-save"`, the format `version`, the random generator's state (`random`) and the rest of the simulation state (`state`), with anything unset written as `null`. `src/simulation/save.ts` writes it and reads it back, checking every field, and `src/simulation/save-migrations.ts` holds the migrations. Saves are files the player manages: the game never keeps a Campaign itself, at most the folder last used for one (ADR-0006).
 
+Optional `treatment` on a person holds the cause, remaining recovery minutes at vault speed and whether a medical kit has been spent. Older files have no treatment underway and zero medical kits. The optional `crew.careSeed` comes from the Campaign generator at recruitment, or on the first hazardous hour in earlier saves. A separate draw per worker and productive hour leaves the hazard generator untouched.
+
+The optional `crew.sustainability` history covers at most the latest uninterrupted Lunation. Runs of equal occupancy and output record full person-minutes and local yields. The save also keeps import times and quantities, stretches of steady stock change for the 48-resident check, and the last interruption. Loading checks the durations and totals against the runs. Earlier saves begin measuring on the next qualifying minute, independently of the Arrival clock. A resident marked `visitor` contributes to demand only.
+
 The optional `crew.arrival` clock keeps full qualifying minutes and the last interruption for A dozen through a Lunation. Older saves start at zero, with every earned Milestone intact. A save with all 18 earlier goals starts at Prepare a berth, without the celebration. The next minute checks any live evidence, including an active load test in the version 57 sample.
 
 Optional `crew.waterRecovery` records cumulative resident water consumption, wastewater overflow and recovered water actually stored, all in kg. The domestic wastewater stock is a bulk resource. Earlier saves start with empty counters and no wastewater. In-flight recovery uses the existing Plant Batch record.

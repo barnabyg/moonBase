@@ -447,11 +447,13 @@ const structure: Decoder<StructureState> = (() => {
     storedKilowattHours: finiteNumber,
     conditionPercent: finiteNumber,
     dustCoatingPercent: finiteNumber,
+    purified: optional(boolean),
     recipeId: optional(text),
     batch: optional(
       object({
         recipeId: text,
         minutesWorked: amount,
+        purified: optional(boolean),
         bonus: optional(amount),
       }),
     ),
@@ -513,6 +515,12 @@ const structure: Decoder<StructureState> = (() => {
         );
       }
     };
+    if (
+      (decoded.purified &&
+        decoded.structureTypeId !== "water-recovery-plant") ||
+      (decoded.batch?.purified && !decoded.purified)
+    )
+      throw refuse(at(path, "purified"), "has invalid filtration equipment");
     refuseUnknownRecipe(decoded.recipeId, at(path, "recipeId"));
     if (decoded.batch !== undefined) {
       if (
@@ -834,6 +842,18 @@ const person = {
       productiveMinutes: wholeNumber,
     }),
   ),
+  treatment: optional(
+    object({
+      cause: oneOf<import("./medical-care").Treatment["cause"]>({
+        dehydration: true,
+        hunger: true,
+        "oxygen loss": true,
+        "work injury": true,
+      }),
+      remaining: wholeNumber,
+      supplied: boolean,
+    }),
+  ),
   exposure: optional(
     object({
       foodDebt: amount,
@@ -950,6 +970,7 @@ const simulationFields = object({
           interruptedAt: optional(wholeNumber),
         }),
       ),
+      careSeed: optional(randomWord),
       generations: list(wholeNumber),
       bookings: list(object(passenger)),
       waterRecovery: optional(
@@ -1297,8 +1318,16 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
             state.structures.some(
               (s) => s.id === j.id && isStaffedLab(s.structureTypeId),
             )) ||
-          ((j.id === "maintenance" || j.id === "technician") && j.target > 1) ||
+          ((j.id === "maintenance" ||
+            j.id === "technician" ||
+            j.id === "advanced-purification") &&
+            j.target > 1) ||
+          (j.target > 1 &&
+            state.structures.some(
+              (s) => s.id === j.id && s.structureTypeId === "infirmary",
+            )) ||
           (j.id !== "maintenance" &&
+            j.id !== "advanced-purification" &&
             !roles.some((r) => r === j.id) &&
             !state.structures.some((s) => s.id === j.id)),
       )
@@ -1372,6 +1401,12 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
               catalogue.crew.medicalRemovalFraction)
       )
         throw refuse(field, "has invalid Radiation Dose");
+      if (
+        person.treatment &&
+        (person.treatment.remaining < 1 ||
+          person.treatment.remaining > MINUTES_PER_EARTH_DAY)
+      )
+        throw refuse(field, "has invalid treatment time");
       const exposure = person.exposure;
       if (
         !("cause" in person) &&
