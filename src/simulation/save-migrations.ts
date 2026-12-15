@@ -1196,6 +1196,29 @@ export const migrations: readonly Migration[] = [
       },
     };
   },
+  // 57 to 58: meals eaten before collection began left no usable waste.
+  // Keep any recorded progress from development saves. No treatment, equipment
+  // or qualifying history is inferred from a Crew roster or a finished Act.
+  (document) => {
+    const state = document["state"];
+    if (!isRecord(state) || !isRecord(state["food"])) return { ...document };
+    const food = state["food"];
+    return {
+      ...document,
+      state: {
+        ...state,
+        food: {
+          ...food,
+          recovery: food["recovery"] ?? {
+            wasteKg: 0,
+            overflowKg: 0,
+            minutes: 0,
+            packsMade: 0,
+          },
+        },
+      },
+    };
+  },
 ];
 
 /**
