@@ -1437,7 +1437,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       if (
         person.treatment &&
         (person.treatment.remaining < 1 ||
-          person.treatment.remaining > MINUTES_PER_EARTH_DAY)
+          person.treatment.remaining > catalogue.crew.care.vaultRecoveryMinutes)
       )
         throw refuse(field, "has invalid treatment time");
       const exposure = person.exposure;

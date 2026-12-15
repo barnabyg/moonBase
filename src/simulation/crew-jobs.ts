@@ -49,7 +49,7 @@ function workplaces(state: CampaignState): Workplace[] {
       result.push({
         id: s.id,
         specialism: "medic",
-        capacity: 1,
+        capacity: catalogue.crew.care.medicsPerInfirmary,
         ready: s.powered && s.conditionPercent > 0,
       });
       continue;

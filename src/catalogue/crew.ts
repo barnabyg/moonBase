@@ -84,6 +84,17 @@ export const crew = {
   coverage: { food: 1, water: 0.8, oxygen: 0.5 },
   seats: 4,
   halfRationWorkFactor: 0.75,
+  care: {
+    bedsPerMedic: 2,
+    medicsPerInfirmary: 1,
+    residentsPerBed: 12,
+    coverResidents: 48,
+    injuryChancePerHour: 0.005,
+    emergencyAirMinutes: 60,
+    vaultRecoveryMinutes: 24 * 60,
+    treatmentSpeed: 6,
+    kitsPerAdmission: 1,
+  },
   survivalMinutes: {
     backup: 24 * 60,
     air: 6 * 60,

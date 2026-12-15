@@ -52,7 +52,7 @@ export function supplyPanel() {
               grid.capacity.toFixed(1) +
               " kWh (" +
               (Math.floor(grid.share * 1000) / 10).toFixed(1) +
-              "%). Keep at least 20% at dawn on each network and 24+ residents supplied throughout Night. " +
+              `%). Keep at least ${100 * catalogue.crew.dawnReserve}% at dawn on each network and ${catalogue.crew.nightResidents}+ residents supplied throughout Night. ` +
               (watch.unbroken
                 ? duration(watch.elapsed) + " of " + duration(watch.night)
                 : "This Night cannot count. Restore full supplies and try next Night.")

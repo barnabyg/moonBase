@@ -1,7 +1,11 @@
+import { catalogue } from "../catalogue";
+import { plural } from "./format";
 import type { Snapshot } from "../simulation";
 import { medicalRemoval } from "../simulation";
 import { setText } from "./dom";
 
+const { care, survivalMinutes: limits } = catalogue.crew;
+export const careAdvice = `Engineers and technicians risk injury each working hour (${100 * care.injuryChancePerHour}%). Illness follows ${plural(care.emergencyAirMinutes / 60, "hour")} of emergency air use, ${plural(limits.waterIncapacity / 1440, "day")} of water deficit or ${plural(limits.foodIncapacity / 1440, "day")} of food deficit. Recovery takes ${plural(care.vaultRecoveryMinutes / 60, "hour")} in the vault or ${plural(care.vaultRecoveryMinutes / care.treatmentSpeed / 60, "hour")} in a staffed bed at full supplies.`;
 export function medicalPanel() {
   const element = document.createElement("section");
   element.className = "screen__card";
@@ -14,8 +18,7 @@ export function medicalPanel() {
   const cases = document.createElement("ul");
   const rows: HTMLElement[] = [];
   const risk = document.createElement("p");
-  risk.textContent =
-    "Engineers and technicians risk injury each working hour (0.5%). Illness follows 1 hour of emergency air use, 1 day of water deficit or 5 days of food deficit. Recovery takes 24 hours in the vault or 4 hours in a staffed bed at full supplies.";
+  risk.textContent = careAdvice;
   element.append(title, beds, advice, cases, risk);
   function update({ crew }: Snapshot) {
     element.hidden = !crew.residents.length;
@@ -31,7 +34,7 @@ export function medicalPanel() {
     const sites = crew.jobs.filter((j) => j.specialism === "medic");
     setText(
       beds,
-      `Medical kits ${supplies} · ${staffedBeds} supplied beds (${availableBeds} free) · ${requiredBeds} needed for ${crew.residents.length} residents at one per 12. On duty: ${medics.join(", ") || "no medic"}.`,
+      `Medical kits ${supplies} · ${staffedBeds} supplied beds (${availableBeds} free) · ${requiredBeds} needed for ${crew.residents.length} residents at one per ${care.residentsPerBed}. On duty: ${medics.join(", ") || "no medic"}.`,
     );
     const actions = [];
     const available = crew.residents.filter(
@@ -60,7 +63,9 @@ export function medicalPanel() {
         "Set Medics to assign to 1. Check limits and wait for a fit medic to finish resting.",
       );
     if (!supplies || staffedBeds < capacity)
-      actions.push("Import medical kits, one per admission.");
+      actions.push(
+        `Import medical kits, ${care.kitsPerAdmission} per admission.`,
+      );
     else if (capacity && !availableBeds)
       actions.push("Wait for a free bed or staff another infirmary.");
     setText(advice, actions.join(" "));

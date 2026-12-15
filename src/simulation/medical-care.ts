@@ -4,7 +4,7 @@ import { inStock, takeFromStock } from "./stockpile";
 import type { CampaignState } from "./campaign";
 import type { Resident } from "./crew";
 import { recordEvent } from "./careers";
-import { MINUTES_PER_EARTH_DAY as day } from "./clock";
+const { care } = catalogue.crew;
 
 export interface Treatment {
   cause: "dehydration" | "hunger" | "oxygen loss" | "work injury";
@@ -23,7 +23,7 @@ function deficitMinutes(p: Resident) {
     1 +
       Math.floor(
         Math.max(
-          e.airUsed - 60,
+          e.airUsed - care.emergencyAirMinutes,
           e.waterDebt - limits.waterIncapacity,
           e.foodDebt - limits.foodIncapacity,
         ),
@@ -37,10 +37,10 @@ export function readCare(state: CampaignState, working: Set<string>) {
     .filter((p) => p.specialism === "medic" && working.has(p.id))
     .map((p) => p.name);
   const supplies = inStock(state, "medical-kit");
-  const capacity = medics.length * 2;
-  const requiredBeds = Math.ceil(residents.length / 12);
+  const capacity = medics.length * care.bedsPerMedic;
+  const requiredBeds = Math.ceil(residents.length / care.residentsPerBed);
   let free = capacity,
-    kits = supplies;
+    kits = Math.floor(supplies / care.kitsPerAdmission);
   const patients = residents
     .filter((p) => p.treatment)
     .sort(
@@ -63,7 +63,7 @@ export function readCare(state: CampaignState, working: Set<string>) {
           paid: t.supplied,
           minutes: Math.max(
             deficitMinutes(p),
-            Math.ceil(t.remaining / (admitted ? 6 : 1)),
+            Math.ceil(t.remaining / (admitted ? care.treatmentSpeed : 1)),
           ),
         },
       ];
@@ -78,7 +78,8 @@ export function readCare(state: CampaignState, working: Set<string>) {
     staffedBeds,
     availableBeds,
     requiredBeds,
-    covered: residents.length >= 48 && staffedBeds >= requiredBeds,
+    covered:
+      residents.length >= care.coverResidents && staffedBeds >= requiredBeds,
   };
 }
 
@@ -90,7 +91,9 @@ export function admitPatients(state: CampaignState, working: Set<string>) {
     if (
       p.admitted &&
       (p.paid ||
-        takeFromStock(state, [{ componentId: "medical-kit", count: 1 }]))
+        takeFromStock(state, [
+          { componentId: "medical-kit", count: care.kitsPerAdmission },
+        ]))
     )
       admitted.add(p.id);
   }
@@ -111,7 +114,7 @@ function injured(state: CampaignState, p: Resident) {
   const seed = (state.crew.careSeed ??= state.random.a);
   return (
     nextFraction(seedRandom((seed + p.portrait * 10000 + minutes / 60) >>> 0)) <
-    0.005
+    care.injuryChancePerHour
   );
 }
 
@@ -127,7 +130,7 @@ export function settleCare(
   if (p.treatment) {
     if (admitted) p.treatment.supplied = true;
     if (e.airShort || e.waterShort || food < 1 - 1e-8) return;
-    p.treatment.remaining -= admitted ? 6 : 1;
+    p.treatment.remaining -= admitted ? care.treatmentSpeed : 1;
     if (p.treatment.remaining <= 0 && deficitMinutes(p) > 0)
       p.treatment.remaining = 1;
     if (p.treatment.remaining <= 0) {
@@ -138,7 +141,7 @@ export function settleCare(
   }
   const limits = catalogue.crew.survivalMinutes;
   const cause =
-    e.airUsed >= 60
+    e.airUsed >= care.emergencyAirMinutes
       ? "oxygen loss"
       : e.waterDebt >= limits.waterIncapacity
         ? "dehydration"
@@ -148,7 +151,11 @@ export function settleCare(
             ? "work injury"
             : undefined;
   if (cause) {
-    p.treatment = { cause, remaining: day, supplied: false };
+    p.treatment = {
+      cause,
+      remaining: care.vaultRecoveryMinutes,
+      supplied: false,
+    };
     recordEvent(p, state.elapsedMinutes, "Off duty from " + cause);
   }
 }

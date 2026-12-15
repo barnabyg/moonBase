@@ -222,7 +222,7 @@ export function createCrewManifest(
         text.textContent =
           `${p.name} · ${p.specialism} · ${p.experienceDays} completed shifts${p.work ? ` · ${p.work.productiveMinutes} productive min` : ""}` +
           (p.specialism === "engineer" || p.specialism === "technician"
-            ? " · Injury risk 0.5% per working hour"
+            ? ` · Injury risk ${100 * catalogue.crew.care.injuryChancePerHour}% per working hour`
             : "") +
           (medicalRemoval(p)
             ? " · Retired after radiation exposure. Choose another specialist."
