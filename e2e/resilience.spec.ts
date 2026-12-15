@@ -4,7 +4,6 @@ import { purificationSave } from "../test/try-scenarios/purification";
 test("compare water recovery failure and relief without sending the Lander", async ({
   page,
 }) => {
-  test.setTimeout(240000);
   const save = purificationSave();
   await page.goto("/?seed=1");
   await page
@@ -24,14 +23,10 @@ test("compare water recovery failure and relief without sending the Lander", asy
   await expect(send).toBeVisible();
   await page.getByRole("button", { name: "Launch manifest" }).click();
   const region = page.getByRole("region", { name: "Expansion forecast" });
-  await region
-    .getByRole("button", { name: "Compare resilience" })
-    .click({ timeout: 10000 });
-  await expect(region).toContainText("Largest water recovery offline", {
-    timeout: 150000,
-  });
+  await region.getByRole("button", { name: "Compare resilience" }).click();
+  await expect(region).toContainText("Largest water recovery offline");
   await expect(region).toContainText("Backup low");
-  await expect(region).toContainText("Extra water", { timeout: 150000 });
+  await expect(region).toContainText("Extra water");
   await page
     .getByRole("dialog", { name: "Launch manifest" })
     .getByRole("button", { name: "Close", exact: true })

@@ -33,9 +33,7 @@ test("finish Carbon dioxide processing, build and recover breathable oxygen", as
   await button("Close").click();
   await button("20x").click();
   await research.click();
-  await expect(projects).toContainText("Complete · Recover 60%", {
-    timeout: 90000,
-  });
+  await expect(projects).toContainText("Complete · Recover 60%");
   await button("Close").click();
   await button("Pause").click();
   await button("Tech Tree").click();
@@ -59,8 +57,6 @@ test("finish Carbon dioxide processing, build and recover breathable oxygen", as
   await button("20x").click();
   await research.click();
   await projects.getByText("Oxygen balance and recovery capacity").click();
-  await expect(projects).toContainText(/Oxygen returned (0\.6|[1-9])/, {
-    timeout: 180000,
-  });
+  await expect(projects).toContainText(/Oxygen returned (0\.6|[1-9])/);
   await expect(projects).toContainText("Fresh oxygen demand");
 });
