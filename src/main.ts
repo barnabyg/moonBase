@@ -138,7 +138,13 @@ const loop = createGameLoop(campaign, {
     celebration.hear(events);
   },
 });
-const celebration = createCelebrationScreen(container, loop, campaign);
+const celebration = createCelebrationScreen(container, loop, campaign, () => {
+  const vault = campaign.snapshot().structures.find((t) => t.vault);
+  if (vault) {
+    showResult(findOnMap.find({ kind: "structure", id: vault.id }));
+    structurePopUp.focus();
+  }
+});
 const topBar = createTopBar(
   topBarSlot,
   loop,
@@ -195,6 +201,11 @@ const statusPanel = createStatusPanel(
       case "research":
         researchTasks.open(true);
         break;
+      case "project":
+        researchTasks.open(target.id);
+        break;
+      case "jobs":
+      case "crew":
       case "import":
       case "export":
         launchManifest.open(target);

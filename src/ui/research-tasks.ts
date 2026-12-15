@@ -20,7 +20,7 @@ import { createScreen } from "./screen";
 import { createMeter } from "./stat";
 
 export interface ResearchTasksScreen {
-  open(findTask?: boolean): void;
+  open(findTask?: boolean | string): void;
   update(snapshot: Snapshot): void;
 }
 
@@ -215,7 +215,8 @@ export function createResearchTasksScreen(
   return {
     open(findTask) {
       screen.open();
-      if (findTask)
+      if (typeof findTask === "string") projects.focus(findTask);
+      else if (findTask)
         cards.find((c) => !c.start.hidden && !c.card.hidden)?.start.focus();
     },
     update(snapshot) {

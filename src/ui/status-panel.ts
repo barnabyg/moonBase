@@ -234,6 +234,12 @@ export function createStatusPanel(
       shortcut.focus();
     }
   });
+  const risk = document.createElement("button");
+  risk.type = "button";
+  risk.className = "attention__line";
+  risk.addEventListener("click", () => {
+    navigate({ kind: "crew", id: "" });
+  });
   milestonesSection.body.append(
     heading,
     actAsksLine,
@@ -441,6 +447,7 @@ export function createStatusPanel(
   ];
   panel.append(
     attention.element,
+    risk,
     ...sections.map((section) => section.element),
   );
   container.append(panel);
@@ -449,6 +456,9 @@ export function createStatusPanel(
     update(snapshot, forecasts, frameMs) {
       attention.show(listAttention(snapshot, forecasts), frameMs);
 
+      const warning = snapshot.crew.forecast?.warning;
+      risk.hidden = !warning;
+      setText(risk, warning ? warning + " Review Crew." : "");
       const { currentId } = snapshot.milestones;
       const act = formatAct(snapshot.milestones);
       setText(actLine, act.label);

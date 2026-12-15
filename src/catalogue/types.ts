@@ -327,7 +327,7 @@ export interface Milestone {
   readonly hint: string;
   readonly condition: MilestoneCondition;
   /**
-   * If reaching it is celebrated, as the last is: what the celebration says,
+   * What the celebration says when all Milestones through this one are reached,
    * shown over everything as it is reached, before the Campaign goes on.
    */
   readonly celebration?: { readonly title: string; readonly text: string };
@@ -339,6 +339,18 @@ export interface Milestone {
  * they happen.
  */
 export type MilestoneCondition =
+  | {
+      readonly kind: "arrival";
+      readonly goal:
+        | "prepare-berth"
+        | "first-crew"
+        | "first-shift"
+        | "staff-lab"
+        | "first-harvest"
+        | "first-discovery"
+        | "recover-water"
+        | "dozen-lunation";
+    }
   /** A Structure that stores power, such as a battery bank, is commissioned. */
   | { readonly kind: "power-storage-commissioned" }
   /** The Mission Director has moved into a Habitat. */

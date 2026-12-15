@@ -52,6 +52,7 @@ export const crew = {
     },
   ],
   engineeringBonus: 0.2,
+  arrivalResidents: 12,
   seats: 4,
   halfRationWorkFactor: 0.75,
   survivalMinutes: {

@@ -349,7 +349,17 @@ export function createLaunchManifestScreen(
       let focus: HTMLElement | undefined;
       if (target.kind === "jobs") {
         jobsTab.tab.click();
-        focus = jobsTab.panel.querySelector("select") ?? jobsTab.tab;
+        focus =
+          Array.from(jobsTab.panel.querySelectorAll("select")).find(
+            (s) =>
+              s.getAttribute("aria-label")?.toLowerCase() ===
+              target.id + " target",
+          ) ??
+          jobsTab.panel.querySelector("select") ??
+          jobsTab.tab;
+      } else if (target.kind === "crew") {
+        importsTab.tab.click();
+        focus = crew.element.querySelector("select") ?? importsTab.tab;
       } else if (target.kind === "export") {
         exportsTab.tab.click();
         focus = exportRows.find((r) => r.sold.resourceId === target.id)?.input;

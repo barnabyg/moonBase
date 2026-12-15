@@ -70,7 +70,7 @@ The Designs beyond the starting ones:
 | Life Support | Cold-trap mining             | A cold-trap ice line, so that no Robot has to go off the map for water ice (see [Plants](plants.md))                                             |
 | Life Support | Lunar greenhouses            | A Greenhouse, which earns Science day and night for water and power (see [Plants](plants.md))                                                    |
 | Life Support | Growing halls                | A growing hall, which earns more Science for its water, far dearer (see [Plants](plants.md))                                                     |
-| Life Support | Large-scale Crew Habitats    | A Large-scale Crew Habitat, whose commissioning is the last Milestone (see [The last Milestone](milestones.md#the-last-milestone))               |
+| Life Support | Large-scale Crew Habitats    | A Large-scale Crew Habitat, whose commissioning opens Crew planning (see [Ready for Crew](milestones.md#ready-for-crew))                         |
 | Life Support | Water recovery               | After the staffed project, a water recovery plant built with two water purifiers (see [Plants](plants.md))                                       |
 | Industry     | Molten regolith electrolysis | A large extraction plant                                                                                                                         |
 | Industry     | Integrated fabrication       | An integrated fabrication plant                                                                                                                  |

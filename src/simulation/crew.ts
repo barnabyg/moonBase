@@ -104,6 +104,7 @@ export interface Resident extends Passenger {
   arrivedAtMinute: number;
 }
 export interface CrewState {
+  arrival?: { minutes: number; interruption?: string | undefined } | undefined;
   waterRecovery?: WaterRecovery | undefined;
   projects?: import("./projects").Project[] | undefined;
   acceptedRisk?: string | undefined;

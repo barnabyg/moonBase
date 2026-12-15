@@ -21,7 +21,7 @@ A named achievement that marks progress through the Campaign, such as the Lander
 _Avoid_: goal, objective, achievement
 
 **Act**:
-A stretch of the Campaign with its own bottleneck, Mechanic, Export, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. There are four: the first, then Independence, Scale and Permanence.
+A stretch of the Campaign with its own bottleneck, Mechanic, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. The first Act is followed by Independence, Scale, Permanence and Arrival.
 _Avoid_: chapter, level, stage, era
 
 **Mechanic**:
@@ -120,7 +120,7 @@ Rock and Regolith gathered by sample return, a bulk resource that no Plant makes
 _Avoid_: specimens, rocks, souvenirs
 
 **Precision optics**:
-The last Act's Export: optical parts made in the Moon's vacuum, worth far more for their mass than circuit boards.
+Permanence's Export: optical parts made in the Moon's vacuum, worth far more for their mass than circuit boards.
 _Avoid_: lenses, mirrors
 
 **Propellant**:
@@ -347,7 +347,7 @@ A Habitat built under the Regolith, with neither Regolith shielding nor a water 
 _Avoid_: bunker, underground base, deep Habitat
 
 **Large-scale Crew Habitat**:
-What the Campaign builds towards: a pressure vault for two dozen Crew, three Buried Habitats' worth of vault sections, stocked with a Lunation of their oxygen and water before it is sealed. Its 24 berths and protected stores are separate from the Mission Director's Habitat. An empty vault draws power only during a load test.
+A pressure vault for two dozen Crew, three Buried Habitats' worth of vault sections, stocked with a Lunation of their oxygen and water before it is sealed. Its 24 berths and protected stores are separate from the Mission Director's Habitat. An empty vault draws power only during a load test.
 _Avoid_: colony, settlement, crew quarters
 
 **Berth check**:

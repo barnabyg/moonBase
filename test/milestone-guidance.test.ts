@@ -66,8 +66,8 @@ it("counts pad panels already on the manifest before asking for the beacon", () 
   });
 });
 
-it("gives a destination for each of the original Campaign goals, including with later achievements", () => {
-  for (const { id } of catalogue.milestones.slice(0, 18)) {
+it("gives a destination for each of the Campaign goals, including with later achievements", () => {
+  for (const { id } of catalogue.milestones) {
     const loaded = loadCampaign(
       freshSaveWith((state) => {
         reachEveryMilestoneBut(state, id);

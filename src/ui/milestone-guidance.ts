@@ -1,6 +1,8 @@
+import { laboratoryStatus } from "./staffed-projects";
 import { catalogue } from "../catalogue";
 import {
   findStructureType,
+  missingDiscovery,
   launchItemLabel,
   milestoneLabel,
   nextSolarArray,
@@ -16,7 +18,18 @@ import { formatDuration, formatMillionDollars } from "./format";
 import { structureLabel, researchTaskLabel, resourceLabel } from "./labels";
 
 export type Destination =
-  | { kind: "build" | "design" | "import" | "export" | "structure"; id: string }
+  | {
+      kind:
+        | "project"
+        | "jobs"
+        | "crew"
+        | "build"
+        | "design"
+        | "import"
+        | "export"
+        | "structure";
+      id: string;
+    }
   | { kind: "research" | "expeditions" | "send" | "skip" };
 
 interface Step {
@@ -339,12 +352,226 @@ function sale(s: Snapshot, resource?: string): Step | undefined {
   }
 }
 
+function crewStep(text: string): Step {
+  return { text, action: "Find Crew", target: { kind: "crew", id: "" } };
+}
+function jobStep(id: string, text: string): Step {
+  return { text, action: "Find Crew jobs", target: { kind: "jobs", id } };
+}
+function order(s: Snapshot, id: string, text: string): Step {
+  if (s.launchManifest.locked) return wait(leg(s));
+  if (s.launchManifest.items.some((line) => line.itemId === id)) return send(s);
+  const item = catalogue.launch.items.find((i) => i.id === id);
+  const lack =
+    item &&
+    item.massKilograms + s.launchManifest.payloadMassKilograms >
+      catalogue.launch.payloadMassLimitKilograms;
+  return {
+    text: (lack ? "Free Payload Mass first. " : "") + text,
+    action: "Find Import",
+    target: { kind: "import", id },
+  };
+}
+function recruit(s: Snapshot, role: string): Step {
+  if (s.crew.stranded.length)
+    return crewStep(
+      "Move stranded passengers into a working vault or arrange their return.",
+    );
+  if (s.launchManifest.locked) return wait(leg(s));
+  if (s.crew.bookings.length) {
+    if (!s.food.landingKilograms)
+      return order(
+        s,
+        "food",
+        "Add packaged food. Each resident needs 0.8 kg a day.",
+      );
+    if (s.crew.forecast?.risk && !s.crew.forecast.accepted)
+      return crewStep(
+        "Review the shortfall. Revise supplies or accept the risk before departure.",
+      );
+    return send(s);
+  }
+  const full =
+    s.launchManifest.payloadMassKilograms + catalogue.crew.inboundKilograms >
+    catalogue.launch.payloadMassLimitKilograms;
+  return crewStep(
+    (full ? "Free 150 kg of Payload Mass. " : "") +
+      "Book " +
+      role +
+      " and add food. Compare the next Night before sending." +
+      (s.lander.legEndsAtMinute === undefined ? "" : " " + leg(s)),
+  );
+}
+function projectStep(s: Snapshot, water = false): Step | undefined {
+  const crew = s.crew;
+  if (!crew.residents.some((p) => p.specialism === "scientist"))
+    return recruit(s, "a scientist");
+  if (!crew.labs.length) return build(s, "staffed-lab");
+  const sampled = crew.projects.some(
+    (p) =>
+      p.id === "sample-analysis" &&
+      p.workedMinutes >= catalogue.crew.shiftMinutes,
+  );
+  const recovery = water || sampled;
+  const id = recovery ? "water-recovery" : "sample-analysis";
+  const active =
+    crew.projects.find((p) => p.labId && p.id === id) ??
+    crew.projects.find((p) => p.labId);
+  const lab = crew.labs.find((l) => l.id === active?.labId);
+  if (lab) {
+    const st = s.structures.find((t) => t.id === lab.id);
+    if (lab.finishInMinutes !== undefined)
+      return wait(laboratoryStatus(s, lab.id));
+    if (
+      st &&
+      (!st.powered || !st.conditionPercent || lab.problem?.includes("power"))
+    )
+      return locate(st, lab.problem ?? "Restore power.");
+    return jobStep("scientist", lab.problem ?? "Check Scientist availability.");
+  }
+  const text =
+    recovery && crew.waterRecovery.storedKilograms < 1
+      ? "Supply residents with water to collect 1 kg of wastewater."
+      : recovery
+        ? "Start Water recovery with 1 kg of wastewater."
+        : "Start Sample analysis with 1 kg Regolith.";
+  return {
+    text,
+    action: "Find project",
+    target: { kind: "project", id },
+  };
+}
+function harvestStep(s: Snapshot): Step | undefined {
+  const house =
+    s.structures.find((t) => t.harvest) ??
+    find(s, "greenhouse") ??
+    find(s, "growing-hall");
+  if (!house) return build(s, "greenhouse");
+  if (!house.crop && !s.food.kits)
+    return order(s, "crop-kit", "Import a cultivation kit under Supplies.");
+  if ((!house.harvest || !house.growingMinutes) && !s.food.nutrients)
+    return order(s, "nutrients", "Import nutrients for the first crop.");
+  if (!house.harvest)
+    return locate(
+      house,
+      house.crop
+        ? "Choose Staple. Next round keeps current Science."
+        : "Fit kit and choose Staple.",
+    );
+  const h = house.harvest;
+  if (!s.crew.residents.some((p) => p.specialism === "botanist"))
+    return recruit(s, "a botanist");
+  if (h.needs)
+    return h.needs.includes("Crew jobs")
+      ? jobStep("botanist", h.needs)
+      : locate(house, h.needs);
+  return wait(
+    (h.kilograms - h.lost).toFixed(1) +
+      " kg expected in " +
+      formatDuration(h.atMinute - s.clock.elapsedMinutes) +
+      " if supplied.",
+  );
+}
+function arrivalStep(s: Snapshot, goal: string): Step | undefined {
+  const home = find(s, "crew-habitat");
+  if (!home) return build(s, "crew-habitat");
+  if (goal === "prepare-berth" || !s.crew.residents.length) {
+    if (!home.conditionPercent)
+      return locate(home, "Repair the Broken vault first.");
+    const connected = s.power.networks.some(
+      (n) => n.structureIds.includes(home.id) && n.vaultNetwork?.connected,
+    );
+    if (!connected)
+      return home.vault?.connectedRequested
+        ? wait(
+            "Wait for the Robot to connect power. Check the array and batteries.",
+          )
+        : locate(home, "Choose Connect power so a Robot can lay cable.");
+    if (goal === "prepare-berth")
+      return home.vault?.trialBerths
+        ? wait(
+            "Run the clock for a live power check. If it fails, add generation or charged batteries.",
+          )
+        : locate(home, "Select one berth and choose Test load.");
+    return recruit(s, "a scientist");
+  }
+  switch (goal) {
+    case "first-shift": {
+      const busy = s.crew.jobs.find((j) => j.workers.length);
+      if (busy)
+        return wait(
+          "Keep the " +
+            busy.specialism +
+            " working for eight productive hours in total.",
+        );
+      const ready = s.crew.jobs.find(
+        (j) =>
+          j.ready &&
+          s.crew.residents.some((p) => p.specialism === j.specialism),
+      );
+      if (ready)
+        return jobStep(
+          ready.specialism,
+          "Set the " +
+            ready.specialism +
+            " target and workplace target to 1. Rest ends next Earth Day.",
+        );
+      if (
+        !s.crew.residents.some((p) => p.specialism === "scientist") &&
+        s.crew.residents.some((p) => p.specialism === "botanist")
+      )
+        return harvestStep(s);
+      return projectStep(s);
+    }
+    case "staff-lab":
+    case "first-discovery":
+      return projectStep(s);
+    case "first-harvest":
+      return harvestStep(s);
+    case "recover-water": {
+      const design = designOf("water-recovery");
+      if (design && missingDiscovery(design, s.crew.projects))
+        return projectStep(s, true);
+      if (
+        design &&
+        !s.unlockedDesignIds.includes(design.id) &&
+        s.science < design.scienceCost &&
+        !s.researchTask &&
+        s.completedResearchTaskIds.length === catalogue.researchTasks.length
+      )
+        return {
+          text: "Run Thermal study with 2 kg Regolith for 5 Science. Repeat until you have 10.",
+          action: "Find project",
+          target: { kind: "project", id: "thermal-study" },
+        };
+      return operate(s, "water-recovery-plant");
+    }
+    default:
+      if (s.crew.residents.length < catalogue.crew.arrivalResidents)
+        return recruit(
+          s,
+          "another team (" +
+            String(catalogue.crew.arrivalResidents - s.crew.residents.length) +
+            " more residents needed)",
+        );
+      if (s.crew.halfRations)
+        return locate(home, "Restore full rations once supplies allow.");
+      if (s.crew.forecast?.warning)
+        return crewStep("Review the supply forecast before continuing.");
+      return wait(
+        "Maintain full supplies and network power throughout the Lunation.",
+      );
+  }
+}
+
 /** Read the same live facts as the panels, without issuing a Campaign command. */
 export function milestoneStep(s: Snapshot): Step | undefined {
   const condition = catalogue.milestones.find(
     (m) => m.id === s.milestones.currentId,
   )?.condition;
   switch (condition?.kind) {
+    case "arrival":
+      return arrivalStep(s, condition.goal);
     case "power-storage-commissioned":
       return build(s, "battery-bank");
     case "mission-director-moved-in":

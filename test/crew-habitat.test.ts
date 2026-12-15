@@ -242,9 +242,9 @@ describe("building a Large-scale Crew Habitat", () => {
   });
 });
 
-describe("the Campaign's last Milestone", () => {
+describe("the last Milestone of Act 4", () => {
   it("is reached as a Large-scale Crew Habitat is commissioned, and not before", () => {
-    const last = catalogue.milestones.at(-1);
+    const last = catalogue.milestones.filter((m) => m.actId === "act-4").at(-1);
     const campaign = readyBase(
       oxygen.kilograms + oxygen.reserve + 100,
       water.kilograms + water.reserve + 100,

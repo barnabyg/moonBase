@@ -86,6 +86,7 @@ import {
   type ManifestLine,
   type ManifestResult,
 } from "./launch-manifest";
+import { recordArrival } from "./arrival-milestones";
 import { watchMilestones } from "./milestones";
 import {
   moveMissionDirectorIn,
@@ -1020,6 +1021,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   if (death === undefined) {
     watchCrewForecast(state, events);
     events.push(...watchSelfSufficiency(state, selfSufficiencyBefore));
+    if (supplies) recordArrival(state, supplies);
     events.push(...watchMilestones(state, events));
   }
   return events;

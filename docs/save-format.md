@@ -2,6 +2,8 @@
 
 A `.moonbase` file is JSON: `"format": "moonbase-save"`, the format `version`, the random generator's state (`random`) and the rest of the simulation state (`state`), with anything unset written as `null`. `src/simulation/save.ts` writes it and reads it back, checking every field, and `src/simulation/save-migrations.ts` holds the migrations. Saves are files the player manages: the game never keeps a Campaign itself, at most the folder last used for one (ADR-0006).
 
+The optional `crew.arrival` clock keeps full qualifying minutes and the last interruption for A dozen through a Lunation. Older saves start at zero, with every earned Milestone intact. A save with all 18 earlier goals starts at Prepare a berth, without the celebration. The next minute checks any live evidence, including an active load test in the version 57 sample.
+
 Optional `crew.waterRecovery` records cumulative resident water consumption, wastewater overflow and recovered water actually stored, all in kg. The domestic wastewater stock is a bulk resource. Earlier saves start with empty counters and no wastewater. In-flight recovery uses the existing Plant Batch record.
 
 Optional `crop` on a Greenhouse or growing hall stores a fitted kit's current mode, queued change and minutes of remaining care. The original `growingMinutes` holds progress. Absence keeps the original Science round. Optional kit and nutrient counts, stored harvest total and recent varieties in `food` start empty in earlier saves.
@@ -71,7 +73,7 @@ The Research queue (format version 45) keeps the Research Tasks waiting behind t
 
 Types of Expedition (format version 46, data catalogue version 75) keep the type of an Expedition under way as `typeId` on `expedition`. Only water ice could be under way before, so the migration from 45 gives that. `test/saves/version-46.moonbase` holds a Survey under way. The Grinding line yield survey is 15 Earth Days shorter, so a save with it running when loaded finishes it sooner.
 
-The Large-scale Crew Habitat (data catalogue version 76) doesn't change the format. Its Components are a Buried Habitat's, it is stocked from the base's oxygen and water by a water wall's rule, with no state of its own, and its Milestone comes from the Structures commissioned. A save from before it loads as it is, with the last Milestone not reached, whatever else it has reached; the celebration comes only as the Milestone is reached, never on loading.
+The Large-scale Crew Habitat (data catalogue version 76) doesn't change the format. Its Components are a Buried Habitat's, it is stocked from the base's oxygen and water by a water wall's rule, with no state of its own, and its Milestone comes from the Structures commissioned. A save from before it loads as it is, with the commissioning Milestone not reached, whatever else it has reached; the celebration comes only as the Milestone is reached, never on loading.
 
 Cumulative solar array upgrades (data catalogue version 74) don't change the format, which stays as it was. Every older kind of solar array keeps its id, so one already built, under construction or in a save stays what it was; its new Components are new ones, which need no migration. A solar array planned but not yet given its parts can become another kind after loading, if one of its parts is no longer made. A manifest in a save may hold a part no longer made: it stays, and can come off, but no more can go on.
 

@@ -98,7 +98,7 @@ export const laterActTargets = {
   /** Act 4's is the player's to shorten, so it may be two Lunations either way. */
   act4ResearchWithin: 60,
   opticsSoldBy: 2000,
-  /** What the Campaign builds towards, its last Milestone, by the end of its content. */
+  /** Commission the vault by the end of the no-Crew baseline. */
   crewHabitatBy: LONG_GAME_END_EARTH_DAY,
 } as const;
 

@@ -1,4 +1,5 @@
 import { MINUTES_PER_EARTH_DAY } from "./clock";
+import { arrivalMinutes, requiredResidents } from "./arrival-milestones";
 import { survival } from "./crew-supplies";
 import { candidate, transitMinutes } from "./crew";
 import type { Specialism } from "../catalogue/crew";
@@ -887,6 +888,9 @@ const simulationFields = object({
   fundingMillionDollars: finiteNumber,
   crew: optional(
     object({
+      arrival: optional(
+        object({ minutes: wholeNumber, interruption: optional(text) }),
+      ),
       generations: list(wholeNumber),
       bookings: list(object(passenger)),
       waterRecovery: optional(
@@ -1176,6 +1180,16 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   }
   if (crew) {
     const field = at(path, "crew");
+    const elapsed = crew.arrival?.minutes ?? 0;
+    if (
+      elapsed > Math.min(state.elapsedMinutes, arrivalMinutes) ||
+      (elapsed > 0 &&
+        elapsed < arrivalMinutes &&
+        (residents.length < requiredResidents ||
+          (crew.casualties?.at(-1)?.atMinute ?? 0) >
+            state.elapsedMinutes - elapsed))
+    )
+      throw refuse(field, "has an invalid residency interval");
     if (crew.stranded.length) {
       crew.strandedAtMinute ??= state.elapsedMinutes;
       const elapsed = state.elapsedMinutes - crew.strandedAtMinute;

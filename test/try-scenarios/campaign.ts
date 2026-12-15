@@ -170,10 +170,10 @@ function longGameSaveOn(earthDay: number): string {
 export const CREW_HABITAT_SITE = { x: -24, y: 22 } as const;
 
 /**
- * Early in a Campaign with every pre-discovery Design unlocked and every Milestone reached but
- * the last, and a Large-scale Crew Habitat built as far as its Commissioning
+ * Early in a Campaign with every pre-discovery Design unlocked and every Milestone through Act 4
+ * reached except its last, and a Large-scale Crew Habitat built as far as its Commissioning
  * in Daylight from the Components and oxygen and water a save was edited to
- * have, so that the last Milestone and its celebration come in a few game-hours. It plays only
+ * have, so that Act 4’s last Milestone and its celebration come in a few game-hours. It plays only
  * as far as the Robot's building takes.
  */
 export function crewHabitatSave(): string {
@@ -188,7 +188,11 @@ export function crewHabitatSave(): string {
       state.unlockedDesignIds = catalogue.designs
         .filter((d) => !d.requiresProjectId)
         .map((d) => d.id);
-      reachEveryMilestoneBut(state, "crew-habitat-commissioned");
+      state.reachedMilestoneIds = catalogue.milestones
+        .filter(
+          (m) => m.actId !== "act-5" && m.id !== "crew-habitat-commissioned",
+        )
+        .map((m) => m.id);
       addComponents(state, type.components);
       // What it is stocked with, and as much again, beyond what its tanks hold.
       for (const stock of state.lifeSupport) {
@@ -470,7 +474,62 @@ export function waterRecoverySave() {
   save.state.crew.projects[0].workedMinutes = 30 * 480 - 60;
   return JSON.stringify(save);
 }
+/** A stocked Act 4 checkpoint. Both teams start with precisely this same base. */
+export function arrivalSave() {
+  const base = loadCampaign(crewLaunchSave());
+  if (!base.ok) throw Error(base.message);
+  const sites = [
+    ["staffed-lab", 25, 22],
+    ["greenhouse", 24, 6],
+    ["large-battery-bank", 64, 37],
+    ["water-tank", 51, 23],
+    ["water-tank", 51, 14],
+    ["oxygen-tank", 51, 4],
+    ["oxygen-tank", 60, 4],
+  ] as const;
+  const ready = loadCampaign(
+    saveWith(base.campaign, (s) => {
+      addComponents(
+        s,
+        sites.flatMap(
+          ([id]) =>
+            catalogue.structureTypes.find((t) => t.id === id)?.components ?? [],
+        ),
+      );
+      addComponents(s, [{ componentId: "water-purifier", count: 2 }]);
+      stockOf(s, "regolith", 100);
+      s.science = 0;
+      s.completedResearchTaskIds = catalogue.researchTasks.map((t) => t.id);
+      for (const stock of s.lifeSupport)
+        stock.kilograms = stock.stockId === "water" ? 2000 : 500;
+    }),
+  );
+  if (!ready.ok) throw Error(ready.message);
+  const game = ready.campaign;
+  for (const [structureTypeId, x, y] of sites) {
+    const plan = game.planConstruction({ structureTypeId, position: { x, y } });
+    if (!plan.ok) throw Error(structureTypeId + " " + plan.message);
+  }
+  for (let hours = 0; hours < 720; hours++) {
+    game.advance(60);
+    if (!game.snapshot().constructions.length) return game.save();
+  }
+  throw Error("Arrival base construction stalled");
+}
+
 export const campaignScenarios: readonly TryScenario[] = [
+  {
+    id: "act-5",
+    title: "Arrival with a connected vault, greenhouse and laboratory",
+    steps: [
+      "Follow Prepare a berth to the vault. Test one berth, run the clock, then stop the test.",
+      "Book the starter team. Bring six food packs in total, a cultivation kit and three nutrient packs, send the Lander and run at 20x until landing.",
+      "Start Sample analysis in Research Tasks. Set Scientist target to 1 in Crew jobs, then fit the kit, grow staples and set Botanist target to 1.",
+      "After the discovery, start Water recovery. Raise Scientist target to 3. Send two more teams with six food packs each. Switch off the greenhouse after the first harvest to save water.",
+      "Unlock Water recovery, build its plant and check the 12-resident timer. A minute on half rations resets it. Restore full rations for a Lunation and order oxygen before the Director runs out.",
+    ],
+    save: arrivalSave,
+  },
   {
     id: "crew-rescue",
     title: "A vault broke just before four passengers landed",
@@ -589,8 +648,8 @@ export const campaignScenarios: readonly TryScenario[] = [
     steps: [
       'Look at the status panel\'s Milestones: it says "Act 1" and what the Act asks, then "Now" with Power storage before the first Night and the first two lines of its hint, with no "Next" line as none is left. Press "Show all" under the hint, or Tab to it and press Enter: the whole hint shows, and "Show less" folds it again.',
       "Pick the Battery bank in the build menu, place it on clear ground beside the Lander, and set the game to 20x. In a few real seconds the Robot has built it.",
-      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 4: Permanence begins, the last Act there is.',
-      'The panel now says "Act 4: Permanence" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
+      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 5: Arrival begins, the last Act there is.',
+      'The panel now says "Act 5: Arrival" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
       'A "Ready for Crew" message opens over everything, as every Milestone is now reached, with the game paused. Press Carry on: the game runs at 20x again.',
       "Leave the game running: it carries on, and nothing ends.",
       'Click the Milestones title to fold it: beside the title it says "every Milestone reached".',
@@ -701,28 +760,28 @@ export const campaignScenarios: readonly TryScenario[] = [
   {
     id: "act-4-end",
     title:
-      "The end of Act 4, on Earth Day 2,850, at the long-game play guide's finished base, with a Large-scale Crew Habitat and a vault cistern, $36,501M and every Milestone reached",
+      "The end of Act 4, on Earth Day 2,850, at the long-game play guide's finished base, with a Large-scale Crew Habitat and a vault cistern, $36,501M and Acts 1–4 complete",
     slow: true,
     steps: [
-      'Pause the game. The Milestones say every Milestone is reached: the guide commissioned its Large-scale Crew Habitat on about Earth Day 2,438 and its vault cistern on about 2,505. Water is about 4,392 of 4,400 kg. Funding is about $36,501M, and Science about 7,185, with every Act 4 Design unlocked. Radiation says about "581.7 / 600 mSv", with the limit thousands of Earth Days off.',
+      'Pause the game. The Milestones say Prepare a berth: the guide commissioned its Large-scale Crew Habitat on about Earth Day 2,438 and its vault cistern on about 2,505. Water is about 4,392 of 4,400 kg. Funding is about $36,501M, and Science about 7,185, with every Act 4 Design unlocked. Radiation says about "581.7 / 600 mSv", with the limit thousands of Earth Days off.',
       "The guide has switched off the Greenhouse, growing hall, infrared telescope and automated experiments lab, with nothing left for Science to buy, and its optics works and grinding line run on the water the tanks hold.",
-      "Play on at 20x to Earth Day 3,000, about 30 minutes, where the Campaign's content runs out. Note whether there was anything left worth doing with the Funding, and whether those Earth Days had enough to do or dragged. The crew-habitat scenario tries the Large-scale Crew Habitat's commissioning and its celebration.",
+      "Play on at 20x to Earth Day 3,000, about 30 minutes, or begin Arrival by testing a berth. Note whether there was anything left worth doing with the Funding, and whether those Earth Days had enough to do or dragged. The crew-habitat scenario tries the Large-scale Crew Habitat's commissioning and its celebration.",
     ],
     save: () => longGameSaveOn(2850),
   },
   {
     id: "crew-habitat",
     title:
-      "Early in a Campaign with every Milestone reached but the last, and a Large-scale Crew Habitat being commissioned",
+      "Early in a Campaign with the last Milestone of Act 4 left, and a Large-scale Crew Habitat being commissioned",
     steps: [
       'Pause the game. The Milestones say "Act 4: Permanence", with Large-scale Crew Habitat commissioned as "Now". The Work panel shows the Large-scale Crew Habitat being commissioned. Find it on the map north-west of the Lander: three long white vaults side by side, joined by a lower spine with an airlock at each end.',
       "Click it: the pop-up says it is a Large-scale Crew Habitat. The status panel's Oxygen and Water are lower by the 600 kg and 2,500 kg it was stocked with as its Assembly started.",
       'Set the game to 20x. Within a few real seconds it is commissioned (if Commissioning fails, the Robot tries again), and a "Ready for Crew" message opens over everything, saying the base has moved on to its next phase and that the Campaign goes on. The game speed now shows Pause.',
-      'Press "Carry on": the message closes and the game runs at 20x again. A notification says "Milestone reached: Large-scale Crew Habitat commissioned", and the Milestones say every Milestone is reached. The Base panel has no "Move here" button beside it.',
+      'Press "Carry on": the message closes and the game runs at 20x again. A notification says "Milestone reached: Large-scale Crew Habitat commissioned", and Act 5 begins with Prepare a berth. The Base panel has no "Move here" button beside it.',
       "Pause, open Launch manifest and check that food is 0 of 600 kg. Enter 4 projected residents and add one pack of food under Supplies. The forecast should show 10 Earth Days after landing. Add a Food store and check for 900 kg capacity and 132 kg Payload Mass.",
       "Close the manifest. Select the vault in Base, press Connect power and resume the clock to let the Robot lay cable. Choose four berths, check the 2 kW load and Night shortfall, then press Test load. With the clock running, look for Berth check passed. Press Stop test and check Dormant at 0 kW.",
       "Save the game and load the save: the message doesn't open again.",
-      "Open the Guide: How it works says what the last Milestone builds towards, and the Structures tab has the Large-scale Crew Habitat under Life Support, saying what it is stocked with.",
+      "Open the Guide: How it works explains the vault and Arrival, and the Structures tab has the Large-scale Crew Habitat under Life Support, saying what it is stocked with.",
     ],
     save: crewHabitatSave,
   },

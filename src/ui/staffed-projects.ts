@@ -82,6 +82,8 @@ export function createProjects(
     const structure =
       design && catalogue.structureTypes.find((s) => s.designId === design.id);
     const card = document.createElement("article");
+    card.dataset["project"] = spec.id;
+    card.tabIndex = -1;
     const title = document.createElement("h4");
     title.className = "task-card__name";
     title.textContent = spec.label + " · " + spec.question;
@@ -169,6 +171,12 @@ export function createProjects(
   });
   return {
     section,
+    focus(id: string) {
+      const card = Array.from(section.querySelectorAll("article")).find(
+        (c) => c.dataset["project"] === id,
+      );
+      (card?.querySelector("button") ?? card)?.focus();
+    },
     update(snapshot: Snapshot) {
       section.hidden = !snapshot.unlockedDesignIds.includes("crew-habitats");
       if (!section.hidden) for (const update of cards) update(snapshot);

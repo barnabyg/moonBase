@@ -444,7 +444,7 @@ describe("what npm run try can start the game in", () => {
     expect(ended).toBeUndefined();
   });
 
-  it("crew-habitat has a stocked Large-scale Crew Habitat being commissioned, whose commissioning reaches the last Milestone", () => {
+  it("crew-habitat has a stocked Large-scale Crew Habitat being commissioned, whose commissioning opens Arrival", () => {
     const scenario = tryScenarios.find(
       (candidate) => candidate.id === "crew-habitat",
     );
@@ -467,6 +467,7 @@ describe("what npm run try can start the game in", () => {
     expect(campaign.snapshot().milestones.reachedIds).toContain(
       "crew-habitat-commissioned",
     );
+    expect(campaign.snapshot().milestones.currentId).toBe("prepare-berth");
     expect(campaign.snapshot().ended).toBeUndefined();
   });
 

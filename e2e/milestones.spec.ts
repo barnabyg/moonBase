@@ -147,13 +147,13 @@ test("a Milestone with something to measure shows how far along it is, under its
   await celebration.getByRole("button", { name: "Carry on" }).click();
   await expect(
     panel.getByRole("status", { name: "Current Milestone" }),
-  ).toHaveText("Now Every Milestone reached");
+  ).toHaveText("Now Prepare a berth");
   await expect(progress).toHaveCount(0);
   expect(await top("Milestone hint")).toBeGreaterThanOrEqual(hintTop - 1);
   // The hint that follows is short, so it is folded again with no button,
   // and gives back the room the long one took.
   const hint = panel.getByRole("status", { name: "Milestone hint" });
-  await expect(hint).toContainText("The Campaign carries on");
+  await expect(hint).toContainText("Connect the vault to power.");
   await expect(panel.getByRole("button", { name: "Show less" })).toBeHidden();
   await expect(panel.getByRole("button", { name: "Show all" })).toBeHidden();
   const twoLines =

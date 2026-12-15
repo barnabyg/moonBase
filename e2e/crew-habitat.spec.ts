@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { structureEntry, structurePopUp } from "./base-panel";
+import { structurePopUp } from "./base-panel";
 import { tryScenarios } from "../test/try-scenarios";
 
 /**
  * Starts a base with a stocked Large-scale Crew Habitat being commissioned and
- * every other Milestone reached, as `npm run try -- crew-habitat` does, with the
+ * every earlier Milestone reached, as `npm run try -- crew-habitat` does, with the
  * game paused so that nothing moves on between the steps.
  */
 async function loadBase(page: Page): Promise<void> {
@@ -40,7 +40,7 @@ async function speed(page: Page, name: string): Promise<void> {
   await speedButton(page, name).click();
 }
 
-test("commissioning a Large-scale Crew Habitat celebrates the last Milestone, pausing the game until the player carries on", async ({
+test("commissioning a Large-scale Crew Habitat celebrates Act 4, pausing the game until the player carries on", async ({
   page,
 }) => {
   await loadBase(page);
@@ -68,10 +68,10 @@ test("commissioning a Large-scale Crew Habitat celebrates the last Milestone, pa
     page.getByText("Milestone reached: Large-scale Crew Habitat commissioned"),
   ).toBeVisible();
   await speed(page, "Pause");
-  await structureEntry(page, "Large-scale Crew Habitat")
-    .getByRole("button")
-    .first()
-    .click();
+  await expect(
+    page.getByRole("status", { name: "Current Milestone" }),
+  ).toHaveText("Now Prepare a berth");
+  await page.getByRole("button", { name: "Show on map", exact: true }).click();
   const vault = structurePopUp(page);
   await expect(vault).toContainText("0 of 24 occupied");
   await expect(vault).toContainText("600 kg oxygen");
@@ -88,6 +88,9 @@ test("commissioning a Large-scale Crew Habitat celebrates the last Milestone, pa
   await expect(vault).toContainText("Berth check passed");
   await vault.getByRole("button", { name: "Stop test" }).click();
   await expect(vault).toContainText("Dormant");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Find Crew", exact: true }).click();
+  await expect(page.getByLabel("Destination vault")).toBeFocused();
 });
 
 test("plan food for a team before recruiting anyone", async ({ page }) => {

@@ -6,10 +6,21 @@ import {
   type MilestoneMeasure,
   type Snapshot,
 } from "../simulation";
-import { formatKilograms } from "./format";
+import { catalogue } from "../catalogue";
+import { formatShortDuration, formatKilograms } from "./format";
 import { stockLabel } from "./labels";
 import type { Stat } from "./stat";
 import { selfSufficiencyWindow } from "./status-panel-text";
+
+function exactDuration(minutes: number) {
+  const hours = minutes - (minutes % 60);
+  return [
+    hours ? formatShortDuration(hours) : "",
+    minutes % 60 || !hours ? `${minutes % 60}m` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
 
 // The status panel's words for the Act and Milestones, and the summary
 // beside the folded Milestones section's title.
@@ -83,6 +94,21 @@ export function formatMilestoneMeasure(
     };
   };
   switch (measure.kind) {
+    case "arrival-time":
+      return {
+        label:
+          measure.residents === undefined
+            ? "Work"
+            : `${measure.residents} / ${catalogue.crew.arrivalResidents} Crew`,
+        value: exactDuration(measure.minutes) + " elapsed",
+        note:
+          exactDuration(measure.total - measure.minutes) +
+          " left" +
+          (measure.interruption
+            ? " · Last interruption: " + measure.interruption
+            : ""),
+        fraction: measure.minutes / measure.total,
+      };
     case "life-support-made":
     case "spare-components-made":
       return {
