@@ -1,7 +1,118 @@
-import { expect, test } from "@playwright/test";
+import { dozenResidents, cropTeams } from "../test/arrival-trials";
+import { expect, test, type Page } from "@playwright/test";
 import { loadCampaign } from "../src/simulation";
 import { arrivalSave } from "../test/try-scenarios/campaign";
 import { structurePopUp } from "./base-panel";
+
+async function openTrial(page: Page, save: string) {
+  await page.goto("/?seed=1");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await button("Pause").click();
+  const chooser = page.waitForEvent("filechooser");
+  await button("Load").click();
+  await (
+    await chooser
+  ).setFiles({
+    name: "trial.moonbase",
+    mimeType: "application/json",
+    buffer: Buffer.from(save),
+  });
+  return button;
+}
+
+test("finishes a dozen through a Lunation and rehires the same scientist", async ({
+  page,
+}) => {
+  const { game } = dozenResidents(arrivalSave());
+  game.advance(42479 - 4 * 1440);
+  expect(
+    game.setLaunchManifest([
+      { itemId: "oxygen", count: 16 },
+      { itemId: "water", count: 14 },
+      { itemId: "food", count: 8 },
+    ]).ok,
+  ).toBe(true);
+  const button = await openTrial(page, game.save());
+  const goal = page.getByRole("status", { name: "Current Milestone" });
+  await expect(goal).toHaveText("Now A dozen through a Lunation");
+  const skip = button("Skip to next event");
+  await skip.click();
+  await expect(goal).toHaveText("Now Every Milestone reached");
+  const open = button("Launch manifest");
+  await open.click();
+  const jobs = page.getByRole("tab", { name: "Crew jobs" });
+  await jobs.click();
+  const career = page.getByText(/^Career · Nia Okafor/);
+  const before = await career.innerText();
+  await page.getByRole("tab", { name: "Imports" }).click();
+  await button("Return Nia Okafor").click();
+  await page.keyboard.press("Escape");
+  await button("Send the Lander").click();
+  const log = page.getByRole("log", { name: "Notifications" });
+  async function skipTo(event: string) {
+    for (let i = 0; i < 80; i++) {
+      await skip.click();
+      if ((await log.textContent())?.includes(event)) return;
+    }
+    await expect(log).toContainText(event);
+  }
+  await skipTo("Lander reached Earth");
+  await open.click();
+  await button("Book Nia Okafor").click();
+  const accept = button("Accept risk and apply edit");
+  if (await accept.isVisible()) await accept.click();
+  await expect(button("Remove Nia Okafor")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await skipTo("Lander landed");
+  await open.click();
+  await expect(button("Return Nia Okafor")).toBeVisible();
+  await jobs.click();
+  await expect(career).toHaveText(before);
+  await career.click();
+  const card = page.locator("details").filter({ has: career }).last();
+  await expect(card).toContainText("Completed first shift");
+  await expect(card).toContainText("Reached Earth");
+  await expect(card.getByText(/Arrived at berth/)).toHaveCount(2);
+});
+
+test("a three-day delay leaves only the four-person crop team short", async ({
+  page,
+}) => {
+  const prepare = cropTeams(arrivalSave());
+  for (const count of [2, 4]) {
+    const game = prepare(count);
+    game.setCrewJob("botanist", 0, 1);
+    game.advance(3 * 1440);
+    const button = await openTrial(page, game.save());
+    await button("Launch manifest").click();
+    await expect(
+      page.getByRole("dialog", { name: "Launch manifest" }),
+    ).toContainText(
+      "Projected pay is $1M per Lunation per person. No ongoing charge applies.",
+    );
+    await page.getByRole("tab", { name: "Crew jobs" }).click();
+    await page.getByLabel("Botanist target", { exact: true }).selectOption("1");
+    await page.getByRole("tab", { name: "Imports" }).click();
+    const forecast = page.getByRole("region", { name: "Expansion forecast" });
+    await expect(forecast).toContainText(
+      count === 2 ? "12.8 kg before harvest" : "Short by 6.4 kg before harvest",
+    );
+    await page.keyboard.press("Escape");
+    const goal = page.getByRole("status", { name: "Current Milestone" });
+    // Two scientists finish in four hours each. That leaves the first full shift to the botanist.
+    await expect(goal).toHaveText(
+      count === 4 ? "Now First shift" : "Now First food harvest",
+    );
+    for (
+      let i = 0;
+      i < 70 && (await goal.textContent()) !== "Now Recover water";
+      i++
+    )
+      await button("Skip to next event").click();
+    await expect(goal).toHaveText("Now Recover water");
+  }
+});
 
 function landing() {
   const r = loadCampaign(arrivalSave());

@@ -1,41 +1,14 @@
 import { expect, it, beforeAll } from "vitest";
-import { loadCampaign, type Campaign } from "../src/simulation";
+import { site, load, send, dozenResidents, cropTeams } from "./arrival-trials";
+import { loadCampaign } from "../src/simulation";
 import { loadSample } from "./sample-saves";
 import { milestoneStep } from "../src/ui/milestone-guidance";
 import { arrivalSave } from "./try-scenarios/campaign";
-function load(text: string) {
-  const r = loadCampaign(text);
-  if (!r.ok) throw Error(r.message);
-  return r.campaign;
-}
 const day = 1440;
 let ready: string;
 beforeAll(() => {
   ready = arrivalSave();
 });
-function site(game: Campaign, type: string) {
-  const s = game.snapshot().structures.find((s) => s.structureTypeId === type);
-  if (!s) throw Error(type + " missing");
-  return s.id;
-}
-function send(game: Campaign) {
-  if (game.snapshot().crew.forecast?.risk)
-    expect(game.acceptCrewRisk()).toEqual({ ok: true });
-  expect(game.sendLander()).toEqual({ ok: true });
-  game.advance(10 * day);
-}
-function sow(game: Campaign) {
-  const house = site(game, "greenhouse");
-  expect(game.fitCropKit(house)).toEqual({ ok: true });
-  expect(game.chooseCrop(house, "staple", "confirm")).toEqual({ ok: true });
-  expect(game.setCrewJob("botanist", 1, 1)).toEqual({ ok: true });
-}
-function lab(game: Campaign, count: number) {
-  expect(
-    game.startProject("sample-analysis", site(game, "staffed-lab")),
-  ).toEqual({ ok: true });
-  expect(game.setCrewJob("scientist", count, 1)).toEqual({ ok: true });
-}
 it("resumes a historical vault test from Act 4 without replaying any of its goals", () => {
   const game = loadSample("version-57.moonbase");
   expect(game.snapshot().milestones.currentId).toBe("prepare-berth");
@@ -61,48 +34,7 @@ it("opens Arrival at a dormant vault and credits activation and move-in together
   expect(load(game.save()).snapshot().milestones.currentId).toBe("first-shift");
 });
 it("takes three teams through Arrival, an interrupted Lunation and a career rotation", () => {
-  const game = load(ready);
-  const home = site(game, "crew-habitat");
-
-  for (let flight = 0; flight < 3; flight++) {
-    expect(game.suggestCrew(home)).toEqual({ ok: true });
-    expect(
-      game.setLaunchManifest([
-        { itemId: "food", count: 6 },
-        ...(flight
-          ? []
-          : [
-              { itemId: "crop-kit", count: 1 },
-              { itemId: "nutrients", count: 3 },
-            ]),
-      ]),
-    ).toEqual({ ok: true });
-    send(game);
-
-    if (flight === 1)
-      expect(game.switchPlant(site(game, "greenhouse"), "off")).toEqual({
-        ok: true,
-      });
-    if (!flight) {
-      sow(game);
-      lab(game, 1);
-      game.advance(day);
-      expect(
-        game.startProject("water-recovery", site(game, "staffed-lab")),
-      ).toEqual({ ok: true });
-      expect(game.setCrewJob("scientist", 3, 1)).toEqual({ ok: true });
-    }
-  }
-
-  expect(game.unlockDesign("water-recovery")).toMatchObject({ ok: true });
-  expect(
-    game.planConstruction({
-      structureTypeId: "water-recovery-plant",
-      position: { x: 25, y: 38 },
-    }),
-  ).toMatchObject({ ok: true });
-  game.advance(4 * day);
-
+  const { game, home } = dozenResidents(ready);
   expect(game.snapshot().milestones.currentId).toBe("dozen-lunation");
   expect(game.snapshot().milestones.measures[0]).toMatchObject({
     minutes: 4 * day,
@@ -189,34 +121,9 @@ it("takes three teams through Arrival, an interrupted Lunation and a career rota
   expect(load(resumed.save()).snapshot().milestones.currentId).toBeUndefined();
 });
 it("compares two and four on 32 kg with immediate work and a three-day delay", () => {
-  const base = load(ready);
-  const home = site(base, "crew-habitat");
-  expect(
-    base.setLaunchManifest([
-      { itemId: "food", count: 2 },
-      { itemId: "crop-kit", count: 1 },
-      { itemId: "nutrients", count: 2 },
-    ]),
-  ).toEqual({ ok: true });
-  expect(base.bookCrew("scientist-0", home)).toEqual({ ok: true });
-  send(base);
-  base.advance(day - (base.snapshot().clock.elapsedMinutes % day));
-
+  const prepare = cropTeams(ready);
   for (const count of [2, 4]) {
-    const flight = load(base.save());
-    for (const id of count === 2
-      ? ["botanist-0"]
-      : ["botanist-0", "scientist-1", "technician-0"])
-      expect(flight.bookCrew(id, home)).toEqual({ ok: true });
-    send(flight);
-    const save = JSON.parse(flight.save()) as {
-      state: { food: { kilograms: number } };
-    };
-    save.state.food.kilograms = 32;
-    const team = load(JSON.stringify(save));
-    sow(team);
-    lab(team, count / 2);
-
+    const team = prepare(count);
     expect(team.snapshot().crew.forecast?.current.foodDays).toBeCloseTo(
       count === 2 ? 20 : 10,
     );
