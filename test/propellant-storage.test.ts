@@ -157,6 +157,8 @@ describe("the propellant limit", () => {
     for (const line of state.bulkResources) {
       if (line.resourceId === "wastewater") {
         expect(line.limitKilograms).toBe(200);
+      } else if (line.resourceId === "respiration") {
+        expect(line.limitKilograms).toBe(50);
       } else if (
         line.resourceId !== "propellant" &&
         line.resourceId !== catalogue.digging.resourceId

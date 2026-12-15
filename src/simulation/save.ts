@@ -368,6 +368,14 @@ const bulkStock: Decoder<{ resourceId: string; kilograms: number }[]> = (
       path,
       "has more domestic wastewater than the collection tank holds",
     );
+  if (
+    saved.some(
+      (s) =>
+        s.resourceId === "respiration" &&
+        s.kilograms > catalogue.crew.respirationCapacityKilograms,
+    )
+  )
+    throw refuse(path, "has more exhaled gas than the collector holds");
   return catalogue.bulkResources.map(
     ({ id }) =>
       saved.find((stock) => stock.resourceId === id) ?? {
@@ -973,6 +981,14 @@ const simulationFields = object({
       careSeed: optional(randomWord),
       generations: list(wholeNumber),
       bookings: list(object(passenger)),
+      oxygenRecovery: optional(
+        object({
+          grossKilograms: amount,
+          overflowKilograms: amount,
+          returnedKilograms: amount,
+          processedKilograms: amount,
+        }),
+      ),
       waterRecovery: optional(
         object({
           grossKilograms: amount,

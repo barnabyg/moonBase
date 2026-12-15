@@ -1,5 +1,6 @@
 import { readSustainability, type SupplyHistory } from "./sustainability";
 import { readCare, type Treatment } from "./medical-care";
+import { readOxygenRecovery, type OxygenRecovery } from "./oxygen-recovery";
 import { readWaterRecovery, type WaterRecovery } from "./water-recovery";
 import { expansionForecast } from "./crew-forecast";
 import { forecastCrewDose, medicalRemoval, recordEvent } from "./careers";
@@ -111,6 +112,7 @@ export interface CrewState {
   sustainability?: SupplyHistory | undefined;
   careSeed?: number | undefined;
   arrival?: { minutes: number; interruption?: string | undefined } | undefined;
+  oxygenRecovery?: OxygenRecovery | undefined;
   waterRecovery?: WaterRecovery | undefined;
   projects?: import("./projects").Project[] | undefined;
   acceptedRisk?: string | undefined;
@@ -160,6 +162,7 @@ export function readCrew(state: CampaignState) {
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
     care: readCare(state, working),
+    oxygenRecovery: readOxygenRecovery(state),
     waterRecovery: readWaterRecovery(state),
     sustainability: readSustainability(state),
     forecast: expansionForecast(state, jobs),

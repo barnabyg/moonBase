@@ -76,14 +76,10 @@ function landing(state: CampaignState) {
 
 function production(state: CampaignState) {
   const crew = state.crew;
-  const oxygen =
-    crew && "oxygenRecovery" in crew
-      ? (crew.oxygenRecovery as { returnedKilograms: number } | undefined)
-      : undefined;
   return {
     food: state.food?.harvestedKilograms ?? 0,
     water: crew?.waterRecovery?.returnedKilograms ?? 0,
-    oxygen: oxygen?.returnedKilograms ?? 0,
+    oxygen: crew?.oxygenRecovery?.returnedKilograms ?? 0,
   };
 }
 

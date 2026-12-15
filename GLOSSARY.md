@@ -183,6 +183,12 @@ Water the Crew actually use from the common supply and vault stores. Up to 200 k
 **Advanced purification**:
 A staffed project in which an engineer and scientists test a second filter using measured water recovery. Fitting one extra water purifier to a plant raises its return from 70% to 90% for future Batches.
 
+**Carbon dioxide processor**:
+A Plant that converts exhaled gas into breathable oxygen after the Carbon dioxide processing discovery and Design. Each 1 kg of oxygen equivalent yields 0.6 kg at 3 kW in one hour at full Condition.
+
+**Oxygen equivalent**:
+The mass of oxygen the Crew breathed from the vault supply, used to measure the gas collected from their breath.
+
 **Water recovery plant**:
 A Plant that cleans 4 kg of domestic wastewater in one powered hour at full Condition and returns 2.8 kg (3.6 kg with Advanced purification fitted) to common water storage. Water recovery is the staffed project and Design that enable it.
 

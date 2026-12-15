@@ -8,6 +8,8 @@ The optional `crew.sustainability` history covers at most the latest uninterrupt
 
 The optional `crew.arrival` clock keeps full qualifying minutes and the last interruption for A dozen through a Lunation. Older saves start at zero, with every earned Milestone intact. A save with all 18 earlier goals starts at Prepare a berth, without the celebration. The next minute checks any live evidence, including an active load test in the version 57 sample.
 
+Optional `crew.oxygenRecovery` records cumulative oxygen breathed from the vault supply, overflow, completed input and breathable oxygen returned to shared stock, all in kg of oxygen equivalent. The bulk resource `respiration` holds at most 50 kg. Older saves start with an empty collector and zero counters. A processor keeps a paid Batch across a save and power loss.
+
 Optional `crew.waterRecovery` records cumulative resident water consumption, wastewater overflow and recovered water actually stored, all in kg. The domestic wastewater stock is a bulk resource. Earlier saves start with empty counters and no wastewater. In-flight recovery uses the existing Plant Batch record.
 
 Optional `food.recovery` holds organic waste including any batch in progress, overflow in kg, processor minutes and the total number of packs made. Earlier saves start with an empty bin. Recovered packs join existing nutrient stock.

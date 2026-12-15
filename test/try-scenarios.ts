@@ -1,4 +1,5 @@
 import { sustainability } from "./try-scenarios/sustainability";
+import { oxygenScenario } from "./try-scenarios/oxygen";
 import { purificationScenario } from "./try-scenarios/purification";
 import { medicalScenario } from "./try-scenarios/medical-care";
 import { baseScenarios } from "./try-scenarios/base";
@@ -61,6 +62,7 @@ export const tryScenarios: readonly TryScenario[] = [
   sustainability,
   ...campaignScenarios,
   purificationScenario,
+  oxygenScenario,
   medicalScenario,
   ...baseScenarios,
   ...storesScenarios,

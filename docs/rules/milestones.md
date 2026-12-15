@@ -40,7 +40,7 @@ The first team can arrive as soon as the equipment allows, even during earlier A
 3. **First shift** when one person has worked 480 productive minutes, including work across days or jobs.
 4. **Staff a laboratory** on the first work recorded on a staffed project. Starting the project alone earns no credit.
 5. **First food harvest** when a crop adds food to stock. A completely lost or overflowing harvest adds none.
-6. **First discovery** on completing Sample analysis or Water recovery. Repeatable Thermal study earns Science but has no discovery.
+6. **First discovery** on completing a one-off staffed project, including Sample analysis, Water recovery or Carbon dioxide processing. Repeatable Thermal study earns Science but has no discovery.
 7. **Recover water** when at least 1 kg of domestic wastewater has been returned as usable water. Complete Water recovery, unlock its Design and build the plant with room in storage.
 8. **A dozen through a Lunation** after 42,480 consecutive game-minutes with at least 12 residents, starting after the twelfth settles. During this goal the panel shows resident count, elapsed and remaining time and the last interruption. Losing a Crew member, falling below 12, using vault backup, losing power, rationing or failing to meet food, oxygen or water demand resets the clock. It resumes on the next eligible minute. The residents may change while the count stays high enough. An earned Milestone stays earned.
 

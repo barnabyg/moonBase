@@ -59,6 +59,33 @@ export const waterProcessingPlant: StructureType = {
   ],
 };
 
+export const carbonDioxideProcessor: StructureType = {
+  ...waterProcessingPlant,
+  id: "carbon-dioxide-processor",
+  label: "Carbon dioxide processor",
+  designId: "oxygen-recovery",
+  components: [{ componentId: "oxygen-separator", count: 2 }],
+  recipes: [
+    {
+      id: "recover-oxygen",
+      label: "Recover oxygen",
+      inputs: [
+        {
+          resource: { kind: "bulk-resource", resourceId: "respiration" },
+          kilogramsPerHour: 1,
+        },
+      ],
+      outputs: [
+        {
+          resource: { kind: "life-support", stockId: "oxygen" },
+          kilogramsPerHour: 0.6,
+        },
+      ],
+      drawKilowatts: 3,
+    },
+  ],
+};
+
 export const waterRecoveryPlant: StructureType = {
   ...waterProcessingPlant,
   id: "water-recovery-plant",

@@ -57,6 +57,7 @@ import {
 import {
   waterProcessingPlant,
   waterRecoveryPlant,
+  carbonDioxideProcessor,
   infirmary,
   electrolysisPlant,
   greenhouse,
@@ -118,6 +119,7 @@ export const structureTypes: Catalogue["structureTypes"] = [
   largeExtractionPlant,
   waterProcessingPlant,
   waterRecoveryPlant,
+  carbonDioxideProcessor,
   infirmary,
   electrolysisPlant,
   vacuumFabricationPlant,

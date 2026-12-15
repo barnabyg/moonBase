@@ -7,6 +7,7 @@ import {
   bonusPercent,
   recordEvent,
 } from "./careers";
+import { collectBreath } from "./oxygen-recovery";
 import { collectWastewater } from "./water-recovery";
 import type { GameEvent } from "./events";
 import { catalogue } from "../catalogue";
@@ -176,6 +177,7 @@ export function settleCrew(
   const events: GameEvent[] = [];
   const admitted = admitPatients(state, working);
   const warnings = new Map<string, string[]>();
+  let breathedKilograms = 0;
   for (const { id, vault, powered, conditionPercent } of state.structures) {
     const supply = supplies.get(id);
     if (!supply || !vault || powered) continue;
@@ -197,6 +199,7 @@ export function settleCrew(
       waterDebt: 0,
       airUsed: 0,
     });
+    breathedKilograms += (supply.oxygen * catalogue.crew.oxygen) / day;
     const food = supply.food * (state.crew?.halfRations ? 0.5 : 1);
     e.foodDebt = deficit(e.foodDebt, food);
     e.waterDebt = deficit(e.waterDebt, supply.water);
@@ -286,5 +289,6 @@ export function settleCrew(
         names.join(", ") + " - " + issue + ". Check the Crew vault.",
       ),
     );
+  if (breathedKilograms) collectBreath(state, breathedKilograms);
   return events;
 }

@@ -49,12 +49,78 @@ function waterBalance({ crew }: Snapshot) {
   ].join(" ");
 }
 
+function oxygenBalance({ crew, structures }: Snapshot) {
+  const w = crew.oxygenRecovery;
+  const kg = (n: number) => String(Number(n.toFixed(2))) + " kg";
+  const wait =
+    w.grossPerDay > 0
+      ? " Without processing, the collector fills in " +
+        formatDuration(
+          Math.floor(
+            (1440 * (w.capacityKilograms - w.storedKilograms)) / w.grossPerDay,
+          ),
+        ) +
+        " at full supply."
+      : "";
+  const actions = new Set<string>();
+  for (const site of structures) {
+    if (site.structureTypeId !== "carbon-dioxide-processor") continue;
+    switch (site.plant?.stoppedFor?.reason) {
+      case "broken":
+        actions.add("Repair the Broken processor with spare Components.");
+        break;
+      case "no-input":
+        actions.add("Wait for 1 kg of oxygen equivalent from Crew breath.");
+        break;
+      case "output-full":
+        actions.add("Make room for 0.6 kg in shared oxygen tanks.");
+        break;
+      case "night":
+      case "no-power":
+        actions.add("Restore 3 kW on this network and check Night reserves.");
+        break;
+      case "switched-off":
+        actions.add("Switch the processor back on.");
+        break;
+    }
+  }
+  return [
+    "Exhaled gas in oxygen equivalents " +
+      kg(w.storedKilograms) +
+      " of " +
+      kg(w.capacityKilograms) +
+      ". Overflow lost " +
+      kg(w.overflowKilograms) +
+      "." +
+      wait,
+    "Gross Crew use " +
+      kg(w.grossKilograms) +
+      ". Processed " +
+      kg(w.processedKilograms) +
+      ". Processing losses " +
+      kg(w.processedKilograms - w.returnedKilograms) +
+      ". Oxygen returned " +
+      kg(w.returnedKilograms) +
+      ". Fresh oxygen demand " +
+      kg(w.freshKilograms) +
+      " so far.",
+    "Per Earth Day, Crew need " +
+      kg(w.grossPerDay) +
+      ". Running recovery capacity " +
+      kg(w.recoveryPerDay) +
+      ". Check Crew jobs for 50% coverage over a Lunation at 12+ residents.",
+    ...actions,
+  ].join(" ");
+}
+
 function sampleInstructions(
   snapshot: Snapshot,
   spec: (typeof projects)[number],
 ) {
   if ("evidenceKilograms" in spec)
     return "Return at least 1 kg from a water recovery plant. Spend 10 Science at start. Pair an engineer with the scientists in Crew jobs. Keep the plant in repair.";
+  if ("respirationKilograms" in spec)
+    return "Supply Crew with oxygen and power. Starting takes 1 kg of oxygen equivalent from exhaled gas once.";
   if ("wastewaterKilograms" in spec)
     return "Supply Crew with water to collect domestic wastewater. Starting takes 1 kg once.";
   const stock =
@@ -96,10 +162,13 @@ export function createProjects(
     const actions = document.createElement("div");
     card.append(title, progress, actions, detail);
     const balance = document.createElement("p");
-    if (spec.id === "water-recovery") {
+    if (spec.id === "water-recovery" || spec.id === "oxygen-recovery") {
       const more = document.createElement("details");
       const label = document.createElement("summary");
-      label.textContent = "Water balance and recovery capacity";
+      label.textContent =
+        spec.id === "oxygen-recovery"
+          ? "Oxygen balance and recovery capacity"
+          : "Water balance and recovery capacity";
       more.append(label, balance);
       card.append(more);
     }
@@ -141,6 +210,9 @@ export function createProjects(
           (done ? "Complete · " : "") + result + ".",
           done && !spec.repeatable ? "" : input,
           nextStep,
+          spec.id === "oxygen-recovery"
+            ? "Under Life Support, fit two oxygen separators per processor ($60M, 600 kg before Launch fees). Supply 3 kW. At full Condition each powered hour takes 1 kg of oxygen equivalent and returns 0.6 kg to shared tanks."
+            : "",
           upgrades
             ? sites.length
               ? "Fit one spare water purifier per plant. The next Batch returns 3.6 kg from 4 kg."
@@ -152,6 +224,8 @@ export function createProjects(
       );
       if (spec.id === "water-recovery")
         setText(balance, waterBalance(snapshot));
+      if (spec.id === "oxygen-recovery")
+        setText(balance, oxygenBalance(snapshot));
       const effort = Number(
         ((project?.workedMinutes ?? 0) / shiftMinutes).toFixed(3),
       );

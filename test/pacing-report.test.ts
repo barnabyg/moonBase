@@ -583,7 +583,7 @@ describe("the pacing report on today's catalogue", () => {
   it("separates the Arrival team and project budget from the research timeline", () => {
     expect(report).toContain("Science and Funding over Arrival");
     expect(report).toContain(
-      "20 Science in one-off discoveries against 20 Science for project Designs",
+      "30 Science in one-off discoveries against 30 Science for project Designs",
     );
     expect(report).toContain("Thermal study per run earns 5 Science and $1M");
     expect(report).toContain(
@@ -595,7 +595,7 @@ describe("the pacing report on today's catalogue", () => {
   });
   it("gives the Research Tasks' length and the Designs' cost", () => {
     expect(report).toContain("2979 Earth Days");
-    expect(report).toContain("22668 Science");
+    expect(report).toContain("22678 Science");
   });
 
   it("gives how many Launches' profit buys one of every Launch item", () => {

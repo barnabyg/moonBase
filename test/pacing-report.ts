@@ -1160,7 +1160,12 @@ function arrivalBudget(catalogue: ArrivalCatalogue) {
     ),
     `  With a commissioned vault, ${people} recruits, ${packs} food packs, 1 crop kit, 1 nutrient pack and 1 food store cost ${money(funding)} including the Launch fee (${mass} kg). Projected pay is ${money(people * crew.payMillionDollarsPerLunation)} per Lunation. No ongoing charge applies.`,
     ...catalogue.structureTypes
-      .filter((t) => isStaffedLab(t.id) || t.id === "water-recovery-plant")
+      .filter(
+        (t) =>
+          isStaffedLab(t.id) ||
+          t.id === "water-recovery-plant" ||
+          t.id === "carbon-dioxide-processor",
+      )
       .map((t) => {
         const cost = importCost(catalogue, t);
         return `  ${t.label} components before fees cost ${money(cost.millionDollars)} (${cost.kilograms} kg).`;

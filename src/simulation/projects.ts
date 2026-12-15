@@ -58,6 +58,12 @@ function takeSample(state: CampaignState, spec: (typeof projects)[number]) {
     state.science -= spec.scienceCost;
     return undefined;
   }
+  if ("respirationKilograms" in spec) {
+    if (bulkInStock(state, "respiration") < spec.respirationKilograms)
+      return "Supply the vault with oxygen and power until exhaled gas holds 1 kg of oxygen equivalent.";
+    addBulk(state, "respiration", -spec.respirationKilograms);
+    return undefined;
+  }
   if ("wastewaterKilograms" in spec) {
     if (bulkInStock(state, "wastewater") < spec.wastewaterKilograms)
       return "Supply Crew with water until they produce 1 kg of domestic wastewater.";

@@ -10,6 +10,8 @@ Choose Start Sample analysis at an idle lab. The excavator supplies the 1 kg Reg
 
 Sample analysis measures the minerals in that sample. The local mineral profile makes Insulated laboratories available for 10 Science in the Tech Tree under Industry. Buy it, then build an Insulated laboratory under Science with two vault sections and an airlock. Supply 0.5 kW day and night. It has the same three places. The original laboratory still draws 1 kW.
 
+**Carbon dioxide processing** takes 1 kg of oxygen equivalent from Crew breath on starting. Assign one to three scientists in Crew jobs for ten person-days. Spend the 10 Science earned on the Design. See Oxygen balance and recovery capacity in Staffed projects for actual returns and fresh demand.
+
 **Water recovery** takes a 1 kg domestic wastewater sample once, when work starts. Up to three scientists share 30 person-days. Spend the 10 Science earned on the Water recovery Design. Research Tasks tracks gross use, wastewater, returns and fresh demand.
 
 **Advanced purification** costs 10 Science once, after a plant returns at least 1 kg to storage. Repeat Thermal study twice if needed. Keep a water recovery plant in repair. Assign one engineer to Advanced purification in Crew jobs alongside one to three scientists at the powered laboratory. Only joint work advances the ten scientist-days. The study releases the engineer's reservation on completion. Under Research Tasks → Staffed projects, upgrade each [plant](plants.md) separately.
@@ -75,6 +77,7 @@ The Designs beyond the starting ones:
 | Life Support | Lunar greenhouses            | A Greenhouse, which earns Science day and night for water and power (see [Plants](plants.md))                                                    |
 | Life Support | Growing halls                | A growing hall, which earns more Science for its water, far dearer (see [Plants](plants.md))                                                     |
 | Life Support | Large-scale Crew Habitats    | A Large-scale Crew Habitat, whose commissioning opens Crew planning (see [Ready for Crew](milestones.md#ready-for-crew))                         |
+| Life Support | Carbon dioxide processing    | After the staffed project, a carbon dioxide processor built with two oxygen separators (see [Plants](plants.md))                                 |
 | Life Support | Water recovery               | After the staffed project, a water recovery plant built with two water purifiers (see [Plants](plants.md))                                       |
 | Industry     | Molten regolith electrolysis | A large extraction plant                                                                                                                         |
 | Industry     | Integrated fabrication       | An integrated fabrication plant                                                                                                                  |

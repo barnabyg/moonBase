@@ -9,6 +9,7 @@ export const specialisms = [
 export type Specialism = (typeof specialisms)[number];
 
 export const crew = {
+  respirationCapacityKilograms: 50,
   wastewaterCapacityKilograms: 200,
   shiftMinutes: 480,
   diagnosisMinutes: 10,
@@ -59,6 +60,17 @@ export const crew = {
       evidenceKilograms: 1,
       scienceCost: 10,
       science: 0,
+      repeatable: false,
+      grantMillionDollars: 0,
+    },
+    {
+      id: "oxygen-recovery",
+      label: "Carbon dioxide processing",
+      question: "How much oxygen can we recover from exhaled gas?",
+      result: "Recover 60% of the oxygen equivalent in exhaled gas",
+      personDays: 10,
+      respirationKilograms: 1,
+      science: 10,
       repeatable: false,
       grantMillionDollars: 0,
     },
