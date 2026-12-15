@@ -1,3 +1,4 @@
+import { createVaultControls } from "./vault-controls";
 import type { Campaign, Snapshot, StructureSnapshot } from "../simulation";
 import { dismantlingReturn, structureLabel } from "./labels";
 import type { ChoiceResult } from "./refusal";
@@ -8,6 +9,9 @@ import { findStructureType } from "../simulation";
 /** The choices the player can make about a commissioned Structure, which the Campaign decides on. */
 export type StructureChoices = Pick<
   Campaign,
+  | "refillVault"
+  | "connectVault"
+  | "testVault"
   | "dismantleStructure"
   | "moveMissionDirectorIn"
   | "setPlantRecipe"
@@ -39,6 +43,10 @@ export function createStructureControls(
   { withDismantle }: { readonly withDismantle: boolean },
 ): StructureControls {
   const structureId = structure.id;
+  const vault =
+    withDismantle && structure.structureTypeId === "crew-habitat"
+      ? createVaultControls(structureId, campaign, showResult)
+      : undefined;
   // The recipes of a Plant that has more than one, to choose from.
   const recipes = findStructureType(structure.structureTypeId)?.recipes ?? [];
   let recipe: HTMLSelectElement | undefined;
@@ -105,11 +113,16 @@ export function createStructureControls(
     elements: [
       ...(recipe === undefined ? [] : [recipe]),
       ...(switcher === undefined ? [] : [switcher]),
+      ...(vault ? [vault.element] : []),
       moveIn,
       ...(withDismantle ? [dismantle] : []),
     ],
     update(snapshot, current) {
       const toBeDismantled = isToBeDismantled(snapshot, current.id);
+      if (vault) {
+        vault.element.hidden = toBeDismantled;
+        vault.update(snapshot, current);
+      }
       // The recipe it runs, which a refused choice leaves as it was.
       if (
         recipe !== undefined &&

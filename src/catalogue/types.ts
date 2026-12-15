@@ -10,6 +10,11 @@ export interface Catalogue {
     readonly perVaultKilograms: number;
     readonly perStoreKilograms: number;
   };
+  readonly crewVault: {
+    readonly berths: number;
+    readonly standbyKilowatts: number;
+    readonly perBerthKilowatts: number;
+  };
   /** Bumped whenever the shape or meaning of the catalogue changes. */
   readonly version: number;
   readonly map: MapSize;

@@ -1,3 +1,4 @@
+import { vaultDrawKilowatts } from "./vault-state";
 import {
   catalogue,
   type GroundPosition,
@@ -556,10 +557,19 @@ export function supplyPower(state: CampaignState, daylight: boolean): void {
       structure.powered =
         !isBroken(structure) &&
         (drawn === 0 ||
-          (isHabitat(structure)
+          (isHabitat(structure) || structure.vault !== undefined
             ? left >= drawn - ENERGY_TOLERANCE_KWH
             : left > ENERGY_TOLERANCE_KWH));
-      if (structure.powered) left = Math.max(left - drawn, 0);
+      if (structure.powered) {
+        left = Math.max(left - drawn, 0);
+        if (
+          structure.vault &&
+          drawn > 0 &&
+          hasPowerSource(network) &&
+          !isDueToBeDismantled(state, structure.id)
+        )
+          structure.vault.passed = true;
+      }
       structure.lit = false;
     }
     for (const driven of network.heated) {
@@ -746,7 +756,7 @@ export function watchLights(
 
 /**
  * The order a network supplies its Structures in: the Habitat the Mission
- * Director lives in first, then any other Habitats, then everything else,
+ * Director lives in first, occupied vaults, other Habitats, other Structures and finally trials,
  * each in the order they were commissioned.
  */
 function supplyOrder(
@@ -755,7 +765,9 @@ function supplyOrder(
 ): StructureState[] {
   const rank = (structure: StructureState) => {
     if (livesIn(state, structure.id)) return 0;
-    return isHabitat(structure) ? 1 : 2;
+    if (structure.vault?.occupiedBerths) return 1;
+    if (structure.vault?.trialBerths) return 4;
+    return isHabitat(structure) ? 2 : 3;
   };
   // Sorting is stable, so each group keeps the order of commissioning.
   return [...structures].sort((a, b) => rank(a) - rank(b));
@@ -1026,6 +1038,14 @@ function powerOf(structureTypeId: string): Power {
 function workingPower(structure: StructureState): Power {
   if (isBroken(structure) || isIdle(structure)) return noPower;
   const power = powerOf(structure.structureTypeId);
+  const vault = structure.vault;
+  if (vault)
+    return {
+      ...power,
+      drawKilowatts: vaultDrawKilowatts(
+        vault.occupiedBerths || vault.trialBerths,
+      ),
+    };
   // Most Structures neither generate nor store, and this is asked of each of
   // them many times a game-minute.
   if (power.generationKilowatts === 0 && power.storageKilowattHours === 0) {

@@ -1,3 +1,4 @@
+import { BERTHS, sealedVault } from "./vault-state";
 import { catalogue, type ResourceRef } from "../catalogue";
 import type { CampaignEnd, CampaignState } from "./campaign";
 import type {
@@ -392,6 +393,17 @@ const plantStop: Decoder<PlantStop> = tagged("reason", {
  */
 const structure: Decoder<StructureState> = (() => {
   const fields = object({
+    vault: optional(
+      object({
+        oxygenKilograms: amount,
+        waterKilograms: amount,
+        trialBerths: wholeNumber,
+        occupiedBerths: wholeNumber,
+        bookedBerths: wholeNumber,
+        connectedRequested: boolean,
+        passed: boolean,
+      }),
+    ),
     id: text,
     structureTypeId,
     position: groundPosition,
@@ -410,6 +422,20 @@ const structure: Decoder<StructureState> = (() => {
   });
   return (value, path) => {
     const decoded = fields(value, path);
+    const { vault } = decoded;
+    if ((decoded.structureTypeId === "crew-habitat") !== (vault !== undefined))
+      throw refuse(at(path, "vault"), "doesn't match the Structure type");
+    if (vault !== undefined) {
+      const capacity = sealedVault();
+      if (
+        vault.oxygenKilograms > capacity.oxygenKilograms ||
+        vault.waterKilograms > capacity.waterKilograms ||
+        vault.occupiedBerths + vault.bookedBerths > BERTHS ||
+        vault.trialBerths > BERTHS ||
+        (vault.trialBerths > 0 && vault.occupiedBerths > 0)
+      )
+        throw refuse(at(path, "vault"), "has invalid stores or berths");
+    }
     const recipes = findStructureType(decoded.structureTypeId)?.recipes ?? [];
     const notAPlant = "isn't null, though the Structure isn't a Plant";
     /** Refuses a recipe the Structure's type doesn't have, or any recipe if it isn't a Plant. */

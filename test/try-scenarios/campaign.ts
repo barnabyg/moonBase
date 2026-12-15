@@ -208,6 +208,11 @@ export function crewHabitatSave(): string {
     if (hours > 40 * 24) throw new Error("Daylight never came.");
     campaign.advance(60);
   }
+  const array = campaign.planConstruction({
+    structureTypeId: "solar-array",
+    position: { x: 40, y: 25 },
+  });
+  if (!array.ok) throw new Error(array.message);
   const planned = campaign.planConstruction({
     structureTypeId: type.id,
     position: CREW_HABITAT_SITE,
@@ -215,7 +220,10 @@ export function crewHabitatSave(): string {
   if (!planned.ok) throw new Error(planned.message);
   for (
     let hours = 0;
-    campaign.snapshot().constructions[0]?.stage !== "commissioning";
+    campaign
+      .snapshot()
+      .constructions.find((c) => c.id === planned.constructionId)?.stage !==
+    "commissioning";
     hours++
   ) {
     if (hours > 40 * 24) throw new Error("It never came to its Commissioning.");
@@ -375,6 +383,7 @@ export const campaignScenarios: readonly TryScenario[] = [
       'Set the game to 20x. Within a few real seconds it is commissioned (if Commissioning fails, the Robot tries again), and a "Ready for Crew" message opens over everything, saying the base has moved on to its next phase and that the Campaign goes on. The game speed now shows Pause.',
       'Press "Carry on": the message closes and the game runs at 20x again. A notification says "Milestone reached: Large-scale Crew Habitat commissioned", and the Milestones say every Milestone is reached. The Base panel has no "Move here" button beside it.',
       "Pause, open Launch manifest and check that food is 0 of 600 kg. Enter 4 projected residents and add one pack of food under Supplies. The forecast should show 10 Earth Days after landing. Add a Food store and check for 900 kg capacity and 132 kg Payload Mass.",
+      "Close the manifest. Select the vault in Base, press Connect power and resume the clock to let the Robot lay cable. Choose four berths, check the 2 kW load and Night shortfall, then press Test load. With the clock running, look for Berth check passed. Press Stop test and check Dormant at 0 kW.",
       "Save the game and load the save: the message doesn't open again.",
       "Open the Guide: How it works says what the last Milestone builds towards, and the Structures tab has the Large-scale Crew Habitat under Life Support, saying what it is stocked with.",
     ],

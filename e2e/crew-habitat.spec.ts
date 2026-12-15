@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { structureEntry, structurePopUp } from "./base-panel";
 import { tryScenarios } from "../test/try-scenarios";
 
 /**
@@ -66,6 +67,27 @@ test("commissioning a Large-scale Crew Habitat celebrates the last Milestone, pa
   await expect(
     page.getByText("Milestone reached: Large-scale Crew Habitat commissioned"),
   ).toBeVisible();
+  await speed(page, "Pause");
+  await structureEntry(page, "Large-scale Crew Habitat")
+    .getByRole("button")
+    .first()
+    .click();
+  const vault = structurePopUp(page);
+  await expect(vault).toContainText("0 of 24 occupied");
+  await expect(vault).toContainText("600 kg oxygen");
+  await expect(vault).toContainText("2,500 kg water");
+  await vault.getByRole("button", { name: "Connect power" }).click();
+  await speed(page, "20x");
+  await expect(vault.getByRole("button", { name: "Test load" })).toBeVisible();
+  await speed(page, "Pause");
+  await vault.getByLabel("Trial berths").selectOption("4");
+  await expect(vault).toContainText("2 kW");
+  await expect(vault).toContainText("Night shortfall");
+  await vault.getByRole("button", { name: "Test load" }).click();
+  await speed(page, "20x");
+  await expect(vault).toContainText("Berth check passed");
+  await vault.getByRole("button", { name: "Stop test" }).click();
+  await expect(vault).toContainText("Dormant");
 });
 
 test("plan food for a team before recruiting anyone", async ({ page }) => {

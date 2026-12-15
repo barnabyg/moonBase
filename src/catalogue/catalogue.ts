@@ -49,12 +49,13 @@ import type { Catalogue } from "./types";
  * directory, with its types in `types.ts`.
  */
 export const catalogue: Catalogue = {
-  version: 100,
+  version: 101,
   food: {
     perResidentDayKilograms: 0.8,
     perVaultKilograms: 600,
     perStoreKilograms: 300,
   },
+  crewVault: { berths: 24, standbyKilowatts: 1, perBerthKilowatts: 0.25 },
   map,
   lander,
   stockpile,

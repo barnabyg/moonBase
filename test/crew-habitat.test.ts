@@ -155,6 +155,18 @@ function readyBase(oxygenKilograms: number, waterKilograms: number): Campaign {
   });
 }
 
+function legacy(campaign: Campaign): Campaign {
+  const doc = JSON.parse(campaign.save()) as {
+    version: number;
+    state: { structures: { vault?: unknown }[] };
+  };
+  doc.version = 56;
+  for (const structure of doc.state.structures) delete structure.vault;
+  const result = loadCampaign(JSON.stringify(doc));
+  if (!result.ok) throw new Error(result.message);
+  return result.campaign;
+}
+
 describe("building a Large-scale Crew Habitat", () => {
   it("waits, saying why, until there is the oxygen and water to stock it and leave the Mission Director a reserve, then takes them both as its Assembly starts", () => {
     const enoughWater = water.kilograms + water.reserve + 100;
@@ -182,7 +194,7 @@ describe("building a Large-scale Crew Habitat", () => {
     expect(inStock(short.snapshot(), "water")).toBeGreaterThan(water.kilograms);
 
     const topped = changed(
-      short,
+      legacy(short),
       withStocks(oxygen.kilograms + oxygen.reserve + 100, enoughWater),
     );
     topped.advance(60);
@@ -192,6 +204,19 @@ describe("building a Large-scale Crew Habitat", () => {
     expect(inStock(topped.snapshot(), "water")).toBeLessThan(
       water.reserve + 100,
     );
+    const paid = legacy(topped);
+    runUntil(paid, (state) => state.constructions.length === 0);
+    for (const campaign of [paid, legacy(paid)]) {
+      expect(
+        campaign.snapshot().structures.find((s) => s.id === id)?.vault,
+      ).toMatchObject({
+        oxygenKilograms: 600,
+        waterKilograms: 2500,
+        occupiedBerths: 0,
+        trialBerths: 0,
+        passed: false,
+      });
+    }
     runUntil(topped, (state) => state.constructions.length === 0);
     expect(
       topped

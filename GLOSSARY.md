@@ -300,8 +300,11 @@ A Habitat built under the Regolith, with neither Regolith shielding nor a water 
 _Avoid_: bunker, underground base, deep Habitat
 
 **Large-scale Crew Habitat**:
-What the Campaign builds towards: a pressure vault for two dozen Crew, three Buried Habitats' worth of vault sections, stocked with a Lunation of their oxygen and water before it is sealed. Commissioning it is the last Milestone, which is celebrated, and the Campaign goes on. Nobody moves in, as Crew are still to come, so the Mission Director can't live in it, though it is named for a Habitat.
+What the Campaign builds towards: a pressure vault for two dozen Crew, three Buried Habitats' worth of vault sections, stocked with a Lunation of their oxygen and water before it is sealed. Its 24 berths and protected stores are separate from the Mission Director's Habitat. An empty vault draws power only during a load test.
 _Avoid_: colony, settlement, crew quarters
+
+**Berth check**:
+A Crew vault passes when its own network supplies a full game-minute of power for at least one berth, on trial or occupied.
 
 **Water wall**:
 Bladders of water laid over a Habitat's Regolith shielding, filled from the base's water, which cut the Radiation Dose inside further than Regolith alone.

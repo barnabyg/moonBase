@@ -363,6 +363,7 @@ function describePowerRatings(
   type: StructureType,
   structure: StructureSnapshot | undefined,
 ): string {
+  if (type.id === "crew-habitat") return "Dormant until tested or occupied";
   // A Plant draws what the recipe it runs needs, while it runs.
   const recipe =
     type.recipes?.find(({ id }) => id === structure?.recipeId) ??

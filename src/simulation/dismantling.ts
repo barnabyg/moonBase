@@ -64,6 +64,12 @@ export function dismantleStructure(
   if (isDueToBeDismantled(state, structureId)) {
     return { ok: false, message: "It is already being dismantled." };
   }
+  if (structure.vault?.occupiedBerths || structure.vault?.bookedBerths)
+    return {
+      ok: false,
+      message:
+        "Move residents and release all booked berths before dismantling this vault.",
+    };
   if (padUnderLander(state)?.id === structureId) {
     return {
       ok: false,

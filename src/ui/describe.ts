@@ -195,7 +195,7 @@ export function describeStructure(type: StructureType): string {
     ...(type.stockedWith === undefined
       ? []
       : [
-          `is stocked all at once as it is assembled with ${listInWords(type.stockedWith.map(({ kilograms, stockId }) => `${kilograms} kg of ${stockLabel(stockId).toLowerCase()}`))} from the base's tanks, which must leave the Mission Director their reserve: nobody moves in until Crew come`,
+          `is stocked all at once as it is assembled with ${listInWords(type.stockedWith.map(({ kilograms, stockId }) => `${kilograms} kg of ${stockLabel(stockId).toLowerCase()}`))} from the base's tanks, leaving the Mission Director their reserve and protecting these supplies in the vault`,
         ]),
     ...(type.landingPad
       ? ["the Lander lands on it without blasting Plume Ejecta"]
@@ -258,7 +258,11 @@ export function describeStructure(type: StructureType): string {
           "It is there for how it looks and what it means, and does nothing else.",
         ]
       : []),
-    facts.length === 0 ? "It needs no power." : `It ${listInWords(facts)}.`,
+    type.id === "crew-habitat"
+      ? "It draws no power until tested or occupied."
+      : facts.length === 0
+        ? "It needs no power."
+        : `It ${listInWords(facts)}.`,
     ...(type.recipes?.[0] === undefined
       ? []
       : [

@@ -11,6 +11,7 @@ export {
   hasDesignsFor,
   isInBuildMenu,
 } from "./battery-banks";
+export { BERTHS, vaultDrawKilowatts } from "./vault";
 export { createCampaign, loadCampaign } from "./campaign";
 export { readClock } from "./clock";
 export { designLabel } from "./tech-tree";

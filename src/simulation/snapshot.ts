@@ -1,4 +1,5 @@
 import { readFood } from "./food";
+import { vaultNetwork } from "./vault";
 import {
   catalogue,
   type ComponentCount,
@@ -210,6 +211,7 @@ export interface ConstructionSnapshot {
 
 /** A commissioned Structure. */
 export interface StructureSnapshot {
+  readonly vault?: Readonly<import("./vault-state").VaultState> | undefined;
   readonly id: string;
   readonly structureTypeId: string;
   readonly position: GroundPosition;
@@ -339,6 +341,7 @@ export interface CableSnapshot {
 
 /** Commissioned Structures joined by cable, which share their power. */
 export interface PowerNetworkSnapshot {
+  readonly vaultNetwork?: ReturnType<typeof vaultNetwork>;
   /** In the order they were commissioned. */
   readonly structureIds: readonly string[];
   /**
@@ -620,6 +623,9 @@ export function readSnapshot(state: CampaignState): Snapshot {
     })),
     power: {
       networks: powerNetworks(state).map((network) => ({
+        ...(network.structures.some((s) => s.vault)
+          ? { vaultNetwork: vaultNetwork(network) }
+          : {}),
         structureIds: network.structures.map((structure) => structure.id),
         generationKilowatts:
           lunation.part === "daylight"

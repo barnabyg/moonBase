@@ -17,6 +17,8 @@ Each released format version is a compatibility contract:
 - New Components and bulk resources don't change the format. A save has one count for each Component and bulk resource it knew of, and from version 40 reading gives a count of none to any that a save doesn't have a count for, whatever the save's version, and puts the counts in catalogue order, so adding one needs no migration. It may go anywhere in its list.
 - A count naming something the data catalogue doesn't have is refused as damaged, as any other unknown id is, so removing or renaming a Component or bulk resource still changes the format and needs a migration. Every other check stays as strict: a whole number or amount is still needed where a count is given, and a stock that isn't a list is refused. Structures built without Components, and Launch items that aren't Components (such as oxygen and water), have no counts at all.
 
+Format version 57 adds a commissioned Crew vault’s protected oxygen and water, trial, connection request, booked and occupied berths and passed check. Older commissioned vaults receive the stores already paid at Assembly. Older Constructions retain their stage and work done, so those past the start of Assembly owe nothing and others still pay once. The sample in `test/saves/version-57.moonbase` has a four-berth test running.
+
 The migrations themselves, with their comments, are the history of what each version added. Those before version 40 add a count for each new Component or bulk resource; that was how it had to be done then, and they stay as released.
 
 ## Loading older saves

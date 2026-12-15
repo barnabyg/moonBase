@@ -159,7 +159,7 @@ export const milestones: Catalogue["milestones"] = [
     },
     celebration: {
       title: "Ready for Crew",
-      text: "The Large-scale Crew Habitat is commissioned, stocked with a Lunation of oxygen and water for two dozen people. What began as one Mission Director in a Lander is a base that can keep a Crew alive, and the Moon base moves on to its next phase. The Campaign goes on for as long as you want to play it.",
+      text: "The Large-scale Crew Habitat is commissioned, stocked with a Lunation of oxygen and water for two dozen people. What began as one Mission Director in a Lander is a base that can keep a Crew alive, and the Moon base moves on to its next phase. The Campaign goes on. Select the vault in Base, connect power and test one berth.",
     },
   },
 ];

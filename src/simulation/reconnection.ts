@@ -36,8 +36,10 @@ export function planReconnections(state: CampaignState): void {
     .filter(
       (network) =>
         !hasPowerSource(network) &&
-        network.structures.some((structure) =>
-          usesPower(structure.structureTypeId),
+        network.structures.some(
+          (structure) =>
+            structure.vault?.connectedRequested === true ||
+            usesPower(structure.structureTypeId),
         ),
     )
     .flatMap((network) =>

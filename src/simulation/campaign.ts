@@ -1,3 +1,9 @@
+import {
+  refillVault,
+  connectVault,
+  testVault,
+  type VaultResult,
+} from "./vault";
 import { workingTanks } from "./storage-limits";
 import { tanksWithoutPower, watchTanks } from "./storage-tanks";
 import { catalogue, inSentence } from "../catalogue";
@@ -261,6 +267,10 @@ export interface Campaign {
    * stock.
    */
   dismantleStructure(structureId: string): DismantleResult;
+  refillVault(structureId: string): VaultResult;
+  connectVault(structureId: string): VaultResult;
+  /** Zero stops the trial. */
+  testVault(structureId: string, berths: number): VaultResult;
   /**
    * Moves the Mission Director into a commissioned Habitat that has power,
    * at once: from the Lander, freeing it for good, or from the Habitat they
@@ -613,6 +623,21 @@ function campaignFrom(state: CampaignState): Campaign {
         return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
       }
       return deepFreeze(cancelConstruction(state, constructionId));
+    },
+    refillVault(id) {
+      if (state.ended !== undefined)
+        return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
+      return deepFreeze(refillVault(state, id));
+    },
+    connectVault(id) {
+      if (state.ended !== undefined)
+        return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
+      return deepFreeze(connectVault(state, id));
+    },
+    testVault(id, berths) {
+      if (state.ended !== undefined)
+        return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
+      return deepFreeze(testVault(state, id, berths));
     },
     dismantleStructure(structureId) {
       if (state.ended !== undefined) {
