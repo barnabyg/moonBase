@@ -1,6 +1,7 @@
 import { facility } from "../catalogue/community";
 import { validProduction } from "./fabrication";
 import { validWellbeing } from "./wellbeing";
+import { validCommunity } from "./community-milestones";
 import { validSupplyHistory } from "./sustainability";
 import { MINUTES_PER_EARTH_DAY } from "./clock";
 import { arrivalMinutes, requiredResidents } from "./arrival-milestones";
@@ -978,6 +979,14 @@ const simulationFields = object({
       arrival: optional(
         object({ minutes: wholeNumber, interruption: optional(text) }),
       ),
+      community: optional(
+        object({
+          minutes: wholeNumber,
+          healthy: wholeNumber,
+          interruption: optional(text),
+          healthInterruption: optional(text),
+        }),
+      ),
       sustainability: optional(
         object({
           minutes: wholeNumber,
@@ -1408,6 +1417,8 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       throw refuse(field, "has invalid payroll dates or arrears");
     if (!validSupplyHistory(state))
       throw refuse(field, "has an invalid supply history");
+    if (!validCommunity(state))
+      throw refuse(field, "has invalid Community clocks");
     const elapsed = crew.arrival?.minutes ?? 0;
     if (
       elapsed > Math.min(state.elapsedMinutes, arrivalMinutes) ||

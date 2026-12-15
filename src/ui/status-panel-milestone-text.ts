@@ -12,7 +12,7 @@ import { stockLabel } from "./labels";
 import type { Stat } from "./stat";
 import { selfSufficiencyWindow } from "./status-panel-text";
 
-function exactDuration(minutes: number) {
+export function exactDuration(minutes: number) {
   const hours = minutes - (minutes % 60);
   return [
     hours ? formatShortDuration(hours) : "",

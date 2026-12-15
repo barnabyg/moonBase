@@ -259,10 +259,12 @@ export function createResearchTasksScreen(
 
   return {
     open(findTask) {
-      if (typeof findTask === "string") projectsTab.tab.click();
+      if (findTask === "contracts") contractsTab.tab.click();
+      else if (typeof findTask === "string") projectsTab.tab.click();
       else if (findTask) tasksTab.tab.click();
       screen.open();
-      if (typeof findTask === "string") projects.focus(findTask);
+      if (findTask === "contracts") contractsTab.tab.focus();
+      else if (typeof findTask === "string") projects.focus(findTask);
       else if (findTask)
         cards.find((c) => !c.start.hidden && !c.card.hidden)?.start.focus();
     },

@@ -174,7 +174,8 @@ export function createExpeditionsScreen(
   return {
     open(id) {
       screen.open();
-      if (id) types.find((t) => t.type.id === id)?.start.focus();
+      if (id === "fieldwork") fieldwork.focus();
+      else if (id) types.find((t) => t.type.id === id)?.start.focus();
     },
     update(snapshot) {
       const { expeditions } = snapshot;

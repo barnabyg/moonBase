@@ -38,7 +38,8 @@ export function readCare(state: CampaignState, working: Set<string>) {
     .map((p) => p.name);
   const supplies = inStock(state, "medical-kit");
   const capacity = medics.length * care.bedsPerMedic;
-  const requiredBeds = Math.ceil(residents.length / care.residentsPerBed);
+  const population = residents.filter((p) => !p.visitor).length;
+  const requiredBeds = Math.ceil(population / care.residentsPerBed);
   let free = capacity,
     kits = Math.floor(supplies / care.kitsPerAdmission);
   const patients = residents
@@ -77,9 +78,9 @@ export function readCare(state: CampaignState, working: Set<string>) {
     supplies,
     staffedBeds,
     availableBeds,
+    population,
     requiredBeds,
-    covered:
-      residents.length >= care.coverResidents && staffedBeds >= requiredBeds,
+    covered: population >= care.coverResidents && staffedBeds >= requiredBeds,
   };
 }
 

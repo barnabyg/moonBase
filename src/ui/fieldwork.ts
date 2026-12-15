@@ -61,6 +61,10 @@ export function createFieldwork(
   let roster = "";
   return {
     element,
+    focus() {
+      plan.open = true;
+      summary.focus();
+    },
     update(snapshot: Snapshot) {
       const { crew, solarParticleEvent: storm } = snapshot;
       element.hidden = !crew.residents.length && !crew.fieldEvidence;

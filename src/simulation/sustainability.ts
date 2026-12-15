@@ -1,3 +1,4 @@
+import { recordCommunity } from "./community-milestones";
 import { catalogue } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import type { CrewSupply } from "./crew-supplies";
@@ -160,6 +161,7 @@ export function recordSupplyMinute(
   if (!crew) return;
   const count = Math.min(opening.residents, residents(state));
   const reason = supplyInterruption(state, supplies, count);
+  recordCommunity(state, count, reason);
   if (reason) {
     if (
       crew.sustainability?.minutes ||

@@ -1225,6 +1225,8 @@ export const migrations: readonly Migration[] = [
   (document) => ({ ...document }),
   // 60 to 61: earlier residents start earning from their first resumed minute.
   (document) => ({ ...document }),
+  // 61 to 62: no prior record of continuous community wellbeing.
+  (document) => ({ ...document }),
 ];
 
 /**

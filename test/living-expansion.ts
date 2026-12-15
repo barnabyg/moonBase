@@ -108,7 +108,10 @@ console.log(
     casualties: end.crew.casualties.length,
   }),
 );
-assert.equal(load(game.save()).snapshot().milestones.currentId, undefined);
+assert.equal(
+  load(game.save()).snapshot().milestones.currentId,
+  "place-to-gather",
+);
 assert.equal(end.crew.casualties.length, 0);
 assert.equal(Object.keys(reached).length, 8);
 assert.equal(end.crew.residents.length, 48);

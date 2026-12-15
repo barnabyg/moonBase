@@ -2,12 +2,13 @@ import { spawn } from "node:child_process";
 import { build } from "vite";
 import { availableParallelism } from "node:os";
 
-const outDir = "node_modules/.cache/living-trials";
+const act = process.argv[2] === "community" ? "community" : "living";
+const outDir = "node_modules/.cache/" + act + "-trials";
 await build({
   configFile: false,
   logLevel: "warn",
   build: {
-    ssr: "test/living-expansion.ts",
+    ssr: `test/${act}-expansion.ts`,
     outDir,
     emptyOutDir: true,
     minify: false,
@@ -26,7 +27,10 @@ async function run() {
       timeout: 1800000,
     });
     const status = await new Promise((resolve) => child.on("close", resolve));
-    if (status !== 0) process.exitCode = 1;
+    if (status !== 0) {
+      process.exitCode = 1;
+      if (process.env.CI) trials.length = 0;
+    }
   }
 }
 await Promise.all(

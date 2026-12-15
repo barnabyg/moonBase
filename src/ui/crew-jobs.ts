@@ -140,6 +140,14 @@ export function createCrewJobsScreen(
       geologist:
         "In Expeditions, send a geologist to a Deposit found by Prospecting.",
     };
+    function peopleList(label: string, n: number) {
+      if (n <= 8) return document.createElement("div");
+      const list = document.createElement("details");
+      const heading = document.createElement("summary");
+      heading.textContent = `${label} · ${n}`;
+      list.append(heading);
+      return list;
+    }
     const rosters = new Map<string, HTMLElement>();
     for (const group of crew.departments) {
       const name = group.id.slice(0, 1).toUpperCase() + group.id.slice(1);
@@ -148,7 +156,10 @@ export function createCrewJobsScreen(
       section.className = "screen__card";
       title.className = "screen__section-title";
       title.textContent = name + "s";
-      const people = document.createElement("div");
+      const people = peopleList(
+        name + " careers",
+        crew.residents.filter((p) => p.specialism === group.id).length,
+      );
       rosters.set(group.id, people);
       const settings = document.createElement("details");
       const summaryLabel = document.createElement("summary");
@@ -378,8 +389,9 @@ export function createCrewJobsScreen(
     if (!crew.residents.length) return;
     const heading = document.createElement("h3");
     heading.textContent = "Residents without a workplace";
-    if (crew.residents.some((p) => !rosters.has(p.specialism)))
-      roster.append(heading);
+    const others = crew.residents.filter((p) => !rosters.has(p.specialism));
+    const otherList = peopleList("Other residents", others.length);
+    if (others.length) roster.append(heading, otherList);
     for (const person of crew.residents) {
       const row = document.createElement("div");
       row.className = "crew-passenger";
@@ -396,7 +408,7 @@ export function createCrewJobsScreen(
       if (choices.length || person.reservation) row.append(reserve.wrapper);
       const card = careerCard();
       reserve.wrapper.prepend("Workplace ");
-      (rosters.get(person.specialism) ?? roster).append(row, card.element);
+      (rosters.get(person.specialism) ?? otherList).append(row, card.element);
       updates.push((snap) => {
         const p = snap.crew.residents.find((p) => p.id === person.id);
         if (!p) return;
@@ -434,8 +446,18 @@ export function createCrewJobsScreen(
   return {
     open(specialism?: string) {
       screen.open();
-      if (specialism === "supplies" || specialism === "vaults") {
-        const panel = specialism === "supplies" ? supplies.panel : homes.panel;
+      if (
+        specialism === "supplies" ||
+        specialism === "vaults" ||
+        specialism === "community" ||
+        specialism === "wellbeing"
+      ) {
+        const panel = {
+          supplies: supplies.panel,
+          vaults: homes.panel,
+          community: community.panel,
+          wellbeing: wellbeing.panel,
+        }[specialism];
         panel.open = true;
         panel.querySelector("summary")?.focus();
         panel.scrollIntoView({ block: "start" });

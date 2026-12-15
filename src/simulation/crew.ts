@@ -16,6 +16,10 @@ import type { Specialism } from "../catalogue/crew";
 import type { CampaignState } from "./campaign";
 import { returnRefusal, previewReturn, rescueSeats } from "./exports";
 import { setLaunchManifest, readLaunchManifest } from "./launch-manifest";
+import {
+  communityWindows,
+  type CommunityHistory,
+} from "./community-milestones";
 import { communityCoverage } from "./community";
 import { communityFactors, readWellbeing, type Wellbeing } from "./wellbeing";
 import { BERTHS, vaultRefusal, type VaultResult } from "./vault";
@@ -119,6 +123,7 @@ export interface Resident extends Passenger {
 export interface CrewState {
   fieldEvidence?: number | undefined;
   payroll?: Payroll | undefined;
+  community?: CommunityHistory | undefined;
   sustainability?: SupplyHistory | undefined;
   careSeed?: number | undefined;
   arrival?: { minutes: number; interruption?: string | undefined } | undefined;
@@ -186,9 +191,15 @@ export function readCrew(state: CampaignState) {
   const factors = communityFactors(state, staffed);
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
-    community: communityCoverage(state, staffed),
+    community: {
+      ...communityCoverage(state, staffed),
+      windows: communityWindows(state),
+    },
     payroll: readPayroll(state),
-    care: readCare(state, working),
+    care: readCare(
+      state,
+      new Set(jobs.filter((j) => j.clinical).flatMap((j) => j.workers)),
+    ),
     oxygenRecovery: readOxygenRecovery(state),
     waterRecovery: readWaterRecovery(state),
     sustainability: readSustainability(state),

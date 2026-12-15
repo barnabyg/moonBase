@@ -1,4 +1,5 @@
 import { loadSample } from "../sample-saves";
+import { communityBase } from "../community-trials";
 import { livingBase } from "../living-trials";
 import { catalogue } from "../../src/catalogue";
 import { worn } from "../worn";
@@ -195,6 +196,7 @@ export function crewHabitatSave(): string {
           (m) =>
             m.actId !== "act-5" &&
             m.actId !== "act-6" &&
+            m.actId !== "act-7" &&
             m.id !== "crew-habitat-commissioned",
         )
         .map((m) => m.id);
@@ -660,6 +662,16 @@ export function arrivalSave() {
 
 export const campaignScenarios: readonly TryScenario[] = [
   {
+    id: "act-7",
+    title: "Community with 100 residents and two laboratories",
+    steps: [
+      "Pause. Open Milestones → Find Crew jobs. Set Botanists to assign and Engineers to assign to 1. Set Medics to assign to 6, including the exercise room.",
+      "Expand Community. Expect 48 residents served together and nine treatment beds required. Close and Skip to next event to reach Two programmes.",
+      "Open Crew jobs → Community to check both clocks. Choose Half rations in an occupied vault and run a minute. Restore Full rations and watch both clocks restart.",
+    ],
+    save: () => communityBase(6).save(),
+  },
+  {
     id: "act-6",
     title: "Living off the Moon with twelve residents",
     steps: [
@@ -851,8 +863,8 @@ export const campaignScenarios: readonly TryScenario[] = [
     steps: [
       'Look at the status panel\'s Milestones: it says "Act 1" and what the Act asks, then "Now" with Power storage before the first Night and the first two lines of its hint, with no "Next" line as none is left. Press "Show all" under the hint, or Tab to it and press Enter: the whole hint shows, and "Show less" folds it again.',
       "Pick the Battery bank in the build menu, place it on clear ground beside the Lander, and set the game to 20x. In a few real seconds the Robot has built it.",
-      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 6: Living off the Moon begins, the last Act there is.',
-      'The panel now says "Act 6: Living off the Moon" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
+      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 7: Community begins, the last Act there is.',
+      'The panel now says "Act 7: Community" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
       'A "Ready for Crew" message opens over everything, as every Milestone is now reached, with the game paused. Press Carry on: the game runs at 20x again.',
       "Leave the game running: it carries on, and nothing ends.",
       'Click the Milestones title to fold it: beside the title it says "every Milestone reached".',

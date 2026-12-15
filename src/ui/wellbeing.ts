@@ -44,6 +44,18 @@ export function wellbeingDetail(w: Resident["wellbeing"]) {
   return items.join(" · ");
 }
 
+export function sharedNeeds(people: readonly Resident[]) {
+  const unmet = new Map<string, { count: number; remedy: string }>();
+  for (const { wellbeing } of people)
+    for (const { label, points, remedy } of wellbeing.factors) {
+      if (points >= 0) continue;
+      unmet.set(label, { count: (unmet.get(label)?.count ?? 0) + 1, remedy });
+    }
+  return Array.from(unmet)
+    .sort((a, b) => b[1].count - a[1].count)
+    .map(([label, n]) => `${label} · ${n.count}. ${n.remedy}`);
+}
+
 export function wellbeingPanel() {
   const panel = document.createElement("details");
   panel.className = "screen__card";
@@ -73,19 +85,7 @@ export function wellbeingPanel() {
         ? "Return requested by " + asking.map((p) => p.name).join(", ")
         : "",
     );
-    const unmet = new Map<string, { count: number; remedy: string }>();
-    for (const { wellbeing } of people)
-      for (const { label, points, remedy } of wellbeing.factors) {
-        if (points >= 0) continue;
-        unmet.set(label, { count: (unmet.get(label)?.count ?? 0) + 1, remedy });
-      }
-    setText(
-      needs,
-      Array.from(unmet)
-        .sort((a, b) => b[1].count - a[1].count)
-        .map(([label, n]) => `${label} · ${n.count}. ${n.remedy}`)
-        .join(" ") || "No unmet needs.",
-    );
+    setText(needs, sharedNeeds(people).join(" ") || "No unmet needs.");
   }
   return { panel, update };
 }

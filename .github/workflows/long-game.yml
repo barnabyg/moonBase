@@ -16,6 +16,7 @@ on:
       - "src/simulation/**"
       - "src/catalogue/**"
       - "test/living-*.ts"
+      - "test/community-*.ts"
       - "scripts/living-trials.mjs"
       - "test/arrival-trials.ts"
       - "test/try-scenarios/save-editing.ts"
@@ -42,7 +43,10 @@ concurrency:
 
 jobs:
   expansion:
-    name: Check Act 6 expansion trials
+    name: Check ${{ matrix.trial }}
+    strategy:
+      matrix:
+        trial: [living-trials, community-trials]
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:
@@ -53,7 +57,7 @@ jobs:
           cache: npm
       - run: npm ci
         timeout-minutes: 3
-      - run: npm run living-trials
+      - run: npm run ${{ matrix.trial }}
   play:
     name: Play the long game
     runs-on: ubuntu-24.04

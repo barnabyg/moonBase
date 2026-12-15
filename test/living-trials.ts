@@ -9,34 +9,7 @@ import { stockOf } from "./try-scenarios/save-editing";
 export function check(r: { ok: boolean; message?: string }) {
   if (!r.ok) throw Error(r.message);
 }
-// A commissioned checkpoint, with no previous supply history or production.
-export function livingBase(seed: number, cautious: boolean) {
-  const doc = JSON.parse(createCampaign({ seed }).save()) as {
-    state: CampaignState;
-  };
-  const s = doc.state;
-  s.reachedMilestoneIds = catalogue.milestones
-    .filter((m) => m.actId !== "act-6")
-    .map((m) => m.id);
-  s.unlockedDesignIds = catalogue.designs.map((d) => d.id);
-  s.fundingMillionDollars = 4000;
-  for (const c of s.stockpile.components)
-    if (c.componentId === "medical-kit") c.count = 10;
-    else if (c.componentId === "spare-component") c.count = 500;
-  const robot = s.robots[0];
-  if (!robot) throw Error("No Robot");
-  while (s.robots.length < 8)
-    s.robots.push({ ...robot, id: `robot-${s.robots.length + 1}` });
-  s.food = { kilograms: 500, stores: cautious ? 1 : 0, kits: 5, nutrients: 10 };
-  stockOf(s, "water-ice", 500);
-  for (const item of s.lifeSupport)
-    item.kilograms = item.stockId === "water" ? 300 : 70;
-  s.crew = {
-    generations: catalogue.crew.specialisms.map(() => 2),
-    bookings: [],
-    residents: [],
-    stranded: [],
-  };
+export function checkpointBuilder(s: CampaignState) {
   function add(structureTypeId: string, count = 1) {
     const t = catalogue.structureTypes.find((t) => t.id === structureTypeId);
     if (!t) throw Error(structureTypeId);
@@ -85,6 +58,37 @@ export function livingBase(seed: number, cautious: boolean) {
       });
     }
   }
+  return add;
+}
+// A commissioned checkpoint, with no previous supply history or production.
+export function livingBase(seed: number, cautious: boolean) {
+  const doc = JSON.parse(createCampaign({ seed }).save()) as {
+    state: CampaignState;
+  };
+  const s = doc.state;
+  s.reachedMilestoneIds = catalogue.milestones
+    .filter((m) => m.actId !== "act-6" && m.actId !== "act-7")
+    .map((m) => m.id);
+  s.unlockedDesignIds = catalogue.designs.map((d) => d.id);
+  s.fundingMillionDollars = 4000;
+  for (const c of s.stockpile.components)
+    if (c.componentId === "medical-kit") c.count = 10;
+    else if (c.componentId === "spare-component") c.count = 500;
+  const robot = s.robots[0];
+  if (!robot) throw Error("No Robot");
+  while (s.robots.length < 8)
+    s.robots.push({ ...robot, id: `robot-${s.robots.length + 1}` });
+  s.food = { kilograms: 500, stores: cautious ? 1 : 0, kits: 5, nutrients: 10 };
+  stockOf(s, "water-ice", 500);
+  for (const item of s.lifeSupport)
+    item.kilograms = item.stockId === "water" ? 300 : 70;
+  s.crew = {
+    generations: catalogue.crew.specialisms.map(() => 2),
+    bookings: [],
+    residents: [],
+    stranded: [],
+  };
+  const add = checkpointBuilder(s);
   add("concentrator-tower", cautious ? 7 : 6);
   add("thermal-store", cautious ? 15 : 12);
   add("buried-habitat");

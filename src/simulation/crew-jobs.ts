@@ -40,6 +40,7 @@ export function availability(person: Resident, minute: number) {
 export interface Workplace {
   id: string;
   specialism: Specialism;
+  clinical?: boolean;
   capacity: number;
   ready: boolean;
 }
@@ -61,6 +62,7 @@ function workplaces(state: CampaignState): Workplace[] {
       result.push({
         id: s.id,
         specialism: "medic",
+        clinical: true,
         capacity: catalogue.crew.care.medicsPerInfirmary,
         ready: s.powered && s.conditionPercent > 0,
       });
@@ -390,9 +392,14 @@ export function readJobs(state: CampaignState) {
 export function workCrew(state: CampaignState) {
   const rates = new Map<string, number>();
   const working = new Set<string>();
-  if (!state.crew?.jobs?.length) return { rates, working };
+  const clinicians = new Set<string>();
+  if (!state.crew?.jobs?.length) return { rates, working, clinicians };
   const minute = state.elapsedMinutes - 1;
-  const { assignments } = allocate(state, minute);
+  const { jobs, assignments } = allocate(state, minute);
+  for (const job of jobs)
+    if (job.clinical)
+      for (const person of assignments.get(job.id) ?? [])
+        clinicians.add(person.id);
   for (const [id, workers] of assignments) {
     for (const person of workers) {
       rates.set(id, (rates.get(id) ?? 0) + crewWorkFactor(state, person));
@@ -418,7 +425,7 @@ export function workCrew(state: CampaignState) {
       }
     }
   }
-  return { rates, working };
+  return { rates, working, clinicians };
 }
 
 /** Price the opportunity cost with the same allocation and shifts as a real acceptance.

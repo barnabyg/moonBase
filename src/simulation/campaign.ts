@@ -1044,7 +1044,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
       partBefore === "night",
     ),
   );
-  const { rates: crewRates, working } = workCrew(state);
+  const { rates: crewRates, working, clinicians } = workCrew(state);
   const technician = crewRates.get("maintenance");
   if (technician) events.push(...assistMaintenance(state, technician));
   if (state.crew?.projects?.length)
@@ -1063,7 +1063,8 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
       atMinute: state.elapsedMinutes,
     });
   }
-  if (supplies) events.push(...settleCrew(state, supplies, working, crewRates));
+  if (supplies)
+    events.push(...settleCrew(state, supplies, working, crewRates, clinicians));
   events.push(...watchSolarParticleEvents(state));
   events.push(...watchSpareComponents(state, sparesBefore));
   // Last, so that the Mission Director's death ends the game-minute. It is
@@ -1086,7 +1087,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
     watchCrewForecast(state, events);
     events.push(...watchSelfSufficiency(state, selfSufficiencyBefore));
     if (supplies) recordArrival(state, supplies);
-    events.push(...watchMilestones(state, events, working));
+    events.push(...watchMilestones(state, events, clinicians, crewRates));
   }
   return events;
 }

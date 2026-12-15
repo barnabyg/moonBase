@@ -31,10 +31,10 @@ export function medicalPanel() {
       supplies,
       patients,
     } = crew.care;
-    const sites = crew.jobs.filter((j) => j.specialism === "medic");
+    const sites = crew.jobs.filter((j) => j.clinical);
     setText(
       beds,
-      `Medical kits ${supplies} · ${staffedBeds} supplied beds (${availableBeds} free) · ${requiredBeds} needed for ${crew.residents.length} residents at one per ${care.residentsPerBed}. On duty: ${medics.join(", ") || "no medic"}.`,
+      `Medical kits ${supplies} · ${staffedBeds} supplied beds (${availableBeds} free) · ${requiredBeds} needed for ${crew.care.population} residents at one per ${care.residentsPerBed}. On duty: ${medics.join(", ") || "no medic"}.`,
     );
     const actions = [];
     const available = crew.residents.filter(

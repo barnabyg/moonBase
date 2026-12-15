@@ -92,7 +92,7 @@ function* project(
     sample(minutes);
     flyLander(state);
     supplyPower(state, daylight);
-    const { rates, working } = workCrew(state);
+    const { rates, working, clinicians } = workCrew(state);
     runPlants(state, rates);
     const events = runGreenhouses(
       state,
@@ -102,7 +102,7 @@ function* project(
     for (const e of events)
       if (e.kind === "food-harvested")
         harvest ??= { id: e.structureId, minutes, kg: e.kept };
-    settleCrew(state, supplies, working, rates, true);
+    settleCrew(state, supplies, working, rates, clinicians, true);
     const dangers = useLifeSupport(state);
     dangers.push(...watchHabitatPower(state, undefined, undefined));
     sample(minutes);
