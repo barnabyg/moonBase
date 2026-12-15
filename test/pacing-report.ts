@@ -1128,10 +1128,10 @@ type ArrivalCatalogue = PacedCatalogue & Pick<Catalogue, "crew" | "food">;
 function arrivalBudget(catalogue: ArrivalCatalogue) {
   const { crew, food, launch } = catalogue;
   const people = crew.starter.length;
-  const settlers = crew.teamsResidents - crew.arrivalResidents;
-  const flights = Math.ceil(settlers / crew.seats);
+  const recruits = crew.teamsResidents - crew.arrivalResidents;
+  const flights = Math.ceil(recruits / crew.seats);
   const expansion =
-    settlers * crew.recruitmentMillionDollars +
+    recruits * crew.recruitmentMillionDollars +
     flights * launch.feeMillionDollars;
   const experiments = crew.projects.reduce(
     (sum, p) => sum + ("scienceCost" in p ? p.scienceCost : 0),
@@ -1169,7 +1169,7 @@ function arrivalBudget(catalogue: ArrivalCatalogue) {
     ),
     `  With a commissioned vault, ${people} recruits, ${packs} food packs, 1 crop kit, 1 nutrient pack and 1 food store cost ${money(funding)} including the Launch fee (${mass} kg). Projected pay is ${money(people * crew.payMillionDollarsPerLunation)} per Lunation. No ongoing charge applies.`,
     "Science and Funding over Living off the Moon",
-    `  From ${crew.arrivalResidents} residents, ${settlers} recruits over ${flights} Launches cost ${money(expansion)} (${settlers * crew.inboundKilograms} kg) before supplies or building. Staffed experiments spend another ${experiments} Science beyond project Designs.`,
+    `  From ${crew.arrivalResidents} residents, ${recruits} recruits over ${flights} Launches cost ${money(expansion)} (${recruits * crew.inboundKilograms} kg) before supplies or building. Staffed experiments spend another ${experiments} Science beyond project Designs.`,
     ...catalogue.structureTypes
       .filter(
         (t) =>

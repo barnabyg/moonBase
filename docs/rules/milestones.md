@@ -27,13 +27,13 @@ Each Milestone belongs to an Act, set in the data catalogue. The first nine abov
 
 ## Ready for Crew
 
-Act 4 closes with **Large-scale Crew Habitat commissioned** when all earlier goals are complete. Its Design, Large-scale Crew Habitats, needs a Buried Habitat and Growing halls, and costs little Science; what it takes is Funding and the base's oxygen and water. Its 24 vault sections, four deep life support cores and two airlocks come by Launch, about nine Launches' worth. As its Assembly starts it is stocked all at once with 600 kg of oxygen and 2,500 kg of water from the base's stocks, by a water wall's rule: it waits, and the Work panel says how much more of which it needs, until taking both leaves the Mission Director a fortnight's reserve of each, and says to build another tank if the base can't hold that much. The vault has 24 berths and keeps both stocks locally, safe from industry. The Mission Director cannot move in. Select the vault in Base to [test the load](power.md#crew-vaults).
+Act 4 closes with **Large-scale Crew Habitat commissioned** when all earlier Milestones are complete. Its Design, Large-scale Crew Habitats, needs a Buried Habitat and Growing halls, and costs little Science; what it takes is Funding and the base's oxygen and water. Its 24 vault sections, four deep life support cores and two airlocks come by Launch, about nine Launches' worth. As its Assembly starts it is stocked all at once with 600 kg of oxygen and 2,500 kg of water from the base's stocks, by a water wall's rule: it waits, and the Work panel says how much more of which it needs, until taking both leaves the Mission Director a fortnight's reserve of each, and says to build another tank if the base can't hold that much. The vault has 24 berths and keeps both stocks locally, safe from industry. The Mission Director cannot move in. Select the vault in Base to [test the load](power.md#crew-vaults).
 
-The moment all 18 Milestones of Acts 1–4 have been reached, **Ready for Crew** pauses the game. This happens even if the vault came early and a different Milestone completes the set. **Carry on** restores the previous speed. **Plan first arrival** also finds the vault when nobody has been booked or arrived. Loading the completed set and reaching later goals never replay this celebration.
+The moment all 18 Milestones of Acts 1–4 have been reached, **Ready for Crew** pauses the game. This happens even if the vault came early and a different Milestone completes the set. **Carry on** restores the previous speed. **Plan first arrival** also finds the vault when nobody has been booked or arrived. Loading the completed set and reaching later Milestones never replay this celebration.
 
 ## Act 5 · Arrival
 
-The first team can arrive as soon as the equipment allows, even during earlier Acts. A shortage warning above Milestones opens the Crew forecast and stays visible with the section folded, including after the last goal. Forecasts distinguish stock from conditional harvests.
+The first team can arrive as soon as the equipment allows, even during earlier Acts. A shortage warning above Milestones opens the Crew forecast and stays visible with the section folded, including after the last Milestone. Forecasts distinguish stock from conditional harvests.
 
 1. **Prepare a berth** when a vault draws power for at least one berth for a minute. An actual arrival can pass the check just like **Test load**.
 2. **First Crew on the Moon** when a passenger settles into a berth. A stranded passenger still needs a home.
@@ -42,11 +42,11 @@ The first team can arrive as soon as the equipment allows, even during earlier A
 5. **First food harvest** when a crop adds food to stock. A completely lost or overflowing harvest adds none.
 6. **First discovery** on completing a one-off staffed project, including Sample analysis, Water recovery or Carbon dioxide processing. Repeatable Thermal study earns Science but has no discovery.
 7. **Recover water** when at least 1 kg of domestic wastewater has been returned as usable water. Complete Water recovery, unlock its Design and build the plant with room in storage.
-8. **A dozen through a Lunation** after 42,480 consecutive game-minutes with at least 12 residents, starting after the twelfth settles. During this goal the panel shows resident count, elapsed and remaining time and the last interruption. Losing a Crew member, falling below 12, using vault backup, losing power, rationing or failing to meet food, oxygen or water demand resets the clock. It resumes on the next eligible minute. The residents may change while the count stays high enough. An earned Milestone stays earned.
+8. **A dozen through a Lunation** after 42,480 consecutive game-minutes with at least 12 residents, starting after the twelfth settles. During this Milestone the panel shows resident count, elapsed and remaining time and the last interruption. Losing a Crew member, falling below 12, using vault backup, losing power, rationing or failing to meet food, oxygen or water demand resets the clock. It resumes on the next eligible minute. The residents may change while the count stays high enough. An earned Milestone stays earned.
 
 ## Act 6 · Living off the Moon
 
-Replace routine supply flights. The same evidence counts before this Act opens. Reaching a goal gives no reward and never removes an earlier one.
+Replace routine supply flights. The same evidence counts before this Act opens. Reaching a Milestone gives no reward and never removes an earlier one.
 
 1. **Medical cover** requires a medic working in a powered infirmary with a free bed and a kit available for the next admission. Assign a medic under Crew jobs and import medical kits.
 2. **Food for everyone** requires local food added to storage equal to full demand or more over a Lunation at 12+ residents. Check harvest gaps, food storage, nutrients and botanists.

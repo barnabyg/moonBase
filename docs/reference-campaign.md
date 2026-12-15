@@ -76,7 +76,7 @@ It reads only the data catalogue, plays nothing, and takes a second or two. Each
 
 ## Living off the Moon
 
-Run `npm.cmd run living-trials` at the repository root to compare the [two expansion plans](balancing.md#expansion-trials). Each seed runs both plans using Campaign commands and save round trips from a commissioned checkpoint. This longer comparison runs separately from verification. The script prints one JSON record per run and fails if any goal is missing or the final supply window fails.
+Run `npm.cmd run living-trials` at the repository root to compare the [two expansion plans](balancing.md#expansion-trials). Each seed runs both plans using Campaign commands and save round trips from a commissioned checkpoint. This longer comparison runs separately from verification. The script prints one JSON record per run and fails if any Milestone is missing or the final supply window fails.
 
 ## The Arrival playthrough
 
