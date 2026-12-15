@@ -264,3 +264,22 @@
 .crew-passenger span {
   flex: 1;
 }
+
+.crew-career {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  border-inline-start: 2px solid var(--panel-border);
+  padding-inline: 0.8rem;
+  margin-block: 0.4rem 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.crew-career summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.crew-career p {
+  margin: 0.45rem 0;
+}
+.crew-career ol {
+  padding-inline-start: 1.4rem;
+}

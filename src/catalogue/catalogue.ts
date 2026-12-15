@@ -50,7 +50,7 @@ import type { Catalogue } from "./types";
  * directory, with its types in `types.ts`.
  */
 export const catalogue: Catalogue = {
-  version: 108,
+  version: 109,
   crew,
   food: {
     perResidentDayKilograms: 0.8,

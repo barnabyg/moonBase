@@ -7,3 +7,13 @@
 - **Solar Particle Events** come at random, with a few hours' warning, and multiply the dose rate while they last. Aboard the Lander it stays zero and shielding keeps it low, but in an unshielded Habitat one can take half the dose limit. They multiply a Buried Habitat's rate like any other. The forecasts and warnings account for them.
 
 Shielding, the water wall and the vault cistern are the only Structures that may overlap another, and only the Habitat they cover (and, for the water wall, its shielding). The Base panel shows a Habitat as buried, shielded or water-walled, and a Buried Habitat with a vault cistern; a Broken water wall or shielding stops protecting it, and a Broken Buried Habitat protects nobody either, though like any Broken Habitat it has already killed anyone living in it.
+
+## Crew careers
+
+In Launch manifest → Crew jobs open **Career** by a name. It shows specialism, availability, shifts, rate, deficits, dose and dated events. **Other careers** keeps records of people travelling, back on Earth or lost. The Mission Director’s own clock remains separate.
+
+A working minute takes the shielded rate (1.5 mSv per Earth Day). A resident off shift takes the buried vault rate (0.015), or 30 in a Broken vault. A Solar Particle Event multiplies these rates by ten. The displayed limit assumes the rest of today's active shift, then shelter under current vault conditions, including announced events. **Last safe return** gives the last minute to send the Lander. At lift-off one minute later, passengers are safe aboard at zero dose. If the Lander is away, compare its landing time first.
+
+At 540 mSv a resident leaves duty permanently. Choose Return under Imports. The warnings at seven, three and one day left group people facing the same deadline. A dose of 600 mSv kills the resident, frees the berth and removes any return booking. Full supplies can treat deprivation but no treatment or Earth rotation removes dose.
+
+From the repository root run `npm.cmd run try -- crew-jobs`. Open Esteban Reyes’s Career and set Engineer target to 1. The reading changes from Buried vault to Shielded workplace. After 480 productive minutes expect one completed shift, 101% work rate at full rations and a dated first shift.

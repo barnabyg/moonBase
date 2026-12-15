@@ -1,4 +1,5 @@
 import { expansionForecast } from "./crew-forecast";
+import { forecastCrewDose, medicalRemoval, recordEvent } from "./careers";
 import { crewWorkFactor, type Exposure } from "./crew-supplies";
 import type { GameEvent } from "./events";
 import { catalogue } from "../catalogue";
@@ -84,6 +85,9 @@ export function candidate(specialism: Specialism, generation: number) {
   };
 }
 export type Candidate = ReturnType<typeof candidate> & {
+  doseMillisieverts?: number | undefined;
+  doseWarningDays?: number | undefined;
+  history?: { atMinute: number; event: string }[] | undefined;
   work?: WorkRecord | undefined;
   exposure?: Exposure | undefined;
 };
@@ -119,6 +123,7 @@ function recruits(state: CampaignState) {
 function copyPerson<T extends Candidate>(p: T): T {
   return {
     ...p,
+    ...(p.history && { history: p.history.map((e) => ({ ...e })) }),
     ...(p.work && { work: { ...p.work } }),
     ...(p.exposure && { exposure: { ...p.exposure } }),
   };
@@ -141,24 +146,25 @@ export function readCrew(state: CampaignState) {
     returning: (state.crew?.returning ?? []).map(copyPerson),
     candidates: roster(state).filter((p) => !booked.some((b) => b.id === p.id)),
     bookings: booked.map(copyPerson),
-    casualties: (state.crew?.casualties ?? []).map((p) => ({
-      ...p,
-      work: p.work && { ...p.work },
-      ...(p.exposure && { exposure: { ...p.exposure } }),
-    })),
+    casualties: (state.crew?.casualties ?? []).map(copyPerson),
     halfRations: state.crew?.halfRations ?? false,
     departments: state.crew?.residents.length ? departments(state) : [],
     jobs,
     labs: readLabs(state, jobs),
     projects: (state.crew?.projects ?? []).map((p) => ({ ...p })),
     residents: (state.crew?.residents ?? []).map((p) => ({
-      ...p,
+      ...copyPerson(p),
+      radiation: forecastCrewDose(
+        state,
+        p,
+        working.has(p.id)
+          ? rules.shiftMinutes - minutesToday(p, state.elapsedMinutes)
+          : 0,
+      ),
       availability: working.has(p.id)
         ? ("working" as const)
         : availability(p, state.elapsedMinutes),
       minutesToday: minutesToday(p, state.elapsedMinutes),
-      work: p.work && { ...p.work },
-      ...(p.exposure && { exposure: { ...p.exposure } }),
       workFactor: crewWorkFactor(state, p),
     })),
     stranded: (state.crew?.stranded ?? []).map(copyPerson),
@@ -203,6 +209,10 @@ export function bookCrew(
       "No free seats. Remove a passenger or wait for another Launch.",
     );
   const person = roster(state).find((c) => c.id === id);
+  if (person && medicalRemoval(person))
+    return refuse(
+      "Retired from lunar duty after radiation exposure. Book another specialist.",
+    );
   if (!person || crew.bookings.some((p) => p.id === id))
     return refuse("Choose an available candidate.");
   const vault = state.structures.find((s) => s.id === vaultId)?.vault;
@@ -386,6 +396,7 @@ export function departCrew(state: CampaignState) {
     if (!crew.returnIds?.includes(p.id)) return true;
     const vault = state.structures.find((s) => s.id === p.vaultId)?.vault;
     if (vault) vault.occupiedBerths--;
+    recordEvent(p, state.elapsedMinutes, "Left the Moon");
     aboard.push(personRecord(p));
     return false;
   });
@@ -397,6 +408,8 @@ export function departCrew(state: CampaignState) {
 export function reachEarth(state: CampaignState) {
   const crew = state.crew;
   if (!crew?.returning?.length) return;
+  for (const p of crew.returning)
+    recordEvent(p, state.elapsedMinutes, "Reached Earth");
   (crew.alumni ??= []).push(...crew.returning);
   crew.returning = [];
 }
@@ -413,6 +426,7 @@ export function landCrew(state: CampaignState): GameEvent[] {
       return false;
     home.occupiedBerths++;
     home.trialBerths = 0;
+    recordEvent(p, state.elapsedMinutes, "Arrived at berth " + String(p.berth));
     crew?.residents.push({ ...p, arrivedAtMinute: state.elapsedMinutes });
     return true;
   }

@@ -36,7 +36,7 @@ While the Lander is landed, open Launch manifest and choose **Return** beside a 
 
 Before selecting another passenger, check which Exports would have to stay behind, lost proceeds, propellant burn and any Launch shortfall. The preview keeps Exports in catalogue order and reserves the propellant needed to lift the combined load. Choose your own reductions under Exports before selecting the passenger. Cargo a Robot has already collected must fly. If the next Launch now costs too much, remove imports or change the return plan.
 
-Close and **Send the Lander** to lock the return. Jobs, occupied berths and local demand end at take-off, one game-minute later. Once the Lander reaches Earth you can book the same people again with their experience intact.
+Close and **Send the Lander** to lock the return. Jobs, occupied berths and local demand end at take-off, one game-minute later. Once the Lander reaches Earth you can book fit people again with their experience, health record and [Radiation Dose](radiation.md#crew-careers) intact.
 
 "Projected residents" defaults to residents plus bookings minus planned returns and previews full rations of 0.8 kg per Crew member per Earth Day. Zero residents means no demand. The Mission Director needs no food. Compare food now with the stock and capacity if the manifest landed now. A warning shows how much would be lost and when another pack would overflow. For example, one pack lasts four residents ten Earth Days.
 

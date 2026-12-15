@@ -17,7 +17,7 @@ export function laboratoryStatus({ crew }: Snapshot, id: string) {
       : " Estimated finish in " +
         formatDuration(lab.finishInMinutes) +
         " at current supplies and staffing.";
-  return `${spec ? spec.label + " · " : ""}${staff} · ${lab.rate} person-days per Earth Day. ${lab.problem ?? "Working."}${finish}`;
+  return `${spec ? spec.label + " · " : ""}${staff} · ${Number(lab.rate.toFixed(4))} person-days per Earth Day. ${lab.problem ?? "Working."}${finish}`;
 }
 
 function sampleInstructions(

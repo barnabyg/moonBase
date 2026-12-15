@@ -10,6 +10,9 @@ export type Specialism = (typeof specialisms)[number];
 
 export const crew = {
   shiftMinutes: 480,
+  medicalRemovalFraction: 0.9,
+  experiencePercentPerShift: 1,
+  maxExperiencePercent: 20,
   laboratoryCapacity: 3,
   projects: [
     {

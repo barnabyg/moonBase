@@ -12,6 +12,7 @@ export {
   hasDesignsFor,
   isInBuildMenu,
 } from "./battery-banks";
+export { removalDose, medicalRemoval, bonusPercent } from "./careers";
 export { survival } from "./crew-supplies";
 export { BERTHS, vaultDrawKilowatts } from "./vault";
 export { createCampaign, loadCampaign } from "./campaign";

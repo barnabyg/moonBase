@@ -618,8 +618,15 @@ test("Crew jobs previews yield, assigns a shift and honours reservations", async
   await page.getByRole("tab", { name: "Crew jobs" }).click();
   const jobs = page.getByRole("tabpanel", { name: "Crew jobs" });
   await expect(jobs).toContainText("0.15 → 0.18 kg");
+  const dossier = jobs.locator("details").filter({ hasText: "Esteban Reyes" });
+  await dossier.locator("summary").click();
+  await expect(dossier).toContainText("Buried vault");
+  await expect(dossier).toContainText("Arrived at berth");
+  await expect(dossier).toContainText("Last safe return");
+  await expect(dossier).toContainText("20% cap");
   await jobs.getByLabel("Engineer target").selectOption("1");
   await expect(jobs).toContainText("Working at Extraction plant · 23, 22 m");
+  await expect(dossier).toContainText("Shielded workplace");
   await jobs.getByLabel("Reserve Esteban Reyes").selectOption({ index: 2 });
   await expect(jobs).toContainText("Working at Extraction plant · 30, 22 m");
   await jobs.getByLabel("Engineer target").selectOption("0");

@@ -797,6 +797,9 @@ const person = {
   }),
   portrait: wholeNumber,
   experienceDays: amount,
+  doseMillisieverts: optional(amount),
+  doseWarningDays: optional(wholeNumber),
+  history: optional(list(object({ atMinute: wholeNumber, event: text }))),
   work: optional(
     object({
       day: wholeNumber,
@@ -1212,6 +1215,14 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       residents.some((p) => p.arrivedAtMinute > state.elapsedMinutes)
     )
       throw refuse(field, "has invalid Crew records");
+    for (const p of [...residents, ...(crew.casualties ?? [])]) {
+      p.history ??= [
+        {
+          atMinute: p.arrivedAtMinute,
+          event: "Arrived at berth " + String(p.berth),
+        },
+      ];
+    }
     const ids = new Set<string>();
     for (const person of [
       ...booked,
@@ -1221,6 +1232,26 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       ...(crew.returning ?? []),
       ...(crew.alumni ?? []),
     ]) {
+      if (
+        person.history?.some(
+          (e, i, list) =>
+            !e.event ||
+            e.atMinute > state.elapsedMinutes ||
+            e.atMinute < (list[i - 1]?.atMinute ?? 0),
+        )
+      )
+        throw refuse(field, "has invalid career events");
+      const dose = person.doseMillisieverts ?? 0;
+      if (
+        dose > catalogue.radiation.doseLimitMillisieverts ||
+        (!("cause" in person) &&
+          dose >= catalogue.radiation.doseLimitMillisieverts) ||
+        (booked.some((p) => p.id === person.id) &&
+          dose >=
+            catalogue.radiation.doseLimitMillisieverts *
+              catalogue.crew.medicalRemovalFraction)
+      )
+        throw refuse(field, "has invalid Radiation Dose");
       const exposure = person.exposure;
       if (
         !("cause" in person) &&

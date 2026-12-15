@@ -1,3 +1,10 @@
+import {
+  medicalRemoval,
+  forecastCrewDose,
+  absorbCrewDose,
+  bonusPercent,
+  recordEvent,
+} from "./careers";
 import type { GameEvent } from "./events";
 import { catalogue } from "../catalogue";
 import type { Resident } from "./crew";
@@ -80,15 +87,25 @@ export interface Exposure {
 }
 
 export function incapacitated(person: Resident) {
-  return !!(
-    person.exposure &&
-    (person.exposure.foodDebt >= survival.foodIncapacity ||
-      person.exposure.waterDebt >= survival.waterIncapacity)
+  return (
+    medicalRemoval(person) ||
+    !!(
+      person.exposure &&
+      (person.exposure.foodDebt >= survival.foodIncapacity ||
+        person.exposure.waterDebt >= survival.waterIncapacity)
+    )
   );
 }
-export function crewWorkFactor(state: CampaignState, person: Resident) {
+export function crewWorkFactor(
+  state: CampaignState,
+  person: Resident,
+  extraMinutes = 0,
+) {
   if (incapacitated(person)) return 0;
-  return state.crew?.halfRations ? catalogue.crew.halfRationWorkFactor : 1;
+  return (
+    (1 + bonusPercent(person, extraMinutes) / 100) *
+    (state.crew?.halfRations ? catalogue.crew.halfRationWorkFactor : 1)
+  );
 }
 
 function alert(state: CampaignState, message: string): GameEvent {
@@ -108,6 +125,7 @@ export function recordCasualty(
   crew.residents = crew.residents.filter((p) => p !== person);
   if (crew.returnIds?.includes(person.id))
     crew.returnIds = crew.returnIds.filter((id) => id !== person.id);
+  recordEvent(person, state.elapsedMinutes, "Died from " + cause);
   (crew.casualties ??= []).push({
     ...person,
     cause,
@@ -146,6 +164,7 @@ function deficit(debt: number, served: number) {
 export function settleCrew(
   state: CampaignState,
   supplies: Map<string, CrewSupply>,
+  working: Set<string>,
 ) {
   const events: GameEvent[] = [];
   const warnings = new Map<string, string[]>();
@@ -170,6 +189,7 @@ export function settleCrew(
       waterDebt: 0,
       airUsed: 0,
     });
+    const unfit = incapacitated(p);
     const food = supply.food * (state.crew?.halfRations ? 0.5 : 1);
     e.foodDebt = deficit(e.foodDebt, food);
     e.waterDebt = deficit(e.waterDebt, supply.water);
@@ -179,8 +199,18 @@ export function settleCrew(
         : e.airUsed + 1 - supply.oxygen;
     e.airShort = supply.oxygen < 1 - 1e-8;
     e.waterShort = supply.water < 1 - 1e-8;
-    const cause =
-      e.airUsed >= survival.air - 1e-8
+    if (unfit !== incapacitated(p))
+      recordEvent(
+        p,
+        state.elapsedMinutes,
+        unfit
+          ? "Recovered for duty"
+          : "Off duty from insufficient food or water",
+      );
+    const wasRemoved = medicalRemoval(p);
+    const cause = absorbCrewDose(state, p, working.has(p.id))
+      ? "reaching the Radiation Dose limit"
+      : e.airUsed >= survival.air - 1e-8
         ? supply.power === "broken"
           ? "air loss in a Broken vault"
           : supply.power === "failed"
@@ -212,7 +242,30 @@ export function settleCrew(
       );
     if (supply.water < 1 - 1e-8) issues.push("no water. Refill stores");
     if (supply.food < 1 - 1e-8) issues.push("food shortfall. Import food");
-    if (!crewWorkFactor(state, p))
+    if (medicalRemoval(p)) {
+      if (!wasRemoved)
+        issues.push(
+          "removed from duty for radiation exposure. Return to Earth",
+        );
+      const left =
+        forecastCrewDose(state, p, 0).limitAtMinute - state.elapsedMinutes;
+      const threshold = catalogue.radiation.warningEarthDaysLeft
+        .filter((d) => left <= d * day)
+        .at(-1);
+      if (threshold !== undefined && threshold !== p.doseWarningDays) {
+        p.doseWarningDays = threshold;
+        const message =
+          "Radiation Dose limit within " +
+          String(threshold) +
+          (threshold === 1 ? " day. " : " days. ") +
+          (state.lander.trip
+            ? "Compare landing against Last safe return in Crew jobs."
+            : "Choose Return in Launch manifest and send the Lander immediately.");
+        const names = warnings.get(message) ?? [];
+        names.push(p.name);
+        warnings.set(message, names);
+      }
+    } else if (!crewWorkFactor(state, p))
       issues.push("unable to work. Restore full supplies");
     const danger = issues.join(". ");
     if (danger && danger !== e.danger) {

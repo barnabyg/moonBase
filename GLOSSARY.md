@@ -427,7 +427,7 @@ A burst of solar radiation, announced a few hours in advance, during which peopl
 _Avoid_: solar flare, radiation storm
 
 **Radiation Dose**:
-The total radiation a person has absorbed. It rises faster the less shielding they have, never falls, and beyond a limit they die.
+The total radiation a person has absorbed. It rises faster the less shielding they have, never falls, and at the limit they die. Each Crew member keeps their own dose through Earth rotations.
 _Avoid_: exposure, rads
 
 **Micrometeorite**:

@@ -1,3 +1,4 @@
+import { careerCard } from "./careers";
 import { laboratoryStatus } from "./staffed-projects";
 import { isStaffedLab, catalogue } from "../catalogue";
 import type { Campaign, Snapshot } from "../simulation";
@@ -169,16 +170,50 @@ export function createCrewJobs(
             );
             return;
           }
+          const factor =
+            snap.crew.residents.find((p) => current.workers.includes(p.id))
+              ?.workFactor ??
+            (snap.crew.halfRations ? catalogue.crew.halfRationWorkFactor : 1);
           const output = current.outputs
             .map((flow) => {
               const rate = flow.kilogramsPerHour * s.performance;
               const kg = (n: number) => Number(n.toFixed(4));
-              return `${resourceRefLabel(flow.resource)} ${kg(rate)} → ${kg(rate * (1 + catalogue.crew.engineeringBonus * (snap.crew.halfRations ? catalogue.crew.halfRationWorkFactor : 1)))} kg`;
+              return `${resourceRefLabel(flow.resource)} ${kg(rate)} → ${kg(rate * (1 + catalogue.crew.engineeringBonus * factor))} kg`;
             })
             .join(", ");
           setText(detail, `${label} · ${status}. ${output}`);
         });
       }
+    }
+    const archive = [
+      ...crew.casualties,
+      ...crew.returning,
+      ...crew.stranded,
+      ...crew.bookings,
+      ...crew.candidates.filter((p) => p.history?.length),
+    ];
+    if (archive.length) {
+      const past = document.createElement("details");
+      const title = document.createElement("summary");
+      title.textContent = "Other careers · " + String(archive.length);
+      past.append(title);
+      for (const p of archive) {
+        const card = careerCard();
+        card.update(
+          p,
+          "cause" in p
+            ? "Deceased"
+            : crew.returning.includes(p)
+              ? "Returning"
+              : crew.stranded.includes(p)
+                ? "Aboard"
+                : crew.bookings.some((b) => b.id === p.id)
+                  ? "Booked"
+                  : "Earth",
+        );
+        past.append(card.element);
+      }
+      roster.append(past);
     }
     if (!crew.residents.length) return;
     const heading = document.createElement("h3");
@@ -198,10 +233,20 @@ export function createCrewJobs(
         () => campaign.reserveCrew(person.id, reserve.field.value || undefined),
       );
       if (choices.length || person.reservation) row.append(reserve.wrapper);
-      roster.append(row);
+      const card = careerCard();
+      roster.append(row, card.element);
       updates.push((snap) => {
         const p = snap.crew.residents.find((p) => p.id === person.id);
         if (!p) return;
+        card.update(
+          p,
+          p.availability,
+          p,
+          snap.crew.halfRations,
+          snap.lander.legEndsAtMinute !== undefined && snap.crew.forecast
+            ? snap.clock.elapsedMinutes + snap.crew.forecast.landing
+            : undefined,
+        );
         reserve.field.value = p.reservation ?? "";
         const site = snap.crew.jobs.find((j) => j.workers.includes(p.id));
         const task = site ? "Working at " + place(site.id) : p.availability;
@@ -230,6 +275,11 @@ export function createCrewJobs(
       departments.map((g) => [g.id, g.capacity]),
       jobs.map((j) => [j.id, j.specialism, j.capacity]),
       residents.map((p) => p.id),
+      snapshot.crew.casualties,
+      snapshot.crew.returning,
+      snapshot.crew.stranded,
+      snapshot.crew.bookings,
+      snapshot.crew.candidates.map((p) => p.id),
     ]);
     if (previous !== key) {
       rebuild(snapshot);

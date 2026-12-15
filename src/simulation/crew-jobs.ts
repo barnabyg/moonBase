@@ -1,3 +1,4 @@
+import { medicalRemoval, recordEvent } from "./careers";
 import { crewWorkFactor, incapacitated } from "./crew-supplies";
 import { labProblem } from "./projects";
 import { isStaffedLab, catalogue } from "../catalogue";
@@ -153,6 +154,12 @@ export function reserveCrew(
       message: "Choose a resident in an active Campaign.",
     };
   if (id !== undefined) {
+    if (medicalRemoval(person))
+      return {
+        ok: false as const,
+        message:
+          "Removed from duty for radiation exposure. Choose another specialist.",
+      };
     const site = workplaces(state).find((s) => s.id === id);
     if (!site || site.specialism !== person.specialism)
       return {
@@ -232,20 +239,36 @@ export function readJobs(state: CampaignState) {
 /** Decide once, after power and input allocation. The elapsed minute belongs to its starting day. */
 export function workCrew(state: CampaignState) {
   const rates = new Map<string, number>();
-  if (!state.crew?.jobs?.length) return rates;
+  const working = new Set<string>();
+  if (!state.crew?.jobs?.length) return { rates, working };
   const minute = state.elapsedMinutes - 1;
   const { assignments } = allocate(state, minute);
   for (const [id, workers] of assignments) {
     for (const person of workers) {
+      rates.set(id, (rates.get(id) ?? 0) + crewWorkFactor(state, person));
+      working.add(person.id);
       person.work = {
         day: dayOf(minute),
         minutes: minutesToday(person, minute) + 1,
         productiveMinutes: (person.work?.productiveMinutes ?? 0) + 1,
       };
-      rates.set(id, (rates.get(id) ?? 0) + crewWorkFactor(state, person));
+      if (person.work.productiveMinutes % catalogue.crew.shiftMinutes === 0) {
+        person.experienceDays++;
+        if (person.experienceDays === 1)
+          recordEvent(person, state.elapsedMinutes, "Completed first shift");
+        if (
+          person.experienceDays * catalogue.crew.experiencePercentPerShift ===
+          catalogue.crew.maxExperiencePercent
+        )
+          recordEvent(
+            person,
+            state.elapsedMinutes,
+            "Reached maximum work bonus",
+          );
+      }
     }
   }
-  return rates;
+  return { rates, working };
 }
 
 /** Estimate to the next shift boundary, then repeat a full day at current staffing and rations. */
@@ -290,16 +313,28 @@ export function readLabs(
         let output = 0;
         for (const person of workers)
           if (minutesToday(person, start) + m < shift)
-            output += crewWorkFactor(state, person);
+            output += crewWorkFactor(state, person, m);
         if (!output) break;
         remaining -= output;
         if (remaining <= 0) return m + 1;
       }
-      const minutes = Math.ceil(remaining / rate);
-      const days = Math.floor((minutes - 1) / shift);
-      return (
-        untilTomorrow + days * MINUTES_PER_EARTH_DAY + (minutes - days * shift)
-      );
+      // A worker may earn a bonus part way through a future shift.
+      for (let m = 0; remaining > 0; m++) {
+        for (const person of tomorrow) {
+          const today = workers.includes(person)
+            ? Math.min(shift - minutesToday(person, start), untilTomorrow)
+            : 0;
+          remaining -= crewWorkFactor(state, person, today + m);
+        }
+        if (remaining <= 0)
+          return (
+            untilTomorrow +
+            Math.floor(m / shift) * MINUTES_PER_EARTH_DAY +
+            (m % shift) +
+            1
+          );
+      }
+      return undefined;
     }
     return {
       id: s.id,

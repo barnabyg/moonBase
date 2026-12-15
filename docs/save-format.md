@@ -21,6 +21,8 @@ Each released format version is a compatibility contract:
 
 Format version 57 adds a commissioned Crew vault’s protected oxygen and water, trial, connection request, booked and occupied berths and passed check. Older commissioned vaults receive the stores already paid at Assembly. Older Constructions retain their stage and work done, so those past the start of Assembly owe nothing and others still pay once. The sample in `test/saves/version-57.moonbase` has a four-berth test running.
 
+Optional personal Crew fields keep accumulated dose in mSv, the latest radiation warning level and chronological career events. Earlier saves start with no recorded dose or warning and retain the known arrival for residents and casualties. Living people must be below the Campaign limit. Booking is refused from the medical threshold.
+
 Crew survival records are optional. Older saves start with full rations, charged backup and no exposure or casualties. Each vault keeps its remaining backup minutes. Each resident keeps personal air use, food and water deficits in minutes and the most recent danger for Skip. Death records preserve the resident's identity, time, cause and productive work.
 
 Optional Crew return selections refer to resident IDs until lift-off. The flight then carries each person's record until Earth arrival, when it joins the available candidates. Older saves without return selections, returning passengers and former residents start with those lists empty.

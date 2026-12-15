@@ -124,6 +124,13 @@ it("returns one person on Earth fuel, releasing the berth only at lift-off and r
       .crew.residents.find((person) => person.id === p.id),
   ).toMatchObject({
     name: p.name,
+    doseMillisieverts: p.doseMillisieverts,
+    history: [
+      expect.objectContaining({ event: "Arrived at berth " + String(p.berth) }),
+      expect.objectContaining({ event: "Left the Moon" }),
+      expect.objectContaining({ event: "Reached Earth" }),
+      expect.objectContaining({ event: "Arrived at berth " + String(p.berth) }),
+    ],
     experienceDays: 9,
     berth: p.berth,
     exposure: { foodDebt: 10 },

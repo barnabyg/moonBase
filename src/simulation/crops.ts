@@ -4,6 +4,7 @@ import { MINUTES_PER_EARTH_DAY } from "./clock";
 import { findStructureType, type StructureState } from "./construction";
 import { structurePerformance } from "./condition";
 import type { GameEvent, GreenhouseRoundLoss } from "./events";
+import { crewWorkFactor } from "./crew-supplies";
 import { readJobs, minutesToday, availability } from "./crew-jobs";
 import { readFood } from "./food";
 import type { VaultResult } from "./vault";
@@ -106,7 +107,7 @@ export function projectHarvest(
     );
   const day = MINUTES_PER_EARTH_DAY;
   const shift = catalogue.crew.shiftMinutes;
-  const factor = half ? catalogue.crew.halfRationWorkFactor : 1;
+  let worked = 0;
   let remaining = Math.ceil(
     (catalogue.food.cropDays * day - s.growingMinutes) /
       (structurePerformance(s) || 1) -
@@ -118,10 +119,22 @@ export function projectHarvest(
     shift - (botanist ? minutesToday(botanist, state.elapsedMinutes) : 0);
   while (remaining > 0) {
     const span = day - (atMinute % day);
-    const supplied = care + (Math.min(today, span) * factor * day) / shift;
+    const duration = Math.min(today, span);
+    const current = (botanist?.work?.productiveMinutes ?? 0) + worked;
+    const first = Math.min(duration, shift - (current % shift));
+    const factor = (extra: number) =>
+      botanist
+        ? crewWorkFactor(state, botanist, extra)
+        : half
+          ? catalogue.crew.halfRationWorkFactor
+          : 1;
+    const effort =
+      first * factor(worked) + (duration - first) * factor(worked + first);
+    worked += duration;
+    const supplied = Math.min(day + duration, care + (effort * day) / shift);
     const grown = Math.min(span, supplied);
     if (remaining <= grown) {
-      atMinute += remaining;
+      atMinute += Math.ceil(remaining - 1e-9);
       break;
     }
     remaining -= grown;

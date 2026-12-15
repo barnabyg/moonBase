@@ -45,6 +45,11 @@ it("an engineer tends just the highest priority Plant, then rests after 8 hours"
     .snapshot()
     .crew.residents.find((p) => p.specialism === "engineer");
   expect(engineer?.work?.productiveMinutes).toBe(480);
+  expect(engineer?.experienceDays).toBe(1);
+  expect(engineer?.workFactor).toBeCloseTo(1.01);
+  expect(engineer?.history).toContainEqual(
+    expect.objectContaining({ event: "Completed first shift" }),
+  );
   game.advance(30);
   expect(
     game.snapshot().crew.residents.find((p) => p.specialism === "engineer")
@@ -131,7 +136,9 @@ it("provides automatic cover without counting someone as both available and work
   game.advance(65);
   const before = game.snapshot().crew.residents;
   game.advance(60);
-  expect(game.snapshot().crew.residents).toEqual(before);
+  expect(game.snapshot().crew.residents.map((p) => p.work)).toEqual(
+    before.map((p) => p.work),
+  );
 });
 
 it("half rations reduce only the engineer bonus to 75% of its full value", () => {

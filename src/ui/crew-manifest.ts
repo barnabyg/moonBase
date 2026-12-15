@@ -1,10 +1,15 @@
 import { catalogue } from "../catalogue";
 import {
+  medicalRemoval,
   type Campaign,
   type Snapshot,
   vaultDrawKilowatts,
 } from "../simulation";
-import { formatKilogramAmount, formatMillionDollars } from "./format";
+import {
+  formatMoment,
+  formatKilogramAmount,
+  formatMillionDollars,
+} from "./format";
 import { resourceLabel, structureLabel } from "./labels";
 import { setText } from "./dom";
 import { createCrewForecast } from "./crew-forecast";
@@ -183,7 +188,10 @@ export function createCrewManifest(
         const text = document.createElement("span");
         const booked = crew.bookings.find((b) => b.id === p.id);
         text.textContent =
-          `${p.name} · ${p.specialism} · ${p.experienceDays} days worked${p.work ? ` · ${p.work.productiveMinutes} productive min` : ""}` +
+          `${p.name} · ${p.specialism} · ${p.experienceDays} completed shifts${p.work ? ` · ${p.work.productiveMinutes} productive min` : ""}` +
+          (medicalRemoval(p)
+            ? " · Retired after radiation exposure. Choose another specialist."
+            : "") +
           (booked
             ? ` · Vault ${vaults.findIndex((s) => s.id === booked.vaultId) + 1}, berth ${booked.berth}`
             : "");
@@ -196,7 +204,7 @@ export function createCrewManifest(
           "aria-label",
           (booked ? "Remove " : "Book ") + p.name,
         );
-        choose.disabled = locked;
+        choose.disabled = locked || medicalRemoval(p);
         row.append(portrait(p.portrait), text, choose);
         people.append(row);
       }
@@ -218,7 +226,11 @@ export function createCrewManifest(
         actionReturn,
         ...crew.stranded.map((p) => p.name + " · aboard, seat reserved"),
         ...crew.returning.map(
-          (p) => p.name + " · can be booked again at Earth",
+          (p) =>
+            p.name +
+            (medicalRemoval(p)
+              ? " · retired"
+              : " · can be booked again at Earth"),
         ),
         ...crew.casualties.map(
           (p) =>
@@ -240,6 +252,8 @@ export function createCrewManifest(
         p.vaultId,
         p.berth,
         p.reservation,
+        medicalRemoval(p),
+        medicalRemoval(p) ? p.radiation.lastSafeReturnAtMinute : undefined,
         workplace(p.id),
       ]),
       key,
@@ -255,6 +269,11 @@ export function createCrewManifest(
         const text = document.createElement("span");
         const selected = crew.returnIds.includes(p.id);
         text.textContent = `${p.name} · ${p.specialism} · Vault ${vaults.findIndex((s) => s.id === p.vaultId) + 1}, berth ${p.berth}${selected ? " · leaving" : ""}`;
+        if (medicalRemoval(p))
+          text.textContent +=
+            " · Off duty. Send by " +
+            formatMoment(p.radiation.lastSafeReturnAtMinute) +
+            ".";
         const siteId = workplace(p.id) ?? p.reservation;
         const site = siteId && snapshot.structures.find((s) => s.id === siteId);
         if (site)
