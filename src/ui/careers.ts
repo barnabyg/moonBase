@@ -126,7 +126,11 @@ export function careerCard() {
           ? "Emergency air used " + String(Math.ceil(e.airUsed)) + " min"
           : "",
         resident && !medicalRemoval(p) && !resident.workFactor
-          ? "Restore full supplies to recover."
+          ? p.treatment
+            ? "Off duty from " +
+              p.treatment.cause +
+              ". See Medical care in Crew jobs."
+            : "Restore full supplies to recover."
           : "",
       ]
         .filter(Boolean)

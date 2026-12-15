@@ -599,8 +599,8 @@ describe("the pacing report on today's catalogue", () => {
   });
 
   it("gives how many Launches' profit buys one of every Launch item", () => {
-    // $13,752M plus a $50M cultivation kit and $2M of nutrients, 93 trips at $150M profit.
-    expect(report).toContain("One of every Launch item comes to $13804M");
+    // $13,752M plus a $50M cultivation kit and $2M of nutrients and a $5M medical kit, 93 trips at $150M profit.
+    expect(report).toContain("One of every Launch item comes to $13809M");
     expect(report).toMatch(/Circuit boards.*93 Launches/);
   });
 

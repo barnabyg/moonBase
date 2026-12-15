@@ -1,4 +1,5 @@
 import { purificationScenario } from "./try-scenarios/purification";
+import { medicalScenario } from "./try-scenarios/medical-care";
 import { baseScenarios } from "./try-scenarios/base";
 import { campaignScenarios } from "./try-scenarios/campaign";
 import { crowdedScenarios } from "./try-scenarios/crowded";
@@ -58,6 +59,7 @@ export { LATE_GAME_SCIENCE } from "./try-scenarios/late-game";
 export const tryScenarios: readonly TryScenario[] = [
   ...campaignScenarios,
   purificationScenario,
+  medicalScenario,
   ...baseScenarios,
   ...storesScenarios,
   ...decorationsScenarios,
