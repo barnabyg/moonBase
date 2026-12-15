@@ -84,7 +84,10 @@ export function formatBulkResources(
 })[] {
   const warnFrom = catalogue.bulkResourceWarningEarthDaysLeft * 24 * 60;
   return bulkResources.map((stock) => {
-    const label = resourceLabel(stock.resourceId);
+    const label =
+      stock.resourceId === "wastewater"
+        ? "Wastewater"
+        : resourceLabel(stock.resourceId);
     // With a limit of none, as with no Plant to hold it, there is nothing to say of it.
     const value =
       stock.limitKilograms === undefined || stock.limitKilograms === 0

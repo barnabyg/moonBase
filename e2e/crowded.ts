@@ -1,3 +1,4 @@
+import { catalogue } from "../src/catalogue";
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import {
@@ -67,8 +68,9 @@ export function crowdedSave(): SaveFile {
       propellant: 150,
       "precision-optics": 20,
       samples: 40,
+      wastewater: 100,
     };
-    const known = Object.keys(kilograms);
+    const known = catalogue.bulkResources.map(({ id }) => id);
     const madeUp = Array.from(
       { length: CROWDED_BULK_RESOURCES - known.length },
       (_, index) => `made-up-resource-${index + 1}`,
