@@ -97,6 +97,22 @@ function workplaces(state: CampaignState): Workplace[] {
   return result;
 }
 
+/** Readiness can change during play. A blocked workplace still holds its reservations. */
+export function validReservations(state: CampaignState) {
+  const people = state.crew?.residents.filter(
+    (p) => p.reservation !== undefined,
+  );
+  if (!people?.length) return true;
+  const sites = workplaces(state);
+  return people.every((person) => {
+    const site = sites.find((s) => s.id === person.reservation);
+    if (!site || site.specialism !== person.specialism || site.capacity <= 0)
+      return false;
+    site.capacity--;
+    return true;
+  });
+}
+
 export function departments(state: CampaignState, sites = workplaces(state)) {
   return catalogue.crew.specialisms.flatMap((specialism) => {
     const places = sites.filter((s) => s.specialism === specialism);

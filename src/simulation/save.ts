@@ -1,5 +1,6 @@
 import { MINUTES_PER_EARTH_DAY } from "./clock";
 import { arrivalMinutes, requiredResidents } from "./arrival-milestones";
+import { validReservations } from "./crew-jobs";
 import { survival } from "./crew-supplies";
 import { candidate, transitMinutes } from "./crew";
 import type { Specialism } from "../catalogue/crew";
@@ -121,7 +122,12 @@ export function readSaveDocument(
   }
   try {
     const { random, state } = saveDocument(document, "");
-    return { ok: true, state: { random, ...state } };
+    const campaign = { random, ...state };
+    if (!validReservations(campaign))
+      return damaged(
+        "invalid Crew reservation, qualification or workplace capacity",
+      );
+    return { ok: true, state: campaign };
   } catch (error) {
     if (error instanceof DamagedSave) return damaged(error.message);
     throw error;
@@ -1243,16 +1249,6 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       )
     )
       throw refuse(field, "has invalid staffing targets");
-    const reservations = residents.flatMap((p) =>
-      p.reservation === undefined ? [] : [p.reservation],
-    );
-    if (
-      reservations.some(
-        (id) =>
-          id !== "maintenance" && !state.structures.some((s) => s.id === id),
-      )
-    )
-      throw refuse(field, "has an unknown workplace");
     const trip = state.lander.trip;
     const locked = trip?.leg === "travelling-to-moon";
     const selected = crew.returnIds ?? [];
