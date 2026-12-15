@@ -179,11 +179,24 @@ it("evaluates overlapping windows and expires a landing exactly one Lunation lat
   const next = load(game.save());
   const s = next.snapshot().crew.sustainability;
   expect(s.teams.complete).toBe(true);
+  expect(next.snapshot().milestones.reachedIds).toEqual(
+    expect.arrayContaining([
+      "food-for-everyone",
+      "recover-four-fifths",
+      "breathe-again",
+      "second-home",
+      "two-full-teams",
+    ]),
+  );
+  expect(next.snapshot().milestones.reachedIds).not.toContain(
+    "between-flights",
+  );
   expect(s.food.covered && s.water.covered && s.oxygen.covered).toBe(true);
   expect(s.independent).toMatchObject({ remaining: 1, complete: false });
   next.advance(1);
   const end = load(next.save()).snapshot().crew.sustainability;
   expect(end.independent.complete).toBe(true);
+  expect(next.snapshot().milestones.reachedIds).toContain("between-flights");
   expect(end.stocks.food.imported).toBe(0);
   expect(end.food.demand).toBeCloseTo(1132.8);
   next.advance(1);

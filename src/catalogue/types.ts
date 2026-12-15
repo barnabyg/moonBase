@@ -358,6 +358,18 @@ export type MilestoneCondition =
         | "recover-water"
         | "dozen-lunation";
     }
+  | {
+      readonly kind: "sustain";
+      readonly goal:
+        | "medical-cover"
+        | "food-for-everyone"
+        | "recover-four-fifths"
+        | "breathe-again"
+        | "second-home"
+        | "night-reserve"
+        | "two-full-teams"
+        | "between-flights";
+    }
   /** A Structure that stores power, such as a battery bank, is commissioned. */
   | { readonly kind: "power-storage-commissioned" }
   /** The Mission Director has moved into a Habitat. */

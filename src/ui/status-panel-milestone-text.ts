@@ -94,12 +94,28 @@ export function formatMilestoneMeasure(
     };
   };
   switch (measure.kind) {
+    case "live-count":
+      return {
+        label: measure.item,
+        value: `${measure.count} / ${measure.target}`,
+        fraction: Math.min(1, measure.count / measure.target),
+      };
+    case "coverage":
+      return {
+        label: measure.item,
+        value: `${Math.floor(measure.share * 1000) / 10}% / ${measure.target * 100}%`,
+        note:
+          exactDuration(measure.minutes) +
+          " of " +
+          exactDuration(measure.total),
+        fraction: Math.min(1, measure.share / measure.target),
+      };
     case "arrival-time":
       return {
         label:
           measure.residents === undefined
             ? "Work"
-            : `${measure.residents} / ${catalogue.crew.arrivalResidents} Crew`,
+            : `${measure.residents} / ${measure.required ?? catalogue.crew.arrivalResidents} Crew`,
         value: exactDuration(measure.minutes) + " elapsed",
         note:
           exactDuration(measure.total - measure.minutes) +

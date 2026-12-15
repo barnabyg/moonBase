@@ -47,7 +47,9 @@ it("supplies a bed once and preserves dose and treatment through interrupted sta
     requiredBeds: 1,
     covered: false,
   });
+  expect(game.snapshot().milestones.reachedIds).not.toContain("medical-cover");
   game.advance(60);
+  expect(game.snapshot().milestones.reachedIds).toContain("medical-cover");
   const interrupted = load(game.save());
   interrupted.setCrewJob("medic", 0, 1);
   interrupted.advance(60);

@@ -6,6 +6,8 @@ Optional `treatment` on a person holds the cause, remaining recovery minutes at 
 
 The optional `crew.sustainability` history covers at most the latest uninterrupted Lunation. Runs of equal occupancy and output record full person-minutes and local yields. The save also keeps import times and quantities, stretches of steady stock change for the 48-resident check, and the last interruption. Loading checks the durations and totals against the runs. Earlier saves begin measuring on the next qualifying minute, independently of the Arrival clock. A resident marked `visitor` contributes to demand only.
 
+The optional `crew.sustainability.nightVaults` lists the distinct vaults occupied during the current uninterrupted Night, including vaults vacated since dusk. The first Daylight minute clears it after the dawn check. The existing minute runs supply the resident count and interruption history. Earlier saves without runs must complete a whole Night. A save with all Arrival goals and no later goals opens at Medical cover.
+
 The optional `crew.arrival` clock keeps full qualifying minutes and the last interruption for A dozen through a Lunation. Older saves start at zero, with every earned Milestone intact. A save with all 18 earlier goals starts at Prepare a berth, without the celebration. The next minute checks any live evidence, including an active load test in the version 57 sample.
 
 Optional `crew.oxygenRecovery` records cumulative oxygen breathed from the vault supply, overflow, completed input and breathable oxygen returned to shared stock, all in kg of oxygen equivalent. The bulk resource `respiration` holds at most 50 kg. Older saves start with an empty collector and zero counters. A processor keeps a paid Batch across a save and power loss.

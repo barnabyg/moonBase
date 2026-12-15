@@ -1,3 +1,11 @@
+import { readJobs } from "./crew-jobs";
+import { readCare } from "./medical-care";
+import { readSustainability } from "./sustainability";
+import {
+  livingReached,
+  nightWatch,
+  operationalHomes,
+} from "./living-milestones";
 import {
   catalogue,
   componentOutputs,
@@ -60,10 +68,25 @@ export interface MilestonesSnapshot {
  */
 export type MilestoneMeasure =
   | {
+      readonly kind: "coverage";
+      readonly item: string;
+      readonly share: number;
+      readonly target: number;
+      readonly minutes: number;
+      readonly total: number;
+    }
+  | {
+      readonly kind: "live-count";
+      readonly item: string;
+      readonly count: number;
+      readonly target: number;
+    }
+  | {
       readonly kind: "arrival-time";
       readonly minutes: number;
       readonly total: number;
       readonly residents?: number;
+      readonly required?: number;
       readonly interruption?: string | undefined;
     }
   /**
@@ -174,6 +197,81 @@ function measuresOf(
   condition: MilestoneCondition,
 ): MilestoneMeasure[] {
   switch (condition.kind) {
+    case "sustain": {
+      const { goal } = condition;
+      const s = readSustainability(state);
+      const residents =
+        state.crew?.residents.filter((p) => !p.visitor).length ?? 0;
+      if (goal === "medical-cover") {
+        const workers = new Set(readJobs(state).flatMap((j) => j.workers));
+        return [
+          {
+            kind: "live-count",
+            item: "Available beds",
+            count: readCare(state, workers).availableBeds,
+            target: 1,
+          },
+        ];
+      }
+      if (goal === "second-home")
+        return [
+          {
+            kind: "live-count",
+            item: "Occupied vaults",
+            count: operationalHomes(state),
+            target: 2,
+          },
+        ];
+      if (goal === "night-reserve") {
+        const n = nightWatch(state);
+        return [
+          {
+            kind: "live-count",
+            item: "Residents",
+            count: residents,
+            target: catalogue.crew.nightResidents,
+          },
+          {
+            kind: "coverage",
+            item: "Weakest grid",
+            share: n.weakest?.share ?? 0,
+            target: catalogue.crew.dawnReserve,
+            minutes: n.unbroken ? n.elapsed : 0,
+            total: n.night,
+          },
+        ];
+      }
+      if (goal === "two-full-teams" || goal === "between-flights") {
+        const clock = goal === "two-full-teams" ? s.teams : s.independent;
+        return [
+          {
+            kind: "arrival-time",
+            minutes: clock.minutes,
+            total: arrivalMinutes,
+            residents,
+            required: catalogue.crew.teamsResidents,
+            interruption: s.population.interruption,
+          },
+        ];
+      }
+      const item =
+        goal === "food-for-everyone"
+          ? "food"
+          : goal === "recover-four-fifths"
+            ? "water"
+            : "oxygen";
+      const flow = s[item];
+      return [
+        {
+          kind: "coverage",
+          item,
+          share: flow.demand ? flow.returned / flow.demand : 0,
+          target: flow.target,
+          minutes: s.population.minutes,
+          total: arrivalMinutes,
+        },
+      ];
+    }
     case "arrival":
       if (condition.goal === "first-shift")
         return [
@@ -284,6 +382,7 @@ function currentActId(state: CampaignState): string {
 export function watchMilestones(
   state: CampaignState,
   events: readonly GameEvent[],
+  working: Set<string>,
 ): GameEvent[] {
   const pending = notReached(state);
   const actIdBefore = pending[0]?.actId;
@@ -296,7 +395,7 @@ export function watchMilestones(
       condition.goal !== "prepare-berth"
     )
       continue;
-    if (!holds(state, condition, events)) continue;
+    if (!holds(state, condition, events, working)) continue;
     state.reachedMilestoneIds.push(id);
     reached.push({
       kind: "milestone-reached",
@@ -318,8 +417,17 @@ function holds(
   state: CampaignState,
   condition: MilestoneCondition,
   events: readonly GameEvent[],
+  working: Set<string>,
 ): boolean {
   switch (condition.kind) {
+    case "sustain":
+      return livingReached(
+        state,
+        condition.goal,
+        working,
+        condition.goal === "night-reserve" &&
+          events.some((e) => e.kind === "daylight-started"),
+      );
     case "arrival":
       return arrivalReached(state, condition.goal);
     case "power-storage-commissioned":

@@ -74,6 +74,10 @@ It reads only the data catalogue, plays nothing, and takes a second or two. Each
 - **Science and Funding over an Act:** what the Research Tasks pay and the Designs unlocked cost over Act 2, which Designs are still to buy at Earth Day 700, when research ends, what the Act's big purchases come to, and what Exports earn over it.
 - **Designs that something cheaper beats outright:** anything listed is no reason to spend the Science. It compares only things that do the same job, across everything they cost and do; anything else, such as a Design that's better in a way the player doesn't value, is for a person to see.
 
+## Living off the Moon
+
+Run `npm.cmd run living-trials` at the repository root to compare the [two expansion plans](balancing.md#expansion-trials). Each seed runs both plans using Campaign commands and save round trips from a commissioned checkpoint. This longer comparison runs separately from verification. The script prints one JSON record per run and fails if any goal is missing or the final supply window fails.
+
 ## The Arrival playthrough
 
 The 3,000-day long game remains the baseline without residents. The [Arrival playthrough](balancing.md#arrival-trials) uses the same seed from a prepared checkpoint with the first 18 Milestones reached. This keeps the cost of comparing decisions independent of replaying the first four Acts. From the repository root, `npm.cmd run try -- act-5` opens this checkpoint. Follow the printed instructions. The first load test should open First Crew on the Moon. Staff a laboratory before finishing the first shift and the checklist should credit it immediately.

@@ -100,8 +100,10 @@ test("with the last Milestone reached, the panel shows the last Act, and says so
   await expect(section.notifications).toContainText(
     "Milestone reached: Power storage before the first Night",
   );
-  await expect(section.notifications).toContainText("Act 5: Arrival begins.");
-  await expect(section.act).toHaveText("Act 5: Arrival");
+  await expect(section.notifications).toContainText(
+    "Act 6: Living off the Moon begins.",
+  );
+  await expect(section.act).toHaveText("Act 6: Living off the Moon");
   await expect(section.asks).toHaveText(
     "Everything this Act asks of you is done.",
   );

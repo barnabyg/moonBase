@@ -190,7 +190,10 @@ export function crewHabitatSave(): string {
         .map((d) => d.id);
       state.reachedMilestoneIds = catalogue.milestones
         .filter(
-          (m) => m.actId !== "act-5" && m.id !== "crew-habitat-commissioned",
+          (m) =>
+            m.actId !== "act-5" &&
+            m.actId !== "act-6" &&
+            m.id !== "crew-habitat-commissioned",
         )
         .map((m) => m.id);
       addComponents(state, type.components);
@@ -669,8 +672,8 @@ export const campaignScenarios: readonly TryScenario[] = [
     steps: [
       'Look at the status panel\'s Milestones: it says "Act 1" and what the Act asks, then "Now" with Power storage before the first Night and the first two lines of its hint, with no "Next" line as none is left. Press "Show all" under the hint, or Tab to it and press Enter: the whole hint shows, and "Show less" folds it again.',
       "Pick the Battery bank in the build menu, place it on clear ground beside the Lander, and set the game to 20x. In a few real seconds the Robot has built it.",
-      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 5: Arrival begins, the last Act there is.',
-      'The panel now says "Act 5: Arrival" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
+      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 6: Living off the Moon begins, the last Act there is.',
+      'The panel now says "Act 6: Living off the Moon" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
       'A "Ready for Crew" message opens over everything, as every Milestone is now reached, with the game paused. Press Carry on: the game runs at 20x again.',
       "Leave the game running: it carries on, and nothing ends.",
       'Click the Milestones title to fold it: beside the title it says "every Milestone reached".',

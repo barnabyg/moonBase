@@ -79,6 +79,8 @@ export const crew = {
   engineeringBonus: 0.2,
   arrivalResidents: 12,
   teamsResidents: 48,
+  nightResidents: 24,
+  dawnReserve: 0.2,
   coverage: { food: 1, water: 0.8, oxygen: 0.5 },
   seats: 4,
   halfRationWorkFactor: 0.75,

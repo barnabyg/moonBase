@@ -1034,12 +1034,13 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   ];
   const death = dangers.find((event) => event.kind === "mission-director-died");
   events.push(...(death === undefined ? dangers : [death]));
-  if (opening && supplies) recordSupplyMinute(state, opening, supplies);
+  if (opening && supplies)
+    recordSupplyMinute(state, opening, supplies, partBefore === "night");
   if (death === undefined) {
     watchCrewForecast(state, events);
     events.push(...watchSelfSufficiency(state, selfSufficiencyBefore));
     if (supplies) recordArrival(state, supplies);
-    events.push(...watchMilestones(state, events));
+    events.push(...watchMilestones(state, events, working));
   }
   return events;
 }

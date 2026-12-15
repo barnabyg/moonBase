@@ -26,14 +26,38 @@ export function supplyPanel() {
   const goods = ["food", "water", "oxygen"] as const;
   const rows = goods.map(paragraph);
   const advice = paragraph();
+  const night = paragraph();
   const teams = paragraph();
   const independent = paragraph();
   const stocks = paragraph();
   return {
     panel,
-    update({ crew }: Snapshot) {
+    update({ crew, structures }: Snapshot) {
       const s = crew.sustainability;
       const p = s.population;
+      const watch = crew.night;
+      const grid = watch.weakest;
+      setText(
+        night,
+        grid
+          ? "Weakest occupied network · Vault " +
+              String(
+                structures
+                  .filter((t) => t.vault)
+                  .findIndex((t) => t.id === grid.vaultId) + 1,
+              ) +
+              " · " +
+              grid.stored.toFixed(1) +
+              " / " +
+              grid.capacity.toFixed(1) +
+              " kWh (" +
+              (Math.floor(grid.share * 1000) / 10).toFixed(1) +
+              "%). Keep at least 20% at dawn on each network and 24+ residents supplied throughout Night. " +
+              (watch.unbroken
+                ? duration(watch.elapsed) + " of " + duration(watch.night)
+                : "This Night cannot count. Restore full supplies and try next Night.")
+          : "Occupy a powered vault to check Night reserves.",
+      );
       const count = crew.residents.filter((person) => !person.visitor).length;
       const { arrivalResidents, teamsResidents } = catalogue.crew;
       const when = (c: typeof s.teams | typeof p | typeof s.independent) =>

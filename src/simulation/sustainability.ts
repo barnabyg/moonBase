@@ -23,6 +23,7 @@ interface Balance extends Amounts {
   change: Amounts;
 }
 export interface SupplyHistory {
+  nightVaults?: string[] | undefined;
   minutes: number;
   totals: Amounts & { minimum: number; consumerMinutes: number };
   runs: Run[];
@@ -153,6 +154,7 @@ export function recordSupplyMinute(
   state: CampaignState,
   opening: NonNullable<ReturnType<typeof openSupplyMinute>>,
   supplies: Map<string, CrewSupply>,
+  night: boolean,
 ) {
   const crew = state.crew;
   if (!crew) return;
@@ -171,6 +173,12 @@ export function recordSupplyMinute(
     return;
   }
   const h = (crew.sustainability ??= empty());
+  // A move before dawn must not hide a low reserve on the previous grid.
+  if (!night) h.nightVaults = undefined;
+  else {
+    const ids = (h.nightVaults ??= []);
+    for (const id of supplies.keys()) if (!ids.includes(id)) ids.push(id);
+  }
   const now = state.elapsedMinutes;
   if (count < teamsRequired) {
     h.belowTeamsAt = now;
@@ -313,6 +321,7 @@ export function validSupplyHistory(
   }
   return (
     h.minutes <= period &&
+    new Set(h.nightVaults).size === (h.nightVaults?.length ?? 0) &&
     start >= 0 &&
     (h.interruptedAt ?? 0) <= start &&
     sum.minimum === h.totals.minimum &&

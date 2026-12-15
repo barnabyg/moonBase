@@ -1,3 +1,4 @@
+import { nightWatch } from "./living-milestones";
 import { readSustainability, type SupplyHistory } from "./sustainability";
 import { readCare, type Treatment } from "./medical-care";
 import { readOxygenRecovery, type OxygenRecovery } from "./oxygen-recovery";
@@ -165,6 +166,7 @@ export function readCrew(state: CampaignState) {
     oxygenRecovery: readOxygenRecovery(state),
     waterRecovery: readWaterRecovery(state),
     sustainability: readSustainability(state),
+    night: nightWatch(state),
     forecast: expansionForecast(state, jobs),
     returnPreview:
       !state.lander.trip &&

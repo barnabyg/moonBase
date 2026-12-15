@@ -3,7 +3,9 @@ import { catalogue } from "../src/catalogue";
 import type { GameEvent } from "../src/simulation";
 import { findCelebration } from "../src/ui/celebration-text";
 
-const legacy = catalogue.milestones.filter((m) => m.actId !== "act-5");
+const legacy = catalogue.milestones.filter(
+  (m) => m.actId !== "act-5" && m.actId !== "act-6",
+);
 const last = legacy.at(-1);
 const first = catalogue.milestones[0];
 const everyId = legacy.map(({ id }) => id);

@@ -118,7 +118,9 @@ it("takes three teams through Arrival, an interrupted Lunation and a career rota
   });
   expect(resumed.snapshot().ended).toBeUndefined();
   expect(resumed.snapshot().crew.residents).toHaveLength(12);
-  expect(load(resumed.save()).snapshot().milestones.currentId).toBeUndefined();
+  expect(load(resumed.save()).snapshot().milestones.currentId).toBe(
+    "medical-cover",
+  );
 });
 it("compares two and four on 32 kg with immediate work and a three-day delay", () => {
   const prepare = cropTeams(ready);

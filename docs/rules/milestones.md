@@ -23,7 +23,7 @@ Milestones guide a new player through the Campaign. They carry no rewards and ne
 
 ## Acts
 
-Each Milestone belongs to an Act, set in the data catalogue. The first nine above make up Act 1, and the last three Act 2: Independence. Scale, Permanence and Arrival follow. Like Milestones, Acts carry no rewards and never end the Campaign.
+Each Milestone belongs to an Act, set in the data catalogue. The first nine above make up Act 1, and the last three Act 2: Independence. Scale, Permanence, Arrival and Living off the Moon follow. Like Milestones, Acts carry no rewards and never end the Campaign.
 
 ## Ready for Crew
 
@@ -43,6 +43,19 @@ The first team can arrive as soon as the equipment allows, even during earlier A
 6. **First discovery** on completing a one-off staffed project, including Sample analysis, Water recovery or Carbon dioxide processing. Repeatable Thermal study earns Science but has no discovery.
 7. **Recover water** when at least 1 kg of domestic wastewater has been returned as usable water. Complete Water recovery, unlock its Design and build the plant with room in storage.
 8. **A dozen through a Lunation** after 42,480 consecutive game-minutes with at least 12 residents, starting after the twelfth settles. During this goal the panel shows resident count, elapsed and remaining time and the last interruption. Losing a Crew member, falling below 12, using vault backup, losing power, rationing or failing to meet food, oxygen or water demand resets the clock. It resumes on the next eligible minute. The residents may change while the count stays high enough. An earned Milestone stays earned.
+
+## Act 6 · Living off the Moon
+
+Replace routine supply flights. The same evidence counts before this Act opens. Reaching a goal gives no reward and never removes an earlier one.
+
+1. **Medical cover** requires a medic working in a powered infirmary with a free bed and a kit available for the next admission. Assign a medic under Crew jobs and import medical kits.
+2. **Food for everyone** requires local food added to storage equal to full demand or more over a Lunation at 12+ residents. Check harvest gaps, food storage, nutrients and botanists.
+3. **Recover four fifths** requires returning at least 80% of gross Crew water over a Lunation at 12+ residents. Research Advanced purification and fit a purifier to each recovery plant.
+4. **Breathe again** requires recovering at least 50% of Crew oxygen over a Lunation at 12+ residents. Complete Carbon dioxide processing and power the processors.
+5. **A second home** requires two working powered vaults occupied at once. Test a second vault and use **Crew jobs → Crew vaults** to move a resident.
+6. **A reserve for Night** requires at least 24 residents for every one of the 13,680 minutes of Night without a supply interruption. At dawn, before Daylight generation, each network serving a vault occupied during that Night must retain at least 20% of working storage. No storage fails. Moving the last resident out of a vault leaves its network in the check. **Sustainable population** identifies the weakest network by vault. Add charged storage or switch off optional loads on that network.
+7. **Two full teams** requires at least 48 residents for a whole supplied Lunation. Check berth availability and the next harvest before expansion.
+8. **Between supply flights** requires a full supplied Lunation at 48+ with no food, water or oxygen landed and no reduction in any of the three stocks. Compare each opening and current stock below and replace shortfalls locally.
 
 ## Sustainable population
 

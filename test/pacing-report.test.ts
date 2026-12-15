@@ -583,6 +583,9 @@ describe("the pacing report on today's catalogue", () => {
   it("separates the Arrival team and project budget from the research timeline", () => {
     expect(report).toContain("Science and Funding over Arrival");
     expect(report).toContain(
+      "36 recruits over 9 Launches cost $2070M (5400 kg)",
+    );
+    expect(report).toContain(
       "30 Science in one-off discoveries against 30 Science for project Designs",
     );
     expect(report).toContain("Thermal study per run earns 5 Science and $1M");

@@ -38,7 +38,7 @@ test("finishes a dozen through a Lunation and rehires the same scientist", async
   await expect(goal).toHaveText("Now A dozen through a Lunation");
   const skip = button("Skip to next event");
   await skip.click();
-  await expect(goal).toHaveText("Now Every Milestone reached");
+  await expect(goal).toHaveText("Now Medical cover");
   const open = button("Launch manifest");
   const jobs = button("Crew jobs");
   await jobs.click();

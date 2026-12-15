@@ -943,6 +943,7 @@ const simulationFields = object({
             oxygen: amount,
           }),
           belowTeamsAt: optional(wholeNumber),
+          nightVaults: optional(list(text)),
           imports: list(
             object({
               atMinute: wholeNumber,

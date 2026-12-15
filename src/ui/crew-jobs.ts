@@ -406,6 +406,13 @@ export function createCrewJobsScreen(
   return {
     open(specialism?: string) {
       screen.open();
+      if (specialism === "supplies" || specialism === "vaults") {
+        const panel = specialism === "supplies" ? supplies.panel : homes.panel;
+        panel.open = true;
+        panel.querySelector("summary")?.focus();
+        panel.scrollIntoView({ block: "start" });
+        return;
+      }
       const field = specialism ? targets.get(specialism) : undefined;
       if (field) {
         field.focus();

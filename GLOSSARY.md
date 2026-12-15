@@ -21,7 +21,7 @@ A named achievement that marks progress through the Campaign, such as the Lander
 _Avoid_: goal, objective, achievement
 
 **Act**:
-A stretch of the Campaign with its own bottleneck, Mechanic, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. The first Act is followed by Independence, Scale, Permanence and Arrival.
+A stretch of the Campaign with its own bottleneck, Mechanic, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. The first Act is followed by Independence, Scale, Permanence, Arrival and Living off the Moon.
 _Avoid_: chapter, level, stage, era
 
 **Mechanic**:
@@ -331,6 +331,9 @@ Workplaces for the same Crew specialism. A staffing target limits how many peopl
 
 **Productive shift**:
 Eight hours of actual work by one resident, accumulated across interruptions and jobs. The daily limit resets at midnight.
+
+**Weakest occupied network**:
+The network serving a Crew vault with the lowest fraction of usable energy storage left. A network without storage counts as empty. During Night the comparison includes vaults vacated since dusk.
 
 **Sustainable population**:
 The minimum number of residents supplied continuously at full rations and normal power over a rolling Lunation. Visitors use supplies but do not count towards the minimum.
