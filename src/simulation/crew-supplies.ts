@@ -193,6 +193,12 @@ export function settleCrew(
   const events: GameEvent[] = [];
   const requests: string[] = [];
   const factors = communityFactors(state, rates);
+  function updateWellbeing(p: Resident) {
+    if (settleWellbeing(state, p, factors(p))) {
+      recordEvent(p, state.elapsedMinutes, "Requested a return to Earth");
+      requests.push(p.name);
+    }
+  }
   const admitted = admitPatients(state, clinicians);
   const warnings = new Map<string, string[]>();
   let breathedKilograms = 0;
@@ -220,20 +226,23 @@ export function settleCrew(
             "reaching the Radiation Dose limit in the Rover",
           ),
         );
-      else if (!previouslyRemoved && medicalRemoval(p)) {
-        const trip = state.expeditions.find(
-          (e) => e.roverId === p.fieldRoverId,
-        );
-        const work = trip && fieldWindow(trip);
-        if (!work || state.elapsedMinutes < work.end)
-          recallFieldwork(state, p.fieldRoverId);
-        events.push(
-          alert(
-            state,
-            p.name +
-              " removed from duty for radiation exposure. Check return in Expeditions and send home in Launch manifest.",
-          ),
-        );
+      else {
+        updateWellbeing(p);
+        if (!previouslyRemoved && medicalRemoval(p)) {
+          const trip = state.expeditions.find(
+            (e) => e.roverId === p.fieldRoverId,
+          );
+          const work = trip && fieldWindow(trip);
+          if (!work || state.elapsedMinutes < work.end)
+            recallFieldwork(state, p.fieldRoverId);
+          events.push(
+            alert(
+              state,
+              p.name +
+                " removed from duty for radiation exposure. Check return in Expeditions and send home in Launch manifest.",
+            ),
+          );
+        }
       }
       continue;
     }
@@ -288,10 +297,7 @@ export function settleCrew(
       events.push(recordCasualty(state, p, cause));
       continue;
     }
-    if (settleWellbeing(state, p, factors(p))) {
-      recordEvent(p, state.elapsedMinutes, "Requested a return to Earth");
-      requests.push(p.name);
-    }
+    updateWellbeing(p);
     settleCare(
       state,
       p,

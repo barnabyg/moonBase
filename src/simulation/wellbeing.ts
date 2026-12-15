@@ -57,13 +57,13 @@ export function communityFactors(
         points: -rules.arrearsPenalty,
         remedy: "Sell Exports, finish paid research or reduce the manifest.",
       });
-    if (restricted)
+    if (restricted && !p.fieldRoverId)
       factors.push({
         label: "Half rations",
         points: -rules.rationPenalty,
         remedy: "Restore Full rations in an occupied vault.",
       });
-    if (full.has(p.vaultId))
+    if (!p.fieldRoverId && full.has(p.vaultId))
       factors.push({
         label: "Full vault",
         points: -rules.crowdedPenalty,
@@ -110,9 +110,10 @@ export function settleWellbeing(
 ) {
   const w = (p.wellbeing ??= { units: rules.initial * units, lowMinutes: 0 });
   w.units += Math.sign(target(factors) * units - w.units);
-  w.restrictedMinutes = state.crew?.halfRations
-    ? (w.restrictedMinutes ?? 0) + 1
-    : 0;
+  w.restrictedMinutes =
+    !p.fieldRoverId && state.crew?.halfRations
+      ? (w.restrictedMinutes ?? 0) + 1
+      : 0;
   if (state.elapsedMinutes % day === 0) {
     const full =
       p.work?.day === state.elapsedMinutes / day - 1 &&

@@ -133,3 +133,29 @@ it("warns and retraces the drive after medical removal en route", () => {
   expect(resumed.snapshot().expedition).toBeUndefined();
   expect(resumed.snapshot().crew.fieldEvidence).toBe(0);
 });
+
+it("keeps the return request clock running on full field rations", () => {
+  const doc = JSON.parse(ready) as {
+    state: import("../src/simulation/campaign").CampaignState;
+  };
+  const p = doc.state.crew?.residents.find((p) => p.id === person);
+  if (!p) throw Error();
+  p.arrivedAtMinute = 0;
+  p.wellbeing = { units: 20 * 288, lowMinutes: 42479 };
+  const game = load(JSON.stringify(doc));
+  game.setHalfRations(true);
+  expect(game.startFieldwork(type, person).ok).toBe(true);
+  expect(
+    game
+      .advance(1)
+      .some(
+        (e) =>
+          e.kind === "crew-danger" && e.message.includes("Return requested"),
+      ),
+  ).toBe(true);
+  expect(
+    load(game.save())
+      .snapshot()
+      .crew.residents.find((p) => p.id === person)?.wellbeing,
+  ).toMatchObject({ requestedReturn: true, target: 90, restrictedMinutes: 0 });
+});
