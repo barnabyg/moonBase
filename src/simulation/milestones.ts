@@ -3,6 +3,7 @@ import { readCare } from "./medical-care";
 import { readSustainability } from "./sustainability";
 import {
   livingReached,
+  supplyResource,
   nightWatch,
   operationalHomes,
 } from "./living-milestones";
@@ -253,12 +254,7 @@ function measuresOf(
           },
         ];
       }
-      const item =
-        goal === "food-for-everyone"
-          ? "food"
-          : goal === "recover-four-fifths"
-            ? "water"
-            : "oxygen";
+      const item = supplyResource[goal];
       const flow = s[item];
       return [
         {

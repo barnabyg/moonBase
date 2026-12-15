@@ -59,6 +59,12 @@ export function operationalHomes(state: CampaignState) {
     (s) => s.vault?.occupiedBerths && s.powered && s.conditionPercent > 0,
   ).length;
 }
+export const supplyResource = {
+  "food-for-everyone": "food",
+  "recover-four-fifths": "water",
+  "breathe-again": "oxygen",
+} as const;
+
 export function livingReached(
   state: CampaignState,
   goal: SustainGoal,
@@ -78,16 +84,12 @@ export function livingReached(
       if (crew.sustainability?.minutes !== lunation) return false;
       const s = readSustainability(state);
       switch (goal) {
-        case "food-for-everyone":
-          return s.food.covered;
-        case "recover-four-fifths":
-          return s.water.covered;
-        case "breathe-again":
-          return s.oxygen.covered;
         case "two-full-teams":
           return s.teams.complete;
         case "between-flights":
           return s.independent.complete;
+        default:
+          return s[supplyResource[goal]].covered;
       }
     }
   }
