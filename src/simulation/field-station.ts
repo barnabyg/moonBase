@@ -43,14 +43,31 @@ export function stationPlacement(
   };
 }
 
-export function stationFor(state: CampaignState, kindId: string) {
+export function needsStation(e: ExpeditionState, minute: number) {
+  return (
+    !!e.stationId &&
+    !e.recalled &&
+    e.stage !== "driving-back" &&
+    e.stage !== "unloading" &&
+    minute < (shelterWindow(e)?.end ?? Infinity)
+  );
+}
+
+export function nearbyStations(
+  state: Pick<CampaignState, "deposits" | "structures">,
+  kindId: string,
+) {
   const deposit = state.deposits.find((d) => d.kindId === kindId);
-  const stations = state.structures.filter(
+  return state.structures.filter(
     (s) =>
       s.structureTypeId === "field-station" &&
       deposit &&
       distance(s.position, deposit.position) <= reach,
   );
+}
+
+export function stationFor(state: CampaignState, kindId: string) {
+  const stations = nearbyStations(state, kindId);
   const station = stations.find(
     (s) =>
       s.powered &&
@@ -70,17 +87,23 @@ export function stationFor(state: CampaignState, kindId: string) {
 // The original visit spends one day working between equal drives. A station
 // gives the team a second working day with the Rover parked.
 export function shelterWindow(e: ExpeditionState) {
-  if (
-    !e.stationId ||
-    e.recalled ||
-    e.stage !== "away" ||
-    !e.returnsAtMinute ||
-    !e.awayMinutes
-  )
+  return e.stationId ? fieldWindow(e) : undefined;
+}
+
+export function recallMapMinute(e: ExpeditionState, now: number) {
+  const window = fieldWindow(e);
+  if (!window || !e.returnsAtMinute || !e.awayMinutes) return;
+  const elapsed = now - (e.returnsAtMinute - e.awayMinutes);
+  return Math.min(e.returnsAtMinute, now + Math.min(elapsed, window.drive));
+}
+
+export function fieldWindow(e: ExpeditionState) {
+  if (e.recalled || e.stage !== "away" || !e.returnsAtMinute || !e.awayMinutes)
     return;
-  const drive = Math.floor((e.awayMinutes - 2 * day) / 2);
+  const work = e.stationId ? 2 * day : day;
+  const drive = Math.floor((e.awayMinutes - work) / 2);
   const start = e.returnsAtMinute - e.awayMinutes + drive;
-  return { start, end: start + 2 * day, drive };
+  return { start, end: start + work, drive };
 }
 
 export function sheltered(

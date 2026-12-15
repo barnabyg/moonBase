@@ -19,8 +19,8 @@ export function visitStatus(s: Snapshot) {
     clock: { elapsedMinutes: now },
   } = s;
   const guest = crew.residents.find((p) => p.visitor);
-  if (!guest) return "";
-  const deadline = guest.arrivedAtMinute + visit.days * 1440;
+  if (guest?.visitDeadline === undefined) return "";
+  const deadline = guest.visitDeadline;
   const worked = guest.work?.productiveMinutes ?? 0;
   const job = crew.jobs.find((j) => j.workers.includes(guest.id));
   const site = s.structures.find(

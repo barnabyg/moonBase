@@ -1,3 +1,4 @@
+import { fieldReturnDelay, residentMinutes } from "./robot-expedition";
 import { catalogue, batchHoursOf } from "../catalogue";
 import { outputsOf, workingRecipeOf, consumptionPerHour } from "./plants";
 import { structurePerformance } from "./condition";
@@ -78,7 +79,16 @@ function project(
       (p) => !proposed || !crew.returnIds?.includes(p.id),
     ) ?? [];
   const arriving = proposed ? (crew?.bookings ?? []) : [];
-  let occupants: Passenger[] = staying;
+
+  const returns = staying
+    .filter((p) => p.fieldRoverId)
+    .map((person) => ({
+      person,
+      at: fieldReturnDelay(state, person.fieldRoverId),
+    }))
+    .sort((a, b) => a.at - b.at);
+  const occupants: Passenger[] = staying.filter((p) => !p.fieldRoverId);
+
   const food = readFood(state);
   let kg = food.kilograms;
   let threat: Threat | undefined;
@@ -141,7 +151,25 @@ function project(
       (crew?.halfRations && staying.length ? 0.5 : 1)
     );
   }
-  let foodDays = demand() ? kg / demand() : undefined;
+  function durationOfFood(start: number) {
+    let remaining = kg,
+      now = start,
+      n = occupants.length;
+    const each =
+      (catalogue.food.perResidentDayKilograms *
+        (crew?.halfRations && staying.length ? 0.5 : 1)) /
+      day;
+    for (const r of returns) {
+      const need = (r.at - now) * n * each;
+      if (need > remaining) break;
+      remaining -= need;
+      now = r.at;
+      n++;
+    }
+    return n ? (now - start + remaining / (each * n)) / day : undefined;
+  }
+  let foodDays = durationOfFood(0);
+  const openingDays = foodDays;
   const delivery = { food: 0, oxygen: 0, water: 0 };
   let overflow = 0;
   function consume(start: number, duration: number) {
@@ -195,7 +223,19 @@ function project(
       if (first) record(lows[id], available, start + duration);
     }
   }
-  consume(0, landing);
+
+  function through(from: number, until: number) {
+    let now = from;
+    while (returns[0] && returns[0].at <= until) {
+      const next = returns[0];
+      if (next.at > now) consume(now, next.at - now);
+      occupants.push(next.person);
+      now = next.at;
+      returns.shift();
+    }
+    if (until > now) consume(now, until - now);
+  }
+  through(0, landing);
   if (proposed || state.lander.trip?.leg === "travelling-to-moon") {
     overflow = Math.max(
       0,
@@ -212,14 +252,17 @@ function project(
       s.kilograms += delivery[s.id];
     }
   }
-  occupants = [...staying, ...arriving];
+  occupants.push(...arriving);
   const foodAtLanding = kg;
-  if (arriving.length) foodDays = kg / demand();
-  consume(landing, horizon - landing);
+  const landingDays = durationOfFood(landing);
+  if (arriving.length) foodDays = landingDays;
+  through(landing, horizon);
   return {
-    people: occupants.length,
+    people: staying.length + arriving.length,
     lows,
     foodDays,
+    openingDays,
+    landingDays,
     foodAtLanding,
     overflow,
     delivery,
@@ -430,7 +473,8 @@ function conditionalHarvest(
   const residents = crew.residents.filter(
     (p) => !crew.returnIds?.includes(p.id),
   );
-  const harvest = nextHarvest({ ...state, crew: { ...crew, residents } });
+  const base = { ...state, crew: { ...crew, residents } };
+  const harvest = nextHarvest(base);
   if (!harvest) return undefined;
   const minutes = harvest.atMinute - state.elapsedMinutes;
   const food = readFood(state);
@@ -438,10 +482,12 @@ function conditionalHarvest(
   const starting = after ? plan.foodAtLanding : food.kilograms;
   const daily =
     catalogue.food.perResidentDayKilograms * (crew.halfRations ? 0.5 : 1);
+  const passengerMinutes = after
+    ? (plan.people - residents.length) * (minutes - landing)
+    : 0;
   const need =
-    ((after ? plan.people : residents.length) *
-      daily *
-      (after ? minutes - landing : minutes)) /
+    ((residentMinutes(base, minutes, after ? landing : 0) + passengerMinutes) *
+      daily) /
     day;
   const before = Math.max(0, starting - need);
   const capacity = after
@@ -457,7 +503,7 @@ function conditionalHarvest(
       (after
         ? Math.max(
             0,
-            (residents.length * daily * landing) / day - food.kilograms,
+            (residentMinutes(base, landing) * daily) / day - food.kilograms,
           )
         : 0),
     lost: harvest.kilograms - kept,
@@ -468,23 +514,25 @@ function conditionalHarvest(
 function rationDeadline(
   state: CampaignState,
   landing: number,
-  delivery: number,
+  stocks: ReturnType<typeof project>,
 ) {
   const crew = state.crew;
   if (!crew?.halfRations || !crew.residents.length) return undefined;
   const { foodIncapacity, foodDeath } = catalogue.crew.survivalMinutes;
-  const rate =
-    (crew.residents.length * catalogue.food.perResidentDayKilograms) / day / 2;
-  const supplied = Math.min(landing, (state.food?.kilograms ?? 0) / rate);
-  const delivered = ((state.food?.kilograms ?? 0) + delivery) / rate - supplied;
+  const supplied = Math.min(landing, (stocks.openingDays ?? 0) * day);
+  const delivered = (stocks.landingDays ?? 0) * day;
   const deadlines = crew.residents
     .map((p) => {
       const debt = p.exposure?.foodDebt ?? 0;
       const fatal = debt >= foodIncapacity;
       const left = (fatal ? foodDeath : foodIncapacity) - debt;
-      const before = left + Math.min(left, supplied / 2);
+      const returnAt = fieldReturnDelay(state, p.fieldRoverId);
+      const before =
+        returnAt + left + Math.min(left, Math.max(0, supplied - returnAt) / 2);
+      const after = Math.max(landing, returnAt);
+      const available = Math.max(0, delivered - (after - landing));
       const minutes = Math.ceil(
-        before + Math.min(Math.max(0, before - landing), delivered / 2) - 1e-7,
+        before + Math.min(Math.max(0, before - after), available / 2) - 1e-7,
       );
       return { name: p.name, minutes, fatal };
     })
@@ -545,7 +593,7 @@ export function expansionForecast(
       ". " +
       relief.action
     : undefined;
-  const nutrition = rationDeadline(state, landing, current.delivery.food);
+  const nutrition = rationDeadline(state, landing, current);
   const warning =
     [stockWarning, nutrition?.warning].filter(Boolean).join(" ") || undefined;
   const proposedRelief =

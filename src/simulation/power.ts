@@ -1,3 +1,4 @@
+import { scheduledSites } from "./crew-jobs";
 import { facility } from "../catalogue/community";
 import { survival } from "./crew-supplies";
 import { BERTHS, vaultDrawKilowatts } from "./vault-state";
@@ -34,6 +35,7 @@ import { partsAhead, readLunation } from "./lunation";
 import { livesIn } from "./mission-director";
 import {
   claimBatchInputs,
+  workingRecipeOf,
   isPlant,
   plantCantRun,
   plantDrawKilowatts,
@@ -534,6 +536,24 @@ export function consumptionKilowatts(
  * has none says why.
  */
 export function supplyPower(state: CampaignState, daylight: boolean): void {
+  // Test each panel line against the available supply without reserving
+  // anything. Run the normal shift allocator before committing a batch.
+  if (
+    state.structures.some(
+      (s) =>
+        s.structureTypeId === "array-works" &&
+        workingRecipeOf(s)?.id === "thin-film-panels",
+    )
+  ) {
+    distribute(state, daylight, "preview");
+    distribute(state, daylight, scheduledSites(state));
+  } else distribute(state, daylight);
+}
+function distribute(
+  state: CampaignState,
+  daylight: boolean,
+  lines?: "preview" | ReadonlySet<string>,
+) {
   for (const driven of everyDriven(state)) bodyOf(driven).powered = false;
   // The game-minute being supplied has already been counted.
   const now = readLunation(state.elapsedMinutes, catalogue.lunation);
@@ -601,10 +621,14 @@ export function supplyPower(state: CampaignState, daylight: boolean): void {
     );
     for (const plant of plants) {
       const drawn = plantDrawKilowatts(plant) / 60;
+      const panel = lines && workingRecipeOf(plant)?.id === "thin-film-panels";
       const cantRun =
         daylight && isInfraredTelescope(plant)
           ? { reason: "daylight" as const }
-          : plantCantRun(state, plant, claims);
+          : (plantCantRun(state, plant, claims) ??
+            (panel && lines !== "preview" && !lines.has(plant.id)
+              ? { reason: "no-engineer" as const }
+              : undefined));
       const greenhouse = drawsAsAStructure(plant);
       plant.powered =
         cantRun === undefined &&
@@ -613,7 +637,7 @@ export function supplyPower(state: CampaignState, daylight: boolean): void {
             ? plant.powered
             : plant.lit
           : spare >= drawn - ENERGY_TOLERANCE_KWH);
-      if (plant.powered) {
+      if (plant.powered && !(panel && lines === "preview")) {
         spare = Math.max(spare - drawn, 0);
         left = Math.max(left - drawn, 0);
         claimBatchInputs(state, plant, claims);
@@ -624,6 +648,7 @@ export function supplyPower(state: CampaignState, daylight: boolean): void {
             reason: daylight || greenhouse ? "no-power" : "night",
           });
     }
+    if (lines === "preview") continue;
     const stored = Math.min(left, network.storageCapacityKilowattHours);
     // Charge only from energy that would otherwise spill on this network.
     let excess = left - stored;

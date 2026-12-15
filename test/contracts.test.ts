@@ -1,3 +1,4 @@
+import { communityBase } from "./community-trials";
 import { expect, it, beforeAll } from "vitest";
 import { loadCampaign } from "../src/simulation";
 import { loadSample } from "./sample-saves";
@@ -83,4 +84,20 @@ it("loads earlier campaigns without awards and validates the saved deadline", ()
   expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
   game.advance(1);
   expect(load(game.save()).snapshot().crew.contractsPaid).toBe(1);
+});
+
+it("rotates three shifts through one scientist seat and delivers on the previewed minute", () => {
+  const game = communityBase(6, 18);
+  const lab = "staffed-lab-0";
+  expect(game.setCrewJob("scientist", 1, 1).ok).toBe(true);
+  const original = game.save();
+  const preview = game.previewContract("grain-survey", lab);
+  expect(preview[0]?.finishInMinutes).toBe(1440);
+  expect(game.save()).toBe(original);
+  expect(game.startProject("grain-survey", lab).ok).toBe(true);
+  game.advance(1439);
+  expect(game.snapshot().crew.contractsPaid).toBe(0);
+  expect(game.snapshot().crew.labs[0]?.finishInMinutes).toBe(1);
+  game.advance(1);
+  expect(game.snapshot().crew.contractsPaid).toBe(1);
 });

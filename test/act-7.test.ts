@@ -147,3 +147,19 @@ it("points to the relevant control for each next action, including a recorded in
   extended.state.crew.community.minutes++;
   expect(loadCampaign(JSON.stringify(extended)).ok).toBe(false);
 });
+
+it("guides the final minute of 7.7 independently of the 7.8 shortfall", () => {
+  const s = loadSample("version-62.moonbase").snapshot();
+  const windows = {
+    ...s.crew.community.windows,
+    minutes: 42479,
+    healthy: 0,
+    good: 89,
+  };
+  const crew = { ...s.crew, community: { ...s.crew.community, windows } };
+  const next = (currentId: string) =>
+    milestoneStep({ ...s, crew, milestones: { ...s.milestones, currentId } })
+      ?.text;
+  expect(next("hundred-residents")).toContain("1 minute more");
+  expect(next("community-in-good-health")).toContain("Need 1 more");
+});

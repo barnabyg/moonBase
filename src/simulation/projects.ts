@@ -163,7 +163,9 @@ export function runProjects(
   const events: GameEvent[] = [];
   for (const project of state.crew?.projects ?? []) {
     if (!project.labId) continue;
-    const rate = rates.get(project.labId);
+    const rate =
+      (rates.get(project.labId) ?? 0) +
+      (project.id === "field-geology" ? (rates.get(project.id) ?? 0) : 0);
     if (!rate) continue;
     const spec = projects.find((p) => p.id === project.id);
     if (!spec) continue;
@@ -172,7 +174,11 @@ export function runProjects(
     project.workedMinutes = Math.min(required, project.workedMinutes + rate);
     if (projectComplete(spec, project)) {
       project.labId = undefined;
-      if (project.id === "advanced-purification" && state.crew) {
+      if (
+        (project.id === "advanced-purification" ||
+          project.id === "field-geology") &&
+        state.crew
+      ) {
         for (const person of state.crew.residents)
           if (person.reservation === project.id) person.reservation = undefined;
         state.crew.jobs = state.crew.jobs?.filter((j) => j.id !== project.id);

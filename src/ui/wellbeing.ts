@@ -7,6 +7,14 @@ import { createMeter } from "./stat";
 const rules = catalogue.crew.wellbeing;
 type Resident = Snapshot["crew"]["residents"][number];
 
+export function crewCount(crew: Snapshot["crew"]) {
+  const count = crew.community.windows.population;
+  return (
+    String(count) +
+    (count === 1 ? " resident" : " residents") +
+    (crew.residents.length > count ? " · 1 visitor" : "")
+  );
+}
 export function wellbeingTrend(w: Resident["wellbeing"]) {
   const direction =
     w.score < w.target
@@ -67,7 +75,7 @@ export function wellbeingPanel() {
   guide.textContent = `Open a Career to see what changes the score. It moves up or down by ${rules.pointsPerDay} points per Earth Day until it reaches the target. Good from ${rules.good}. Below ${rules.impairedBelow}, work falls to ${rules.impairedFactor * 100}% of the current rate. A full Lunation below ${rules.requestBelow} prompts a return request. Reaching ${rules.requestBelow} clears it and restarts the grace period. Nobody leaves automatically. To send someone home, choose Return in Launch manifest → Imports and send the Lander.`;
   panel.append(summary, meter.element, requests, needs, guide);
   function update({ crew }: Snapshot) {
-    const people = crew.residents;
+    const people = crew.residents.filter((p) => !p.visitor);
     panel.hidden = !people.length;
     if (!people.length) return;
     const good = people.filter((p) => p.wellbeing.good).length;

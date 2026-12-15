@@ -1,3 +1,5 @@
+import { stockOf } from "./try-scenarios/save-editing";
+import { listAttention } from "../src/ui/attention-text";
 import { loadSample } from "./sample-saves";
 import { worn } from "./worn";
 import { expect, it, beforeAll } from "vitest";
@@ -61,10 +63,19 @@ it("requires the Design and every minute of engineering work, paying inputs once
       ?.kilograms ?? 0;
   const before = metal(game);
   game.advance(480);
+  const staffing = () =>
+    listAttention(game.snapshot(), game.forecasts()).find(
+      (l) => l.id === "plants-staffing",
+    );
+  expect(staffing()).toMatchObject({
+    text: expect.stringContaining("engineer") as string,
+    leadsTo: { kind: "map", subject: { kind: "structure", id: works } },
+  });
   expect(metal(game)).toBe(before);
   expect(panels(game)).toBe(1);
   expect(game.reserveCrew("engineer-0", works)).toEqual({ ok: true });
   game.advance(60);
+  expect(staffing()).toBeUndefined();
   expect(before - metal(game)).toBeCloseTo(24);
   game.setCrewJob("engineer", 0, 1);
   const resumed = load(game.save());
@@ -173,4 +184,36 @@ it("accepts old furnace evidence without assigning origins to old stock", () => 
   const doc = JSON.parse(old.save()) as { state: CampaignState };
   doc.state.spareComponentSufficiency.current.made = 1;
   expect(load(JSON.stringify(doc)).snapshot().crew.furnaceBatch).toBe(true);
+});
+
+it("uses the only feedstock on the staffed line in either commissioning order", () => {
+  const { game, works } = studied();
+  expect(game.setPlantRecipe(works, "thin-film-panels").ok).toBe(true);
+  game.switchPlant(works, "on");
+  const doc = JSON.parse(game.save()) as { state: CampaignState };
+  const s = doc.state,
+    line = s.structures.find((x) => x.id === works),
+    cable = s.cables.find((c) => c.toStructureId === works);
+  if (!line || !cable) throw Error();
+  const other = { ...line, id: "second", position: { x: 60, y: 40 } };
+  s.structures.push(other);
+  s.cables.push({ ...cable, toStructureId: other.id, end: other.position });
+  stockOf(s, "metals", 24);
+  stockOf(s, "silicon", 12);
+  for (const id of [works, other.id]) {
+    const trial = load(JSON.stringify(doc));
+    expect(trial.reserveCrew("engineer-0", id).ok).toBe(true);
+    trial.advance(1);
+    expect(
+      trial.snapshot().structures.find((b) => b.id === id)?.plant?.batch
+        ?.recipeId,
+    ).toBe("thin-film-panels");
+    expect(
+      trial
+        .snapshot()
+        .structures.find(
+          (b) => b.id !== id && b.structureTypeId === "array-works",
+        )?.powered,
+    ).toBe(false);
+  }
 });

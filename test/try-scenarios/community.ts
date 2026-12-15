@@ -63,3 +63,29 @@ export function communitySave() {
     });
   return load(JSON.stringify(doc)).save();
 }
+
+// Start immediately before buying the room Design. Keep an existing crew
+// and berth so each test can put the commissioned building to use.
+export function beforeCommunityDesign() {
+  const doc = JSON.parse(crewResidentSave()) as { state: CampaignState };
+  const s = doc.state,
+    crew = s.crew;
+  if (!crew || !s.food) throw Error();
+  s.unlockedDesignIds = s.unlockedDesignIds.filter(
+    (id) => id !== "crew-habitats",
+  );
+  s.science = 100;
+  s.food.kilograms = 500;
+  const tech = crew.residents.find((p) => p.specialism === "technician");
+  const scientist = crew.residents.find((p) => p.specialism === "scientist");
+  if (!tech || !scientist) throw Error();
+  Object.assign(tech, candidate("medic", 0));
+  Object.assign(scientist, candidate("geologist", 0));
+  crew.generations[4] = crew.generations[5] = 1;
+  s.deposits = [{ kindId: "metals", position: { x: 10, y: -20 } }];
+  addComponents(s, [
+    { componentId: "vault-section", count: 2 },
+    { componentId: "airlock", count: 1 },
+  ]);
+  return JSON.stringify(doc);
+}

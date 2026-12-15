@@ -1,3 +1,6 @@
+import { visitDeadline } from "./visitors";
+import { fieldWindow } from "./field-station";
+import { recallFieldwork } from "./fieldwork";
 import {
   communityFactors,
   settleWellbeing,
@@ -191,6 +194,12 @@ export function settleCrew(
   const events: GameEvent[] = [];
   const requests: string[] = [];
   const factors = communityFactors(state, rates);
+  function updateWellbeing(p: Resident) {
+    if (settleWellbeing(state, p, factors(p))) {
+      recordEvent(p, state.elapsedMinutes, "Requested a return to Earth");
+      requests.push(p.name);
+    }
+  }
   const admitted = admitPatients(state, clinicians);
   const warnings = new Map<string, string[]>();
   let breathedKilograms = 0;
@@ -209,6 +218,7 @@ export function settleCrew(
   }
   for (const p of state.crew?.residents ?? []) {
     if (p.fieldRoverId) {
+      const previouslyRemoved = medicalRemoval(p);
       if (absorbCrewDose(state, p, false))
         events.push(
           recordCasualty(
@@ -217,15 +227,30 @@ export function settleCrew(
             "reaching the Radiation Dose limit in the Rover",
           ),
         );
+      else {
+        updateWellbeing(p);
+        if (!previouslyRemoved && medicalRemoval(p)) {
+          const trip = state.expeditions.find(
+            (e) => e.roverId === p.fieldRoverId,
+          );
+          const work = trip && fieldWindow(trip);
+          if (!work || state.elapsedMinutes < work.end)
+            recallFieldwork(state, p.fieldRoverId);
+          events.push(
+            alert(
+              state,
+              p.name +
+                " removed from duty for radiation exposure. Check return in Expeditions and send home in Launch manifest.",
+            ),
+          );
+        }
+      }
       continue;
     }
     const supply = supplies.get(p.vaultId);
     if (!supply || p.arrivedAtMinute === state.elapsedMinutes) continue;
     if (p.visitor && !forecast) {
-      const remaining =
-        p.arrivedAtMinute +
-        catalogue.crew.visit.days * day -
-        state.elapsedMinutes;
+      const remaining = visitDeadline(p.arrivedAtMinute) - state.elapsedMinutes;
       if (remaining === day || !remaining)
         events.push({
           kind: "crew-warning",
@@ -270,10 +295,7 @@ export function settleCrew(
       events.push(recordCasualty(state, p, cause));
       continue;
     }
-    if (settleWellbeing(state, p, factors(p))) {
-      recordEvent(p, state.elapsedMinutes, "Requested a return to Earth");
-      requests.push(p.name);
-    }
+    updateWellbeing(p);
     settleCare(
       state,
       p,

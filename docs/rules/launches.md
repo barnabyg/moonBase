@@ -30,6 +30,8 @@ From the repository root, run `npm.cmd run try -- crew-rescue`. Open Launch mani
 
 In **Expansion forecast**, compare Current (residents and any locked supplies) with With manifest (departures, cargo and the new arrivals). Times run from now. Food days for incoming passengers start at landing. The lows include consumption before delivery, the amount that fits at landing, the local stores accessible to each vault and power on each occupied network through the first full Night starting after landing and its dawn. The comparison also allows time for another round trip when cargo is locked. The estimate holds Condition and existing loads steady. It excludes future damage, repairs, unbuilt equipment and unbooked supplies. Plant output, staffing and the next batch are conditional. Compare output with the largest producer offline.
 
+Field teams eat packed supplies until unloading. Stock and harvest forecasts resume base consumption at the estimated return, assuming immediate departure, normal wear and a clear route within the local travel allowance. The berth still draws power. Resilience replays travel, unloading and recalls.
+
 If an edible crop is growing, compare the stock-only case with the next harvest if its power, supplies and staffing last. The shortfall includes food missed before landing even if a delivery covers every meal afterwards. Half rations stretch food but slow tending. Look for a later date and check the botanist's work deadline.
 
 The first projected shortfall names the person at risk. The earliest extra delivery allows for the current flight leg, remaining Payload Mass, Funding and a further round trip when locked. Robot handling times are a lower bound. An occupied Lander or unfinished loading can prevent dispatch. Skip stops on warnings, including when a day remains to intervene, then at seven, three and one days for stocks or 24, six and one hours for power. New threats in flight give warnings without cancelling a valid booking.
@@ -64,9 +66,9 @@ Each intact, powered room with a worker on shift serves up to 48 permanent resid
 
 ### Wellbeing
 
-Open **Crew jobs → Wellbeing** for the share in good wellbeing and the most common unmet needs, ranked by number affected. Check each resident’s **Career** for their trend, target, time on half rations, recent full shifts and any return deadline.
+Crew jobs and Launch manifest count visitors separately. Visitors still need supplies and can work. Only permanent residents contribute to the good share and shared needs. Open **Crew jobs → Wellbeing** for the share in good wellbeing and the most common unmet needs, ranked by number affected. Check each resident’s **Career** for their trend, target, time on half rations, recent full shifts and any return deadline.
 
-Each posting begins at 80 out of 100. Each minute the score moves towards a target at five points per Earth Day. The target starts at 90. Subtract 60 for half rations, 15 when all 24 berths in the home vault are occupied and 10 after three consecutive Earth Days with full shifts. Restore Full rations, move one person to a vault with room or reduce staffing for a day. The workload penalty ends at the close of a day with fewer than eight hours worked.
+Each posting begins at 80 out of 100. Each minute the score moves towards a target at five points per Earth Day. The target starts at 90. Subtract 60 for half rations, 15 when all 24 berths in the home vault are occupied and 10 after three consecutive Earth Days with full shifts. Restore Full rations, move one person to a vault with room or reduce staffing for a day. During [fieldwork](bulk-resources.md) the score and return clock continue. Wage arrears still apply. Home crowding, rationing, variety and room benefits do not. The workload penalty ends at the close of a day with fewer than eight hours worked.
 
 70 or more counts as good. Below 40, multiply the work rate after experience and rations by 75%. After a continuous Lunation below 25, the resident asks to return to Earth. Reaching 25 clears the request and resets the clock. No seat is reserved and nobody leaves automatically. Use **Return** under Imports to arrange a flight.
 

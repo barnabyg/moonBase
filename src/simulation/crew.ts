@@ -1,3 +1,4 @@
+import { visitDeadline } from "./visitors";
 import { stationFor } from "./field-station";
 import { hiringRefusal, readPayroll, type Payroll } from "./payroll";
 import { availableLocal } from "./fabrication";
@@ -29,6 +30,9 @@ import {
   availability,
   minutesToday,
   readJobs,
+  fieldCover,
+  staffedSites,
+  clinicalStaff,
   readTechnician,
   readLabs,
   type CrewJob,
@@ -185,9 +189,7 @@ export function readCrew(state: CampaignState) {
   const reserved = rescueSeats(state);
   const booked = state.crew?.bookings ?? [];
   const jobs = readJobs(state);
-  const staffed = new Set(
-    jobs.filter((j) => j.workers.length).map((j) => j.id),
-  );
+  const staffed = staffedSites(jobs);
   const factors = communityFactors(state, staffed);
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
@@ -196,10 +198,7 @@ export function readCrew(state: CampaignState) {
       windows: communityWindows(state),
     },
     payroll: readPayroll(state),
-    care: readCare(
-      state,
-      new Set(jobs.filter((j) => j.clinical).flatMap((j) => j.workers)),
-    ),
+    care: readCare(state, clinicalStaff(jobs)),
     oxygenRecovery: readOxygenRecovery(state),
     waterRecovery: readWaterRecovery(state),
     sustainability: readSustainability(state),
@@ -235,6 +234,9 @@ export function readCrew(state: CampaignState) {
     projects: (state.crew?.projects ?? []).map((p) => ({ ...p })),
     residents: (state.crew?.residents ?? []).map((p) => ({
       ...copyPerson(p),
+      visitDeadline: p.visitor ? visitDeadline(p.arrivedAtMinute) : undefined,
+      fieldCover:
+        p.specialism === "geologist" ? fieldCover(state, p, jobs) : undefined,
       wellbeing: readWellbeing(p, factors(p)),
       radiation: forecastCrewDose(
         state,
@@ -586,8 +588,7 @@ export function departCrew(state: CampaignState): GameEvent[] {
     if (vault) vault.occupiedBerths--;
     if (p.visitor) {
       const paid =
-        state.elapsedMinutes <=
-          p.arrivedAtMinute + rules.visit.days * MINUTES_PER_EARTH_DAY &&
+        state.elapsedMinutes <= visitDeadline(p.arrivedAtMinute) &&
         (p.work?.productiveMinutes ?? 0) >= rules.shiftMinutes;
       if (paid) {
         state.fundingMillionDollars += rules.visit.grantMillionDollars;

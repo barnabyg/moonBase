@@ -1,3 +1,4 @@
+import { recallMapMinute } from "./field-station";
 import {
   catalogue,
   inSentence,
@@ -57,6 +58,7 @@ export interface ExpeditionState {
 }
 
 export interface ExpeditionSnapshot {
+  readonly recallMapMinute?: number | undefined;
   readonly stationFailed?: boolean | undefined;
   readonly stationId?: string | undefined;
   readonly recalled?: boolean | undefined;
@@ -697,6 +699,11 @@ function readExpedition(
 ): ExpeditionSnapshot {
   const type = expeditionTypeOf(expedition);
   return {
+    ...(state.crew?.residents.some(
+      (p) => p.fieldRoverId === expedition.roverId,
+    ) && {
+      recallMapMinute: recallMapMinute(expedition, state.elapsedMinutes),
+    }),
     ...(expedition.stationFailed && { stationFailed: true }),
     ...(expedition.stationId && { stationId: expedition.stationId }),
     ...(expedition.recalled && { recalled: true }),

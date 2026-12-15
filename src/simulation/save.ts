@@ -1,3 +1,4 @@
+import { needsStation, nearbyStations } from "./field-station";
 import { facility } from "../catalogue/community";
 import { validProduction } from "./fabrication";
 import { validWellbeing } from "./wellbeing";
@@ -1503,6 +1504,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
             )) ||
           ((j.id === "maintenance" ||
             j.id === "technician" ||
+            j.id === "field-geology" ||
             j.id === "advanced-purification") &&
             j.target > 1) ||
           (j.target > 1 &&
@@ -1513,6 +1515,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
                   facility(s.structureTypeId)),
             )) ||
           (j.id !== "maintenance" &&
+            j.id !== "field-geology" &&
             j.id !== "advanced-purification" &&
             !roles.some((r) => r === j.id) &&
             !state.structures.some((s) => s.id === j.id)),
@@ -1735,7 +1738,11 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         !catalogue.expeditions.deposits.kinds.some(
           (k) =>
             k.expeditionTypeId === expedition.typeId &&
-            deposits.some((d) => d.kindId === k.id),
+            deposits.some((d) => d.kindId === k.id) &&
+            (!needsStation(expedition, state.elapsedMinutes) ||
+              nearbyStations(state, k.id).some(
+                (site) => site.id === expedition.stationId,
+              )),
         ) ||
         (!expedition.recalled &&
           expedition.stage === "away" &&

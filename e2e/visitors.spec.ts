@@ -48,6 +48,10 @@ test("host a visitor, finish a shift and send them home", async ({ page }) => {
   await contracts();
   await expect(visit).toContainText("Return seat reserved");
   await button("Assign scientists").click();
+  await expect(page.getByRole("dialog", { name: "Crew jobs" })).toContainText(
+    "4 residents · 1 visitor",
+  );
+  await expect(page.getByText("Wellbeing · 4/4 good")).toBeVisible();
   await page.getByLabel("Reserve Leila Patel").selectOption({ index: 1 });
   await page.keyboard.press("Escape");
   await page.getByRole("tab", { name: "Staffed projects" }).click();

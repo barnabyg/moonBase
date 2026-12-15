@@ -1,3 +1,4 @@
+import { crewCount } from "./wellbeing";
 import { catalogue } from "../catalogue";
 import {
   medicalRemoval,
@@ -220,7 +221,7 @@ export function createCrewManifest(
     const count = crew.residents.length;
     setText(
       title,
-      `Crew · ${crew.bookings.length} of ${rules.seats} seats · ${count} ${count === 1 ? "resident" : "residents"}`,
+      `Crew · ${crew.bookings.length} of ${rules.seats} seats · ${crewCount(crew)}`,
     );
     const pay = crew.payroll;
     const paused = pay.arrearsMillionDollars > 0;
