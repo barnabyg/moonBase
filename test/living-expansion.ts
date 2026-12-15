@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { livingBase, check } from "./living-trials";
+import { livingBase, check, checkExpansion } from "./living-trials";
 import { load } from "./arrival-trials";
 
 const seed = Number(process.argv[2]);
@@ -16,8 +16,15 @@ const standby = [
 let mass = 0,
   minimumFood = 500;
 const reached: Record<string, number> = {};
-const advance = (minutes: number) => {
+function advance(minutes: number): ReturnType<typeof game.snapshot> {
   const initial = game.snapshot();
+  // No uninterrupted span between checks exceeds a single phase (shorter
+  // than the import ledger). Stop at every dawn, including before 24 arrive.
+  const phase = initial.lunation;
+  if (minutes > phase.minutesRemaining) {
+    advance(phase.minutesRemaining);
+    return advance(minutes - phase.minutesRemaining);
+  }
   let food = initial.food.kilograms;
   let last = initial.clock.elapsedMinutes;
   for (const e of game.advance(minutes)) {
@@ -33,9 +40,15 @@ const advance = (minutes: number) => {
   const s = game.snapshot();
   minimumFood = Math.min(minimumFood, s.food.kilograms);
   assert(!s.ended);
+  const dawn = phase.part === "night" && minutes === phase.minutesRemaining;
+  checkExpansion(
+    s.clock.elapsedMinutes,
+    s.crew.sustainability.independent.lastImport,
+    dawn ? (s.crew.night.weakest?.share ?? 0) : undefined,
+  );
   assert.equal(s.crew.sustainability.population.interruption, undefined);
   return s;
-};
+}
 for (let i = 0; i < 9; i++) {
   if (i === 4 || i === 7)
     check(

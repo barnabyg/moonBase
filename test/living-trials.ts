@@ -125,3 +125,16 @@ export function livingBase(seed: number, cautious: boolean) {
   check(game.setCrewJob("botanist", cautious ? 5 : 4, 1));
   return game;
 }
+
+/** Published expansion checkpoint targets. Sample every phase change and landing. */
+export function checkExpansion(
+  elapsed: number,
+  lastImport: number | undefined,
+  dawnShare: number | undefined,
+) {
+  if (elapsed > 121 * 1440) throw Error("Expansion exceeded 121 Earth Days");
+  if (lastImport !== undefined)
+    throw Error("Supply import at minute " + String(lastImport));
+  if (dawnShare !== undefined && dawnShare < 0.2)
+    throw Error("Under 20% storage at dawn at minute " + String(elapsed));
+}
