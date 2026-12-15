@@ -4,7 +4,7 @@ import { crewLaunchSave } from "./campaign";
 import { saveWith, addComponents } from "./save-editing";
 import type { TryScenario } from "./try-scenario";
 
-export function medicalSave() {
+export function beforeInfirmary() {
   const base = loadCampaign(crewLaunchSave());
   if (!base.ok) throw Error(base.message);
   const loaded = loadCampaign(
@@ -31,6 +31,11 @@ export function medicalSave() {
   const sent = game.sendLander();
   if (!sent.ok) throw Error(sent.message);
   game.advance(14400);
+  return game;
+}
+
+export function medicalSave() {
+  const game = beforeInfirmary();
   const plan = game.planConstruction({
     structureTypeId: "infirmary",
     position: { x: 25, y: 22 },
