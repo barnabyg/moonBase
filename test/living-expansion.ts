@@ -1,10 +1,12 @@
+import { expandCommunity } from "./community-route";
 import assert from "node:assert/strict";
 import { livingBase, check, checkExpansion } from "./living-trials";
 import { load } from "./arrival-trials";
 
 const seed = Number(process.argv[2]);
 const cautious = process.argv[3] === "cautious";
-let game = livingBase(seed, cautious);
+const expanding = process.argv[4] === "through";
+let game = livingBase(seed, cautious, expanding);
 check(game.setCrewJob("medic", 1, 1));
 const day = 1440;
 const standby = [
@@ -117,7 +119,9 @@ assert.equal(Object.keys(reached).length, 8);
 assert.equal(end.crew.residents.length, 48);
 assert.equal(mass, 5400);
 // The original twelve earn four rounds. Three teams each earn three, two and one.
-assert.equal(end.fundingMillionDollars, 1810);
+assert.equal(end.fundingMillionDollars, expanding ? 4310 : 1810);
 assert(end.radiationDoseMillisieverts < 600);
 assert(stats.independent.complete);
 assert(stats.food.covered && stats.water.covered && stats.oxygen.covered);
+
+if (expanding) expandCommunity(load(game.save()));
