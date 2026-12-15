@@ -1,6 +1,34 @@
 import { expect, test } from "@playwright/test";
-import { failedArrivalSave } from "../test/try-scenarios/campaign";
+import {
+  failedArrivalSave,
+  failedVaultSave,
+} from "../test/try-scenarios/campaign";
 
+test("rescues an existing resident into a powered spare berth", async ({
+  page,
+}) => {
+  const save = failedVaultSave();
+  await page.goto("/?seed=1");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await button("Pause").click();
+  const chooser = page.waitForEvent("filechooser");
+  await button("Load").click();
+  await (
+    await chooser
+  ).setFiles({
+    name: "failed.moonbase",
+    mimeType: "application/json",
+    buffer: Buffer.from(save),
+  });
+  await button("Launch manifest").click();
+  await page.getByLabel("Destination vault").selectOption({ index: 0 });
+  await button("Relocate Nia Okafor").click();
+  await expect(button("Relocate Nia Okafor")).toHaveCount(0);
+  await expect(
+    page.getByRole("dialog", { name: "Launch manifest" }),
+  ).toContainText("Nia Okafor · scientist · Vault 1, berth 1");
+});
 test("partial evacuation leaves a visible rescue deadline and permits relocation after repair", async ({
   page,
 }) => {

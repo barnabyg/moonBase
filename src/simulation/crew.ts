@@ -421,8 +421,20 @@ export function relocateCrew(
 ): VaultResult {
   if (state.ended) return refuse("The Campaign has ended.");
   const crew = state.crew;
-  const p = crew?.stranded.find((person) => person.id === id);
-  if (!crew || !p) return refuse("Choose a stranded passenger.");
+  const resident = crew?.residents.find((person) => person.id === id);
+  const p = resident ?? crew?.stranded.find((person) => person.id === id);
+  if (!crew || !p)
+    return refuse("Choose a stranded passenger or someone in a failed vault.");
+  const source = state.structures.find((s) => s.id === resident?.vaultId);
+  if (
+    resident &&
+    (!source?.vault ||
+      source.id === vaultId ||
+      (source.powered && source.conditionPercent > 0))
+  )
+    return refuse(
+      "Only residents in a Broken or unpowered vault can move. Choose a different powered vault.",
+    );
   if (
     state.lander.trip &&
     state.elapsedMinutes === state.lander.trip.legStartedAtMinute
@@ -432,10 +444,28 @@ export function relocateCrew(
   if (!home) return refuse("Choose a commissioned Crew vault.");
   const berth = freeBerth(crew, vaultId);
   if (!berth) return refuse("This vault is full. Choose another vault.");
-  const reason = vaultRefusal(state, vaultId, home.occupiedBerths + 1);
+  const reason = vaultRefusal(
+    state,
+    vaultId,
+    home.occupiedBerths + home.bookedBerths + 1,
+    true,
+  );
   if (reason) return refuse(reason);
   home.occupiedBerths++;
   home.trialBerths = 0;
+  if (resident && source?.vault) {
+    source.vault.occupiedBerths--;
+    resident.vaultId = vaultId;
+    resident.berth = berth;
+    recordEvent(
+      resident,
+      state.elapsedMinutes,
+      "Emergency move to " + vaultId + ", berth " + String(berth),
+    );
+    crew.acceptedRisk = undefined;
+    crew.forecastWarning = undefined;
+    return { ok: true };
+  }
   recordEvent(p, state.elapsedMinutes, "Arrived at berth " + String(berth));
   crew.residents.push({
     ...p,

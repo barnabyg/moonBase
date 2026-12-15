@@ -1,8 +1,35 @@
 import { beforeAll, expect, it } from "vitest";
 import { loadCampaign } from "../src/simulation";
-import { failedArrivalSave, crewLaunchSave } from "./try-scenarios/campaign";
+import {
+  failedVaultSave,
+  failedArrivalSave,
+  crewLaunchSave,
+} from "./try-scenarios/campaign";
 import { changed } from "./worn";
 
+it("moves residents from failed vaults once with their deficits and original arrival", () => {
+  const game = load(failedVaultSave());
+  const nia = game.snapshot().crew.residents[0];
+  if (!nia) throw Error("Missing resident");
+  expect(game.relocateCrew(nia.id, home)).toEqual({ ok: true });
+  expect(game.relocateCrew(nia.id, home).ok).toBe(false);
+  const after = load(game.save());
+  const snap = after.snapshot();
+  expect(snap.crew.residents[0]).toMatchObject({
+    vaultId: home,
+    berth: 1,
+    exposure: nia.exposure,
+    arrivedAtMinute: nia.arrivedAtMinute,
+  });
+  expect(
+    snap.structures.filter((s) => s.vault).map((s) => s.vault?.occupiedBerths),
+  ).toEqual([4, 0]);
+  expect(
+    snap.crew.forecast?.current.networks.flatMap((n) => n.vaultIds),
+  ).toEqual([home]);
+  after.advance(1);
+  expect(after.snapshot().crew.residents[0]?.exposure?.airUsed).toBeCloseTo(29);
+}, 60000);
 let arrival: string;
 let home: string;
 function load(save = arrival) {

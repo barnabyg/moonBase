@@ -306,6 +306,27 @@ export function crewResidentSave(): string {
   return campaign.save();
 }
 
+export function failedVaultSave() {
+  const doc = JSON.parse(crewResidentSave()) as {
+    state: import("../../src/simulation/campaign").CampaignState;
+  };
+  const { state } = doc;
+  const person = state.crew?.residents[0];
+  const good = state.structures.find((s) => s.vault);
+  if (!person || !good?.vault) throw Error("Missing vault");
+  person.vaultId = "broken";
+  person.exposure = { airUsed: 30, foodDebt: 60, waterDebt: 10 };
+  good.vault.occupiedBerths--;
+  state.structures.push({
+    ...good,
+    id: "broken",
+    position: { x: 80, y: 80 },
+    conditionPercent: 0,
+    powered: false,
+    vault: { ...good.vault, occupiedBerths: 1 },
+  });
+  return JSON.stringify(doc);
+}
 export function technicianSave(): string {
   const base = loadCampaign(crewResidentSave());
   if (!base.ok) throw Error(base.message);

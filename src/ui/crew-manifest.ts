@@ -199,7 +199,16 @@ export function createCrewManifest(
       guidance,
       `${action} Each recruit costs $${rules.recruitmentMillionDollars}M and takes ${rules.inboundKilograms} kg. Pay rate $${rules.payMillionDollarsPerLunation}M per Lunation.`,
     );
-    team.disabled = destination.disabled = locked || !vaults.length;
+    const failed = new Set(
+      vaults
+        .filter(
+          (s) =>
+            s.vault?.occupiedBerths && (!s.powered || s.conditionPercent <= 0),
+        )
+        .map((s) => s.id),
+    );
+    team.disabled = locked || !vaults.length;
+    destination.disabled = (locked && !failed.size) || !vaults.length;
     const next = JSON.stringify([crew.candidates, crew.bookings, locked, key]);
     if (next !== lastPeople) {
       lastPeople = next;
@@ -308,6 +317,7 @@ export function createCrewManifest(
       crew.residents.map((p) => [
         p.id,
         p.vaultId,
+        failed.has(p.vaultId),
         p.berth,
         p.reservation,
         medicalRemoval(p),
@@ -343,6 +353,15 @@ export function createCrewManifest(
         choose.setAttribute("aria-label", label + " " + p.name);
         choose.disabled = !landed;
         row.append(portrait(p.portrait), text, choose);
+        if (failed.has(p.vaultId)) {
+          text.textContent +=
+            " · Vault failed. Choose a powered Destination vault above.";
+          row.append(
+            button("Relocate " + p.name, () =>
+              campaign.relocateCrew(p.id, destination.value),
+            ),
+          );
+        }
         residents.append(row);
       }
     }
