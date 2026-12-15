@@ -22,6 +22,7 @@ export function createCropControls(
   element.className = "vault-controls";
   const stores = document.createElement("div");
   const details = document.createElement("div");
+  const recovery = document.createElement("div");
   const plan = document.createElement("div");
   const select = document.createElement("select");
   select.className = "panel-button";
@@ -62,7 +63,7 @@ export function createCropControls(
     return campaign.chooseCrop(id, selected(), "next");
   });
   select.addEventListener("change", reset);
-  element.append(stores, fit, details, select, next, now, plan);
+  element.append(stores, fit, details, select, next, now, plan, recovery);
   return {
     element,
     update({ food }: Snapshot, s: StructureSnapshot) {
@@ -82,6 +83,22 @@ export function createCropControls(
           ? `Growing ${crop.mode === "science" ? "Science" : crop.mode}${crop.next ? ", then " + crop.next : ""} · ${plural(food.nutrients, "pack")} of nutrients · Harvested locally ${kg(food.harvestedKilograms)}${food.recentVarieties.length ? " · Recent: " + food.recentVarieties.join(", ") : ""}`
           : `Science · ${plural(food.kits, "cultivation kit")}. Import a kit and nutrients in Launch manifest under Supplies to grow food.`,
       );
+      recovery.hidden = !food.available && !crop;
+      const rules = catalogue.food.recovery;
+      const bin = food.recovery;
+      const status = !crop
+        ? "Fit kit to process waste using the building's existing power and water."
+        : food.nutrients >= rules.packLimit
+          ? "Store full. Sow another crop to resume."
+          : !bin.running
+            ? "Restore water and power and switch on a fitted building."
+            : bin.wasteKg + 1e-9 < rules.batchKg
+              ? "Waiting for more Crew meals."
+              : plural(bin.running, "processor") + " running.";
+      setText(
+        recovery,
+        `Organic waste ${kg(bin.wasteKg)} / ${rules.wasteCapacityKg} kg · ${kg(bin.overflowKg)} overflow. ${rules.wasteFraction * 100}% of Crew meals. ${rules.batchKg} kg waste yields 1 pack (4 kg) · 1 kg lost. ${bin.minutes}/${rules.batchMinutes} min · Recovered ${plural(bin.packsMade, "pack")} · Stops at ${rules.packLimit} in stock. ${status}`,
+      );
       if (!crop) return;
       const mode = selected();
       const output =
@@ -90,7 +107,7 @@ export function createCropControls(
           : `${cropYield(type.id, mode)} kg food in ${catalogue.food.cropDays} days · 1 pack · 1 botanist per day`;
       setText(
         details,
-        `${output} · ${type.recipes?.[0]?.inputs[0]?.kilogramsPerHour} kg water/h · ${type.power.daylightDrawKilowatts}/${type.power.nightDrawKilowatts} kW day/Night. Next round preserves progress.`,
+        `${output} · ${type.recipes?.[0]?.inputs[0]?.kilogramsPerHour} kg water/h · ${type.power.daylightDrawKilowatts}/${type.power.nightDrawKilowatts} kW day/Night. Next round preserves progress.${mode !== "science" && !food.nutrients ? " No pack for the next sowing. Wait for recovery or import Nutrients under Supplies." : ""}`,
       );
       if (!harvest) {
         setText(plan, "");

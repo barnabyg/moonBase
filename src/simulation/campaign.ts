@@ -446,6 +446,7 @@ export interface CampaignState {
         stores: number;
         kits?: number | undefined;
         nutrients?: number | undefined;
+        recovery?: import("./nutrient-recovery").NutrientRecovery | undefined;
         harvestedKilograms?: number | undefined;
         recentVarieties?: Array<Exclude<CropMode, "science">> | undefined;
       }

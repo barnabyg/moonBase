@@ -234,7 +234,11 @@ _Avoid_: radio-quiet zone, exclusion zone
 What a Greenhouse or growing hall grows towards, a set time of having its water and power, which earns Science by default or yields food in a fitted Structure. Each grows its own.
 
 **Cultivation kit**:
-An import fitted once to a Greenhouse or growing hall to enable edible rounds. Each sowing also costs one pack of nutrients.
+An import fitted once to a Greenhouse or growing hall to enable edible rounds. Each sowing also costs one pack of nutrients. A fitted kit processes organic waste.
+
+**Organic waste**
+
+The quarter of eaten Crew food collected for nutrient recovery. Each 5 kg batch supplies one 4 kg pack.
 
 **Harvest**:
 The food from a completed edible round. Only what fits in storage counts towards the first food harvest.

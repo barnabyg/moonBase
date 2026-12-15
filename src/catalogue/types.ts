@@ -10,6 +10,13 @@ export interface Catalogue {
     readonly perResidentDayKilograms: number;
     readonly perVaultKilograms: number;
     readonly cropDays: number;
+    readonly recovery: {
+      readonly wasteFraction: number;
+      readonly wasteCapacityKg: number;
+      readonly batchKg: number;
+      readonly batchMinutes: number;
+      readonly packLimit: number;
+    };
     readonly hallMultiplier: number;
     readonly yields: Readonly<
       Record<"staple" | "fresh" | "experimental", number>

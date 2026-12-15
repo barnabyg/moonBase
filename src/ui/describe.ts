@@ -453,7 +453,7 @@ export function describeLaunchItemUse(item: LaunchItem): string {
     case "food":
       return `Crew use ${catalogue.food.perResidentDayKilograms} kg each per Earth Day. The Mission Director needs none.`;
     case "crop-kit":
-      return "Fit to a Greenhouse or growing hall for edible crops. Bring a botanist and nutrients.";
+      return "Fit to a Greenhouse or growing hall for edible crops and waste processing. Bring a botanist and a first pack of nutrients.";
     case "nutrients":
       return "Feeds one edible round in a fitted Greenhouse or growing hall.";
     case "food-store":

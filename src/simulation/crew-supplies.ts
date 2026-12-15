@@ -1,3 +1,4 @@
+import { collectOrganics } from "./nutrient-recovery";
 import { settleCare, admitPatients } from "./medical-care";
 import {
   medicalRemoval,
@@ -37,8 +38,10 @@ export function useCrewSupplies(state: CampaignState): Map<string, CrewSupply> {
       catalogue.food.perResidentDayKilograms) /
     MINUTES_PER_EARTH_DAY;
   const food = Math.min(1, (state.food?.kilograms ?? 0) / foodDemand);
-  if (state.food)
+  if (state.food) {
+    collectOrganics(state.food, Math.min(foodDemand, state.food.kilograms));
     state.food.kilograms = Math.max(0, state.food.kilograms - foodDemand);
+  }
   const homes = state.structures.flatMap(({ id, vault }) => {
     if (!vault?.occupiedBerths) return [];
     const supply = { oxygen: 0, water: 0, food };

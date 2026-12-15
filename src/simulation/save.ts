@@ -1016,6 +1016,22 @@ const simulationFields = object({
       stores: wholeNumber,
       kits: optional(wholeNumber),
       nutrients: optional(wholeNumber),
+      recovery: optional((value, path) => {
+        const bin = object({
+          wasteKg: amount,
+          overflowKg: amount,
+          minutes: wholeNumber,
+          packsMade: wholeNumber,
+        })(value, path);
+        const rules = catalogue.food.recovery;
+        if (
+          bin.wasteKg > rules.wasteCapacityKg ||
+          bin.minutes >= rules.batchMinutes ||
+          (bin.minutes && bin.wasteKg + 1e-9 < rules.batchKg)
+        )
+          throw refuse(path, "has invalid organic waste or batch progress");
+        return bin;
+      }),
       harvestedKilograms: optional(amount),
       recentVarieties: optional(
         list(oneOf({ staple: true, fresh: true, experimental: true })),

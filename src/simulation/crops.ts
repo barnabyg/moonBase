@@ -154,7 +154,7 @@ export function projectHarvest(
   );
   const needs =
     !s.growingMinutes && !food.nutrients
-      ? "Import nutrients in Supplies."
+      ? "Wait for waste processing or import Nutrients in Supplies."
       : s.switchedOff
         ? "Switch on to restart."
         : !s.powered

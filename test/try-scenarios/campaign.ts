@@ -578,7 +578,7 @@ export const campaignScenarios: readonly TryScenario[] = [
     steps: [
       "Open Greenhouse from Base. Fit kit, then choose Staple and Change now. Confirm losing the Science round.",
       "Under Crew jobs assign one botanist. Check the harvest date in the Greenhouse.",
-      "At 20x switch off, confirm the loss and wait an hour of game time. Switch on. Expect a later harvest and 32 kg added after nine days.",
+      "At 20x switch off, confirm the loss and wait an hour of game time. Switch on. Expect a later harvest and 32 kg added after nine days. Organic waste should show one recovered pack.",
     ],
     save: cropSave,
   },

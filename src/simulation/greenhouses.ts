@@ -1,3 +1,4 @@
+import { processOrganics } from "./nutrient-recovery";
 import { runCrop, nextRound } from "./crops";
 import type { CampaignState } from "./campaign";
 import { structurePerformance } from "./condition";
@@ -29,6 +30,7 @@ export function runGreenhouses(
   state: CampaignState,
   rates: ReadonlyMap<string, number>,
 ): GameEvent[] {
+  processOrganics(state);
   return state.structures.flatMap((structure): GameEvent[] => {
     const growing = findStructureType(structure.structureTypeId)?.growing;
     if (growing === undefined) return [];

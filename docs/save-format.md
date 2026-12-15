@@ -10,6 +10,8 @@ The optional `crew.arrival` clock keeps full qualifying minutes and the last int
 
 Optional `crew.waterRecovery` records cumulative resident water consumption, wastewater overflow and recovered water actually stored, all in kg. The domestic wastewater stock is a bulk resource. Earlier saves start with empty counters and no wastewater. In-flight recovery uses the existing Plant Batch record.
 
+Optional `food.recovery` holds organic waste including any batch in progress, overflow in kg, processor minutes and the total number of packs made. Earlier saves start with an empty bin. Recovered packs join existing nutrient stock.
+
 Optional `crop` on a Greenhouse or growing hall stores a fitted kit's current mode, queued change and minutes of remaining care. The original `growingMinutes` holds progress. Absence keeps the original Science round. Optional kit and nutrient counts, stored harvest total and recent varieties in `food` start empty in earlier saves.
 
 ## Where save files go

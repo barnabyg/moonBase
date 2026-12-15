@@ -1,6 +1,86 @@
 import { expect, it, beforeAll } from "vitest";
 import { loadCampaign } from "../src/simulation";
 import { crewLaunchSave, cropSave } from "./try-scenarios/campaign";
+it("uses one imported pack to start two consecutive staple harvests on Crew meals", () => {
+  const doc = JSON.parse(ready) as {
+    state: { food: { nutrients: number; recovery?: unknown } };
+  };
+  // Earlier saves have no organic waste history.
+  delete doc.state.food.recovery;
+  doc.state.food.nutrients = 1;
+  const game = load(JSON.stringify(doc));
+  const id = greenhouse(game).id;
+  game.fitCropKit(id);
+  game.chooseCrop(id, "staple", "confirm");
+  game.setCrewJob("botanist", 1, 1);
+  game.advance(9 * 1440);
+  expect(game.snapshot().food).toMatchObject({
+    harvestedKilograms: 32,
+    nutrients: 1,
+    recovery: { packsMade: 1 },
+  });
+  const resumed = load(game.save());
+  // A resting botanist waits two hours before sowing the second round.
+  resumed.advance(9 * 1440 + 120);
+  expect(resumed.snapshot().food.harvestedKilograms).toBe(64);
+});
+it("holds a full bin while packs are full and resumes an interrupted batch exactly once", () => {
+  const doc = JSON.parse(ready) as {
+    state: {
+      food: {
+        nutrients: number;
+        recovery: {
+          wasteKg: number;
+          minutes: number;
+          packsMade: number;
+          overflowKg: number;
+        };
+      };
+    };
+  };
+  doc.state.food.nutrients = 12;
+  doc.state.food.recovery = {
+    wasteKg: 20,
+    minutes: 0,
+    packsMade: 0,
+    overflowKg: 0,
+  };
+  const game = load(JSON.stringify(doc));
+  const id = greenhouse(game).id;
+  game.fitCropKit(id);
+  game.setHalfRations(true);
+  game.advance(36);
+  expect(game.snapshot().food.recovery).toMatchObject({
+    wasteKg: 20,
+    minutes: 0,
+    packsMade: 0,
+  });
+  expect(game.snapshot().food.recovery.overflowKg).toBeCloseTo(0.01);
+  game.setHalfRations(false);
+  game.chooseCrop(id, "staple", "confirm");
+  game.setCrewJob("botanist", 1, 1);
+  game.advance(121);
+  expect(game.snapshot().food.recovery.minutes).toBe(120);
+  game.switchPlant(id, "off");
+  game.advance(120);
+  const resumed = load(game.save());
+  expect(resumed.snapshot().food).toMatchObject({
+    nutrients: 11,
+    recovery: { minutes: 120, wasteKg: 20, packsMade: 0 },
+  });
+  resumed.chooseCrop(id, "science", "confirm");
+  resumed.switchPlant(id, "on");
+  resumed.advance(239);
+  expect(resumed.snapshot().food.recovery.minutes).toBe(359);
+  resumed.advance(1);
+  expect(resumed.snapshot().food).toMatchObject({
+    nutrients: 12,
+    recovery: { wasteKg: 15, minutes: 0, packsMade: 1 },
+  });
+  expect(resumed.snapshot().food.recovery.overflowKg).toBeCloseTo(
+    0.01 + 481 / 1800,
+  );
+});
 let ready: string;
 beforeAll(() => {
   ready = cropSave();
