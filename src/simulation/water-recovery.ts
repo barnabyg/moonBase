@@ -1,6 +1,9 @@
 import { structurePerformance } from "./condition";
-import { workingRecipeOf } from "./plants";
-import { resourceOutputs, catalogue } from "../catalogue";
+import { takeFromStock } from "./stockpile";
+import { isBroken } from "./construction";
+import { isDueToBeDismantled } from "./dismantling";
+import { outputsOf, workingRecipeOf } from "./plants";
+import { projectComplete, catalogue } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import { addWithinLimit, amountOf } from "./storage-limits";
 
@@ -14,6 +17,34 @@ export function collectWastewater(state: CampaignState, kilograms: number) {
   totals.grossKilograms += kilograms;
   totals.overflowKilograms +=
     kilograms - addWithinLimit(state, wastewater, kilograms);
+}
+
+export function upgradePurification(state: CampaignState, id: string) {
+  const refuse = (message: string) => ({ ok: false as const, message });
+  const spec = catalogue.crew.projects.find(
+    (p) => p.id === "advanced-purification",
+  );
+  if (
+    state.ended ||
+    !spec ||
+    !projectComplete(
+      spec,
+      state.crew?.projects?.find((p) => p.id === spec.id),
+    )
+  )
+    return refuse("Finish Advanced purification in a running Campaign first.");
+  const site = state.structures.find(
+    (s) => s.id === id && s.structureTypeId === "water-recovery-plant",
+  );
+  if (!site || isDueToBeDismantled(state, id))
+    return refuse("Choose a commissioned water recovery plant.");
+  if (site.purified)
+    return refuse("This plant already has advanced purification.");
+  if (isBroken(site)) return refuse("Repair the Broken plant first.");
+  if (!takeFromStock(state, [{ componentId: "water-purifier", count: 1 }]))
+    return refuse("Import one water purifier on the next Launch.");
+  site.purified = true;
+  return { ok: true as const };
 }
 
 export function readWaterRecovery(state: CampaignState) {
@@ -39,7 +70,7 @@ export function readWaterRecovery(state: CampaignState) {
         )?.kilogramsPerHour ?? 0);
     if (recipe?.id === "recover-water")
       recoveryPerDay +=
-        hours * (resourceOutputs(recipe)[0]?.kilogramsPerHour ?? 0);
+        hours * (outputsOf(state, site, recipe)[0]?.kilogramsPerHour ?? 0);
   }
   const grossPerDay =
     (state.crew?.residents.length ?? 0) * catalogue.crew.water;

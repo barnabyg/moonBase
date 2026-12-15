@@ -446,11 +446,13 @@ const structure: Decoder<StructureState> = (() => {
     storedKilowattHours: finiteNumber,
     conditionPercent: finiteNumber,
     dustCoatingPercent: finiteNumber,
+    purified: optional(boolean),
     recipeId: optional(text),
     batch: optional(
       object({
         recipeId: text,
         minutesWorked: amount,
+        purified: optional(boolean),
         bonus: optional(amount),
       }),
     ),
@@ -512,6 +514,12 @@ const structure: Decoder<StructureState> = (() => {
         );
       }
     };
+    if (
+      (decoded.purified &&
+        decoded.structureTypeId !== "water-recovery-plant") ||
+      (decoded.batch?.purified && !decoded.purified)
+    )
+      throw refuse(at(path, "purified"), "has invalid filtration equipment");
     refuseUnknownRecipe(decoded.recipeId, at(path, "recipeId"));
     if (decoded.batch !== undefined) {
       if (
@@ -1247,8 +1255,12 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
             state.structures.some(
               (s) => s.id === j.id && isStaffedLab(s.structureTypeId),
             )) ||
-          ((j.id === "maintenance" || j.id === "technician") && j.target > 1) ||
+          ((j.id === "maintenance" ||
+            j.id === "technician" ||
+            j.id === "advanced-purification") &&
+            j.target > 1) ||
           (j.id !== "maintenance" &&
+            j.id !== "advanced-purification" &&
             !roles.some((r) => r === j.id) &&
             !state.structures.some((s) => s.id === j.id)),
       )

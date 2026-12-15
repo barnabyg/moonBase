@@ -98,6 +98,7 @@ export interface ConstructionState {
 }
 
 export interface StructureState {
+  purified?: boolean | undefined;
   vault?: import("./vault-state").VaultState | undefined;
   id: string;
   structureTypeId: string;

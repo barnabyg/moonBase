@@ -44,6 +44,7 @@ function batchMinutes(recipe: PlantRecipe): number {
 
 /** A batch a Plant has started and not yet finished. */
 export interface PlantBatch {
+  purified?: boolean | undefined;
   /** Additional fraction of resource yield earned while a qualified engineer attended. */
   bonus?: number | undefined;
   /** The recipe it took the batch's inputs for, which it finishes it with. */
@@ -139,6 +140,8 @@ export type PlantStopSnapshot =
 
 /** Whether a Plant is running, why not if it isn't, and how far its batch has got. */
 export interface PlantSnapshot {
+  /** Advanced filter fitted for subsequent batches. */
+  readonly purified?: boolean;
   /** Whether it worked on a batch during the latest game-minute. */
   readonly running: boolean;
   readonly stoppedFor: PlantStopSnapshot | undefined;
@@ -156,7 +159,7 @@ export interface PlantSnapshot {
   readonly batch:
     { readonly recipeId: string; readonly minutesLeft: number } | undefined;
   /**
-   * What it makes more of for standing wholly on a Deposit, with the recipe it
+   * What it makes more of through filtration or a Deposit, with the recipe it
    * is working, each with how many times as much (see `depositFactor`); left
    * out for a Plant that gains by none.
    */
@@ -353,10 +356,21 @@ function batchKilograms(recipe: PlantRecipe, flow: ResourceFlow): number {
  */
 export function outputsOf(
   state: Pick<CampaignState, "deposits">,
-  structure: Pick<StructureState, "structureTypeId" | "position">,
+  structure: Pick<
+    StructureState,
+    "structureTypeId" | "position" | "purified"
+  > & { batch?: PlantBatch | undefined },
   recipe: PlantRecipe | undefined,
 ): readonly ResourceFlow[] {
   const flows = resourceOutputs(recipe);
+  if (
+    recipe?.id === "recover-water" &&
+    (structure.batch ? structure.batch.purified : structure.purified)
+  )
+    return flows.map((flow) => ({
+      ...flow,
+      kilogramsPerHour: catalogue.crew.purifiedKilograms,
+    }));
   if (recipe === undefined || state.deposits.length === 0) return flows;
   return flows.map((flow) => {
     const times = depositFactor(
@@ -584,6 +598,7 @@ export function runPlants(
         addWithinLimit(state, flow.resource, -batchKilograms(recipe, flow));
       }
       structure.batch = { recipeId: recipe.id, minutesWorked: 0 };
+      if (structure.purified) structure.batch.purified = true;
     }
     const working = workingRecipeOf(structure);
     const minutes = structurePerformance(structure);
@@ -895,7 +910,10 @@ export function readPlant(
   const recipe = recipeOf(structure);
   if (recipe === undefined) return undefined;
   const batch = readBatch(structure);
-  const more = readMakesMore(state, structure);
+  const more = {
+    ...readMakesMore(state, structure),
+    ...(structure.purified ? { purified: true } : {}),
+  };
   // Switched off between batches, it starts no other: it says so at once.
   if (
     structure.switchedOff &&
@@ -924,12 +942,25 @@ export function readPlant(
   };
 }
 
-/** What a Plant makes more of on a Deposit, with the recipe it is working, if anything. */
+/** What a Plant makes more of through filtration or a Deposit, with the recipe it is working, if anything. */
 function readMakesMore(
   state: CampaignState,
   structure: StructureState,
 ): Pick<PlantSnapshot, "makesMore"> {
   const recipe = workingRecipeOf(structure);
+  if (recipe?.id === "recover-water" && structure.purified) {
+    const output = outputsOf(state, structure, recipe)[0];
+    const base = resourceOutputs(recipe)[0];
+    if (output && base)
+      return {
+        makesMore: [
+          {
+            resource: { ...base.resource },
+            times: output.kilogramsPerHour / base.kilogramsPerHour,
+          },
+        ],
+      };
+  }
   if (recipe === undefined || state.deposits.length === 0) return {};
   const makesMore = resourceOutputs(recipe).flatMap((flow) => {
     const times = depositFactor(

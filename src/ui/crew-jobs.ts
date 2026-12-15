@@ -104,6 +104,7 @@ export function createCrewJobsScreen(
     roster.replaceChildren();
     const { crew } = snapshot;
     const place = (id: string) => {
+      if (id === "advanced-purification") return "Advanced purification";
       if (id === "maintenance") return "Maintenance";
       const s = snapshot.structures.find((s) => s.id === id);
       return s
@@ -201,6 +202,16 @@ export function createCrewJobsScreen(
           const names = current.workers
             .map((id) => snap.crew.residents.find((p) => p.id === id)?.name)
             .join(", ");
+          if (current.id === "advanced-purification") {
+            setText(
+              detail,
+              label +
+                " · " +
+                (names ||
+                  "Pair one engineer with a scientist at a powered laboratory."),
+            );
+            return;
+          }
           if (current.id === "maintenance") {
             const task = snap.crew.technician;
             const hint =

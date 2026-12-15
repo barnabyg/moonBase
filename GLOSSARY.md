@@ -180,8 +180,11 @@ _Avoid_: factory, fabricator, printer
 **Domestic wastewater**:
 Water the Crew actually use from the common supply and vault stores. Up to 200 kg waits for sampling or recovery. Industrial water and the Mission Director's share never enter this store.
 
+**Advanced purification**:
+A staffed project in which an engineer and scientists test a second filter using measured water recovery. Fitting one extra water purifier to a plant raises its return from 70% to 90% for future Batches.
+
 **Water recovery plant**:
-A Plant that cleans 4 kg of domestic wastewater in one powered hour at full Condition and returns 2.8 kg to common water storage. Water recovery is the staffed project and Design that enable it.
+A Plant that cleans 4 kg of domestic wastewater in one powered hour at full Condition and returns 2.8 kg (3.6 kg with Advanced purification fitted) to common water storage. Water recovery is the staffed project and Design that enable it.
 
 **Propellant plant**:
 A Plant that makes propellant from Regolith. A large one makes three times as much, and holds no more of it: each holds a set amount, which is what the base's storage limit for propellant is made of, with any propellant tanks.
