@@ -532,7 +532,7 @@ export function formatPlant(
       return "switched on: starts a batch as soon as it can";
     case "no-engineer":
       return (
-        "on standby at 4 kW. Reserve an engineer in Crew jobs or wait for the next shift" +
+        "waiting for staff, using no power. Reserve an engineer in Crew jobs or wait for the next shift" +
         left
       );
     case "no-research-task":

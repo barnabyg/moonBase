@@ -298,6 +298,12 @@ function allocate(state: CampaignState, minute: number, previewSite?: string) {
   return { jobs, assignments: other.assignments };
 }
 
+export function scheduledSites(state: CampaignState) {
+  const { assignments } = allocate(state, state.elapsedMinutes - 1);
+  return new Set(
+    [...assignments].filter(([, workers]) => workers.length).map(([id]) => id),
+  );
+}
 function allocateWorkers(
   state: CampaignState,
   minute: number,
