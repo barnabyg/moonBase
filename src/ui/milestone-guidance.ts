@@ -1027,6 +1027,17 @@ function communityStep(s: Snapshot, goal: CommunityGoal): Step | undefined {
             w.interruption +
             ". Restore full supplies and vault power.",
         );
+      if (goal === "hundred-residents") {
+        const left = w.period - w.minutes;
+        return jobStep(
+          "community",
+          "Maintain full supplies and vault power for " +
+            (left < 60
+              ? String(left) + " minute" + (left === 1 ? "" : "s")
+              : formatDuration(left)) +
+            " more.",
+        );
+      }
       if (w.good < w.required)
         return jobStep(
           "wellbeing",
