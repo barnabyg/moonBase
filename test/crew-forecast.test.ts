@@ -8,6 +8,25 @@ import {
 } from "./try-scenarios/campaign";
 
 let ready: string;
+it("counts hunger before landing once even when a delivery precedes harvest", () => {
+  const doc = JSON.parse(cropSave()) as { state: CampaignState };
+  const site = doc.state.structures.find(
+    (s) => s.structureTypeId === "greenhouse",
+  );
+  if (!site || !doc.state.food) throw Error("Need greenhouse and food");
+  site.conditionPercent = 37.5;
+  doc.state.food.kilograms = 25.6;
+  const game = load(JSON.stringify(doc));
+  game.fitCropKit(site.id);
+  game.chooseCrop(site.id, "staple", "confirm");
+  game.setCrewJob("botanist", 1, 1);
+  const harvest = () => game.snapshot().crew.forecast?.harvest;
+  expect(harvest()?.minutes).toBe(12 * day);
+  expect(harvest()?.shortfall).toBeCloseTo(12.8);
+  expect(game.setLaunchManifest([{ itemId: "food", count: 1 }]).ok).toBe(true);
+  expect(harvest()?.before).toBeCloseTo(25.6);
+  expect(harvest()?.shortfall).toBeCloseTo(6.4);
+}, 60000);
 beforeAll(() => {
   ready = crewLaunchSave();
 });

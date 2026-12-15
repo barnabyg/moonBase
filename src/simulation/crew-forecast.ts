@@ -441,7 +441,14 @@ function conditionalHarvest(
     minutes,
     before,
     kept,
-    shortfall: Math.max(0, need - starting),
+    shortfall:
+      Math.max(0, need - starting) +
+      (after
+        ? Math.max(
+            0,
+            (residents.length * daily * landing) / day - food.kilograms,
+          )
+        : 0),
     lost: harvest.kilograms - kept,
   };
 }
