@@ -302,6 +302,22 @@ export function crewResidentSave(): string {
   return campaign.save();
 }
 
+export function technicianSave(): string {
+  const base = loadCampaign(crewResidentSave());
+  if (!base.ok) throw Error(base.message);
+  const array = base.campaign
+    .snapshot()
+    .structures.find((s) => s.structureTypeId === "solar-array");
+  if (!array) throw Error("Missing solar array");
+  const game = worn(base.campaign, array.id, 60, 10);
+  for (let minute = 0; minute < 1000; minute++) {
+    game.advance(1);
+    if (game.snapshot().robots.some((r) => r.activity.kind === "maintaining"))
+      return game.save();
+  }
+  throw Error("Robot did not reach the array");
+}
+
 export function crewJobsSave(): string {
   const base = loadCampaign(crewResidentSave());
   if (!base.ok) throw Error(base.message);
@@ -485,6 +501,15 @@ export const campaignScenarios: readonly TryScenario[] = [
       "At 20x switch off, confirm the loss and wait an hour of game time. Switch on. Expect a later harvest and 32 kg added after nine days.",
     ],
     save: cropSave,
+  },
+  {
+    id: "technician",
+    title: "A Robot has just started repairing a solar array",
+    steps: [
+      "In Launch manifest → Crew jobs compare 119 minutes alone with 65 staffed. Set Technician target to 1.",
+      "Run for 15 game minutes. During Assisted repair set Technician target to 0. The estimate rises but finished work stays done.",
+    ],
+    save: technicianSave,
   },
   {
     id: "crew-jobs",

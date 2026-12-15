@@ -60,6 +60,8 @@ export interface MaintenanceState {
    * then cleaning.
    */
   workedMinutes: number;
+  diagnosis?: number | undefined;
+  assisted?: boolean | undefined;
 }
 
 /** What a Maintenance visit does. */
@@ -446,6 +448,7 @@ export function finishMaintenance(
       target: subjectOf(worn),
       spareComponents,
       cleaned: cleaning,
+      ...(maintenance.assisted ? { assisted: true } : {}),
     },
   ];
 }

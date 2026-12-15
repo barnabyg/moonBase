@@ -1,5 +1,17 @@
 # Condition and Maintenance
 
+## Technician assistance
+
+During Maintenance, open **Launch manifest → Crew jobs**. Set **Technician target** to 1 and leave **Maintenance target** at 1. A powered vault supports one technician helping the first eligible visit in Work Order order. Awaiting spares, loading, travel and Robot self-repair still take their usual time. They use no technician minutes.
+
+- **Diagnosis** takes 10 minutes of technician effort while the Robot restores Condition at its own rate.
+- **Assisted repair** adds the Robot's rate multiplied by the technician's work factor, including rations and experience. At full rates a two-hour repair takes 65 minutes on site.
+- **Preventive cleaning** applies that help immediately when a Robot cleans a solar array. It costs no spares.
+
+Compare the current step's remaining minutes alone and staffed, assuming unchanged Robot speed and supplies and allowing for the technician's shift. Set either target to 0 to withdraw help. The Robot carries on alone. Diagnosis and completed work stay with this visit through breaks and saves.
+
+## Wear and automatic Maintenance
+
 Every commissioned Structure, Machine, Rover and Robot has a Condition, from 100% down. The Base panel shows it, rounded to the whole percent. Things that wear it down:
 
 - **Dust:** a rate for each hour something operates, set by type. A Structure to do with power operates only while powered; one without, such as a landing pad, always does. Machines and Rovers wear while working or driven, Robots while not idle.

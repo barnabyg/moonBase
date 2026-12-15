@@ -607,6 +607,29 @@ test("named Crew can be edited before Earth departure and move in after a saved 
   await expect(screen).toContainText("4 residents");
   await expect(screen).toContainText("Nia Okafor");
 });
+test("a technician diagnoses a fault and can leave an assisted repair", async ({
+  page,
+}, info) => {
+  await page.goto("/?seed=1");
+  const scenario = tryScenarios.find((s) => s.id === "technician");
+  if (!scenario) throw Error("Missing technician scenario");
+  await loadSave(page, info, scenario.save());
+  await page.getByRole("button", { name: "Launch manifest" }).click();
+  await page.getByRole("tab", { name: "Crew jobs" }).click();
+  const jobs = page.getByRole("tabpanel", { name: "Crew jobs" });
+  await expect(jobs).toContainText("119 → 65 min");
+  const target = jobs.getByLabel("Technician target", { exact: true });
+  await target.selectOption("1");
+  await expect(jobs).toContainText("Diagnosis");
+  await expect(jobs).toContainText("Estimate 65 min");
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("button", { name: "20x", exact: true }).click();
+  await page.getByRole("button", { name: "Launch manifest" }).click();
+  await page.getByRole("tab", { name: "Crew jobs" }).click();
+  await expect(jobs).toContainText("Assisted repair", { timeout: 30000 });
+  await target.selectOption("0");
+  await expect(jobs).toContainText("Robot alone");
+});
 test("Crew jobs previews yield, assigns a shift and honours reservations", async ({
   page,
 }, info) => {

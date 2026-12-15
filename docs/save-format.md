@@ -37,6 +37,8 @@ Optional `crew.projects` records each paid sample by project id, with minutes wo
 
 Optional Crew job targets, priorities, individual reservations and working minutes carry over between sessions. An unfinished Plant Batch keeps any extra yield earned. Older saves have no staffing or earned bonuses.
 
+The shared technician workplace uses the ID `maintenance` for targets and reservations. A visit may store `diagnosis` (0 to 10 minutes of effective effort) and `assisted` (help applied). Missing fields mean no diagnosis or assistance. The visit’s worked minutes already include any help.
+
 The migrations themselves, with their comments, are the history of what each version added. Those before version 40 add a count for each new Component or bulk resource; that was how it had to be done then, and they stay as released.
 
 ## Loading older saves

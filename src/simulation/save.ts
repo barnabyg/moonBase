@@ -1089,6 +1089,8 @@ const simulationFields = object({
         object({ spareComponents: wholeNumber, cleaning: boolean }),
       ),
       workedMinutes: amount,
+      diagnosis: optional(amount),
+      assisted: optional(boolean),
     }),
   ),
   parking: list(
@@ -1181,6 +1183,12 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         throw refuse(field, "has invalid transit supplies");
     } else if (crew.strandedAtMinute !== undefined)
       throw refuse(field, "has no stranded passengers");
+    if (
+      state.maintenance.some(
+        (order) => (order.diagnosis ?? 0) > catalogue.crew.diagnosisMinutes,
+      )
+    )
+      throw refuse(at(path, "maintenance"), "has invalid diagnosis progress");
     const roles = catalogue.crew.specialisms;
     const projects = crew.projects ?? [];
     const labs = new Set<string>();
@@ -1214,7 +1222,9 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
             state.structures.some(
               (s) => s.id === j.id && isStaffedLab(s.structureTypeId),
             )) ||
-          (!roles.some((r) => r === j.id) &&
+          ((j.id === "maintenance" || j.id === "technician") && j.target > 1) ||
+          (j.id !== "maintenance" &&
+            !roles.some((r) => r === j.id) &&
             !state.structures.some((s) => s.id === j.id)),
       )
     )
@@ -1222,7 +1232,12 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
     const reservations = residents.flatMap((p) =>
       p.reservation === undefined ? [] : [p.reservation],
     );
-    if (reservations.some((id) => !state.structures.some((s) => s.id === id)))
+    if (
+      reservations.some(
+        (id) =>
+          id !== "maintenance" && !state.structures.some((s) => s.id === id),
+      )
+    )
       throw refuse(field, "has an unknown workplace");
     const trip = state.lander.trip;
     const locked = trip?.leg === "travelling-to-moon";

@@ -371,6 +371,12 @@ _Avoid_: health, HP, durability
 The state of something whose Condition has reached 0%: it stops working until repaired, but is not destroyed.
 _Avoid_: destroyed, dead, disabled
 
+**Diagnosis**:
+A technician's first check of a fault during Maintenance. The Robot works throughout the check.
+
+**Assisted repair**:
+After Diagnosis, a technician helps a Robot restore Condition. Preventive cleaning of solar arrays needs no Diagnosis.
+
 **Maintenance**:
 Work Orders that restore Condition, using up spare Components.
 _Avoid_: repair job, servicing

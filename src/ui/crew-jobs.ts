@@ -91,6 +91,7 @@ export function createCrewJobs(
     roster.replaceChildren();
     const { crew } = snapshot;
     const place = (id: string) => {
+      if (id === "maintenance") return "Maintenance";
       const s = snapshot.structures.find((s) => s.id === id);
       return s
         ? `${structureLabel(s.structureTypeId)} · ${s.position.x}, ${s.position.y} m`
@@ -116,11 +117,13 @@ export function createCrewJobs(
           .filter((j) => j.ready)
           .reduce((sum, j) => sum + j.target, 0);
         const reason =
-          open < target
-            ? "Supply and enable more workplaces."
-            : "Check health and reservations, wait for rest to end or book another " +
-              group.id +
-              ".";
+          group.id === "technician" && open < target
+            ? "Check Maintenance below."
+            : open < target
+              ? "Supply and enable more workplaces."
+              : "Check health and reservations, wait for rest to end or book another " +
+                group.id +
+                ".";
         setText(
           summary,
           `${working} working · ${open} ready · capacity ${group.capacity}` +
@@ -135,10 +138,46 @@ export function createCrewJobs(
         updates.push((snap) => {
           const current = snap.crew.jobs.find((j) => j.id === job.id);
           const s = snap.structures.find((s) => s.id === job.id);
-          if (!current || !s) return;
+          if (!current) return;
           const names = current.workers
             .map((id) => snap.crew.residents.find((p) => p.id === id)?.name)
             .join(", ");
+          if (current.id === "maintenance") {
+            const task = snap.crew.technician;
+            const hint =
+              "Keep a vault powered. The Robot must collect any required spares and travel to the site.";
+            if (!task) {
+              setText(
+                detail,
+                (!snap.structures.some((s) => s.vault && s.powered)
+                  ? "Maintenance · Restore power to a vault to resume help."
+                  : snap.maintenance.length
+                    ? "Maintenance · Waiting for on-site work. Check Work for missing parts."
+                    : "Maintenance · No visits due. Leave the target at 1 for the next visit.") +
+                  " " +
+                  hint,
+              );
+              return;
+            }
+            const target = task.target;
+            const site =
+              target.kind === "structure"
+                ? place(target.structureId)
+                : target.kind === "machine"
+                  ? target.machineId
+                  : target.roverId;
+            const action =
+              names ||
+              (!task.available
+                ? "Book a fit technician or wait for rest to end."
+                : "Set Technician and Maintenance targets to 1.");
+            setText(
+              detail,
+              `${site} · ${names ? task.phase : `Robot alone · Next technician task is ${task.phase}`} · Estimate ${task.estimate} min. ${task.available ? `Alone → staffed ${task.solo} → ${task.staffed} min (save ${task.solo - task.staffed} min). ` : ""}${action} · ${hint}`,
+            );
+            return;
+          }
+          if (!s) return;
           const status = current.ready
             ? names || "Unstaffed"
             : s.plant

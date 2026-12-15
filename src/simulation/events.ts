@@ -262,6 +262,7 @@ export type GameEvent =
       /** The spare Components it used up: none if it only cleaned. */
       readonly spareComponents: number;
       readonly cleaned: boolean;
+      readonly assisted?: boolean;
     }
   | {
       /**

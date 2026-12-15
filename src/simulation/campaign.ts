@@ -7,6 +7,7 @@ import {
   watchCrewForecast,
 } from "./crew-risk";
 import { reserveCrew, setCrewJob, workCrew } from "./crew-jobs";
+import { assistMaintenance } from "./technicians";
 import { useCrewSupplies, settleCrew } from "./crew-supplies";
 import {
   setCrewReturn,
@@ -982,6 +983,8 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
     ),
   );
   const { rates: crewRates, working } = workCrew(state);
+  const technician = crewRates.get("maintenance");
+  if (technician) events.push(...assistMaintenance(state, technician));
   if (state.crew?.projects?.length)
     events.push(...runProjects(state, crewRates));
   runPlants(state, crewRates);

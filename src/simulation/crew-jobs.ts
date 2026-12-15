@@ -1,6 +1,7 @@
 import { medicalRemoval, recordEvent } from "./careers";
 import { crewWorkFactor, incapacitated } from "./crew-supplies";
 import { labProblem } from "./projects";
+import { technicianTask, technicianPreview } from "./technicians";
 import { isStaffedLab, catalogue } from "../catalogue";
 import type { Specialism } from "../catalogue/crew";
 import type { CampaignState } from "./campaign";
@@ -75,6 +76,22 @@ function workplaces(state: CampaignState): Workplace[] {
       specialism: "engineer",
       capacity: 1,
       ready: s.powered && !plantCantRun(state, s, new Map()),
+    });
+  }
+  if (
+    state.maintenance.length ||
+    state.crew?.jobs?.some(
+      (j) => j.id === "technician" || j.id === "maintenance",
+    ) ||
+    state.crew?.residents.some((p) => p.reservation === "maintenance")
+  ) {
+    result.push({
+      id: "maintenance",
+      specialism: "technician",
+      capacity: 1,
+      ready:
+        !!technicianTask(state) &&
+        state.structures.some((s) => s.vault && s.powered),
     });
   }
   return result;
@@ -181,7 +198,7 @@ export function reserveCrew(
   return { ok: true as const };
 }
 
-function allocate(state: CampaignState, minute: number) {
+function allocate(state: CampaignState, minute: number, previewSite?: string) {
   const jobs = plan(state);
   const people = (state.crew?.residents ?? [])
     .filter((p) => availability(p, minute) === "available")
@@ -193,6 +210,13 @@ function allocate(state: CampaignState, minute: number) {
   const remaining = new Map(
     departments(state, jobs).map((g) => [g.id, g.target]),
   );
+  if (previewSite) {
+    const site = jobs.find((j) => j.id === previewSite);
+    if (site) {
+      site.target = 1;
+      remaining.set(site.specialism, 1);
+    }
+  }
   const reserved = (job: Workplace) =>
     Number(people.some((p) => p.reservation === job.id));
   for (const job of [...jobs].sort(
@@ -220,6 +244,29 @@ function allocate(state: CampaignState, minute: number) {
   }
   return { jobs, assignments };
 }
+/** Hold Robot speed and supplies constant, allowing for the specialist's remaining shift. */
+export function readTechnician(
+  state: CampaignState,
+  jobs: ReturnType<typeof readJobs>,
+) {
+  const job = jobs.find((j) => j.id === "maintenance");
+  if (!job) return;
+  const task = technicianTask(state);
+  if (!task || !job.ready) return;
+  const person = job.workers.length
+    ? state.crew?.residents.find((p) => p.id === job.workers[0])
+    : allocate(state, state.elapsedMinutes, job.id).assignments.get(
+        job.id,
+      )?.[0];
+  return technicianPreview(
+    state,
+    task,
+    person,
+    person ? minutesToday(person, state.elapsedMinutes) : 0,
+    !!job.workers.length,
+  );
+}
+
 export function readJobs(state: CampaignState) {
   if (!state.crew?.residents.length) return [];
   const { jobs, assignments } = allocate(state, state.elapsedMinutes);

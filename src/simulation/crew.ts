@@ -16,6 +16,7 @@ import {
   availability,
   minutesToday,
   readJobs,
+  readTechnician,
   readLabs,
   type CrewJob,
   type WorkRecord,
@@ -165,6 +166,7 @@ export function readCrew(state: CampaignState) {
     halfRations: state.crew?.halfRations ?? false,
     departments: state.crew?.residents.length ? departments(state) : [],
     jobs,
+    technician: readTechnician(state, jobs),
     labs: readLabs(state, jobs),
     projects: (state.crew?.projects ?? []).map((p) => ({ ...p })),
     residents: (state.crew?.residents ?? []).map((p) => ({
