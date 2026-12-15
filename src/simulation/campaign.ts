@@ -7,6 +7,7 @@ import {
   riskRefusal,
   watchCrewForecast,
 } from "./crew-risk";
+import { resilience } from "./resilience";
 import { reserveCrew, setCrewJob, workCrew } from "./crew-jobs";
 import { assistMaintenance } from "./technicians";
 import { openSupplyMinute, recordSupplyMinute } from "./sustainability";
@@ -302,6 +303,8 @@ export interface Campaign {
   prioritiseRepair(structureId: string): VaultResult;
   setHalfRations(enabled: boolean): VaultResult;
   acceptCrewRisk(): VaultResult;
+  /** Read-only comparison from now. Undefined yields let the UI share the clock. */
+  resilience(): ReturnType<typeof resilience>;
   suggestCrew(vaultId: string, acceptRisk?: boolean): VaultResult;
   bookCrew(
     candidateId: string,
@@ -736,6 +739,9 @@ function campaignFrom(state: CampaignState): Campaign {
     },
     acceptCrewRisk() {
       return deepFreeze(acceptCrewRisk(state));
+    },
+    resilience() {
+      return resilience(state);
     },
     suggestCrew(vaultId, accept) {
       return deepFreeze(

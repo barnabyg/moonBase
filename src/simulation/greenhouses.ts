@@ -29,6 +29,7 @@ export function isGreenhouse(
 export function runGreenhouses(
   state: CampaignState,
   rates: ReadonlyMap<string, number>,
+  loseHarvestAt?: string,
 ): GameEvent[] {
   processOrganics(state);
   return state.structures.flatMap((structure): GameEvent[] => {
@@ -41,6 +42,7 @@ export function runGreenhouses(
         structure.crop,
         rates.get(structure.id) ?? 0,
         whyTheRoundIsLost(structure),
+        structure.id === loseHarvestAt,
       );
     if (structure.powered) {
       const completed = workRound(

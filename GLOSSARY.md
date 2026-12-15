@@ -356,6 +356,9 @@ A named passenger on the Launch manifest with a seat and a reserved berth. Edita
 **Expansion forecast**:
 The Launch manifest's comparison of the current population with the proposed passenger list. It shows the lowest stocks and stored power through dawn, who faces the first shortfall and when to intervene.
 
+**Resilience comparison**:
+A read-only replay of Crew supplies through Night and dawn. It compares ordinary operation, a lost harvest and loss of the largest active recycler of each kind, including whether an extra delivery prevents harm.
+
 **Specialism**:
 A recruit's qualification as a scientist, engineer, botanist, technician, geologist or medic.
 _Avoid_: colonists, astronauts, settlers

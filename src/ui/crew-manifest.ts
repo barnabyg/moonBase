@@ -23,6 +23,7 @@ export type CrewChoices = Pick<
   | "cancelCrew"
   | "suggestCrew"
   | "acceptCrewRisk"
+  | "resilience"
 >;
 const rules = catalogue.crew;
 

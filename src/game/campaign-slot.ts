@@ -37,6 +37,7 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
     setCrewJob: (id, target, priority) =>
       current.setCrewJob(id, target, priority),
     acceptCrewRisk: () => current.acceptCrewRisk(),
+    resilience: () => current.resilience(),
     suggestCrew: (vaultId, accept) => current.suggestCrew(vaultId, accept),
     bookCrew: (id, vaultId, accept) => current.bookCrew(id, vaultId, accept),
     setCrewReturn: (id, selected) => current.setCrewReturn(id, selected),

@@ -30,6 +30,12 @@ The first projected shortfall names the person at risk. The earliest extra deliv
 
 Before sending a risky passenger manifest, change the order or choose **Accept risk**. Editing passengers, cargo or rations clears acceptance. A risky addition or cargo change while away needs **Accept risk and apply edit**. Acceptance cannot override an unavailable berth, broken connection, seat, mass or Funding limit.
 
+With residents on the Moon, choose **Compare resilience** in Expansion forecast. Each run starts at the displayed time. Ordinary operation includes flights in progress and minute-by-minute power allocation through Night, shifts, inputs, Batch completion and storage limits. Equipment and Condition stay fixed. Future repairs, construction and random events are excluded. Compare the minimum accessible stocks and occupied vault backup, when they occur, the first residents short and the first new treatment or death. Backup use marks the start of a power shortfall.
+
+The failure runs discard the next completed harvest or switch off the largest active water recycler or carbon dioxide processor for the whole period. Each extra delivery tests adding one matching pack to the manifest and sending the Lander immediately if home. Check the refusal if the order or departure is impossible. The comparison spends nothing and makes no edits. Recheck after changes.
+
+From the repository root, run `npm.cmd run try -- purification`. Pause, open Launch manifest and choose Compare resilience. Expect a lower water minimum with the plant offline. Check Extra water for the delivery or refusal. Close and verify that the Lander is still home.
+
 From the repository root, run `npm.cmd run try -- crew-launch`. At 20x add one 32 kg food pack and book Nia. Expect 40 days after landing. Book Esteban, Yuki and Ada too and expect 10 days. Remove the pack to see the first shortfall. Accept risk and remove Ada to see the warning require a new decision.
 
 Each occupied vault draws 1 kW plus 0.25 kW per resident. Every Earth Day each resident uses 0.84 kg oxygen and 3.5 kg water, first from common stock above the Director's reserve, then from their own vault. Protect 14 days of resident demand from industry, counting local stores only towards the needs of their occupants.

@@ -173,6 +173,7 @@ export function settleCrew(
   state: CampaignState,
   supplies: Map<string, CrewSupply>,
   working: Set<string>,
+  forecast = false,
 ) {
   const events: GameEvent[] = [];
   const admitted = admitPatients(state, working);
@@ -227,7 +228,13 @@ export function settleCrew(
       events.push(recordCasualty(state, p, cause));
       continue;
     }
-    settleCare(state, p, admitted.has(p.id), food, working.has(p.id));
+    settleCare(
+      state,
+      p,
+      admitted.has(p.id),
+      food,
+      !forecast && working.has(p.id),
+    );
     const issues = [];
     if (supply.power === "backup")
       issues.push(

@@ -1,5 +1,6 @@
 import type { Campaign, Snapshot } from "../simulation";
 import { setText } from "./dom";
+import { createResilience } from "./resilience";
 import { formatShortDuration } from "./format";
 
 type Forecast = NonNullable<Snapshot["crew"]["forecast"]>;
@@ -101,10 +102,11 @@ function comparison(
 }
 
 export function createCrewForecast(
-  campaign: Pick<Campaign, "acceptCrewRisk">,
+  campaign: Pick<Campaign, "acceptCrewRisk" | "resilience">,
   refuse: (message: string | undefined) => void,
 ) {
   const element = document.createElement("section");
+  const resilience = createResilience(campaign);
   element.setAttribute("aria-label", "Expansion forecast");
   const title = document.createElement("h3");
   title.textContent = "Expansion forecast";
@@ -137,8 +139,20 @@ export function createCrewForecast(
     const result = campaign.acceptCrewRisk();
     refuse(result.ok ? undefined : result.message);
   });
-  element.append(title, risk, accept, current, plan, details);
+  element.append(
+    title,
+    risk,
+    accept,
+    current,
+    plan,
+    details,
+    resilience.element,
+  );
   function update(snapshot: Snapshot) {
+    resilience.update(
+      snapshot.clock.elapsedMinutes,
+      snapshot.crew.residents.length,
+    );
     const forecast = snapshot.crew.forecast;
     const locked = snapshot.launchManifest.locked;
     if (locked || !snapshot.lander.legEndsAtMinute) clear();
@@ -215,5 +229,13 @@ export function createCrewForecast(
         : "",
     );
   }
-  return { element, update, pending, clear };
+  return {
+    element,
+    update,
+    pending,
+    clear: () => {
+      clear();
+      resilience.clear();
+    },
+  };
 }

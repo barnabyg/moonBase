@@ -197,6 +197,7 @@ export function runCrop(
   crop: Crop,
   rate: number,
   reason: GreenhouseRoundLoss | undefined,
+  loseHarvest = false,
 ): GameEvent[] {
   const food = state.food;
   if (!food || crop.mode === "science") return [];
@@ -227,7 +228,7 @@ export function runCrop(
   if (s.growingMinutes < rules.cropDays * MINUTES_PER_EARTH_DAY - 1e-9)
     return [];
   const kept = Math.min(
-    yieldKg,
+    loseHarvest ? 0 : yieldKg,
     Math.max(0, readFood(state).capacityKilograms - food.kilograms),
   );
   if (kept > 0)
