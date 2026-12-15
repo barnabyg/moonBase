@@ -220,7 +220,10 @@ export function createLaunchManifestScreen(
   const isListed = (item: LaunchItem): boolean =>
     (isOnSale(item, unlocked) &&
       (foodAvailable ||
-        (item.brings.kind !== "food" && item.brings.kind !== "food-store"))) ||
+        (item.brings.kind !== "food" &&
+          item.brings.kind !== "food-store" &&
+          item.brings.kind !== "crop-kit" &&
+          item.brings.kind !== "nutrients"))) ||
     countOf(item.id) > 0;
   /**
    * Shows the rows of the items whose Design is unlocked and that match what

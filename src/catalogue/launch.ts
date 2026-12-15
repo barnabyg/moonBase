@@ -538,6 +538,20 @@ export const launch: Catalogue["launch"] = {
       priceMillionDollars: 4,
     },
     {
+      id: "crop-kit",
+      designId: "crew-habitats",
+      brings: { kind: "crop-kit" },
+      massKilograms: 100,
+      priceMillionDollars: 50,
+    },
+    {
+      id: "nutrients",
+      designId: "crew-habitats",
+      brings: { kind: "nutrients" },
+      massKilograms: 4,
+      priceMillionDollars: 2,
+    },
+    {
       id: "food-store",
       designId: "crew-habitats",
       brings: { kind: "food-store" },

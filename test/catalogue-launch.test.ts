@@ -25,6 +25,8 @@ describe("the data catalogue", () => {
     const shipped = items.map(({ brings }) => {
       switch (brings.kind) {
         case "food":
+        case "crop-kit":
+        case "nutrients":
         case "food-store":
           return brings.kind;
         case "component":
@@ -45,6 +47,8 @@ describe("the data catalogue", () => {
         ...catalogue.componentTypes.map((type) => type.id),
         "food",
         "food-store",
+        "crop-kit",
+        "nutrients",
         "a Robot",
         "a Rover",
       ].toSorted(),

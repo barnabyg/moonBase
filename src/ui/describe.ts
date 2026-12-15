@@ -352,6 +352,9 @@ export function describeUnlocks(design: Design): string[] {
               return stockLabel(brings.stockId).toLowerCase();
             case "food":
               return "packaged food after commissioning";
+            case "crop-kit":
+            case "nutrients":
+              return "cultivation kits and nutrients after commissioning";
             case "food-store":
               return "food stores after commissioning";
             case "robot":
@@ -442,6 +445,10 @@ export function describeLaunchItemUse(item: LaunchItem): string {
     }
     case "food":
       return `Crew use ${catalogue.food.perResidentDayKilograms} kg each per Earth Day. The Mission Director needs none.`;
+    case "crop-kit":
+      return "Fit to a Greenhouse or growing hall for edible crops. Bring a botanist and nutrients.";
+    case "nutrients":
+      return "Feeds one edible round in a fitted Greenhouse or growing hall.";
     case "food-store":
       return `Adds room for ${catalogue.food.perStoreKilograms} kg before food on this Launch is unloaded.`;
     case "robot":

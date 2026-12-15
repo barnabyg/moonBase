@@ -72,14 +72,19 @@ describe.each(items)("the Launch item $id", (item) => {
 
     unlock(campaign, design.id);
 
-    if (item.brings.kind === "food" || item.brings.kind === "food-store") {
+    if (
+      item.brings.kind === "food" ||
+      item.brings.kind === "food-store" ||
+      item.brings.kind === "crop-kit" ||
+      item.brings.kind === "nutrients"
+    ) {
       expect(
         campaign.setLaunchManifest([{ itemId: item.id, count: 1 }]),
       ).toMatchObject({
         ok: false,
         reason: "vault-required",
         message:
-          "Commission a Large-scale Crew Habitat before ordering food or extra food stores.",
+          "Commission a Large-scale Crew Habitat before ordering food, stores or growing supplies.",
       });
       expect(campaign.snapshot().launchManifest.items).toEqual([]);
       return;

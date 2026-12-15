@@ -2,6 +2,8 @@
 
 A `.moonbase` file is JSON: `"format": "moonbase-save"`, the format `version`, the random generator's state (`random`) and the rest of the simulation state (`state`), with anything unset written as `null`. `src/simulation/save.ts` writes it and reads it back, checking every field, and `src/simulation/save-migrations.ts` holds the migrations. Saves are files the player manages: the game never keeps a Campaign itself, at most the folder last used for one (ADR-0006).
 
+Optional `crop` on a Greenhouse or growing hall stores a fitted kit's current mode, queued change and minutes of remaining care. The original `growingMinutes` holds progress. Absence keeps the original Science round. Optional kit and nutrient counts, stored harvest total and recent varieties in `food` start empty in earlier saves.
+
 ## Where save files go
 
 In the desktop app, the way to play, Save and Load open the operating system's save and open dialogs, filtered to `.moonbase` files and starting in the folder last used (kept as `save-folder.json` in the app's user-data folder, or Documents until a file has been saved or opened). In a browser, which only the end-to-end tests and development use (the dev server), Save downloads the file and Load opens a file picker. The file is the same either way, with the same name, format and version, so a save from one loads in the other, and older saves load through their migrations in both.

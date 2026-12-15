@@ -31,6 +31,8 @@ export function crowdCatalogue(catalogue: Catalogue): Catalogue {
       (item) =>
         item.brings.kind !== "food" &&
         item.brings.kind !== "food-store" &&
+        item.brings.kind !== "crop-kit" &&
+        item.brings.kind !== "nutrients" &&
         (item.retiredByDesignIds ?? []).length === 0,
     ).length;
   for (let n = 1; listed() < CROWDED_LAUNCH_ITEMS; n++) {

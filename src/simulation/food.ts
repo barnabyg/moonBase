@@ -30,6 +30,10 @@ export function readFood(state: CampaignState) {
   const overflowKilograms = Math.max(0, incomingKilograms - room);
   return {
     available,
+    kits: state.food?.kits ?? 0,
+    nutrients: state.food?.nutrients ?? 0,
+    harvestedKilograms: state.food?.harvestedKilograms ?? 0,
+    recentVarieties: [...(state.food?.recentVarieties ?? [])],
     kilograms,
     stores,
     capacityKilograms,

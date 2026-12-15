@@ -21,6 +21,13 @@ export type RadioRoundLoss = "power" | "plant";
  */
 export type GameEvent =
   | {
+      readonly kind: "food-harvested";
+      readonly structureId: string;
+      readonly atMinute: number;
+      readonly kept: number;
+      readonly lost: number;
+    }
+  | {
       readonly kind: "crew-travel" | "crew-danger" | "project-completed";
       readonly atMinute: number;
       readonly message: string;

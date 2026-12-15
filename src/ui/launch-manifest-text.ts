@@ -38,6 +38,8 @@ function isSupply(item: LaunchItem): boolean {
   const { brings } = item;
   return (
     brings.kind === "food" ||
+    brings.kind === "crop-kit" ||
+    brings.kind === "nutrients" ||
     brings.kind === "food-store" ||
     brings.kind === "life-support" ||
     (brings.kind === "component" &&
@@ -187,15 +189,19 @@ export function describeItemHeld(
     };
   }
   const count =
-    brings.kind === "food-store"
-      ? snapshot.food.stores
-      : brings.kind === "robot"
-        ? snapshot.robots.length
-        : brings.kind === "rover"
-          ? snapshot.rovers.length
-          : (snapshot.stockpile.components.find(
-              (stock) => stock.componentId === brings.componentId,
-            )?.count ?? 0);
+    brings.kind === "crop-kit"
+      ? snapshot.food.kits
+      : brings.kind === "nutrients"
+        ? snapshot.food.nutrients
+        : brings.kind === "food-store"
+          ? snapshot.food.stores
+          : brings.kind === "robot"
+            ? snapshot.robots.length
+            : brings.kind === "rover"
+              ? snapshot.rovers.length
+              : (snapshot.stockpile.components.find(
+                  (stock) => stock.componentId === brings.componentId,
+                )?.count ?? 0);
   const aboard =
     brings.kind === "component"
       ? (snapshot.lander.cargo.find(

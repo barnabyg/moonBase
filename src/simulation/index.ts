@@ -1,3 +1,4 @@
+export { cropYield, type CropMode } from "./crops";
 export {
   isOnSale,
   isPlannedAsItself,

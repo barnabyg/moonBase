@@ -213,8 +213,13 @@ How near a radio telescope array, or any antenna field joining it, a Plant, comm
 _Avoid_: radio-quiet zone, exclusion zone
 
 **Round of growing**:
-What a Greenhouse or growing hall grows towards, a set time of having its water and power, which earns its Science as it is complete. Each grows its own.
-_Avoid_: harvest, crop cycle
+What a Greenhouse or growing hall grows towards, a set time of having its water and power, which earns Science by default or yields food in a fitted Structure. Each grows its own.
+
+**Cultivation kit**:
+An import fitted once to a Greenhouse or growing hall to enable edible rounds. Each sowing also costs one pack of nutrients.
+
+**Harvest**:
+The food from a completed edible round. Only what fits in storage counts towards the first food harvest.
 
 **Cold-trap ice line**:
 A Plant that brings water ice in from a shadowed crater by a heated line, so that no Robot has to go on an Expedition for it.

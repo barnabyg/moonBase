@@ -1,3 +1,4 @@
+import { createCropControls } from "./crop-controls";
 import { createVaultControls } from "./vault-controls";
 import type { Campaign, Snapshot, StructureSnapshot } from "../simulation";
 import { dismantlingReturn, structureLabel } from "./labels";
@@ -11,6 +12,8 @@ export type StructureChoices = Pick<
   Campaign,
   | "prioritiseRepair"
   | "setHalfRations"
+  | "fitCropKit"
+  | "chooseCrop"
   | "refillVault"
   | "connectVault"
   | "testVault"
@@ -45,6 +48,10 @@ export function createStructureControls(
   { withDismantle }: { readonly withDismantle: boolean },
 ): StructureControls {
   const structureId = structure.id;
+  const crops =
+    withDismantle && findStructureType(structure.structureTypeId)?.growing
+      ? createCropControls(structureId, campaign, showResult)
+      : undefined;
   const vault =
     withDismantle && structure.structureTypeId === "crew-habitat"
       ? createVaultControls(structureId, campaign, showResult)
@@ -137,6 +144,7 @@ export function createStructureControls(
     elements: [
       ...(recipe === undefined ? [] : [recipe]),
       ...(switcher === undefined ? [] : [switcher]),
+      ...(crops ? [crops.element] : []),
       ...(vault ? [vault.element] : []),
       ...(withDismantle ? [repair] : []),
       moveIn,
@@ -144,6 +152,10 @@ export function createStructureControls(
     ],
     update(snapshot, current) {
       const toBeDismantled = isToBeDismantled(snapshot, current.id);
+      if (crops) {
+        crops.element.hidden = toBeDismantled || !snapshot.food.available;
+        crops.update(snapshot, current);
+      }
       if (vault) {
         vault.element.hidden = toBeDismantled;
         vault.update(snapshot, current);

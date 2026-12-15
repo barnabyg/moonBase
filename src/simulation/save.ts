@@ -395,6 +395,12 @@ const plantStop: Decoder<PlantStop> = tagged("reason", {
  * batch it has started, must be one of its type's; if it isn't, it has no
  * recipe, batch or reason it didn't run, and isn't switched off.
  */
+const cropMode = oneOf({
+  science: true,
+  staple: true,
+  fresh: true,
+  experimental: true,
+});
 const structure: Decoder<StructureState> = (() => {
   const fields = object({
     vault: optional(
@@ -427,12 +433,27 @@ const structure: Decoder<StructureState> = (() => {
     ),
     plantStop: optional(plantStop),
     switchedOff: boolean,
+    crop: optional(
+      object({
+        mode: cropMode,
+        next: optional(cropMode),
+        careMinutes: amount,
+      }),
+    ),
     growingMinutes: amount,
     observedMinutes: amount,
     arrayId: optional(text),
   });
   return (value, path) => {
     const decoded = fields(value, path);
+    if (
+      decoded.crop &&
+      (!findStructureType(decoded.structureTypeId)?.growing ||
+        decoded.crop.careMinutes > 1440 ||
+        (decoded.crop.mode !== "science" &&
+          decoded.growingMinutes >= catalogue.food.cropDays * 1440))
+    )
+      throw refuse(at(path, "crop"), "has invalid cultivation progress");
     const { vault } = decoded;
     if ((decoded.structureTypeId === "crew-habitat") !== (vault !== undefined))
       throw refuse(at(path, "vault"), "doesn't match the Structure type");
@@ -870,7 +891,18 @@ const simulationFields = object({
       alumni: optional(list(object(person))),
     }),
   ),
-  food: optional(object({ kilograms: amount, stores: wholeNumber })),
+  food: optional(
+    object({
+      kilograms: amount,
+      stores: wholeNumber,
+      kits: optional(wholeNumber),
+      nutrients: optional(wholeNumber),
+      harvestedKilograms: optional(amount),
+      recentVarieties: optional(
+        list(oneOf({ staple: true, fresh: true, experimental: true })),
+      ),
+    }),
+  ),
   launchManifest: list(
     object({
       itemId: catalogueId(catalogue.launch.items, "Launch item"),

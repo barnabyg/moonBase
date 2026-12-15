@@ -586,9 +586,9 @@ describe("the pacing report on today's catalogue", () => {
   });
 
   it("gives how many Launches' profit buys one of every Launch item", () => {
-    // $13,723M plus $4M of food and a $25M store, still 92 trips at $150M profit.
-    expect(report).toContain("One of every Launch item comes to $13752M");
-    expect(report).toMatch(/Circuit boards.*92 Launches/);
+    // $13,752M plus a $50M cultivation kit and $2M of nutrients, 93 trips at $150M profit.
+    expect(report).toContain("One of every Launch item comes to $13804M");
+    expect(report).toMatch(/Circuit boards.*93 Launches/);
   });
 
   it("says what limits each Export, and they differ", () => {

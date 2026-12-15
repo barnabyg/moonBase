@@ -9,6 +9,11 @@ export interface Catalogue {
   readonly food: {
     readonly perResidentDayKilograms: number;
     readonly perVaultKilograms: number;
+    readonly cropDays: number;
+    readonly hallMultiplier: number;
+    readonly yields: Readonly<
+      Record<"staple" | "fresh" | "experimental", number>
+    >;
     readonly perStoreKilograms: number;
   };
   readonly crewVault: {
@@ -511,6 +516,8 @@ export interface LaunchItem {
   readonly brings:
     | { readonly kind: "food"; readonly kilograms: number }
     | { readonly kind: "food-store" }
+    | { readonly kind: "crop-kit" }
+    | { readonly kind: "nutrients" }
     | { readonly kind: "component"; readonly componentId: string }
     | {
         readonly kind: "life-support";

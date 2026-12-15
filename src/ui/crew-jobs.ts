@@ -1,6 +1,7 @@
 import { laboratoryStatus } from "./staffed-projects";
 import { catalogue } from "../catalogue";
 import type { Campaign, Snapshot } from "../simulation";
+import { formatMoment } from "./format";
 import { setText } from "./dom";
 import { resourceRefLabel, structureLabel } from "./labels";
 import { formatPlant } from "./structure-state";
@@ -143,6 +144,21 @@ export function createCrewJobs(
               ? (formatPlant(s.plant, s.switchedOff) ??
                 "Check power, inputs and storage")
               : "Waiting";
+          if (s.crop) {
+            const h = s.harvest;
+            setText(
+              detail,
+              label +
+                " · " +
+                (h
+                  ? [
+                      h.needs ?? (names || "Between shifts"),
+                      `${h.kilograms} kg if supplied by ${formatMoment(h.atMinute)}`,
+                    ].join(" · ")
+                  : "Science. Choose food in the Greenhouse or growing hall."),
+            );
+            return;
+          }
           if (s.structureTypeId === "staffed-lab") {
             setText(
               detail,

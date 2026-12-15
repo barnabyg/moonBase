@@ -571,13 +571,18 @@ function roundLine(
   if (structure === undefined || type.growing === undefined) {
     return { label, stat: NOT_YET };
   }
-  const { lengthHours, science } = type.growing;
+  const { science } = type.growing;
+  const lengthHours = structure.harvest
+    ? catalogue.food.cropDays * 24
+    : type.growing.lengthHours;
   const fraction = Math.min(structure.growingMinutes / (lengthHours * 60), 1);
   return {
     label,
     stat: {
       value: `${Math.floor(fraction * 100)}% of ${formatHours(lengthHours)}`,
-      note: `pays ${formatScience(science)}; a shortage of water or power loses it`,
+      note: structure.harvest
+        ? `yields ${structure.harvest.kilograms} kg food only. A shortage of water or power loses it.`
+        : `pays ${formatScience(science)}; a shortage of water or power loses it`,
     },
     fraction,
     meter: "progress",

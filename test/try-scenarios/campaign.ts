@@ -364,16 +364,63 @@ export function staffedLabSave(): string {
   throw Error("Laboratory failed to open.");
 }
 
+const labScenario: TryScenario = {
+  id: "staffed-lab",
+  title:
+    "Four residents, a staffed laboratory and every Research Task complete",
+  steps: [
+    "In Research Tasks, start Sample analysis. It needs a scientist.",
+    "Open Launch manifest → Crew jobs and set Scientist target to 1. Return to Research Tasks and run at 20x until the mineral profile earns 10 Science.",
+  ],
+  save: staffedLabSave,
+};
+export function cropSave(): string {
+  const loaded = loadCampaign(crewLaunchSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  const vault = game.snapshot().structures.find((s) => s.vault);
+  if (!vault || !game.suggestCrew(vault.id).ok) throw Error("Need a crew");
+  const order = game.setLaunchManifest([
+    { itemId: "crop-kit", count: 1 },
+    { itemId: "nutrients", count: 3 },
+    { itemId: "food", count: 3 },
+  ]);
+  if (!order.ok) throw Error(order.message);
+  if (!game.sendLander().ok) throw Error("Flight failed");
+  game.advance(14400);
+  const built = loadCampaign(
+    saveWith(game, (state) => {
+      addComponents(state, [
+        { componentId: "greenhouse-dome", count: 1 },
+        { componentId: "growing-rack", count: 2 },
+      ]);
+      for (const stock of state.lifeSupport) stock.kilograms = 2000;
+    }),
+  );
+  if (!built.ok) throw Error(built.message);
+  const plan = built.campaign.planConstruction({
+    structureTypeId: "greenhouse",
+    position: { x: 23, y: 22 },
+  });
+  if (!plan.ok) throw Error(plan.message);
+  for (let i = 0; i < 360; i++) {
+    built.campaign.advance(60);
+    if (built.campaign.snapshot().structures.some((s) => s.growingMinutes > 0))
+      return built.campaign.save();
+  }
+  throw Error("Greenhouse stalled");
+}
 export const campaignScenarios: readonly TryScenario[] = [
+  labScenario,
   {
-    id: "staffed-lab",
-    title:
-      "Four residents, a staffed laboratory and every Research Task complete",
+    id: "crops",
+    title: "Four Crew, one cultivation kit and three rounds of nutrients",
     steps: [
-      "In Research Tasks, start Sample analysis. It needs a scientist.",
-      "Open Launch manifest → Crew jobs and set Scientist target to 1. Return to Research Tasks and run at 20x until the mineral profile earns 10 Science.",
+      "Open Greenhouse from Base. Fit kit, then choose Staple and Change now. Confirm losing the Science round.",
+      "Under Launch manifest → Crew jobs set Botanist target to 1. Check the harvest date in the Greenhouse.",
+      "At 20x switch off, confirm the loss and wait an hour of game time. Switch on. Expect a later harvest and 32 kg added after nine days.",
     ],
-    save: staffedLabSave,
+    save: cropSave,
   },
   {
     id: "crew-jobs",

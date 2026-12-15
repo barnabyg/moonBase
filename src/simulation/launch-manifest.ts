@@ -157,12 +157,15 @@ export function setLaunchManifest(
       );
     }
     if (
-      (item.brings.kind === "food" || item.brings.kind === "food-store") &&
+      (item.brings.kind === "food" ||
+        item.brings.kind === "food-store" ||
+        item.brings.kind === "crop-kit" ||
+        item.brings.kind === "nutrients") &&
       !readFood(state).available
     ) {
       return refuse(
         "vault-required",
-        "Commission a Large-scale Crew Habitat before ordering food or extra food stores.",
+        "Commission a Large-scale Crew Habitat before ordering food, stores or growing supplies.",
       );
     }
     // What is on it already leaves in the next game-minute (see dropRetiredItems).
@@ -285,6 +288,7 @@ export function deliverLaunch(
   const food = readFood(state);
   if (food.incomingKilograms > 0 || food.incomingStores > 0) {
     state.food = {
+      ...state.food,
       kilograms: food.landingKilograms,
       stores: food.stores + food.incomingStores,
     };
@@ -309,6 +313,10 @@ export function deliverLaunch(
           (lost.get(brings.stockId) ?? 0) + kilograms - kept,
         );
       }
+    } else if (brings?.kind === "crop-kit" || brings?.kind === "nutrients") {
+      const key = brings.kind === "crop-kit" ? "kits" : "nutrients";
+      state.food ??= { kilograms: 0, stores: 0 };
+      state.food[key] = (state.food[key] ?? 0) + count;
     } else if (brings?.kind === "robot") {
       deliverRobots(state, count);
     } else if (brings?.kind === "rover") {
@@ -445,6 +453,8 @@ export function millionDollars(value: number): string {
 export function launchItemLabel(item: LaunchItem): string {
   const { brings } = item;
   if (brings.kind === "food") return `Packaged food, ${brings.kilograms} kg`;
+  if (brings.kind === "crop-kit") return "Cultivation kit";
+  if (brings.kind === "nutrients") return "Nutrients";
   if (brings.kind === "food-store") return "Food store";
   if (brings.kind === "robot") return "Robot";
   if (brings.kind === "rover") return catalogue.rover.label;

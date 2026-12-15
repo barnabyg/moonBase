@@ -54,6 +54,18 @@ function workplaces(state: CampaignState): Workplace[] {
       });
       continue;
     }
+    if (s.crop) {
+      result.push({
+        id: s.id,
+        specialism: "botanist",
+        capacity: 1,
+        ready:
+          s.powered &&
+          s.crop.mode !== "science" &&
+          (s.growingMinutes > 0 || (state.food?.nutrients ?? 0) > 0),
+      });
+      continue;
+    }
     const recipe = workingRecipeOf(s);
     if (!recipe || !outputsOf(state, s, recipe).length) continue;
     result.push({

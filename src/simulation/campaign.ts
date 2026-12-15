@@ -1,4 +1,5 @@
 import { startProject, runProjects } from "./projects";
+import { fitCropKit, chooseCrop, type CropMode, type Timing } from "./crops";
 import { reserveCrew, setCrewJob, workCrew } from "./crew-jobs";
 import { useCrewSupplies, settleCrew } from "./crew-supplies";
 import {
@@ -282,6 +283,8 @@ export interface Campaign {
   /** Zero stops the trial. */
   startProject(id: string, labId: string): VaultResult;
   reserveCrew(personId: string, id: string | undefined): VaultResult;
+  fitCropKit(id: string): VaultResult;
+  chooseCrop(id: string, mode: CropMode, timing: Timing): VaultResult;
   setCrewJob(id: string, target: number, priority: number): VaultResult;
   prioritiseRepair(structureId: string): VaultResult;
   setHalfRations(enabled: boolean): VaultResult;
@@ -414,8 +417,17 @@ export interface CampaignState {
   spareComponentsWarnedMinutes: number | undefined;
   fundingMillionDollars: number;
   crew?: CrewState | undefined;
-  /** Absent until the first food or store lands, including in older saves. */
-  food?: { kilograms: number; stores: number } | undefined;
+  /** Absent until the first food, growing supplies or store lands, including in older saves. */
+  food?:
+    | {
+        kilograms: number;
+        stores: number;
+        kits?: number | undefined;
+        nutrients?: number | undefined;
+        harvestedKilograms?: number | undefined;
+        recentVarieties?: Array<Exclude<CropMode, "science">> | undefined;
+      }
+    | undefined;
   /** What the next Launch is to bring, in catalogue order, each item once with a count from 1 up. */
   launchManifest: { itemId: string; count: number }[];
   /**
@@ -659,6 +671,12 @@ function campaignFrom(state: CampaignState): Campaign {
     },
     reserveCrew(personId, id) {
       return deepFreeze(reserveCrew(state, personId, id));
+    },
+    fitCropKit(id) {
+      return deepFreeze(fitCropKit(state, id));
+    },
+    chooseCrop(id, mode, timing) {
+      return deepFreeze(chooseCrop(state, id, mode, timing));
     },
     setCrewJob(id, target, priority) {
       return deepFreeze(setCrewJob(state, id, target, priority));
@@ -920,7 +938,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   if (state.crew?.projects?.length)
     events.push(...runProjects(state, crewRates));
   runPlants(state, crewRates);
-  events.push(...runGreenhouses(state));
+  events.push(...runGreenhouses(state, crewRates));
   events.push(...runInfraredTelescopes(state));
   events.push(...runRadioArrays(state));
   events.push(...runResearch(state));

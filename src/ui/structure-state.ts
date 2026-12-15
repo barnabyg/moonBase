@@ -124,6 +124,7 @@ export function formatGreenhouse(
     | "structureTypeId"
     | "plant"
     | "growingMinutes"
+    | "harvest"
     | "performance"
     | "switchedOff"
   >,
@@ -131,6 +132,7 @@ export function formatGreenhouse(
   const { plant } = structure;
   if (plant?.running === true) {
     if (structure.switchedOff) return "growing to the end of its last batch";
+    if (structure.harvest) return structure.harvest.needs ?? "growing food";
     const rounds = growingRoundsOf(structure.structureTypeId);
     const left =
       ((rounds?.lengthHours ?? 0) * 60 - structure.growingMinutes) /
