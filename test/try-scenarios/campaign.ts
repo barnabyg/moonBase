@@ -1,4 +1,5 @@
 import { catalogue } from "../../src/catalogue";
+import { worn } from "../worn";
 import { loadCampaign } from "../../src/simulation";
 import {
   playReferenceCampaign,
@@ -415,7 +416,29 @@ export function cropSave(): string {
   }
   throw Error("Greenhouse stalled");
 }
+export function failedArrivalSave() {
+  const loaded = loadCampaign(crewLaunchSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  const home = game.snapshot().structures.find((s) => s.vault)?.id ?? "";
+  if (!game.suggestCrew(home).ok || !game.sendLander().ok)
+    throw Error("Need a Crew Launch");
+  game.advance(14399);
+  const broken = worn(game, home, 0);
+  broken.advance(1);
+  return broken.save();
+}
 export const campaignScenarios: readonly TryScenario[] = [
+  {
+    id: "crew-rescue",
+    title: "A vault broke just before four passengers landed",
+    steps: [
+      "Pause and open Launch manifest. One passenger can fly. Try relocating Nia to see why the vault needs repair.",
+      "Confirm partial evacuation. Run for one Earth Day while the Robot repairs the vault. Pause and relocate each remaining passenger before the transit supplies expire.",
+      "Check that three Crew have berths and Nia returns to Earth.",
+    ],
+    save: failedArrivalSave,
+  },
   labScenario,
   {
     id: "crops",

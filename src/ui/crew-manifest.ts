@@ -16,7 +16,13 @@ import { createCrewForecast } from "./crew-forecast";
 
 export type CrewChoices = Pick<
   Campaign,
-  "setCrewReturn" | "bookCrew" | "cancelCrew" | "suggestCrew" | "acceptCrewRisk"
+  | "relocateCrew"
+  | "sendLander"
+  | "setCrewReturn"
+  | "bookCrew"
+  | "cancelCrew"
+  | "suggestCrew"
+  | "acceptCrewRisk"
 >;
 const rules = catalogue.crew;
 
@@ -89,6 +95,18 @@ export function createCrewManifest(
   destination.setAttribute("aria-label", "Destination vault");
   const people = document.createElement("div");
   const returns = document.createElement("section");
+  const rescue = document.createElement("section");
+  const instructions = document.createElement("p");
+  const countdown = document.createElement("p");
+  const moves = document.createElement("div");
+  const evacuate = document.createElement("button");
+  evacuate.className = "screen__button";
+  evacuate.addEventListener("click", () => {
+    const result = campaign.sendLander(true);
+    refuse(result.ok ? undefined : result.message);
+  });
+  rescue.append(instructions, countdown, moves, evacuate);
+  let rescueKey = "";
   const heading = document.createElement("h3");
   const status = document.createElement("p");
   const forecast = document.createElement("p");
@@ -125,6 +143,7 @@ export function createCrewManifest(
     title,
     guidance,
     destination,
+    rescue,
     team,
     comparison.element,
     people,
@@ -138,7 +157,10 @@ export function createCrewManifest(
       crew,
       launchManifest: { locked },
     } = snapshot;
-    element.hidden = !snapshot.food.available;
+    element.hidden =
+      !snapshot.food.available &&
+      !crew.stranded.length &&
+      !crew.casualties.length;
     if (element.hidden) return;
     comparison.update(snapshot);
     const vaults = snapshot.structures.filter((s) => s.vault);
@@ -209,9 +231,46 @@ export function createCrewManifest(
         people.append(row);
       }
     }
-    const seats =
-      crew.returnIds.length + crew.stranded.length + crew.returning.length;
+    const reserved = crew.stranded.filter((p) => p.reserved).length;
+    const seats = crew.returnIds.length + reserved + crew.returning.length;
     const landed = snapshot.lander.state === "landed-free";
+    rescue.hidden = !crew.stranded.length;
+    if (!rescue.hidden) {
+      const left = crew.stranded.length - reserved;
+      const fuel = snapshot.exports.propellantToBurnKilograms;
+      const plan = landed
+        ? `${reserved} can return first, burning ${formatKilogramAmount(fuel)} kg propellant. ${left ? "Make more propellant or confirm partial evacuation. Passengers left at the landing site keep only their remaining supplies." : "Close and Send the Lander to return everyone."}`
+        : "The Lander is away.";
+      setText(
+        instructions,
+        `Stranded passengers · Repair the vault with spare Components or restore power. Choose a working vault above and relocate before supplies run out or passengers die. ${plan}`,
+      );
+      setText(
+        countdown,
+        crew.stranded
+          .map(
+            (p) =>
+              `${p.name} · ${p.reserved ? "return seat reserved" : landed ? "cannot fly yet" : "waiting at landing site"} · transit supplies ${p.remainingMinutes} min · deadline ${formatMoment(p.deadlineMinute)}`,
+          )
+          .join(" / "),
+      );
+      evacuate.hidden = !landed || !left || !reserved;
+      setText(
+        evacuate,
+        `Confirm partial evacuation · send ${reserved}, leave ${left} at landing site`,
+      );
+      const ids = crew.stranded.map((p) => p.id).join(",");
+      if (ids !== rescueKey) {
+        rescueKey = ids;
+        moves.replaceChildren(
+          ...crew.stranded.map((p) =>
+            button("Relocate " + p.name, () =>
+              campaign.relocateCrew(p.id, destination.value),
+            ),
+          ),
+        );
+      }
+    }
     returns.hidden = !seats && !count && !crew.casualties.length;
     setText(
       heading,
@@ -224,7 +283,6 @@ export function createCrewManifest(
       status,
       [
         actionReturn,
-        ...crew.stranded.map((p) => p.name + " · aboard, seat reserved"),
         ...crew.returning.map(
           (p) =>
             p.name +

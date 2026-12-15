@@ -10,6 +10,8 @@ import { reserveCrew, setCrewJob, workCrew } from "./crew-jobs";
 import { useCrewSupplies, settleCrew } from "./crew-supplies";
 import {
   setCrewReturn,
+  checkTransit,
+  relocateCrew,
   bookCrew,
   cancelCrew,
   suggestCrew,
@@ -315,7 +317,8 @@ export interface Campaign {
    * can't make while the Mission Director lives aboard it, or before the
    * Robot has taken its cargo off.
    */
-  sendLander(): SendLanderResult;
+  sendLander(allowPartial?: boolean): SendLanderResult;
+  relocateCrew(id: string, vaultId: string): VaultResult;
   /**
    * Sets what the next Launch is to bring from Earth, in place of the
    * manifest so far. A manifest the Launch can't carry, or the Funding
@@ -738,6 +741,9 @@ function campaignFrom(state: CampaignState): Campaign {
       if (result.ok && state.crew) state.crew.acceptedRisk = undefined;
       return deepFreeze(result);
     },
+    relocateCrew(id, vaultId) {
+      return deepFreeze(relocateCrew(state, id, vaultId));
+    },
     cancelCrew(id) {
       const result = cancelCrew(state, id);
       if (result.ok && state.crew) state.crew.acceptedRisk = undefined;
@@ -764,7 +770,7 @@ function campaignFrom(state: CampaignState): Campaign {
       }
       return deepFreeze(moveMissionDirectorIn(state, habitatId));
     },
-    sendLander() {
+    sendLander(allowPartial) {
       if (state.ended !== undefined) {
         return deepFreeze({
           ok: false,
@@ -773,7 +779,7 @@ function campaignFrom(state: CampaignState): Campaign {
         });
       }
       const draft = { ...state, lander: { ...state.lander } };
-      const result = sendLander(draft);
+      const result = sendLander(draft, allowPartial);
       if (!result.ok) return deepFreeze(result);
       const risk = riskRefusal(state);
       if (risk) return deepFreeze(risk);
@@ -953,6 +959,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
     ? useCrewSupplies(state)
     : undefined;
   events.push(...flyLander(state));
+  if (state.crew?.stranded.length) events.push(...checkTransit(state));
   events.push(...watchMicrometeorites(state));
   planUnloading(state);
   planExportLoading(state);

@@ -10,6 +10,12 @@ Under **Crew**, choose a commissioned vault connected to enough power for the oc
 
 Each of four seats reserves a particular berth, preventing dismantling. At Earth departure, recheck the vaults in booking order. Release invalid bookings with a reason, charge once for what remains and offer new candidates for the locked seats. On landing, unload supplies first, then move each passenger into their reservation. If a berth is unavailable, try another powered berth or keep the passenger aboard.
 
+**Stranded passengers** each have three Earth Days of transit supplies from landing. Launch manifest shows the remaining minutes, deadline and who can fly. Prioritise repair at the vault with spare Components in stock, or restore power. Choose a working destination and **Relocate** each passenger into a free berth. This starts local demand without another recruitment fee.
+
+Stranded passengers have first claim on return seats in booking order, at 100 kg each. Add 200 kg of propellant per extra seat after the first. **Send the Lander** refuses to leave anyone behind. **Confirm partial evacuation** sends only those who fit. Those left at the landing site have the same deadline to move into a vault, even while the Lander is away. At the deadline anyone still waiting dies. Those taking off that minute have flight life support.
+
+From the repository root, run `npm.cmd run try -- crew-rescue`. Open Launch manifest and try moving Nia while the vault is Broken. Confirm partial evacuation. After one Earth Day, relocate the three remaining passengers to the repaired vault. Expect three occupants and Nia on her way to Earth.
+
 In **Expansion forecast**, compare Current (residents and any locked supplies) with With manifest (departures, cargo and the new arrivals). Times run from now. Food days for incoming passengers start at landing. The lows include consumption before delivery, the amount that fits at landing, the local stores accessible to each vault and power on each occupied network through Night and dawn. The estimate holds Condition and existing loads steady. It excludes future damage, repairs, unbuilt equipment and unbooked supplies. Plant output, staffing and the next batch are conditional. Compare output with the largest producer offline.
 
 If an edible crop is growing, compare the stock-only case with the next harvest if its power, supplies and staffing last. Half rations stretch food but slow tending. Look for a later date and check the botanist's work deadline.

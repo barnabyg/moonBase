@@ -28,7 +28,7 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
       current.dismantleStructure(structureId),
     moveMissionDirectorIn: (habitatId) =>
       current.moveMissionDirectorIn(habitatId),
-    sendLander: () => current.sendLander(),
+    sendLander: (allowPartial) => current.sendLander(allowPartial),
     reserveCrew: (personId, id) => current.reserveCrew(personId, id),
     startProject: (id, labId) => current.startProject(id, labId),
     fitCropKit: (id) => current.fitCropKit(id),
@@ -39,6 +39,7 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
     suggestCrew: (vaultId, accept) => current.suggestCrew(vaultId, accept),
     bookCrew: (id, vaultId, accept) => current.bookCrew(id, vaultId, accept),
     setCrewReturn: (id, selected) => current.setCrewReturn(id, selected),
+    relocateCrew: (id, vaultId) => current.relocateCrew(id, vaultId),
     cancelCrew: (id) => current.cancelCrew(id),
     setLaunchManifest: (manifest, accept) =>
       current.setLaunchManifest(manifest, accept),

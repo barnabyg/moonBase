@@ -49,11 +49,36 @@ export interface ExportsSnapshot {
   readonly sold: readonly ExportLine[];
 }
 
+export function rescueSeats(state: CampaignState) {
+  const waiting = state.crew?.stranded.length ?? 0;
+  const trip = state.lander.trip;
+  if (
+    !waiting ||
+    (trip &&
+      (trip.leg !== "travelling-to-earth" ||
+        state.crew?.returning?.length ||
+        state.elapsedMinutes > trip.legStartedAtMinute + 1))
+  )
+    return 0;
+  const capacity =
+    returnMassWith(state, state.exportsToLoad) -
+    massOf(state.lander.exports) -
+    massOf(state.exportsToLoad);
+  return Math.max(
+    0,
+    Math.min(
+      waiting,
+      catalogue.crew.seats,
+      Math.floor(capacity / catalogue.crew.returnKilograms),
+    ),
+  );
+}
+
 export function returnCount(state: CampaignState) {
   const crew = state.crew;
   return (
     (crew?.returnIds?.length ?? 0) +
-    (crew?.stranded.length ?? 0) +
+    rescueSeats(state) +
     (crew?.returning?.length ?? 0)
   );
 }

@@ -205,8 +205,8 @@ export function createCrewJobs(
             ? "Deceased"
             : crew.returning.includes(p)
               ? "Returning"
-              : crew.stranded.includes(p)
-                ? "Aboard"
+              : crew.stranded.some((s) => s.id === p.id)
+                ? "Stranded"
                 : crew.bookings.some((b) => b.id === p.id)
                   ? "Booked"
                   : "Earth",
@@ -277,7 +277,7 @@ export function createCrewJobs(
       residents.map((p) => p.id),
       snapshot.crew.casualties,
       snapshot.crew.returning,
-      snapshot.crew.stranded,
+      snapshot.crew.stranded.map((p) => p.id),
       snapshot.crew.bookings,
       snapshot.crew.candidates.map((p) => p.id),
     ]);

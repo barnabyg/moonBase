@@ -1,6 +1,6 @@
 import { MINUTES_PER_EARTH_DAY } from "./clock";
 import { survival } from "./crew-supplies";
-import { candidate } from "./crew";
+import { candidate, transitMinutes } from "./crew";
 import type { Specialism } from "../catalogue/crew";
 import { BERTHS, sealedVault } from "./vault-state";
 import { isStaffedLab, catalogue, type ResourceRef } from "../catalogue";
@@ -888,9 +888,18 @@ const simulationFields = object({
       forecastWarning: optional(text),
       residents: list(object(resident)),
       casualties: optional(
-        list(object({ ...resident, cause: text, atMinute: wholeNumber })),
+        list(
+          object({
+            ...resident,
+            vaultId: optional(text),
+            berth: optional(wholeNumber),
+            cause: text,
+            atMinute: wholeNumber,
+          }),
+        ),
       ),
       stranded: list(object(person)),
+      strandedAtMinute: optional(wholeNumber),
       returnIds: optional(list(text)),
       returning: optional(list(object(person))),
       alumni: optional(list(object(person))),
@@ -1144,6 +1153,13 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   }
   if (crew) {
     const field = at(path, "crew");
+    if (crew.stranded.length) {
+      crew.strandedAtMinute ??= state.elapsedMinutes;
+      const elapsed = state.elapsedMinutes - crew.strandedAtMinute;
+      if (elapsed < 0 || elapsed >= transitMinutes)
+        throw refuse(field, "has invalid transit supplies");
+    } else if (crew.strandedAtMinute !== undefined)
+      throw refuse(field, "has no stranded passengers");
     const roles = catalogue.crew.specialisms;
     const projects = crew.projects ?? [];
     const labs = new Set<string>();
@@ -1199,7 +1215,10 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       selected.some((id) => !residents.some((p) => p.id === id)) ||
       new Set(selected).size !== selected.length ||
       waiting + aboard > catalogue.crew.seats ||
-      (waiting > 0 && trip !== undefined && !sent) ||
+      (selected.length > 0 && trip !== undefined && !sent) ||
+      (crew.stranded.length > 0 &&
+        trip !== undefined &&
+        (trip.leg !== "travelling-to-earth" || (!sent && !aboard))) ||
       (aboard > 0 && (trip?.leg !== "travelling-to-earth" || sent))
     )
       throw refuse(field, "has invalid return passengers");

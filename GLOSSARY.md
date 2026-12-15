@@ -108,6 +108,9 @@ _Avoid_: import item, product
 The Components aboard the Lander after it lands on a landing pad, and on a Robot's way to the Stockpile. The Lander can't leave until the Robot has taken them off. At the Stockpile they become stock, not cargo.
 _Avoid_: payload, load
 
+**Transit supplies**:
+Three Earth Days of personal life support from landing for a passenger without a working berth. The deadline stays fixed if the Lander leaves without them.
+
 **Return Mass**:
 The combined mass of Exports and returning Crew the Lander can lift off the Moon. It can lift 100 kg on what it brings from Earth and up to 400 kg by burning propellant made at the base. Each returning passenger takes 100 kg and one of four seats.
 _Avoid_: downmass, return cargo

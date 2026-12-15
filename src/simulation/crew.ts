@@ -1,11 +1,12 @@
 import { expansionForecast } from "./crew-forecast";
 import { forecastCrewDose, medicalRemoval, recordEvent } from "./careers";
+import { MINUTES_PER_EARTH_DAY } from "./clock";
 import { crewWorkFactor, type Exposure } from "./crew-supplies";
 import type { GameEvent } from "./events";
 import { catalogue } from "../catalogue";
 import type { Specialism } from "../catalogue/crew";
 import type { CampaignState } from "./campaign";
-import { returnRefusal, previewReturn } from "./exports";
+import { returnRefusal, previewReturn, rescueSeats } from "./exports";
 import { setLaunchManifest, readLaunchManifest } from "./launch-manifest";
 import { BERTHS, vaultRefusal, type VaultResult } from "./vault";
 
@@ -19,6 +20,7 @@ import {
   type WorkRecord,
 } from "./crew-jobs";
 const rules = catalogue.crew;
+export const transitMinutes = 3 * MINUTES_PER_EARTH_DAY;
 const given = [
   "Nia",
   "Esteban",
@@ -104,7 +106,16 @@ export interface CrewState {
   acceptedRisk?: string | undefined;
   forecastWarning?: string | undefined;
   jobs?: CrewJob[] | undefined;
-  casualties?: (Resident & { cause: string; atMinute: number })[] | undefined;
+  casualties?:
+    | (Candidate & {
+        arrivedAtMinute: number;
+        vaultId?: string | undefined;
+        berth?: number | undefined;
+        cause: string;
+        atMinute: number;
+      })[]
+    | undefined;
+  strandedAtMinute?: number | undefined;
   halfRations?: boolean | undefined;
 
   generations: number[];
@@ -132,6 +143,7 @@ function roster(state: CampaignState): Candidate[] {
   return [...recruits(state), ...(state.crew?.alumni ?? []).map(copyPerson)];
 }
 export function readCrew(state: CampaignState) {
+  const reserved = rescueSeats(state);
   const booked = state.crew?.bookings ?? [];
   const jobs = readJobs(state);
   const working = new Set(jobs.flatMap((j) => j.workers));
@@ -167,7 +179,16 @@ export function readCrew(state: CampaignState) {
       minutesToday: minutesToday(p, state.elapsedMinutes),
       workFactor: crewWorkFactor(state, p),
     })),
-    stranded: (state.crew?.stranded ?? []).map(copyPerson),
+    stranded: (state.crew?.stranded ?? []).map((p, i) => {
+      const deadlineMinute =
+        (state.crew?.strandedAtMinute ?? state.elapsedMinutes) + transitMinutes;
+      return {
+        ...copyPerson(p),
+        reserved: i < reserved,
+        deadlineMinute,
+        remainingMinutes: deadlineMinute - state.elapsedMinutes,
+      };
+    }),
   };
 }
 
@@ -387,11 +408,47 @@ export function setCrewReturn(
   return { ok: true };
 }
 
+export function relocateCrew(
+  state: CampaignState,
+  id: string,
+  vaultId: string,
+): VaultResult {
+  if (state.ended) return refuse("The Campaign has ended.");
+  const crew = state.crew;
+  const p = crew?.stranded.find((person) => person.id === id);
+  if (!crew || !p) return refuse("Choose a stranded passenger.");
+  if (
+    state.lander.trip &&
+    state.elapsedMinutes === state.lander.trip.legStartedAtMinute
+  )
+    return refuse("Wait for take-off before moving anyone.");
+  const home = state.structures.find((s) => s.id === vaultId)?.vault;
+  if (!home) return refuse("Choose a commissioned Crew vault.");
+  const berth = freeBerth(crew, vaultId);
+  if (!berth) return refuse("This vault is full. Choose another vault.");
+  const reason = vaultRefusal(state, vaultId, home.occupiedBerths + 1);
+  if (reason) return refuse(reason);
+  home.occupiedBerths++;
+  home.trialBerths = 0;
+  recordEvent(p, state.elapsedMinutes, "Arrived at berth " + String(berth));
+  crew.residents.push({
+    ...p,
+    vaultId,
+    berth,
+    arrivedAtMinute: state.elapsedMinutes,
+  });
+  crew.stranded = crew.stranded.filter((person) => person !== p);
+  if (!crew.stranded.length) crew.strandedAtMinute = undefined;
+  crew.acceptedRisk = undefined;
+  return { ok: true };
+}
+
 export function departCrew(state: CampaignState) {
   const crew = state.crew;
   if (!crew || (!crew.returnIds?.length && !crew.stranded.length)) return;
-  const aboard = crew.stranded.map(personRecord);
-  crew.stranded = [];
+  const aboard = crew.stranded.splice(0, rescueSeats(state)).map(personRecord);
+  for (const p of aboard) recordEvent(p, state.elapsedMinutes, "Left the Moon");
+  if (!crew.stranded.length) crew.strandedAtMinute = undefined;
   crew.residents = crew.residents.filter((p) => {
     if (!crew.returnIds?.includes(p.id)) return true;
     const vault = state.structures.find((s) => s.id === p.vaultId)?.vault;
@@ -450,15 +507,50 @@ export function landCrew(state: CampaignState): GameEvent[] {
         ),
       );
     else {
+      recordEvent(p, state.elapsedMinutes, "Stranded at landing");
       crew.stranded.push(personRecord(p));
+      crew.strandedAtMinute = state.elapsedMinutes;
       events.push(
         notice(
           state,
           p.name +
-            " is waiting aboard. Restore vault power or repair the vault.",
+            " is waiting aboard with 3 Earth Days of transit supplies. Repair or power a vault, then open Launch manifest to relocate or return.",
         ),
       );
     }
   }
+  return events;
+}
+
+export function checkTransit(state: CampaignState): GameEvent[] {
+  const crew = state.crew;
+  const arrivedAtMinute = crew?.strandedAtMinute;
+  if (
+    !crew ||
+    arrivedAtMinute === undefined ||
+    state.elapsedMinutes < arrivedAtMinute + transitMinutes
+  )
+    return [];
+  const cause = "exhausted transit supplies";
+  const events = crew.stranded.map((person): GameEvent => {
+    recordEvent(person, state.elapsedMinutes, "Died from " + cause);
+    (crew.casualties ??= []).push({
+      ...person,
+      arrivedAtMinute,
+      atMinute: state.elapsedMinutes,
+      cause,
+    });
+    return {
+      kind: "crew-danger",
+      atMinute: state.elapsedMinutes,
+      message:
+        person.name +
+        " died from " +
+        cause +
+        ". Check vault power before the next Launch.",
+    };
+  });
+  crew.stranded = [];
+  crew.strandedAtMinute = undefined;
   return events;
 }

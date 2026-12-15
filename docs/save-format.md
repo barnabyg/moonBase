@@ -27,6 +27,8 @@ Crew survival records are optional. Older saves start with full rations, charged
 
 Optional Crew return selections refer to resident IDs until lift-off. The flight then carries each person's record until Earth arrival, when it joins the available candidates. Older saves without return selections, returning passengers and former residents start with those lists empty.
 
+Stranded passengers share one landing time, `strandedAtMinute`. Their supplies expire 4,320 minutes later, even when some leave for Earth. An older stranded save missing this time starts the clock on first load. Casualties in transit have no vault or berth.
+
 Two optional Crew fields remember the accepted passenger risk and the last forecast warning. Missing fields mean no acceptance and no prior warning. The forecast itself is computed afresh without drawing random numbers.
 
 Optional `crew.projects` records each paid sample by project id, with minutes worked and an assigned laboratory while active. A completed record at the required effort prevents a second payout. Sample analysis already complete in a save counts for Insulated laboratories. Starting a new Thermal study replaces its completed record only after taking a fresh sample. Both lab types use the existing project and staffing fields. An unfinished record can stand unassigned after dismantling. Earlier saves start without projects. Loading refuses duplicate projects, double-booked or unknown laboratories and work outside the project's bounds.

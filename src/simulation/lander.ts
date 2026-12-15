@@ -17,6 +17,7 @@ import type { GameEvent } from "./events";
 import {
   burnPropellant,
   returnRefusal,
+  rescueSeats,
   isShortOfExportsToLoad,
   sellExports,
   takeExportsAboard,
@@ -83,6 +84,7 @@ export interface LanderSnapshot {
 }
 
 export type SendLanderRefusal =
+  | "partial-evacuation"
   | "crew-risk"
   | "invalid-berth"
   | "mission-director-aboard"
@@ -115,7 +117,10 @@ export type SendLanderResult =
  * set. It takes off in the game-minute that follows, before anything else
  * can use up the Exports to load.
  */
-export function sendLander(state: CampaignState): SendLanderResult {
+export function sendLander(
+  state: CampaignState,
+  allowPartial = false,
+): SendLanderResult {
   if (state.missionDirector.residence === "lander") {
     return refuse(
       "mission-director-aboard",
@@ -151,6 +156,13 @@ export function sendLander(state: CampaignState): SendLanderResult {
   }
   const reason = returnRefusal(state);
   if (reason) return refuse("over-return-mass", reason);
+  const waiting = state.crew?.stranded.length ?? 0;
+  const seats = rescueSeats(state);
+  if (waiting > seats && (!allowPartial || !seats))
+    return refuse(
+      "partial-evacuation",
+      `Only ${seats} of ${waiting} stranded passengers can fly. Open Launch manifest to relocate them, make more propellant or confirm partial evacuation.`,
+    );
   const { costMillionDollars, funds } = readLaunchManifest(state);
   if (funds?.overFunding === true) {
     // Loading more won't help if the stock is short of those set already.
@@ -206,8 +218,8 @@ export function flyLander(state: CampaignState): GameEvent[] {
   ) {
     const fromPad = padAt(state, state.lander.position) !== undefined;
     if (!fromPad) takeExportsAboard(state);
-    burnPropellant(state);
     departCrew(state);
+    burnPropellant(state);
     const exports = state.lander.exports.map((line) => ({ ...line }));
     return [
       { kind: "lander-took-off", atMinute, exports },
