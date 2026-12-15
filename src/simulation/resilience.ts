@@ -52,6 +52,12 @@ function margins(state: CampaignState) {
   };
 }
 
+function copyCampaign(source: CampaignState) {
+  const copy = readSaveDocument(writeSaveDocument(source));
+  if (!copy.ok) throw Error(copy.message);
+  return copy.state;
+}
+
 // Replay the resource part of advanceOneTick on a private copy. Allow wear and Dust
 // but no future construction, repairs, random hazards or discretionary commands.
 function* project(
@@ -60,9 +66,7 @@ function* project(
   unit?: string,
   extra?: "water" | "food" | "oxygen",
 ) {
-  const copy = readSaveDocument(writeSaveDocument(source));
-  if (!copy.ok) throw Error(copy.message);
-  const state = copy.state;
+  const state = copyCampaign(source);
   const { horizon, landing } = flight(state);
   const { lows, sample } = margins(state);
   let shortage: Threat | undefined;
@@ -162,9 +166,7 @@ function* project(
 
 export function resilience(state: CampaignState) {
   // Capture the instant of the request, even if the live clock runs between yields.
-  const copy = readSaveDocument(writeSaveDocument(state));
-  if (!copy.ok) throw Error(copy.message);
-  return compare(copy.state);
+  return compare(copyCampaign(state));
 }
 function* compare(source: CampaignState) {
   const ordinary = yield* project(source, "ordinary");
@@ -182,9 +184,7 @@ function* compareFailure(
 ) {
   const failure = yield* project(source, scenario, unit);
   const extra = scenario === "harvest" ? "food" : scenario;
-  const draft = readSaveDocument(writeSaveDocument(source));
-  if (!draft.ok) throw Error(draft.message);
-  const state = draft.state;
+  const state = copyCampaign(source);
   const manifest = state.launchManifest.filter((l) => l.itemId !== extra);
   const count =
     (state.launchManifest.find((l) => l.itemId === extra)?.count ?? 0) + 1;

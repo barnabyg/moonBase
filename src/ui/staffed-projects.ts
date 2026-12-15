@@ -20,9 +20,11 @@ export function laboratoryStatus({ crew }: Snapshot, id: string) {
   return `${spec ? spec.label + " · " : ""}${staff} · ${Number(lab.rate.toFixed(4))} person-days per Earth Day. ${lab.problem ?? "Working."}${finish}`;
 }
 
-function overflowTime(
-  w: Snapshot["crew"]["waterRecovery"] | Snapshot["crew"]["oxygenRecovery"],
-) {
+type Recovery =
+  Snapshot["crew"]["waterRecovery"] | Snapshot["crew"]["oxygenRecovery"];
+const kg = (n: number) => String(Number(n.toFixed(2))) + " kg";
+
+function overflowTime(w: Recovery) {
   const remaining = w.capacityKilograms - w.storedKilograms;
   if (remaining <= 0) return " The collector is full.";
   if (!w.grossPerDay) return " No Crew demand. The collector is not filling.";
@@ -34,29 +36,25 @@ function overflowTime(
   );
 }
 
+function balance(w: Recovery) {
+  const oxygen = "processedKilograms" in w;
+  const label = oxygen
+    ? "Exhaled gas in oxygen equivalents"
+    : "Domestic wastewater";
+  const returns = oxygen
+    ? `Processed ${kg(w.processedKilograms)}. Processing losses ${kg(w.processedKilograms - w.returnedKilograms)}. Oxygen returned`
+    : "Recovered";
+  return [
+    `${label} ${kg(w.storedKilograms)} of ${kg(w.capacityKilograms)}. Overflow lost ${kg(w.overflowKilograms)}.${overflowTime(w)}`,
+    `Gross Crew use ${kg(w.grossKilograms)}. ${returns} ${kg(w.returnedKilograms)}. Fresh ${oxygen ? "oxygen " : ""}demand ${kg(w.freshKilograms)} so far.`,
+    `Per Earth Day at current rates, Crew need ${kg(w.grossPerDay)}. Running recovery capacity ${kg(w.recoveryPerDay)}`,
+  ].join(" ");
+}
+
 function waterBalance({ crew }: Snapshot) {
   const w = crew.waterRecovery;
-  const kg = (n: number) => String(Number(n.toFixed(2))) + " kg";
   return [
-    "Domestic wastewater " +
-      kg(w.storedKilograms) +
-      " of " +
-      kg(w.capacityKilograms) +
-      ". Overflow lost " +
-      kg(w.overflowKilograms) +
-      "." +
-      overflowTime(w),
-    "Gross Crew use " +
-      kg(w.grossKilograms) +
-      ". Recovered " +
-      kg(w.returnedKilograms) +
-      ". Fresh demand " +
-      kg(w.freshKilograms) +
-      " so far.",
-    "Per Earth Day at current rates, Crew need " +
-      kg(w.grossPerDay) +
-      ". Running recovery capacity " +
-      kg(w.recoveryPerDay) +
+    balance(w) +
       ". Optics coolant takes " +
       kg(w.opticsPerDay) +
       " from the same supply (24 kg per works or 60 kg per grinding line at full speed). Switch off optics to conserve water.",
@@ -66,7 +64,6 @@ function waterBalance({ crew }: Snapshot) {
 
 function oxygenBalance({ crew, structures }: Snapshot) {
   const w = crew.oxygenRecovery;
-  const kg = (n: number) => String(Number(n.toFixed(2))) + " kg";
   const actions = new Set<string>();
   for (const site of structures) {
     if (site.structureTypeId !== "carbon-dioxide-processor") continue;
@@ -90,29 +87,7 @@ function oxygenBalance({ crew, structures }: Snapshot) {
     }
   }
   return [
-    "Exhaled gas in oxygen equivalents " +
-      kg(w.storedKilograms) +
-      " of " +
-      kg(w.capacityKilograms) +
-      ". Overflow lost " +
-      kg(w.overflowKilograms) +
-      "." +
-      overflowTime(w),
-    "Gross Crew use " +
-      kg(w.grossKilograms) +
-      ". Processed " +
-      kg(w.processedKilograms) +
-      ". Processing losses " +
-      kg(w.processedKilograms - w.returnedKilograms) +
-      ". Oxygen returned " +
-      kg(w.returnedKilograms) +
-      ". Fresh oxygen demand " +
-      kg(w.freshKilograms) +
-      " so far.",
-    "Per Earth Day, Crew need " +
-      kg(w.grossPerDay) +
-      ". Running recovery capacity " +
-      kg(w.recoveryPerDay) +
+    balance(w) +
       ". Check Crew jobs for 50% coverage over a Lunation at 12+ residents.",
     ...actions,
   ].join(" ");
