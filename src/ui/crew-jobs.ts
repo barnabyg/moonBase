@@ -1,3 +1,4 @@
+import { crewCount } from "./wellbeing";
 import { communityPanel } from "./community";
 import { facility } from "../catalogue/community";
 import { fabricationStatus } from "./fabrication";
@@ -479,7 +480,7 @@ export function createCrewJobsScreen(
       const working = jobs.reduce((n, j) => n + j.workers.length, 0);
       setText(
         screen.figure,
-        `${working} working · ${residents.length} residents`,
+        `${working} working · ${crewCount(snapshot.crew)}`,
       );
       setText(
         hint,

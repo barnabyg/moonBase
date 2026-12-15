@@ -64,7 +64,7 @@ Each intact, powered room with a worker on shift serves up to 48 permanent resid
 
 ### Wellbeing
 
-Open **Crew jobs → Wellbeing** for the share in good wellbeing and the most common unmet needs, ranked by number affected. Check each resident’s **Career** for their trend, target, time on half rations, recent full shifts and any return deadline.
+Crew jobs and Launch manifest count visitors separately. Visitors still need supplies and can work. Only permanent residents contribute to the good share and shared needs. Open **Crew jobs → Wellbeing** for the share in good wellbeing and the most common unmet needs, ranked by number affected. Check each resident’s **Career** for their trend, target, time on half rations, recent full shifts and any return deadline.
 
 Each posting begins at 80 out of 100. Each minute the score moves towards a target at five points per Earth Day. The target starts at 90. Subtract 60 for half rations, 15 when all 24 berths in the home vault are occupied and 10 after three consecutive Earth Days with full shifts. Restore Full rations, move one person to a vault with room or reduce staffing for a day. During [fieldwork](bulk-resources.md) the score and return clock continue. Wage arrears still apply. Home crowding, rationing, variety and room benefits do not. The workload penalty ends at the close of a day with fewer than eight hours worked.
 
