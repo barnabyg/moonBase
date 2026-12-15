@@ -8,6 +8,36 @@ import {
 } from "./try-scenarios/campaign";
 
 let ready: string;
+it("warns before half rations stop work even with ample stock", () => {
+  const game = load(ready);
+  expect(
+    game.suggestCrew(game.snapshot().structures.find((s) => s.vault)?.id ?? "")
+      .ok,
+  ).toBe(true);
+  expect(game.sendLander().ok).toBe(true);
+  game.advance(10 * day);
+  game.setHalfRations(true);
+  expect(game.snapshot().crew.forecast?.warning).toMatch(
+    /Nia Okafor.*unable to work in 10d.*full rations/,
+  );
+  expect(game.advanceToNextEvent().some((e) => e.kind === "crew-warning")).toBe(
+    true,
+  );
+  const doc = JSON.parse(game.save()) as { state: CampaignState };
+  game.advance(59 - (game.snapshot().clock.elapsedMinutes % 60));
+  doc.state = (JSON.parse(game.save()) as { state: CampaignState }).state;
+  const person = doc.state.crew?.residents[0];
+  if (!person) throw Error("Missing resident");
+  person.exposure = { foodDebt: 1.5 * day - 0.5, waterDebt: 0, airUsed: 0 };
+  const low = load(JSON.stringify(doc));
+  expect(
+    low
+      .advanceToNextEvent()
+      .some((e) => e.kind === "crew-warning" && e.message.includes("7d")),
+  ).toBe(true);
+  low.setHalfRations(false);
+  expect(low.snapshot().crew.forecast?.warning).toBeUndefined();
+}, 60000);
 it("counts hunger before landing once even when a delivery precedes harvest", () => {
   const doc = JSON.parse(cropSave()) as { state: CampaignState };
   const site = doc.state.structures.find(

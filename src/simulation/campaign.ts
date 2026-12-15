@@ -721,6 +721,8 @@ function campaignFrom(state: CampaignState): Campaign {
       if (state.ended) return { ok: false, message: "The Campaign has ended." };
       if (!state.crew?.residents.length)
         return { ok: false, message: "Land Crew before changing rations." };
+      if (state.crew.halfRations !== enabled)
+        state.crew.forecastWarning = undefined;
       state.crew.halfRations = enabled;
       state.crew.acceptedRisk = undefined;
       return { ok: true };

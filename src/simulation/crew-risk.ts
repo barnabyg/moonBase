@@ -14,25 +14,41 @@ export function watchCrewForecast(state: CampaignState, events: GameEvent[]) {
   )
     return;
   const forecast = expansionForecast(state);
-  if (!forecast?.warning || !forecast.threat) {
+  if (!forecast?.warning) {
     crew.forecastWarning = "";
     return;
   }
   const { threat, relief, warning } = forecast;
+  const nutrition = forecast.nutrition;
+  const supplyLevels =
+    catalogue.lifeSupportStocks[0]?.warningEarthDaysLeft.map((d) => d * day) ??
+    [];
+  const rationKey = nutrition
+    ? [
+        nutrition.names,
+        nutrition.fatal,
+        supplyLevels.filter((limit) => nutrition.minutes <= limit).length,
+      ].join("/")
+    : "";
   const levels =
-    threat.kind === "power"
+    threat?.kind === "power"
       ? catalogue.habitatPowerWarningHoursLeft.map((h) => h * 60)
-      : (catalogue.lifeSupportStocks[0]?.warningEarthDaysLeft.map(
-          (d) => d * day,
-        ) ?? []);
-  const tier = levels.filter((limit) => threat.minutes <= limit).length;
+      : supplyLevels;
+  const tier = levels.filter(
+    (limit) => threat && threat.minutes <= limit,
+  ).length;
   const last = relief.interveneBy === undefined || relief.interveneBy <= day;
   const crop =
-    threat.kind === "food" &&
+    threat?.kind === "food" &&
     forecast.harvest &&
     forecast.harvest.minutes <= threat.minutes;
-  const key = [threat.name, threat.kind, tier, last, !!crop].join("/");
-  if (crew.forecastWarning !== key && (tier || last || state.lander.trip))
+  const key =
+    (threat ? [threat.name, threat.kind, tier, last, !!crop].join("/") : "") +
+    (rationKey ? "|" + rationKey : "");
+  if (
+    crew.forecastWarning !== key &&
+    (rationKey || tier || last || state.lander.trip)
+  )
     events.push({
       kind: "crew-warning",
       message: warning,

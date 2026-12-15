@@ -210,7 +210,8 @@ export function createCrewForecast(
             rounded(forecast.plan.overflow) +
             " kg lost. Stock only, at current Condition and loads. Excludes production, future damage and unbooked flights. " +
             (threat ? "" : forecast.proposedRelief.action) +
-            expected(forecast)
+            expected(forecast) +
+            (forecast.nutrition ? " " + forecast.nutrition.warning : "")
         : "",
     );
   }

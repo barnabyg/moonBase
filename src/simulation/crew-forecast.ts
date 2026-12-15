@@ -453,6 +453,52 @@ function conditionalHarvest(
   };
 }
 
+// While half rations last, deficit grows half as fast as it does with empty stores.
+function rationDeadline(
+  state: CampaignState,
+  landing: number,
+  delivery: number,
+) {
+  const crew = state.crew;
+  if (!crew?.halfRations || !crew.residents.length) return undefined;
+  const { foodIncapacity, foodDeath } = catalogue.crew.survivalMinutes;
+  const rate =
+    (crew.residents.length * catalogue.food.perResidentDayKilograms) / day / 2;
+  const supplied = Math.min(landing, (state.food?.kilograms ?? 0) / rate);
+  const delivered = ((state.food?.kilograms ?? 0) + delivery) / rate - supplied;
+  const deadlines = crew.residents
+    .map((p) => {
+      const debt = p.exposure?.foodDebt ?? 0;
+      const fatal = debt >= foodIncapacity;
+      const left = (fatal ? foodDeath : foodIncapacity) - debt;
+      const before = left + Math.min(left, supplied / 2);
+      const minutes = Math.ceil(
+        before + Math.min(Math.max(0, before - landing), delivered / 2) - 1e-7,
+      );
+      return { name: p.name, minutes, fatal };
+    })
+    .sort((a, b) => a.minutes - b.minutes || Number(b.fatal) - Number(a.fatal));
+  const first = deadlines[0];
+  if (!first) return undefined;
+  const { minutes, fatal } = first;
+  const names = deadlines
+    .filter((d) => d.minutes === minutes && d.fatal === fatal)
+    .map((d) => d.name)
+    .join(", ");
+  return {
+    minutes,
+    names,
+    fatal,
+    warning:
+      names +
+      " — " +
+      (fatal ? "death" : "unable to work") +
+      " " +
+      duration(minutes) +
+      " on half rations. Restore full rations and maintain food supplies.",
+  };
+}
+
 export function expansionForecast(
   state: CampaignState,
   jobs = readJobs(state),
@@ -479,7 +525,7 @@ export function expansionForecast(
       : undefined;
   const threat = state.lander.trip ? plan.threat : current.threat;
   const relief = reliefPlan(state, landing, threat);
-  const warning = threat
+  const stockWarning = threat
     ? threat.name +
       " faces a " +
       threat.kind +
@@ -488,6 +534,9 @@ export function expansionForecast(
       ". " +
       relief.action
     : undefined;
+  const nutrition = rationDeadline(state, landing, current.delivery.food);
+  const warning =
+    [stockWarning, nutrition?.warning].filter(Boolean).join(" ") || undefined;
   const proposedRelief =
     threat === plan.threat ? relief : reliefPlan(state, landing, plan.threat);
   const production = {
@@ -505,6 +554,7 @@ export function expansionForecast(
     relief,
     proposedRelief,
     warning,
+    nutrition,
     threat,
     production,
     harvest,
