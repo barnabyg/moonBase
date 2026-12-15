@@ -68,6 +68,7 @@ function workplaces(state: CampaignState): Workplace[] {
       continue;
     }
     const recipe = workingRecipeOf(s);
+    if (s.structureTypeId === "water-recovery-plant") continue; // Fixed yield from a finite stream.
     if (!recipe || !outputsOf(state, s, recipe).length) continue;
     result.push({
       id: s.id,

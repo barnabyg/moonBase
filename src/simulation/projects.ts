@@ -29,6 +29,12 @@ export function labProblem(state: CampaignState, s: StructureState) {
 }
 
 function takeSample(state: CampaignState, spec: (typeof projects)[number]) {
+  if ("wastewaterKilograms" in spec) {
+    if (bulkInStock(state, "wastewater") < spec.wastewaterKilograms)
+      return "Supply Crew with water until they produce 1 kg of domestic wastewater.";
+    addBulk(state, "wastewater", -spec.wastewaterKilograms);
+    return undefined;
+  }
   if (bulkInStock(state, "regolith") < spec.regolithKilograms)
     return `Dig ${spec.regolithKilograms} kg Regolith with the excavator first.`;
   addBulk(state, "regolith", -spec.regolithKilograms);

@@ -1,3 +1,4 @@
+import { readWaterRecovery, type WaterRecovery } from "./water-recovery";
 import { expansionForecast } from "./crew-forecast";
 import { forecastCrewDose, medicalRemoval, recordEvent } from "./careers";
 import { MINUTES_PER_EARTH_DAY } from "./clock";
@@ -102,6 +103,7 @@ export interface Resident extends Passenger {
   arrivedAtMinute: number;
 }
 export interface CrewState {
+  waterRecovery?: WaterRecovery | undefined;
   projects?: import("./projects").Project[] | undefined;
   acceptedRisk?: string | undefined;
   forecastWarning?: string | undefined;
@@ -148,6 +150,7 @@ export function readCrew(state: CampaignState) {
   const jobs = readJobs(state);
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
+    waterRecovery: readWaterRecovery(state),
     forecast: expansionForecast(state, jobs),
     returnPreview:
       !state.lander.trip &&

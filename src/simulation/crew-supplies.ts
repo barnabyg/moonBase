@@ -5,6 +5,7 @@ import {
   bonusPercent,
   recordEvent,
 } from "./careers";
+import { collectWastewater } from "./water-recovery";
 import type { GameEvent } from "./events";
 import { catalogue } from "../catalogue";
 import type { Resident } from "./crew";
@@ -71,6 +72,7 @@ export function useCrewSupplies(state: CampaignState): Map<string, CrewSupply> {
               ((common - short) * (need - missing)) / (demand - short);
       const local = Math.min(vault[field], Math.max(0, need - shared));
       vault[field] -= local;
+      if (id === "water") collectWastewater(state, shared + local);
       supply[id] = Math.min(1, (shared + local) / need);
     }
   }

@@ -56,6 +56,7 @@ import {
 } from "./structures-industry-refining";
 import {
   waterProcessingPlant,
+  waterRecoveryPlant,
   electrolysisPlant,
   greenhouse,
   growingHall,
@@ -115,6 +116,7 @@ export const structureTypes: Catalogue["structureTypes"] = [
   extractionPlant,
   largeExtractionPlant,
   waterProcessingPlant,
+  waterRecoveryPlant,
   electrolysisPlant,
   vacuumFabricationPlant,
   circuitBoardPlant,

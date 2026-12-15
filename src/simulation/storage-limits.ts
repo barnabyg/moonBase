@@ -58,6 +58,8 @@ function ownStorageKilograms(
       (stock) => stock.id === resource.stockId,
     )?.storageLimitKilograms;
   }
+  if (resource.resourceId === "wastewater")
+    return catalogue.crew.wastewaterCapacityKilograms;
   if (!BULK_RESOURCES_STORED.has(resource.resourceId)) return undefined;
   const heap =
     resource.resourceId === catalogue.digging.resourceId

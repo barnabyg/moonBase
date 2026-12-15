@@ -2,6 +2,8 @@
 
 A `.moonbase` file is JSON: `"format": "moonbase-save"`, the format `version`, the random generator's state (`random`) and the rest of the simulation state (`state`), with anything unset written as `null`. `src/simulation/save.ts` writes it and reads it back, checking every field, and `src/simulation/save-migrations.ts` holds the migrations. Saves are files the player manages: the game never keeps a Campaign itself, at most the folder last used for one (ADR-0006).
 
+Optional `crew.waterRecovery` records cumulative resident water consumption, wastewater overflow and recovered water actually stored, all in kg. The domestic wastewater stock is a bulk resource. Earlier saves start with empty counters and no wastewater. In-flight recovery uses the existing Plant Batch record.
+
 Optional `crop` on a Greenhouse or growing hall stores a fitted kit's current mode, queued change and minutes of remaining care. The original `growingMinutes` holds progress. Absence keeps the original Science round. Optional kit and nutrient counts, stored harvest total and recent varieties in `food` start empty in earlier saves.
 
 ## Where save files go

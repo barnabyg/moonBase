@@ -8,6 +8,8 @@ Choose Start Sample analysis at an idle lab. The excavator supplies the 1 kg Reg
 
 Sample analysis measures the minerals in that sample. The local mineral profile makes Insulated laboratories available for 10 Science in the Tech Tree under Industry. Buy it, then build an Insulated laboratory under Science with two vault sections and an airlock. Supply 0.5 kW day and night. It has the same three places. The original laboratory still draws 1 kW.
 
+**Water recovery** takes a 1 kg domestic wastewater sample once, when work starts. Up to three scientists share 30 person-days. Spend the 10 Science earned on the Water recovery Design. Research Tasks tracks gross use, wastewater, returns and fresh demand.
+
 **Thermal study** is a repeatable applied study. At an idle laboratory choose Start Thermal study, then Repeat Thermal study after completion. Each round measures cooling in a fresh 2 kg Regolith sample from the excavator, takes one person-day and pays 5 Science and $1M Funding. Repeat even after every Design has been unlocked.
 
 Staff shortages, a Broken lab or a power cut pause work. Restore the supply, repair the lab or adjust staffing. Move the project to another idle lab even after dismantling the first. The sample and all work carry over.
@@ -69,6 +71,7 @@ The Designs beyond the starting ones:
 | Life Support | Lunar greenhouses            | A Greenhouse, which earns Science day and night for water and power (see [Plants](plants.md))                                                    |
 | Life Support | Growing halls                | A growing hall, which earns more Science for its water, far dearer (see [Plants](plants.md))                                                     |
 | Life Support | Large-scale Crew Habitats    | A Large-scale Crew Habitat, whose commissioning is the last Milestone (see [The last Milestone](milestones.md#the-last-milestone))               |
+| Life Support | Water recovery               | After the staffed project, a water recovery plant built with two water purifiers (see [Plants](plants.md))                                       |
 | Industry     | Molten regolith electrolysis | A large extraction plant                                                                                                                         |
 | Industry     | Integrated fabrication       | An integrated fabrication plant                                                                                                                  |
 | Industry     | Parts machining              | A Workshop, which makes spare Components from metals (see [Plants](plants.md))                                                                   |

@@ -177,6 +177,12 @@ _Avoid_: ornament, monument, cosmetic
 A Plant that makes spare Components from metals at the base, so that they no longer need a Launch.
 _Avoid_: factory, fabricator, printer
 
+**Domestic wastewater**:
+Water the Crew actually use from the common supply and vault stores. Up to 200 kg waits for sampling or recovery. Industrial water and the Mission Director's share never enter this store.
+
+**Water recovery plant**:
+A Plant that cleans 4 kg of domestic wastewater in one powered hour at full Condition and returns 2.8 kg to common water storage. Water recovery is the staffed project and Design that enable it.
+
 **Propellant plant**:
 A Plant that makes propellant from Regolith. A large one makes three times as much, and holds no more of it: each holds a set amount, which is what the base's storage limit for propellant is made of, with any propellant tanks.
 _Avoid_: refinery, fuel plant
@@ -400,7 +406,7 @@ A type of Expedition that brings back samples to sell as an Export, and the Desi
 _Avoid_: sample run, collecting
 
 **Storage limit**:
-How much of a life support stock, of propellant or of Regolith the base can hold, as the data catalogue sets: of a stock, in the base's own tanks and its storage tanks; of propellant, in its propellant plants and propellant tanks; and of Regolith, in its heap and Regolith bins. What doesn't fit is lost. A Plant that makes only that stock waits for room instead of making more, and the status panel says the stock is holding full. Water ice and the other bulk resources have none.
+How much of a life support stock, of propellant or of Regolith the base can hold, as the data catalogue sets: of a stock, in the base's own tanks and its storage tanks; of propellant, in its propellant plants and propellant tanks; and of Regolith, in its heap and Regolith bins. What doesn't fit is lost. A Plant that makes only that stock waits for room instead of making more, and the status panel says the stock is holding full. Domestic wastewater has a separate collection limit. Water ice and the remaining bulk resources have none.
 _Avoid_: capacity, cap, maximum
 
 **Storage tank**:

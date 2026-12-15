@@ -73,17 +73,29 @@ export function forecastBulkResources(
               0,
             )
         : 0;
+    const collected =
+      stock.resourceId === "wastewater"
+        ? ((state.crew?.residents.filter((p) => !p.exposure?.waterShort)
+            .length ?? 0) *
+            catalogue.crew.water) /
+          24
+        : 0;
     const perHour =
+      collected +
       productionPerHour(state, resource) +
       dug -
       consumptionPerHour(state, resource);
+    const collectorFull =
+      collected > 0 &&
+      stock.kilograms === catalogue.crew.wastewaterCapacityKilograms &&
+      perHour >= 0;
     const kilograms = kilogramsToCountOn(state, resource);
     return {
       resourceId: stock.resourceId,
-      kilogramsPerHour: perHour,
+      kilogramsPerHour: collectorFull ? 0 : perHour,
       minutesUntilEmpty:
         perHour < 0 ? Math.floor((kilograms / -perHour) * 60) : undefined,
-      holdingFull: false,
+      holdingFull: collectorFull,
       ...withDiggingHold,
     };
   });

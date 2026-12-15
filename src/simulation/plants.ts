@@ -606,7 +606,9 @@ export function runPlants(
     for (const flow of outputsOf(state, structure, working)) {
       const made =
         batchKilograms(working, flow) * (1 + (structure.batch.bonus ?? 0));
-      addWithinLimit(state, flow.resource, made);
+      const kept = addWithinLimit(state, flow.resource, made);
+      if (working.id === "recover-water" && state.crew?.waterRecovery)
+        state.crew.waterRecovery.returnedKilograms += kept;
       if (flow.resource.kind === "life-support") {
         recordLifeSupport(state, flow.resource.stockId, { produced: made });
       }

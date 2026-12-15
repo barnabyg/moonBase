@@ -344,6 +344,17 @@ const bulkStock: Decoder<{ resourceId: string; kilograms: number }[]> = (
       kilograms: amount,
     }),
   )(value, path);
+  if (
+    saved.some(
+      (s) =>
+        s.resourceId === "wastewater" &&
+        s.kilograms > catalogue.crew.wastewaterCapacityKilograms,
+    )
+  )
+    throw refuse(
+      path,
+      "has more domestic wastewater than the collection tank holds",
+    );
   return catalogue.bulkResources.map(
     ({ id }) =>
       saved.find((stock) => stock.resourceId === id) ?? {
@@ -491,7 +502,10 @@ const structure: Decoder<StructureState> = (() => {
     };
     refuseUnknownRecipe(decoded.recipeId, at(path, "recipeId"));
     if (decoded.batch !== undefined) {
-      if ((decoded.batch.bonus ?? 0) > 1)
+      if (
+        (decoded.batch.bonus ?? 0) >
+        (decoded.batch.recipeId === "recover-water" ? 0 : 1)
+      )
         throw refuse(at(path, "batch"), "has excessive extra yield");
       refuseUnknownRecipe(
         decoded.batch.recipeId,
@@ -875,6 +889,13 @@ const simulationFields = object({
     object({
       generations: list(wholeNumber),
       bookings: list(object(passenger)),
+      waterRecovery: optional(
+        object({
+          grossKilograms: amount,
+          overflowKilograms: amount,
+          returnedKilograms: amount,
+        }),
+      ),
       projects: optional(
         list(
           object({ id: text, labId: optional(text), workedMinutes: amount }),

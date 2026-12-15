@@ -258,7 +258,7 @@ describe("the data catalogue", () => {
       catalogue.designs
         .filter(({ id }) => !unlocked.has(id))
         .map(({ id }) => id),
-    ).toEqual(["vault-cistern", "efficient-labs"]);
+    ).toEqual(["vault-cistern", "water-recovery", "efficient-labs"]);
     expect(completed.size).toBe(catalogue.researchTasks.length);
   });
 

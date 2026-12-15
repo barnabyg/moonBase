@@ -20,10 +20,41 @@ export function laboratoryStatus({ crew }: Snapshot, id: string) {
   return `${spec ? spec.label + " · " : ""}${staff} · ${Number(lab.rate.toFixed(4))} person-days per Earth Day. ${lab.problem ?? "Working."}${finish}`;
 }
 
+function waterBalance({ crew }: Snapshot) {
+  const w = crew.waterRecovery;
+  const kg = (n: number) => String(Number(n.toFixed(2))) + " kg";
+  return [
+    "Domestic wastewater " +
+      kg(w.storedKilograms) +
+      " of " +
+      kg(w.capacityKilograms) +
+      ". Overflow lost " +
+      kg(w.overflowKilograms) +
+      ".",
+    "Gross Crew use " +
+      kg(w.grossKilograms) +
+      ". Recovered " +
+      kg(w.returnedKilograms) +
+      ". Fresh demand " +
+      kg(w.freshKilograms) +
+      " so far.",
+    "Per Earth Day at current rates, Crew need " +
+      kg(w.grossPerDay) +
+      ". Running recovery capacity " +
+      kg(w.recoveryPerDay) +
+      ". Optics coolant takes " +
+      kg(w.opticsPerDay) +
+      " from the same supply (24 kg per works or 60 kg per grinding line at full speed). Switch off optics to conserve water.",
+    "Each powered hour takes 4 kg of domestic wastewater and returns 2.8 kg. Leave room in shared water tanks. Check power and repair Broken plants to clear the backlog.",
+  ].join(" ");
+}
+
 function sampleInstructions(
   snapshot: Snapshot,
   spec: (typeof projects)[number],
 ) {
+  if ("wastewaterKilograms" in spec)
+    return "Supply Crew with water to collect domestic wastewater. Starting takes 1 kg once.";
   const stock =
     snapshot.bulkResources.find((b) => b.resourceId === "regolith")
       ?.kilograms ?? 0;
@@ -88,6 +119,7 @@ export function createProjects(
           (done ? "Complete · " : "") + result + ".",
           done && !spec.repeatable ? "" : input,
           nextStep,
+          spec.id === "water-recovery" ? waterBalance(snapshot) : "",
         ]
           .filter(Boolean)
           .join(" "),

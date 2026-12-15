@@ -9,6 +9,7 @@ export const specialisms = [
 export type Specialism = (typeof specialisms)[number];
 
 export const crew = {
+  wastewaterCapacityKilograms: 200,
   shiftMinutes: 480,
   medicalRemovalFraction: 0.9,
   experiencePercentPerShift: 1,
@@ -36,6 +37,17 @@ export const crew = {
       science: 5,
       repeatable: true,
       grantMillionDollars: 1,
+    },
+    {
+      id: "water-recovery",
+      label: "Water recovery",
+      question: "How much domestic wastewater can we reuse?",
+      result: "70% recovery from domestic wastewater",
+      personDays: 30,
+      wastewaterKilograms: 1,
+      science: 10,
+      repeatable: false,
+      grantMillionDollars: 0,
     },
   ],
   engineeringBonus: 0.2,

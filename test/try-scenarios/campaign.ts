@@ -428,6 +428,32 @@ export function failedArrivalSave() {
   broken.advance(1);
   return broken.save();
 }
+/** Start in the last hour of a long study with both purifiers ready. */
+export function waterRecoverySave() {
+  const r = loadCampaign(staffedLabSave());
+  if (!r.ok) throw Error(r.message);
+  const lab = r.campaign.snapshot().crew.labs[0];
+  if (!lab || !r.campaign.startProject("water-recovery", lab.id).ok)
+    throw Error("Cannot start water recovery");
+  const save = JSON.parse(
+    saveWith(r.campaign, (s) => {
+      addComponents(s, [{ componentId: "water-purifier", count: 2 }]);
+      stockOf(s, "wastewater", 199);
+      for (const stock of s.lifeSupport)
+        stock.kilograms = stock.stockId === "water" ? 250 : 100;
+    }),
+  ) as {
+    state: {
+      crew: {
+        projects: [{ workedMinutes: number }];
+        waterRecovery: { grossKilograms: number };
+      };
+    };
+  };
+  save.state.crew.waterRecovery.grossKilograms = 200;
+  save.state.crew.projects[0].workedMinutes = 30 * 480 - 60;
+  return JSON.stringify(save);
+}
 export const campaignScenarios: readonly TryScenario[] = [
   {
     id: "crew-rescue",
@@ -438,6 +464,16 @@ export const campaignScenarios: readonly TryScenario[] = [
       "Check that three Crew have berths and Nia returns to Earth.",
     ],
     save: failedArrivalSave,
+  },
+  {
+    id: "water-recovery",
+    title: "An hour of Water recovery left and two water purifiers",
+    steps: [
+      "Set Scientist target to 1 under Launch manifest → Crew jobs. Run at 20x until Water recovery finishes.",
+      "Spend 10 Science on Water recovery in the Tech Tree. Build a water recovery plant under Life Support.",
+      "Watch Research Tasks for 2.8 kg recovered per powered batch. Switch the plant off to see the backlog grow.",
+    ],
+    save: waterRecoverySave,
   },
   labScenario,
   {
