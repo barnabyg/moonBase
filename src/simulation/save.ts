@@ -1016,9 +1016,15 @@ const simulationFields = object({
           changedProject: boolean,
         }),
       ),
+      contractsPaid: optional(wholeNumber),
       projects: optional(
         list(
-          object({ id: text, labId: optional(text), workedMinutes: amount }),
+          object({
+            id: text,
+            labId: optional(text),
+            workedMinutes: amount,
+            deadlineMinute: optional(wholeNumber),
+          }),
         ),
       ),
       jobs: optional(
@@ -1357,6 +1363,22 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         if (!spec) return true;
         const required = spec.personDays * catalogue.crew.shiftMinutes;
         if (p.workedMinutes > required) return true;
+        if (p.deadlineMinute !== undefined) {
+          if (
+            !("sponsor" in spec) ||
+            p.workedMinutes >= required ||
+            p.deadlineMinute <= state.elapsedMinutes ||
+            p.deadlineMinute > state.elapsedMinutes + spec.deadlineMinutes ||
+            p.deadlineMinute < spec.deadlineMinutes
+          )
+            return true;
+        } else if (
+          "sponsor" in spec &&
+          (p.labId !== undefined ||
+            (p.workedMinutes !== 0 &&
+              (p.workedMinutes !== required || !crew.contractsPaid)))
+        )
+          return true;
         if (p.labId === undefined) return false;
         if (projectComplete(spec, p) || labs.has(p.labId)) return true;
         labs.add(p.labId);

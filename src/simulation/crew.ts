@@ -127,6 +127,7 @@ export interface CrewState {
         changedProject: boolean;
       }
     | undefined;
+  contractsPaid?: number | undefined;
   projects?: import("./projects").Project[] | undefined;
   acceptedRisk?: string | undefined;
   forecastWarning?: string | undefined;
@@ -196,6 +197,7 @@ export function readCrew(state: CampaignState) {
     jobs,
     technician: readTechnician(state, jobs),
     labs: readLabs(state, jobs),
+    contractsPaid: state.crew?.contractsPaid ?? 0,
     parallelResearch: state.crew?.parallelResearch ?? false,
     projects: (state.crew?.projects ?? []).map((p) => ({ ...p })),
     residents: (state.crew?.residents ?? []).map((p) => ({

@@ -1221,6 +1221,8 @@ export const migrations: readonly Migration[] = [
   },
   // 58 to 59: absence of wellbeing starts a new record on the next resident minute.
   (document) => ({ ...document }),
+  // 59 to 60: earlier laboratories have no contracts or payments.
+  (document) => ({ ...document }),
 ];
 
 /**

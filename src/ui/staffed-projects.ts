@@ -181,7 +181,8 @@ export function createProjects(
   intro.textContent = `Each project needs a staffed laboratory and 1–${laboratoryCapacity} scientists. Supply 1 kW day and night, or 0.5 kW for an insulated laboratory.`;
   const comparison = compareLabs();
   section.append(heading, intro, comparison.section);
-  const cards = projects.map((spec) => {
+  const studies = projects.filter((spec) => !("sponsor" in spec));
+  const cards = studies.map((spec) => {
     const design = catalogue.designs.find(
       (d) => d.requiresProjectId === spec.id,
     );

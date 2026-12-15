@@ -8,7 +8,12 @@ import {
   watchCrewForecast,
 } from "./crew-risk";
 import { resilience } from "./resilience";
-import { reserveCrew, setCrewJob, workCrew } from "./crew-jobs";
+import {
+  previewContract,
+  reserveCrew,
+  setCrewJob,
+  workCrew,
+} from "./crew-jobs";
 import { assistMaintenance } from "./technicians";
 import { openSupplyMinute, recordSupplyMinute } from "./sustainability";
 import { useCrewSupplies, settleCrew } from "./crew-supplies";
@@ -295,6 +300,7 @@ export interface Campaign {
   connectVault(structureId: string): VaultResult;
   /** Zero stops the trial. */
   upgradePurification(id: string): VaultResult;
+  previewContract(id: string, labId: string): Snapshot["crew"]["labs"];
   startProject(id: string, labId: string): VaultResult;
   reserveCrew(personId: string, id: string | undefined): VaultResult;
   fitCropKit(id: string): VaultResult;
@@ -694,6 +700,9 @@ function campaignFrom(state: CampaignState): Campaign {
     },
     upgradePurification(id) {
       return deepFreeze(upgradePurification(state, id));
+    },
+    previewContract(id, labId) {
+      return deepFreeze(previewContract(state, id, labId));
     },
     startProject(id, labId) {
       return deepFreeze(startProject(state, id, labId));

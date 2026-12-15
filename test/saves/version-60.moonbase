@@ -1,0 +1,2644 @@
+{
+  "format": "moonbase-save",
+  "version": 60,
+  "random": {
+    "a": -1173658649,
+    "b": 3491389202,
+    "c": 4230593321,
+    "d": 2291658371
+  },
+  "state": {
+    "elapsedMinutes": 80339,
+    "nextStructureNumber": 9,
+    "nextPlanNumber": 10,
+    "lander": {
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "trip": null,
+      "cargo": [],
+      "exports": []
+    },
+    "missionDirector": {
+      "residence": "habitat",
+      "habitatId": "structure-7",
+      "movedInAtMinute": 60660
+    },
+    "lifeSupport": [
+      {
+        "stockId": "oxygen",
+        "kilograms": 576.2029166664564
+      },
+      {
+        "stockId": "water",
+        "kilograms": 2400.8454861080795
+      }
+    ],
+    "selfSufficiency": [
+      {
+        "stockId": "oxygen",
+        "current": {
+          "producedKilograms": 0,
+          "usedKilograms": 0.03441666666666661
+        },
+        "records": [
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.10500000000000023
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.20999999999999913
+          }
+        ]
+      },
+      {
+        "stockId": "water",
+        "current": {
+          "producedKilograms": 0,
+          "usedKilograms": 0.14340277777777782
+        },
+        "records": [
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.437499999999999
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0.875000000000006
+          }
+        ]
+      }
+    ],
+    "spareComponentSufficiency": {
+      "current": {
+        "made": 0,
+        "used": 0
+      },
+      "records": [
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 3
+        },
+        {
+          "made": 0,
+          "used": 3
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 2
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 3
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 3
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 2
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 2
+        },
+        {
+          "made": 0,
+          "used": 0
+        }
+      ]
+    },
+    "radiationDoseMillisieverts": 0.29348958333348557,
+    "solarParticleEvent": {
+      "warnsAtMinute": 81949,
+      "startsAtMinute": 82189,
+      "endsAtMinute": 82639
+    },
+    "micrometeorite": {
+      "strikesAtMinute": 90191
+    },
+    "spareComponentsWarnedMinutes": null,
+    "fundingMillionDollars": 4758,
+    "launchManifest": [],
+    "launchFeePaidMillionDollars": null,
+    "exportsToLoad": [],
+    "exportsSold": [],
+    "science": 0,
+    "researchTask": null,
+    "researchQueue": [],
+    "completedResearchTaskIds": [
+      "regolith-sample-analysis",
+      "ice-volatiles-assay",
+      "radiation-environment-survey",
+      "robot-teamwork-trial",
+      "dust-levitation-study",
+      "sintered-block-testing",
+      "dust-adhesion-trial",
+      "cryogenic-boil-off-trial",
+      "lander-turnaround-study",
+      "seismic-monitoring",
+      "plume-erosion-survey",
+      "water-wall-dosimetry",
+      "thin-film-cell-ageing-study",
+      "molten-regolith-assay",
+      "electrolysis-yield-trial",
+      "night-surface-photometry",
+      "hypervelocity-impact-testing",
+      "thermal-cycling-survey",
+      "micrometeorite-flux-count",
+      "low-frequency-radio-survey",
+      "battery-cold-soak-cycling",
+      "rover-instrument-trial",
+      "deposit-assay-survey",
+      "sample-container-seal-trial",
+      "rover-fleet-trial",
+      "deployment-hinge-fatigue-study",
+      "heat-flow-measurement",
+      "night-landing-trials",
+      "microwave-penetration-trial",
+      "machined-part-wear-trial",
+      "dust-screen-efficiency-trial",
+      "envelope-wear-audit",
+      "lunar-wafer-yield-survey",
+      "solar-wind-volatiles-survey",
+      "ascent-margin-study",
+      "liquefier-boil-off-trial",
+      "propellant-purity-audit",
+      "ascent-load-survey",
+      "vacuum-figuring-study",
+      "optical-coating-trial",
+      "long-term-figure-audit",
+      "grinding-line-yield-survey",
+      "hall-yield-trial",
+      "closed-loop-crop-trial",
+      "panel-line-yield-trial",
+      "heliostat-tracking-trial",
+      "heat-store-cycling-trial",
+      "cold-trap-core-survey",
+      "polar-volatiles-mapping",
+      "deep-crust-heat-probe",
+      "solar-cycle-dosimetry",
+      "native-metal-census",
+      "long-baseline-seismology",
+      "lunar-laser-ranging",
+      "deep-regolith-core-study",
+      "buried-vault-dose-survey",
+      "long-stay-health-study"
+    ],
+    "observingMinutes": 0,
+    "unlockedDesignIds": [
+      "solar-arrays",
+      "battery-banks",
+      "large-battery-banks",
+      "thin-film-solar-cells",
+      "tall-light-masts",
+      "concentrator-towers",
+      "thermal-storage",
+      "light-masts",
+      "maintenance-spares",
+      "decorations",
+      "prefabricated-solar-arrays",
+      "regolith-sintering",
+      "microwave-sintering",
+      "regolith-shielding",
+      "dust-sealed-solar-arrays",
+      "electrodynamic-dust-screens",
+      "whipple-shielding",
+      "buried-habitat",
+      "crew-habitats",
+      "vault-cistern",
+      "water-wall-shielding",
+      "hardened-habitat",
+      "inflatable-habitat",
+      "life-support-resupply",
+      "water-processing",
+      "water-electrolysis",
+      "bulk-supply-tanks",
+      "cold-trap-mining",
+      "lunar-greenhouses",
+      "growing-halls",
+      "regolith-extraction",
+      "vacuum-fabrication",
+      "circuit-board-fabrication",
+      "molten-regolith-electrolysis",
+      "integrated-fabrication",
+      "propellant-production",
+      "large-propellant-production",
+      "continuous-excavation",
+      "precision-optics",
+      "optics-grinding-line",
+      "parts-machining",
+      "array-fabrication",
+      "optical-telescopes",
+      "automated-experiments",
+      "infrared-astronomy",
+      "radio-astronomy",
+      "landing-pads",
+      "parking-areas",
+      "robots",
+      "survey-expeditions",
+      "prospecting-expeditions",
+      "sample-return",
+      "rovers",
+      "landing-pad-lights"
+    ],
+    "reachedMilestoneIds": [
+      "power-storage",
+      "moved-in",
+      "lander-departs",
+      "habitat-shielded",
+      "landing-pad",
+      "first-research-task",
+      "first-export",
+      "oxygen-self-sufficient",
+      "water-self-sufficient",
+      "workshop-running",
+      "spare-components-self-sufficient",
+      "metals-sold",
+      "first-propellant",
+      "propellant-sold",
+      "return-mass-tripled",
+      "moved-into-buried-habitat",
+      "precision-optics-sold",
+      "crew-habitat-commissioned",
+      "prepare-berth",
+      "first-crew",
+      "staff-lab"
+    ],
+    "ended": null,
+    "robots": [
+      {
+        "id": "robot-1",
+        "position": {
+          "x": 36.00124941436751,
+          "y": 0.9000312353591884
+        },
+        "activity": {
+          "kind": "idle"
+        },
+        "carrying": [],
+        "workOrder": null,
+        "conditionPercent": 48.126666666713845,
+        "selfRepair": null,
+        "arrival": null
+      }
+    ],
+    "machines": [
+      {
+        "id": "excavator-1",
+        "machineTypeId": "excavator",
+        "position": {
+          "x": 13.263626956427125,
+          "y": -14.737363284919027
+        },
+        "activity": {
+          "kind": "idle"
+        },
+        "assignment": null,
+        "digging": null,
+        "conditionPercent": 81.14000000001715,
+        "powered": false
+      },
+      {
+        "id": "regolith-printer-2",
+        "machineTypeId": "regolith-printer",
+        "position": {
+          "x": 33.714783441106135,
+          "y": 1.4313383912966369
+        },
+        "activity": {
+          "kind": "idle"
+        },
+        "assignment": null,
+        "digging": null,
+        "conditionPercent": 99.45666666666716,
+        "powered": true
+      }
+    ],
+    "rovers": [
+      {
+        "id": "rover-1",
+        "position": {
+          "x": 34,
+          "y": 13
+        },
+        "activity": {
+          "kind": "idle"
+        },
+        "conditionPercent": 82.01166666668303,
+        "powered": true
+      }
+    ],
+    "stockpile": {
+      "position": {
+        "x": 9,
+        "y": -10
+      },
+      "components": [
+        {
+          "componentId": "solar-panel",
+          "count": 0
+        },
+        {
+          "componentId": "array-mast",
+          "count": 0
+        },
+        {
+          "componentId": "battery-module",
+          "count": 9
+        },
+        {
+          "componentId": "battery-cabinet",
+          "count": 3
+        },
+        {
+          "componentId": "mast-pole",
+          "count": 4
+        },
+        {
+          "componentId": "light-head",
+          "count": 4
+        },
+        {
+          "componentId": "habitat-core",
+          "count": 1
+        },
+        {
+          "componentId": "habitat-envelope",
+          "count": 1
+        },
+        {
+          "componentId": "airlock",
+          "count": 2
+        },
+        {
+          "componentId": "pad-panel",
+          "count": 0
+        },
+        {
+          "componentId": "pad-beacon",
+          "count": 0
+        },
+        {
+          "componentId": "spare-component",
+          "count": 83
+        },
+        {
+          "componentId": "extraction-reactor",
+          "count": 0
+        },
+        {
+          "componentId": "oxygen-separator",
+          "count": 0
+        },
+        {
+          "componentId": "ice-melter",
+          "count": 0
+        },
+        {
+          "componentId": "water-purifier",
+          "count": 0
+        },
+        {
+          "componentId": "crystal-furnace",
+          "count": 0
+        },
+        {
+          "componentId": "wafer-saw",
+          "count": 0
+        },
+        {
+          "componentId": "circuit-etcher",
+          "count": 0
+        },
+        {
+          "componentId": "reflow-oven",
+          "count": 0
+        },
+        {
+          "componentId": "large-battery-module",
+          "count": 0
+        },
+        {
+          "componentId": "large-battery-cabinet",
+          "count": 0
+        },
+        {
+          "componentId": "sealed-array-mast",
+          "count": 0
+        },
+        {
+          "componentId": "screened-solar-panel",
+          "count": 0
+        },
+        {
+          "componentId": "whipple-cabinet",
+          "count": 0
+        },
+        {
+          "componentId": "large-whipple-cabinet",
+          "count": 0
+        },
+        {
+          "componentId": "armoured-habitat-envelope",
+          "count": 0
+        },
+        {
+          "componentId": "thin-film-solar-panel",
+          "count": 0
+        },
+        {
+          "componentId": "tall-mast-pole",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "electrolyser-stack",
+          "count": 0
+        },
+        {
+          "componentId": "molten-regolith-cell",
+          "count": 0
+        },
+        {
+          "componentId": "board-assembly-line",
+          "count": 0
+        },
+        {
+          "componentId": "machine-tool",
+          "count": 0
+        },
+        {
+          "componentId": "casting-furnace",
+          "count": 0
+        },
+        {
+          "componentId": "landing-floodlight",
+          "count": 0
+        },
+        {
+          "componentId": "medical-kit",
+          "count": 0
+        },
+        {
+          "componentId": "vault-section",
+          "count": 2
+        },
+        {
+          "componentId": "deep-life-support-core",
+          "count": 0
+        },
+        {
+          "componentId": "heliostat-panel",
+          "count": 0
+        },
+        {
+          "componentId": "receiver-tower",
+          "count": 0
+        },
+        {
+          "componentId": "panel-line",
+          "count": 0
+        },
+        {
+          "componentId": "heat-store-core",
+          "count": 0
+        },
+        {
+          "componentId": "thermal-exchanger",
+          "count": 0
+        },
+        {
+          "componentId": "cold-trap-head",
+          "count": 0
+        },
+        {
+          "componentId": "ice-haul-line",
+          "count": 0
+        },
+        {
+          "componentId": "oxygen-liquefier",
+          "count": 0
+        },
+        {
+          "componentId": "cryogenic-tank",
+          "count": 0
+        },
+        {
+          "componentId": "propellant-reactor",
+          "count": 0
+        },
+        {
+          "componentId": "propellant-tank-shell",
+          "count": 0
+        },
+        {
+          "componentId": "bucket-wheel-head",
+          "count": 0
+        },
+        {
+          "componentId": "regolith-conveyor",
+          "count": 0
+        },
+        {
+          "componentId": "regolith-bin-walls",
+          "count": 0
+        },
+        {
+          "componentId": "propellant-cooler",
+          "count": 0
+        },
+        {
+          "componentId": "optical-grinder",
+          "count": 0
+        },
+        {
+          "componentId": "metrology-bench",
+          "count": 0
+        },
+        {
+          "componentId": "greenhouse-dome",
+          "count": 0
+        },
+        {
+          "componentId": "growing-rack",
+          "count": 0
+        },
+        {
+          "componentId": "hall-vault-section",
+          "count": 0
+        },
+        {
+          "componentId": "light-pipe",
+          "count": 0
+        },
+        {
+          "componentId": "cistern-cell",
+          "count": 0
+        },
+        {
+          "componentId": "water-wall-bladder",
+          "count": 0
+        },
+        {
+          "componentId": "water-tank-shell",
+          "count": 0
+        },
+        {
+          "componentId": "tank-heater",
+          "count": 0
+        },
+        {
+          "componentId": "oxygen-sphere",
+          "count": 0
+        },
+        {
+          "componentId": "tank-cooler",
+          "count": 0
+        },
+        {
+          "componentId": "bay-socket",
+          "count": 0
+        },
+        {
+          "componentId": "telescope-optics",
+          "count": 0
+        },
+        {
+          "componentId": "telescope-mount",
+          "count": 0
+        },
+        {
+          "componentId": "lab-module",
+          "count": 0
+        },
+        {
+          "componentId": "experiment-rack",
+          "count": 0
+        },
+        {
+          "componentId": "infrared-mirror-segment",
+          "count": 0
+        },
+        {
+          "componentId": "infrared-camera",
+          "count": 0
+        },
+        {
+          "componentId": "heavy-telescope-mount",
+          "count": 0
+        },
+        {
+          "componentId": "antenna-tile",
+          "count": 0
+        },
+        {
+          "componentId": "array-correlator",
+          "count": 0
+        },
+        {
+          "componentId": "field-receiver",
+          "count": 0
+        },
+        {
+          "componentId": "flag-kit",
+          "count": 0
+        },
+        {
+          "componentId": "memorial-plaque",
+          "count": 0
+        },
+        {
+          "componentId": "viewing-area-kit",
+          "count": 0
+        },
+        {
+          "componentId": "screened-thin-film-solar-panel",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-thin-film-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-dust-sealed-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-dust-screened-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-dust-sealed-thin-film-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-dust-screened-thin-film-array-pack",
+          "count": 0
+        }
+      ]
+    },
+    "bulkResources": [
+      {
+        "resourceId": "regolith",
+        "kilograms": 2000
+      },
+      {
+        "resourceId": "metals",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "silicon",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "wafers",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "circuit-boards",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "water-ice",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "propellant",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "precision-optics",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "samples",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "wastewater",
+        "kilograms": 51.32361111111385
+      },
+      {
+        "resourceId": "respiration",
+        "kilograms": 12.31766666666583
+      }
+    ],
+    "constructions": [],
+    "structures": [
+      {
+        "id": "structure-1",
+        "structureTypeId": "solar-array",
+        "position": {
+          "x": 40,
+          "y": 25
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 75.01916666668939,
+        "dustCoatingPercent": 5.228333333333337,
+        "recipeId": null,
+        "batch": null,
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      },
+      {
+        "vault": {
+          "oxygenKilograms": 600,
+          "waterKilograms": 2500,
+          "connectedRequested": true,
+          "trialBerths": 0,
+          "occupiedBerths": 4,
+          "bookedBerths": 0,
+          "passed": true
+        },
+        "id": "structure-2",
+        "structureTypeId": "crew-habitat",
+        "position": {
+          "x": -24,
+          "y": 22
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 77.46999999991601,
+        "dustCoatingPercent": 0,
+        "recipeId": null,
+        "batch": null,
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      },
+      {
+        "id": "structure-3",
+        "structureTypeId": "solar-array",
+        "position": {
+          "x": 40,
+          "y": 13
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 98.6416666666679,
+        "dustCoatingPercent": 9.93500000000074,
+        "recipeId": null,
+        "batch": null,
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      },
+      {
+        "id": "structure-4",
+        "structureTypeId": "solar-array",
+        "position": {
+          "x": 40,
+          "y": 1
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.66833333333363,
+        "dustCoatingPercent": 8.148333333333794,
+        "recipeId": null,
+        "batch": null,
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      },
+      {
+        "id": "structure-5",
+        "structureTypeId": "large-battery-bank",
+        "position": {
+          "x": 40,
+          "y": 37
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 800,
+        "conditionPercent": 88.24933333344421,
+        "dustCoatingPercent": 0,
+        "recipeId": null,
+        "batch": null,
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      },
+      {
+        "id": "structure-6",
+        "structureTypeId": "large-battery-bank",
+        "position": {
+          "x": 52,
+          "y": 37
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 800,
+        "conditionPercent": 88.70733333343989,
+        "dustCoatingPercent": 0,
+        "recipeId": null,
+        "batch": null,
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      },
+      {
+        "id": "structure-7",
+        "structureTypeId": "buried-habitat",
+        "position": {
+          "x": 10,
+          "y": 38
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 95.29894072333326,
+        "dustCoatingPercent": 0,
+        "recipeId": null,
+        "batch": null,
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      },
+      {
+        "id": "structure-8",
+        "structureTypeId": "staffed-lab",
+        "position": {
+          "x": 25,
+          "y": 22
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.0283333333425,
+        "dustCoatingPercent": 0,
+        "recipeId": null,
+        "batch": null,
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      }
+    ],
+    "dismantlings": [],
+    "unloading": null,
+    "exportLoading": null,
+    "cables": [
+      {
+        "fromStructureId": "structure-1",
+        "toStructureId": "structure-3",
+        "start": {
+          "x": 40,
+          "y": 22
+        },
+        "end": {
+          "x": 40,
+          "y": 16
+        },
+        "route": [
+          {
+            "x": 40,
+            "y": 22
+          },
+          {
+            "x": 40,
+            "y": 16
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "structure-1",
+        "toStructureId": "structure-4",
+        "start": {
+          "x": 40,
+          "y": 22
+        },
+        "end": {
+          "x": 40,
+          "y": 4
+        },
+        "route": [
+          {
+            "x": 40,
+            "y": 22
+          },
+          {
+            "x": 43.82156675293432,
+            "y": 13.411890338796018
+          },
+          {
+            "x": 43.41300293480815,
+            "y": 12.072832607957592
+          },
+          {
+            "x": 40,
+            "y": 4
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "structure-1",
+        "toStructureId": "structure-5",
+        "start": {
+          "x": 40,
+          "y": 28
+        },
+        "end": {
+          "x": 40,
+          "y": 34
+        },
+        "route": [
+          {
+            "x": 40,
+            "y": 28
+          },
+          {
+            "x": 40,
+            "y": 34
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "structure-1",
+        "toStructureId": "structure-6",
+        "start": {
+          "x": 42.121320343559645,
+          "y": 27.121320343559642
+        },
+        "end": {
+          "x": 49.878679656440355,
+          "y": 34.878679656440355
+        },
+        "route": [
+          {
+            "x": 42.121320343559645,
+            "y": 27.121320343559642
+          },
+          {
+            "x": 49.878679656440355,
+            "y": 34.878679656440355
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "structure-5",
+        "toStructureId": "structure-7",
+        "start": {
+          "x": 37.001665279062536,
+          "y": 37.099944490697915
+        },
+        "end": {
+          "x": 15.996669441874925,
+          "y": 37.80011101860417
+        },
+        "route": [
+          {
+            "x": 37.001665279062536,
+            "y": 37.099944490697915
+          },
+          {
+            "x": 15.996669441874925,
+            "y": 37.80011101860417
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "structure-7",
+        "toStructureId": "structure-2",
+        "start": {
+          "x": 4.571087786794035,
+          "y": 35.44521778202072
+        },
+        "end": {
+          "x": -14.951812977990059,
+          "y": 26.257970363298796
+        },
+        "route": [
+          {
+            "x": 4.571087786794035,
+            "y": 35.44521778202072
+          },
+          {
+            "x": -14.951812977990059,
+            "y": 26.257970363298796
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "structure-1",
+        "toStructureId": "structure-8",
+        "start": {
+          "x": 37.05825797292724,
+          "y": 24.411651594585447
+        },
+        "end": {
+          "x": 30.88348405414552,
+          "y": 23.176696810829103
+        },
+        "route": [
+          {
+            "x": 37.05825797292724,
+            "y": 24.411651594585447
+          },
+          {
+            "x": 30.88348405414552,
+            "y": 23.176696810829103
+          }
+        ],
+        "complete": true
+      }
+    ],
+    "reconnections": [],
+    "maintenance": [],
+    "parking": [],
+    "expeditions": [],
+    "observingSites": [],
+    "deposits": [],
+    "surveyedLandmarkIds": [],
+    "crew": {
+      "generations": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "bookings": [],
+      "residents": [
+        {
+          "id": "scientist-0",
+          "specialism": "scientist",
+          "name": "Nia Okafor",
+          "portrait": 0,
+          "experienceDays": 0,
+          "vaultId": "structure-2",
+          "berth": 1,
+          "history": [
+            {
+              "atMinute": 75060,
+              "event": "Arrived at berth 1"
+            }
+          ],
+          "arrivedAtMinute": 75060,
+          "exposure": {
+            "foodDebt": 0,
+            "waterDebt": 0,
+            "airUsed": 0,
+            "airShort": false,
+            "waterShort": false,
+            "danger": null
+          },
+          "doseMillisieverts": 0.5489583333333308,
+          "wellbeing": {
+            "units": 25920,
+            "lowMinutes": 0,
+            "restrictedMinutes": 0,
+            "fullShifts": 0
+          },
+          "work": {
+            "day": 55,
+            "minutes": 479,
+            "productiveMinutes": 479
+          }
+        },
+        {
+          "id": "engineer-0",
+          "specialism": "engineer",
+          "name": "Esteban Reyes",
+          "portrait": 1,
+          "experienceDays": 0,
+          "vaultId": "structure-2",
+          "berth": 2,
+          "history": [
+            {
+              "atMinute": 75060,
+              "event": "Arrived at berth 2"
+            }
+          ],
+          "arrivedAtMinute": 75060,
+          "exposure": {
+            "foodDebt": 0,
+            "waterDebt": 0,
+            "airUsed": 0,
+            "airShort": false,
+            "waterShort": false,
+            "danger": null
+          },
+          "doseMillisieverts": 0.05498958333332936,
+          "wellbeing": {
+            "units": 25920,
+            "lowMinutes": 0,
+            "restrictedMinutes": 0,
+            "fullShifts": 0
+          }
+        },
+        {
+          "id": "botanist-0",
+          "specialism": "botanist",
+          "name": "Yuki Ito",
+          "portrait": 2,
+          "experienceDays": 0,
+          "vaultId": "structure-2",
+          "berth": 3,
+          "history": [
+            {
+              "atMinute": 75060,
+              "event": "Arrived at berth 3"
+            }
+          ],
+          "arrivedAtMinute": 75060,
+          "exposure": {
+            "foodDebt": 0,
+            "waterDebt": 0,
+            "airUsed": 0,
+            "airShort": false,
+            "waterShort": false,
+            "danger": null
+          },
+          "doseMillisieverts": 0.05498958333332936,
+          "wellbeing": {
+            "units": 25920,
+            "lowMinutes": 0,
+            "restrictedMinutes": 0,
+            "fullShifts": 0
+          }
+        },
+        {
+          "id": "technician-0",
+          "specialism": "technician",
+          "name": "Ada Chen",
+          "portrait": 3,
+          "experienceDays": 0,
+          "vaultId": "structure-2",
+          "berth": 4,
+          "history": [
+            {
+              "atMinute": 75060,
+              "event": "Arrived at berth 4"
+            }
+          ],
+          "arrivedAtMinute": 75060,
+          "exposure": {
+            "foodDebt": 0,
+            "waterDebt": 0,
+            "airUsed": 0,
+            "airShort": false,
+            "waterShort": false,
+            "danger": null
+          },
+          "doseMillisieverts": 0.05498958333332936,
+          "wellbeing": {
+            "units": 25920,
+            "lowMinutes": 0,
+            "restrictedMinutes": 0,
+            "fullShifts": 0
+          }
+        }
+      ],
+      "stranded": [],
+      "careSeed": -1956525899,
+      "alumni": null,
+      "forecastWarning": "",
+      "waterRecovery": {
+        "grossKilograms": 51.32361111111385,
+        "overflowKilograms": 0,
+        "returnedKilograms": 0
+      },
+      "oxygenRecovery": {
+        "grossKilograms": 12.31766666666583,
+        "overflowKilograms": 0,
+        "returnedKilograms": 0,
+        "processedKilograms": 0
+      },
+      "projects": [
+        {
+          "id": "dust-profile",
+          "workedMinutes": 479,
+          "labId": "structure-8",
+          "deadlineMinute": 80340
+        }
+      ],
+      "jobs": [
+        {
+          "id": "scientist",
+          "target": 1,
+          "priority": 1
+        }
+      ],
+      "researchHour": {
+        "hour": 1338,
+        "projectId": "dust-profile",
+        "labId": "structure-8",
+        "changedLab": false,
+        "changedProject": false
+      }
+    },
+    "food": {
+      "kilograms": 84.26888888892456,
+      "stores": 0,
+      "recovery": {
+        "wasteKg": 2.932777777778048,
+        "overflowKg": 0,
+        "minutes": 0,
+        "packsMade": 0
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { createContracts } from "./contracts";
 import { createProjects } from "./staffed-projects";
 import { catalogue } from "../catalogue";
 import {
@@ -43,6 +44,7 @@ export function createResearchTasksScreen(
     Campaign,
     | "upgradePurification"
     | "startProject"
+    | "previewContract"
     | "queueResearchTask"
     | "removeQueuedResearchTask"
   >,
@@ -169,25 +171,35 @@ export function createResearchTasksScreen(
   const projects = createProjects(campaign, (message) => {
     screen.refuse(message);
   });
-  const [tasksTab, projectsTab] = screen.addTabs("Research", [
+  const contracts = createContracts(campaign, (message) => {
+    screen.refuse(message);
+  });
+  const [tasksTab, projectsTab, contractsTab] = screen.addTabs("Research", [
     { id: "tasks", label: "Task queue" },
     { id: "projects", label: "Staffed projects" },
+    { id: "contracts", label: "Contracts" },
   ]);
-  if (!tasksTab || !projectsTab) throw Error("Missing research tabs");
+  if (!tasksTab || !projectsTab || !contractsTab)
+    throw Error("Missing research tabs");
   const assign = document.createElement("button");
   assign.type = "button";
   assign.className = "screen__button";
   assign.textContent = "Assign scientists";
   assign.addEventListener("click", openScientistJobs);
   projectsTab.panel.append(assign, projects.section);
+  const staff = assign.cloneNode(true);
+  staff.addEventListener("click", openScientistJobs);
+  contractsTab.panel.append(staff, contracts.section);
   const taskLead = screen.lead.textContent;
   const updateLead = () => {
     screen.refuse(undefined);
-    screen.lead.textContent = projectsTab.panel.hidden
-      ? taskLead
-      : "Choose a project for each laboratory. Assign scientists in Crew jobs. Progress is kept while work is paused.";
+    screen.lead.textContent = !contractsTab.panel.hidden
+      ? "Accept to start the clock. These scientists share time with other staffed projects. Estimates assume current conditions. Delivery is automatic. Late work earns nothing. Decline for free."
+      : projectsTab.panel.hidden
+        ? taskLead
+        : "Choose a project for each laboratory. Assign scientists in Crew jobs. Progress is kept while work is paused.";
   };
-  for (const { tab } of [tasksTab, projectsTab]) {
+  for (const { tab } of [tasksTab, projectsTab, contractsTab]) {
     tab.addEventListener("click", updateLead);
     tab.addEventListener("keydown", (event) => {
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") updateLead();
@@ -250,9 +262,14 @@ export function createResearchTasksScreen(
     },
     update(snapshot) {
       projects.update(snapshot);
-      if (projects.section.hidden && !projectsTab.panel.hidden)
+      if (projects.section.hidden && tasksTab.panel.hidden)
         tasksTab.tab.click();
-      projectsTab.tab.hidden = tasksTab.tab.hidden = projects.section.hidden;
+      if (screen.dialog.open && !contractsTab.panel.hidden)
+        contracts.update(snapshot);
+      contractsTab.tab.hidden =
+        projectsTab.tab.hidden =
+        tasksTab.tab.hidden =
+          projects.section.hidden;
       assign.hidden = !snapshot.crew.residents.length;
       setText(screen.figure, formatScience(snapshot.science));
       const running = snapshot.researchTask;

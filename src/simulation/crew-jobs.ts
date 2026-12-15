@@ -405,6 +405,32 @@ export function workCrew(state: CampaignState) {
   return { rates, working };
 }
 
+/** Price the opportunity cost with the same allocation and shifts as a real acceptance.
+ * No sample or work is spent by inspecting an offer. */
+export function previewContract(
+  state: CampaignState,
+  id: string,
+  labId: string,
+) {
+  const crew = state.crew;
+  const current = crew?.projects ?? [];
+  if (
+    !crew ||
+    current.some((p) => p.labId === labId) ||
+    !catalogue.crew.projects.some((p) => p.id === id && "sponsor" in p)
+  )
+    return [];
+  const work = current.find(
+    (p) => p.id === id && p.deadlineMinute !== undefined,
+  );
+  const projects = [
+    ...current.filter((p) => p.id !== id),
+    { id, labId, workedMinutes: work?.workedMinutes ?? 0 },
+  ];
+  const projected = { ...state, crew: { ...crew, projects } };
+  return readLabs(projected, readJobs(projected));
+}
+
 /** Estimate to the next shift boundary, then repeat a full day at current staffing and rations. */
 export function readLabs(
   state: CampaignState,

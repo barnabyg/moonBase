@@ -10,6 +10,7 @@ export interface Project {
   id: string;
   labId?: string | undefined;
   workedMinutes: number;
+  deadlineMinute?: number | undefined;
 }
 
 const { projects, shiftMinutes } = catalogue.crew;
@@ -94,14 +95,21 @@ export function startProject(state: CampaignState, id: string, labId: string) {
     return refuse("Discovery already recorded.");
   if (crew.projects?.some((p) => p.labId === labId))
     return refuse("Choose an idle laboratory.");
-  if (project && !finished) project.labId = labId;
+  if (
+    project &&
+    !finished &&
+    (!("sponsor" in spec) || project.deadlineMinute !== undefined)
+  )
+    project.labId = labId;
   else {
     const missing = takeSample(state, spec);
     if (missing) return refuse(missing);
-    if (project) {
-      project.labId = labId;
-      project.workedMinutes = 0;
-    } else (crew.projects ??= []).push({ id, labId, workedMinutes: 0 });
+    const round: Project = project ?? { id, workedMinutes: 0 };
+    round.labId = labId;
+    round.workedMinutes = 0;
+    if ("sponsor" in spec)
+      round.deadlineMinute = state.elapsedMinutes + spec.deadlineMinutes;
+    if (!project) (crew.projects ??= []).push(round);
   }
   return { ok: true as const };
 }
@@ -152,6 +160,10 @@ export function runProjects(
           if (person.reservation === project.id) person.reservation = undefined;
         state.crew.jobs = state.crew.jobs?.filter((j) => j.id !== project.id);
       }
+      if ("sponsor" in spec && state.crew) {
+        project.deadlineMinute = undefined;
+        state.crew.contractsPaid = (state.crew.contractsPaid ?? 0) + 1;
+      }
       state.science += spec.science;
       state.fundingMillionDollars += spec.grantMillionDollars;
       events.push({
@@ -160,6 +172,26 @@ export function runProjects(
         message: `${spec.label} complete. ${spec.result}${spec.science ? ` · +${spec.science} Science` : ""}.${spec.grantMillionDollars ? ` Funding +$${spec.grantMillionDollars}M.` : ""}`,
       });
     }
+  }
+  // Settle after work so the last minute counts, even if a lab was moved.
+  // Keep the project ID as evidence of any parallel research it earned.
+  for (const project of state.crew?.projects ?? []) {
+    if (
+      project.deadlineMinute === undefined ||
+      project.deadlineMinute > state.elapsedMinutes
+    )
+      continue;
+    project.labId = undefined;
+    project.deadlineMinute = undefined;
+    project.workedMinutes = 0;
+    const spec = projects.find((p) => p.id === project.id);
+    events.push({
+      kind: "crew-warning",
+      atMinute: state.elapsedMinutes,
+      message:
+        (spec?.label ?? "Contract") +
+        " expired without payment. Accept a fresh brief in Research Tasks → Contracts.",
+    });
   }
   return events;
 }

@@ -8,6 +8,17 @@ The **Staffed projects** tab in Research Tasks appears after unlocking Large-sca
 
 Choose Start Sample analysis at an idle lab. The excavator supplies the 1 kg Regolith taken at the start. In Crew jobs assign one scientist and leave the laboratory limit above zero. One to three scientists share one project in each lab. At full rations a scientist works one person-day in eight hours. Three working together finish this one-person-day study in two hours and forty minutes. Half rations give 75% output. The estimated finish assumes unchanged staffing and supplies and allows for the daily rest. The first analysis records a local mineral profile and pays 10 Science once. Skip stops at completion. This one-off award is separate from the recurring Science forecast.
 
+### Contracts
+
+In Research Tasks → **Contracts**, compare the finish estimate for each idle laboratory at current staffing and supplies. The preview shows any scientists taken from other projects. Change limits or priorities with **Assign scientists**. **Decline** folds the offer without taking a sample or starting the clock. **Review** reopens it.
+
+- **Dust profile** for the Lunar Optics Institute measures dust on lenses. Spend 2 kg Regolith and one scientist-day for $4M.
+- **Grain survey** for the Earth Materials Council measures compaction. Spend 6 kg Regolith and three scientist-days for $15M. Use two or three scientists to meet the deadline at full output.
+
+**Accept** takes the sample and starts a two Earth Day clock. Moving the project keeps the deadline. Losing power or resting costs time. Completing the work even in the final minute delivers the measurements automatically and adds Funding once. Otherwise the brief expires without payment. Either outcome frees the lab and offers another round, even after every discovery. The Task queue runs independently.
+
+### Sharing laboratories
+
 **Two programmes** records progress on different staffed projects in two laboratories during the same clock hour. Work before 09:00 and work starting at 09:00 belong to different hours. Moving one project between labs keeps its sample and work and cannot count twice. The Task queue runs independently.
 
 In Staffed projects, start Sample analysis in one lab and Thermal study in another. Choose Assign scientists. Give Scientists two people and open Workplace limits and priorities. With two fresh scientists at full output, limits of 2 and 0 finish Sample analysis in four hours while Thermal study waits. Limits of 1 and 1 finish both in eight working hours. Check reservations if a scientist stays at the wrong laboratory. Compare the progress bars, staff and time left above the project cards. Each estimate assumes current conditions continue.
