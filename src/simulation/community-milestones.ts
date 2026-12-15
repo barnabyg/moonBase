@@ -2,7 +2,7 @@ import type { CommunityGoal } from "../catalogue";
 import { communityCoverage } from "./community";
 import type { MilestoneMeasure } from "./milestones";
 import { readCare } from "./medical-care";
-import { readJobs } from "./crew-jobs";
+import { readJobs, staffedSites, clinicalStaff } from "./crew-jobs";
 import { catalogue } from "../catalogue";
 import { arrivalMinutes as period } from "./arrival-milestones";
 import type { CampaignState } from "./campaign";
@@ -98,11 +98,7 @@ export function communityMeasures(
   const w = communityWindows(state);
   switch (goal) {
     case "place-to-gather": {
-      const staffed = new Set(
-        readJobs(state)
-          .filter((j) => j.workers.length)
-          .map((j) => j.id),
-      );
+      const staffed = staffedSites(readJobs(state));
       return [
         count(
           "Served together",
@@ -134,11 +130,7 @@ export function communityMeasures(
         ),
       ];
     case "care-for-every-habitat": {
-      const clinicians = new Set(
-        readJobs(state)
-          .filter((j) => j.clinical)
-          .flatMap((j) => j.workers),
-      );
+      const clinicians = clinicalStaff(readJobs(state));
       const { staffedBeds, requiredBeds } = readCare(state, clinicians);
       return [
         count("Residents", w.population, catalogue.crew.care.coverResidents),

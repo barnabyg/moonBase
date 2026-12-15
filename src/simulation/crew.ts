@@ -29,6 +29,8 @@ import {
   availability,
   minutesToday,
   readJobs,
+  staffedSites,
+  clinicalStaff,
   readTechnician,
   readLabs,
   type CrewJob,
@@ -185,9 +187,7 @@ export function readCrew(state: CampaignState) {
   const reserved = rescueSeats(state);
   const booked = state.crew?.bookings ?? [];
   const jobs = readJobs(state);
-  const staffed = new Set(
-    jobs.filter((j) => j.workers.length).map((j) => j.id),
-  );
+  const staffed = staffedSites(jobs);
   const factors = communityFactors(state, staffed);
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
@@ -196,10 +196,7 @@ export function readCrew(state: CampaignState) {
       windows: communityWindows(state),
     },
     payroll: readPayroll(state),
-    care: readCare(
-      state,
-      new Set(jobs.filter((j) => j.clinical).flatMap((j) => j.workers)),
-    ),
+    care: readCare(state, clinicalStaff(jobs)),
     oxygenRecovery: readOxygenRecovery(state),
     waterRecovery: readWaterRecovery(state),
     sustainability: readSustainability(state),

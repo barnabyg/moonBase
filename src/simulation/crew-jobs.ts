@@ -546,3 +546,10 @@ export function readLabs(
     };
   });
 }
+
+export function staffedSites(jobs: ReturnType<typeof readJobs>) {
+  return new Set(jobs.filter((j) => j.workers.length).map((j) => j.id));
+}
+export function clinicalStaff(jobs: ReturnType<typeof readJobs>) {
+  return new Set(jobs.filter((j) => j.clinical).flatMap((j) => j.workers));
+}
