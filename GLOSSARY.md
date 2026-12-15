@@ -298,6 +298,9 @@ _Avoid_: car park, garage, depot
 The first stage of Construction, when the ground is cleared and graded for a Structure, and, for a Structure the regolith printer prints, the Regolith it is printed from is dug on the site, with none of it going into the base's stock.
 _Avoid_: groundwork, levelling
 
+**Advanced fabrication**:
+An engineer making a thin-film solar panel from local metals and silicon at an Array works after Materials study. A locally made panel is an advanced Component. Its mass counts once when the solar array passes Commissioning.
+
 **Component**:
 A part needed to assemble a Structure, either delivered by Launch or fabricated locally.
 _Avoid_: part, kit, material

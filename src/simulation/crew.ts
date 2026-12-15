@@ -1,4 +1,5 @@
 import { hiringRefusal, readPayroll, type Payroll } from "./payroll";
+import { availableLocal } from "./fabrication";
 import { nightWatch } from "./living-milestones";
 import { readSustainability, type SupplyHistory } from "./sustainability";
 import { readCare, type Treatment } from "./medical-care";
@@ -209,6 +210,11 @@ export function readCrew(state: CampaignState) {
     labs: readLabs(state, jobs),
     contractsPaid: state.crew?.contractsPaid ?? 0,
     parallelResearch: state.crew?.parallelResearch ?? false,
+    advancedInstalled:
+      state.production?.find((p) => p.componentId === "thin-film-solar-panel")
+        ?.installed ?? 0,
+    availableLocal: availableLocal(state),
+    furnaceBatch: state.furnaceBatch ?? false,
     fieldEvidence: state.crew?.fieldEvidence ?? 0,
     projects: (state.crew?.projects ?? []).map((p) => ({ ...p })),
     residents: (state.crew?.residents ?? []).map((p) => ({

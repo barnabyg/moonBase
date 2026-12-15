@@ -1,3 +1,4 @@
+import { localFor } from "./fabrication";
 import { readCrew } from "./crew";
 import { projectHarvest } from "./crops";
 import { readFood } from "./food";
@@ -195,6 +196,7 @@ export interface RoverSnapshot {
 }
 
 export interface ConstructionSnapshot {
+  readonly localComponents?: readonly ComponentCount[] | undefined;
   /** The id of the Structure being built, which it keeps once commissioned. */
   readonly id: string;
   readonly structureTypeId: string;
@@ -213,6 +215,7 @@ export interface ConstructionSnapshot {
 
 /** A commissioned Structure. */
 export interface StructureSnapshot {
+  readonly localComponents?: readonly ComponentCount[] | undefined;
   readonly vault?: Readonly<import("./vault-state").VaultState> | undefined;
   readonly id: string;
   readonly structureTypeId: string;
@@ -580,6 +583,9 @@ export function readSnapshot(state: CampaignState): Snapshot {
       position: { ...construction.position },
       stage: construction.stage,
       stageProgress: stageProgress(construction),
+      ...(state.production
+        ? { localComponents: copy(localFor(state, construction)) }
+        : {}),
       componentsTaken: construction.componentsTaken,
       failedCommissionings: construction.failedCommissionings,
       unusedComponents: unusedComponents(construction),

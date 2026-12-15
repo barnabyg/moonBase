@@ -76,6 +76,7 @@ export type PlacementCheck =
     };
 
 export interface ConstructionState {
+  localComponents?: ComponentCount[] | undefined;
   /** The id of the Structure being built, which it keeps once commissioned. */
   id: string;
   structureTypeId: string;
@@ -98,6 +99,7 @@ export interface ConstructionState {
 }
 
 export interface StructureState {
+  localComponents?: ComponentCount[] | undefined;
   purified?: boolean | undefined;
   vault?: import("./vault-state").VaultState | undefined;
   id: string;

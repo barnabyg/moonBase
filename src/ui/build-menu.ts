@@ -1,3 +1,4 @@
+import { localShare } from "./fabrication";
 import { catalogue, type StructureType } from "../catalogue";
 import { formatDepositFor } from "./deposits-text";
 import { formatSiteFor } from "./observing-sites-text";
@@ -327,6 +328,14 @@ export function createBuildMenu(
           next === undefined
             ? ""
             : ` The next one will be a ${inSentence(next.label)}, from what the base has and what is on sale.`;
+        if (
+          next &&
+          (snapshot.crew.furnaceBatch || snapshot.crew.availableLocal.length)
+        )
+          nextArray +=
+            " " +
+            localShare(next, snapshot.crew.availableLocal) +
+            " Allocation can change until pickup.";
         const about = [
           designOf(next?.designId ?? type.designId)?.description,
           describeStructure(next ?? type),

@@ -118,3 +118,5 @@ The Designs beyond the starting ones:
 The Buried Habitat and Cold-trap mining Designs each also offer a Landmark, with Survey Expeditions unlocked as well: the lava tube skylight and the far crater rim (see [Landmarks](bulk-resources.md)).
 
 A hardened Structure does the same job as the one it is based on, on the same footprint, but wears down more slowly, and the Mission Director can move into a hardened Habitat and shield it as usual. Unlocking some Designs also offers new Research Tasks: Survey Expeditions, Prospecting Expeditions, Sample return and Rovers each offer one that pays back at least what the Design cost.
+
+**Materials study** needs evidence from a completed Workshop Batch or an Array masts Batch at the Array works. In Research Tasks → Staffed projects assign an idle laboratory. One scientist-day opens [advanced fabrication](plants.md) at the Array works with the Thin-film solar cells Design. The study awards no Science.
