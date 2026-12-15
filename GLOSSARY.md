@@ -344,6 +344,9 @@ The network serving a Crew vault with the lowest fraction of usable energy stora
 **Sustainable population**:
 The minimum number of residents supplied continuously at full rations and normal power over a rolling Lunation. Visitors use supplies but do not count towards the minimum.
 
+**Wellbeing**:
+A resident’s score out of 100 for living and working conditions. At least 70 is good. Below 40 work slows, and a Lunation below 25 prompts a request to return to Earth.
+
 **Half rations**:
 An order for all resident Crew to eat 0.4 kg of food each per Earth Day and work at 75% output. Each day adds half a day of food deficit.
 

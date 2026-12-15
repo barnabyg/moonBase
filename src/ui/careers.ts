@@ -1,3 +1,4 @@
+import { wellbeingDetail } from "./wellbeing";
 import { catalogue } from "../catalogue";
 import {
   bonusPercent,
@@ -16,10 +17,11 @@ export function careerCard() {
   element.className = "crew-career";
   const summary = document.createElement("summary");
   const rate = document.createElement("p");
+  const wellbeing = document.createElement("p");
   const dose = document.createElement("p");
   const advice = document.createElement("p");
   const history = document.createElement("ol");
-  element.append(summary, rate, dose, advice, history);
+  element.append(summary, rate, wellbeing, dose, advice, history);
   let previous = "";
   function update(
     p: Person,
@@ -59,7 +61,9 @@ export function careerCard() {
             String(100 + bonusPercent(p)) +
             "% × " +
             String(100 * ration) +
-            "% ration factor = " +
+            "% ration factor × " +
+            String(100 * resident.wellbeing.workFactor) +
+            "% wellbeing factor = " +
             String(Number((resident.workFactor * 100).toFixed(2))) +
             "% work rate"
           : "";
@@ -78,6 +82,8 @@ export function careerCard() {
           modifier,
       ].join(" · "),
     );
+    wellbeing.hidden = !resident;
+    setText(wellbeing, resident ? wellbeingDetail(resident.wellbeing) : "");
     const forecast = resident?.radiation;
     setText(
       dose,

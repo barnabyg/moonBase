@@ -497,7 +497,7 @@ describe("a save from before antenna fields", () => {
       };
     };
 
-    expect(document.version).toBe(58);
+    expect(document.version).toBe(59);
     expect(
       [...document.state.structures, ...document.state.constructions].every(
         ({ arrayId }) => arrayId === null,

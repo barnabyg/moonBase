@@ -1,3 +1,8 @@
+import {
+  communityFactors,
+  settleWellbeing,
+  wellbeingWorkFactor,
+} from "./wellbeing";
 import { collectOrganics } from "./nutrient-recovery";
 import { settleCare, admitPatients } from "./medical-care";
 import {
@@ -115,6 +120,7 @@ export function crewWorkFactor(
 ) {
   if (incapacitated(person)) return 0;
   return (
+    wellbeingWorkFactor(person) *
     (1 + bonusPercent(person, extraMinutes) / 100) *
     (state.crew?.halfRations ? catalogue.crew.halfRationWorkFactor : 1)
   );
@@ -138,6 +144,7 @@ export function recordCasualty(
   if (crew.returnIds?.includes(person.id))
     crew.returnIds = crew.returnIds.filter((id) => id !== person.id);
   recordEvent(person, state.elapsedMinutes, "Died from " + cause);
+  delete person.wellbeing;
   (crew.casualties ??= []).push({
     ...person,
     cause,
@@ -180,6 +187,8 @@ export function settleCrew(
   forecast = false,
 ) {
   const events: GameEvent[] = [];
+  const requests: string[] = [];
+  const factors = communityFactors(state);
   const admitted = admitPatients(state, working);
   const warnings = new Map<string, string[]>();
   let breathedKilograms = 0;
@@ -242,6 +251,10 @@ export function settleCrew(
     if (cause) {
       events.push(recordCasualty(state, p, cause));
       continue;
+    }
+    if (settleWellbeing(state, p, factors(p))) {
+      recordEvent(p, state.elapsedMinutes, "Requested a return to Earth");
+      requests.push(p.name);
     }
     settleCare(
       state,
@@ -309,6 +322,15 @@ export function settleCrew(
       alert(
         state,
         names.join(", ") + " - " + issue + ". Check the Crew vault.",
+      ),
+    );
+  if (requests.length)
+    events.push(
+      alert(
+        state,
+        "Return requested by " +
+          requests.join(", ") +
+          ". Check Wellbeing in Crew jobs or choose Return under Imports.",
       ),
     );
   if (breathedKilograms) collectBreath(state, breathedKilograms);

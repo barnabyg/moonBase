@@ -1,3 +1,4 @@
+import { loadSample } from "../sample-saves";
 import { livingBase } from "../living-trials";
 import { catalogue } from "../../src/catalogue";
 import { worn } from "../worn";
@@ -635,6 +636,19 @@ export const campaignScenarios: readonly TryScenario[] = [
       "Run for 15 game minutes. During Assisted repair set the technician count to 0. The estimate rises but finished work stays done.",
     ],
     save: technicianSave,
+  },
+  {
+    id: "wellbeing",
+    title: "Nia has asked to return to Earth",
+    steps: [
+      "Pause and open Crew jobs → Wellbeing. Check the four people on half rations and Nia’s request.",
+      "Open Nia’s Career and check her reduced work rate. Restore Full rations in the Large-scale Crew Habitat and run for a day. All four stay, Nia recovers and her request clears.",
+    ],
+    save: () => {
+      const game = loadSample("version-59.moonbase");
+      game.advance(2);
+      return game.save();
+    },
   },
   {
     id: "crew-jobs",

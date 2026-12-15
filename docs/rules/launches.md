@@ -48,6 +48,16 @@ The occupied vault pop-up shows food duration for all residents, remaining backu
 
 To try it from the repository root, run `npm.cmd run try -- crew-emergency`. Open the Large-scale Crew Habitat. For four residents with 32 kg, switching to half rations raises food duration from ten days to twenty but stops work after ten days. Restore full rations and import more food before then.
 
+### Wellbeing
+
+Open **Crew jobs → Wellbeing** for the share in good wellbeing and the most common unmet needs, ranked by number affected. Check each resident’s **Career** for their trend, target, time on half rations, recent full shifts and any return deadline.
+
+Each posting begins at 80 out of 100. Each minute the score moves towards a target at five points per Earth Day. The target starts at 90. Subtract 60 for half rations, 15 when all 24 berths in the home vault are occupied and 10 after three consecutive Earth Days with full shifts. Restore Full rations, move one person to a vault with room or reduce staffing for a day. The workload penalty ends at the close of a day with fewer than eight hours worked.
+
+70 or more counts as good. Below 40, multiply the work rate after experience and rations by 75%. After a continuous Lunation below 25, the resident asks to return to Earth. Reaching 25 clears the request and resets the clock. No seat is reserved and nobody leaves automatically. Use **Return** under Imports to arrange a flight.
+
+From the repository root run `npm.cmd run try -- wellbeing`. Pause and check Nia’s Career. She has requested a return. Her work rate is 56.25%. Restore Full rations in the Large-scale Crew Habitat. Her rate rises to 75% immediately. After one Earth Day she reaches 25, her request clears and all four residents remain.
+
 ### Medical care
 
 In **Crew jobs**, check **Medical care** before assigning engineers or technicians. Each completed hour of their productive work carries a 0.5% chance of injury. Partial hours carry over. Residents fall ill after using an hour of emergency air, a day of water deficit or five days of food deficit. Skip stops at the warning. Those affected leave work and keep their berth. Check their name, cause, recovery estimate and Career.

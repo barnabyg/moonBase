@@ -13,6 +13,7 @@ import type { Specialism } from "../catalogue/crew";
 import type { CampaignState } from "./campaign";
 import { returnRefusal, previewReturn, rescueSeats } from "./exports";
 import { setLaunchManifest, readLaunchManifest } from "./launch-manifest";
+import { communityFactors, readWellbeing, type Wellbeing } from "./wellbeing";
 import { BERTHS, vaultRefusal, type VaultResult } from "./vault";
 
 import {
@@ -106,6 +107,7 @@ export interface Passenger extends Candidate {
 }
 export interface Resident extends Passenger {
   fieldRoverId?: string | undefined;
+  wellbeing?: Wellbeing | undefined;
   visitor?: boolean | undefined;
   reservation?: string | undefined;
   arrivedAtMinute: number;
@@ -172,6 +174,7 @@ export function readCrew(state: CampaignState) {
   const reserved = rescueSeats(state);
   const booked = state.crew?.bookings ?? [];
   const jobs = readJobs(state);
+  const factors = communityFactors(state);
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
     care: readCare(state, working),
@@ -200,6 +203,7 @@ export function readCrew(state: CampaignState) {
     projects: (state.crew?.projects ?? []).map((p) => ({ ...p })),
     residents: (state.crew?.residents ?? []).map((p) => ({
       ...copyPerson(p),
+      wellbeing: readWellbeing(p, factors(p)),
       radiation: forecastCrewDose(
         state,
         p,
@@ -408,6 +412,7 @@ function personRecord(p: Candidate): Candidate {
   delete record.arrivedAtMinute;
   delete record.reservation;
   delete record.visitor;
+  delete record.wellbeing;
   return record;
 }
 function isNew(crew: CrewState, p: Candidate) {
