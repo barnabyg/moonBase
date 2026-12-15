@@ -47,7 +47,10 @@ test("Arrival keeps a food warning visible while guiding a first shift, discover
   await expect(goal).toHaveText("Now First shift");
   const toggle = status.getByText("Milestones", { exact: true });
   await toggle.click();
-  const warning = status.getByRole("button", { name: /food shortfall/ });
+  const warning = status
+    .getByRole("region", { name: "Needs attention" })
+    .getByRole("button", { name: /food shortfall/ });
+  await expect(warning).toHaveCount(1);
   await expect(warning).toContainText("10d");
   await warning.click();
   await expect(page.getByLabel("Destination vault")).toBeFocused();

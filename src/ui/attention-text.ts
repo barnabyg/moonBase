@@ -19,6 +19,7 @@ import {
 import { formatSolarParticleEvent } from "./status-panel-text";
 import {
   homeHabitat,
+  warnsOfCrew,
   warnsOfHabitatPower,
   warnsOfLifeSupport,
   warnsOfRadiationDose,
@@ -42,6 +43,7 @@ export type StatusLine =
   | "habitat-power"
   | `life-support:${string}`
   | "radiation-dose"
+  | "crew"
   | "spare-components"
   | "worn-rover";
 
@@ -51,6 +53,7 @@ export const ATTENTION_ORDER: readonly string[] = [
   "habitat-power",
   ...catalogue.lifeSupportStocks.map(({ id }) => `life-support:${id}`),
   "radiation-dose",
+  "crew",
   "spare-components",
   "worn-rover",
   "broken",
@@ -209,6 +212,8 @@ function statusWarnings(
         : `Radiation Dose reaches the limit in ${formatShortDuration(left)}`,
     );
   }
+  if (warnsOfCrew(snapshot))
+    warn("crew", (snapshot.crew.forecast?.warning ?? "") + " Review Crew.");
   if (warnsOfSpareComponents(forecasts.spareComponents)) {
     const left = forecasts.spareComponents.minutesUntilEmpty ?? 0;
     warn(

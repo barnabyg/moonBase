@@ -70,6 +70,7 @@ import { createPanelSection, type PanelSection } from "./panel-section";
 import type { ChoiceResult } from "./refusal";
 import { createStatLine, type Stat, type StatLine } from "./stat";
 import {
+  warnsOfCrew,
   warnsOfHabitatPower,
   warnsOfLifeSupport,
   warnsOfRadiationDose,
@@ -154,6 +155,10 @@ export function createStatusPanel(
         showResult(map.find(target.subject));
         return;
       }
+      if (target.line === "crew") {
+        navigate({ kind: "crew", id: "" });
+        return;
+      }
       const warning = warningLines.get(target.line);
       if (warning === undefined) return;
       warning.section.element.open = true;
@@ -233,12 +238,6 @@ export function createStatusPanel(
       returnToStep = false;
       shortcut.focus();
     }
-  });
-  const risk = document.createElement("button");
-  risk.type = "button";
-  risk.className = "attention__line";
-  risk.addEventListener("click", () => {
-    navigate({ kind: "crew", id: "" });
   });
   milestonesSection.body.append(
     heading,
@@ -447,7 +446,6 @@ export function createStatusPanel(
   ];
   panel.append(
     attention.element,
-    risk,
     ...sections.map((section) => section.element),
   );
   container.append(panel);
@@ -456,9 +454,7 @@ export function createStatusPanel(
     update(snapshot, forecasts, frameMs) {
       attention.show(listAttention(snapshot, forecasts), frameMs);
 
-      const warning = snapshot.crew.forecast?.warning;
-      risk.hidden = !warning;
-      setText(risk, warning ? warning + " Review Crew." : "");
+      currentMilestone.warn(warnsOfCrew(snapshot));
       const { currentId } = snapshot.milestones;
       const act = formatAct(snapshot.milestones);
       setText(actLine, act.label);
