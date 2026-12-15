@@ -184,3 +184,34 @@ it("analyses returned samples until dispatch leaves the home assignment uncovere
     3,
   );
 });
+
+it("charges base food again after unloading in both forecasts", () => {
+  const doc = JSON.parse(ready) as {
+    state: import("../src/simulation/campaign").CampaignState;
+  };
+  if (!doc.state.food) throw Error();
+  doc.state.food.kilograms = 26.4;
+  const game = load(JSON.stringify(doc));
+  expect(game.startFieldwork(type, person).ok).toBe(true);
+  game.advance(1440);
+  const original = game.save();
+  const forecast = game.snapshot().crew.forecast?.current.threat;
+  const ordinary = [...game.resilience()].find(
+    (r) => r?.scenario === "ordinary",
+  );
+  expect(game.save()).toBe(original);
+  const now = game.snapshot().clock.elapsedMinutes;
+  const home = game
+    .advance(7 * 1440)
+    .find((e) => e.kind === "expedition-returned");
+  if (!home) throw Error();
+  const remaining = home.atMinute - now;
+  const shortage = Math.floor(
+    remaining + ((17.6 - (2.4 * remaining) / 1440) * 1440) / 3.2,
+  );
+  expect(forecast?.kind).toBe("food");
+  expect(Math.abs((forecast?.minutes ?? 0) - shortage)).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs((ordinary?.shortage?.minutes ?? 0) - shortage),
+  ).toBeLessThanOrEqual(1);
+}, 180000);

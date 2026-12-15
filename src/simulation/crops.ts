@@ -1,3 +1,4 @@
+import { residentMinutes } from "./robot-expedition";
 import { catalogue } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import { MINUTES_PER_EARTH_DAY } from "./clock";
@@ -143,8 +144,7 @@ export function projectHarvest(
     today = shift;
   }
   const demand =
-    ((atMinute - state.elapsedMinutes) / day) *
-    residents.length *
+    (residentMinutes(state, atMinute - state.elapsedMinutes) / day) *
     catalogue.food.perResidentDayKilograms *
     (half ? 0.5 : 1);
   const before = Math.max(0, food.kilograms - demand);
