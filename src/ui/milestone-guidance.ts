@@ -512,9 +512,9 @@ function arrivalStep(s: Snapshot, goal: string): Step | undefined {
       if (ready)
         return jobStep(
           ready.specialism,
-          "Set the " +
+          "Assign one " +
             ready.specialism +
-            " target and workplace target to 1. Rest ends next Earth Day.",
+            " in Crew jobs. Rest ends next Earth Day.",
         );
       if (
         !s.crew.residents.some((p) => p.specialism === "scientist") &&

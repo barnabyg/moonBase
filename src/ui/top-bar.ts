@@ -32,6 +32,7 @@ export function createTopBar(
   saveButtons: (showResult: (result: ChoiceResult) => void) => HTMLElement,
   showResult: (result: ChoiceResult) => void,
   openLaunchManifest: () => void,
+  openCrewJobs: () => void,
   openResearchTasks: () => void,
   openTechTree: () => void,
   openGuide: () => void,
@@ -112,7 +113,12 @@ export function createTopBar(
   manifest.textContent = "Launch manifest";
   manifest.title = "Choose what the next Launch brings from Earth.";
   manifest.addEventListener("click", openLaunchManifest);
-  funding.append(fundingLabel, fundingValue, manifest);
+  const jobs = document.createElement("button");
+  jobs.type = "button";
+  jobs.textContent = "Crew jobs";
+  jobs.title = "Assign residents, choose workplaces and review careers.";
+  jobs.addEventListener("click", openCrewJobs);
+  funding.append(fundingLabel, fundingValue, manifest, jobs);
 
   const science = document.createElement("div");
   science.className = "top-bar__science";
@@ -164,6 +170,10 @@ export function createTopBar(
       skip.focus();
     },
     update(snapshot) {
+      jobs.hidden =
+        !snapshot.food.available &&
+        !snapshot.crew.casualties.length &&
+        !snapshot.crew.candidates.some((p) => p.history?.length);
       showSelectedSpeed();
       setText(clock, formatClock(snapshot.clock));
       setText(lunation, formatLunation(snapshot.lunation));

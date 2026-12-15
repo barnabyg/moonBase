@@ -1,3 +1,4 @@
+import { createScreen } from "./screen";
 import { careerCard } from "./careers";
 import { laboratoryStatus } from "./staffed-projects";
 import { isStaffedLab, catalogue } from "../catalogue";
@@ -7,17 +8,19 @@ import { setText } from "./dom";
 import { resourceRefLabel, structureLabel } from "./labels";
 import { formatPlant } from "./structure-state";
 
-export type Staffing = Pick<Campaign, "setCrewJob" | "reserveCrew">;
-
-export function createCrewJobs(
-  panel: HTMLElement,
-  campaign: Staffing,
-  refuse: (message: string | undefined) => void,
+export function createCrewJobsScreen(
+  container: HTMLElement,
+  campaign: Pick<Campaign, "setCrewJob" | "reserveCrew">,
 ) {
-  const hint = document.createElement("p");
+  const screen = createScreen(container, {
+    className: "crew-jobs",
+    title: "Crew jobs",
+  });
+  const hint = screen.lead;
   const departments = document.createElement("div");
   const roster = document.createElement("div");
-  panel.append(hint, departments, roster);
+  screen.body.append(departments, roster);
+  const targets = new Map<string, HTMLSelectElement>();
   let previous = "";
   let updates: ((snap: Snapshot) => void)[] = [];
 
@@ -31,17 +34,10 @@ export function createCrewJobs(
     field.className = "panel-button";
     field.append(...options);
     field.setAttribute("aria-label", label);
-    wrapper.append(
-      label.includes(" · ")
-        ? label.endsWith("target")
-          ? "Target "
-          : "Priority "
-        : label + " ",
-      field,
-    );
+    wrapper.append(field);
     field.addEventListener("change", () => {
       const result = change();
-      refuse(result.ok ? undefined : result.message);
+      screen.refuse(result.ok ? undefined : result.message);
     });
     return { wrapper, field };
   }
@@ -50,6 +46,8 @@ export function createCrewJobs(
     name: string,
     capacity: number,
     group: boolean,
+    section: HTMLElement,
+    settings: HTMLElement,
   ) {
     const row = document.createElement("div");
     row.className = "crew-passenger";
@@ -61,7 +59,7 @@ export function createCrewJobs(
         Number(priority.field.value),
       );
     const target = select(
-      name + " target",
+      name + (group ? "s to assign" : " limit"),
       Array.from(
         { length: capacity + 1 },
         (_, i) => new Option(String(i), String(i)),
@@ -73,8 +71,22 @@ export function createCrewJobs(
       [1, 2, 3].map((i) => new Option(String(i), String(i))),
       submit,
     );
-    row.append(text, target.wrapper, priority.wrapper);
-    departments.append(row);
+    row.append(text);
+    priority.wrapper.prepend(group ? "Department priority " : "Priority ");
+    target.wrapper.prepend(group ? name + "s to assign " : "Limit ");
+    if (group) {
+      targets.set(id, target.field);
+      row.append(target.wrapper);
+      settings.append(priority.wrapper);
+    } else {
+      const line = document.createElement("div");
+      line.className = "crew-passenger";
+      const site = document.createElement("span");
+      site.textContent = name;
+      line.append(site, target.wrapper, priority.wrapper);
+      settings.append(line);
+    }
+    section.append(row);
     updates.push(({ crew }) => {
       const setting = (group ? crew.departments : crew.jobs).find(
         (j) => j.id === id,
@@ -87,6 +99,7 @@ export function createCrewJobs(
   }
   function rebuild(snapshot: Snapshot) {
     updates = [];
+    targets.clear();
     departments.replaceChildren();
     roster.replaceChildren();
     const { crew } = snapshot;
@@ -97,17 +110,50 @@ export function createCrewJobs(
         ? `${structureLabel(s.structureTypeId)} · ${s.position.x}, ${s.position.y} m`
         : id;
     };
+    const missingWorkplace = {
+      scientist: "Build a staffed laboratory under Science.",
+      engineer: "Build a Plant that produces resources.",
+      botanist: "Fit a cultivation kit to a Greenhouse or growing hall.",
+      technician: "Waiting for a Robot Maintenance visit.",
+      medic: "Medical work is unavailable in this Act.",
+      geologist: "Fieldwork is unavailable in this Act.",
+    };
+    const rosters = new Map<string, HTMLElement>();
     for (const group of crew.departments) {
       const name = group.id.slice(0, 1).toUpperCase() + group.id.slice(1);
       const title = document.createElement("h3");
-      title.textContent = name + " department";
-      departments.append(title);
+      const section = document.createElement("section");
+      section.className = "screen__card";
+      title.className = "screen__section-title";
+      title.textContent = name + "s";
+      const people = document.createElement("div");
+      rosters.set(group.id, people);
+      const settings = document.createElement("details");
+      const summaryLabel = document.createElement("summary");
+      summaryLabel.textContent = "Workplace limits and priorities";
+      const explanation = document.createElement("p");
+      explanation.textContent =
+        "Each limit caps staffing at that workplace. Set it to 0 to exclude a site. Priority 3 goes first.";
+      settings.append(summaryLabel, explanation);
+      section.append(title);
+      departments.append(section);
       const summary = controls(
         group.id,
         name,
         Math.max(group.target, group.capacity),
         true,
+        section,
+        settings,
       );
+      section.append(people);
+      const groupSites = crew.jobs.filter((j) => j.specialism === group.id);
+      const workplaces = document.createElement("details");
+      const list = document.createElement("summary");
+      list.textContent = `Workplaces (${groupSites.length})`;
+      workplaces.append(list);
+      workplaces.open = groupSites.length <= 2;
+      workplaces.className = "crew-jobs__workplaces";
+      section.append(workplaces, settings);
       updates.push(({ crew }) => {
         const sites = crew.jobs.filter((j) => j.specialism === group.id);
         const target =
@@ -116,25 +162,38 @@ export function createCrewJobs(
         const open = sites
           .filter((j) => j.ready)
           .reduce((sum, j) => sum + j.target, 0);
-        const reason =
-          group.id === "technician" && open < target
-            ? "Check Maintenance below."
-            : open < target
-              ? "Supply and enable more workplaces."
-              : "Check health and reservations, wait for rest to end or book another " +
-                group.id +
-                ".";
+        const qualified = crew.residents.filter(
+          (p) => p.specialism === group.id,
+        ).length;
+        const reason = !qualified
+          ? "Book a " + group.id + " on the Launch manifest."
+          : sites.length && !sites.some((j) => j.target)
+            ? "Raise a workplace limit below."
+            : group.id === "technician" && open < target
+              ? "Check Maintenance below."
+              : open < target
+                ? "Supply and enable more workplaces."
+                : "Check health and reservations, wait for rest to end or book another " +
+                  group.id +
+                  ".";
         setText(
           summary,
-          `${working} working · ${open} ready · capacity ${group.capacity}` +
+          `${working} working · ${qualified} on base · ${open} ready slots` +
             (working < target
               ? ` · ${target - working} vacant. ${reason}`
               : ""),
         );
       });
-      for (const job of crew.jobs.filter((j) => j.specialism === group.id)) {
+      for (const job of groupSites) {
         const label = place(job.id);
-        const detail = controls(job.id, label, job.capacity, false);
+        const detail = controls(
+          job.id,
+          label,
+          job.capacity,
+          false,
+          workplaces,
+          settings,
+        );
         updates.push((snap) => {
           const current = snap.crew.jobs.find((j) => j.id === job.id);
           const s = snap.structures.find((s) => s.id === job.id);
@@ -153,7 +212,7 @@ export function createCrewJobs(
                   ? "Maintenance · Restore power to a vault to resume help."
                   : snap.maintenance.length
                     ? "Maintenance · Waiting for on-site work. Check Work for missing parts."
-                    : "Maintenance · No visits due. Leave the target at 1 for the next visit.") +
+                    : "Maintenance · No visits due. Assign one technician for the next visit.") +
                   " " +
                   hint,
               );
@@ -170,7 +229,7 @@ export function createCrewJobs(
               names ||
               (!task.available
                 ? "Book a fit technician or wait for rest to end."
-                : "Set Technician and Maintenance targets to 1.");
+                : "Assign one technician.");
             setText(
               detail,
               `${site} · ${names ? task.phase : `Robot alone · Next technician task is ${task.phase}`} · Estimate ${task.estimate} min. ${task.available ? `Alone → staffed ${task.solo} → ${task.staffed} min (save ${task.solo - task.staffed} min). ` : ""}${action} · ${hint}`,
@@ -256,8 +315,9 @@ export function createCrewJobs(
     }
     if (!crew.residents.length) return;
     const heading = document.createElement("h3");
-    heading.textContent = "Residents";
-    roster.append(heading);
+    heading.textContent = "Residents without a workplace";
+    if (crew.residents.some((p) => !rosters.has(p.specialism)))
+      roster.append(heading);
     for (const person of crew.residents) {
       const row = document.createElement("div");
       row.className = "crew-passenger";
@@ -273,7 +333,8 @@ export function createCrewJobs(
       );
       if (choices.length || person.reservation) row.append(reserve.wrapper);
       const card = careerCard();
-      roster.append(row, card.element);
+      reserve.wrapper.prepend("Workplace ");
+      (rosters.get(person.specialism) ?? roster).append(row, card.element);
       updates.push((snap) => {
         const p = snap.crew.residents.find((p) => p.id === person.id);
         if (!p) return;
@@ -288,42 +349,65 @@ export function createCrewJobs(
         );
         reserve.field.value = p.reservation ?? "";
         const site = snap.crew.jobs.find((j) => j.workers.includes(p.id));
-        const task = site ? "Working at " + place(site.id) : p.availability;
+        const task = site
+          ? "Working at " + place(site.id)
+          : p.availability !== "available"
+            ? p.availability
+            : p.reservation
+              ? "Reserved at " + place(p.reservation) + " · waiting"
+              : !choices.length
+                ? missingWorkplace[p.specialism]
+                : "Available";
         const vault =
           snap.structures
             .filter((s) => s.vault)
             .findIndex((s) => s.id === p.vaultId) + 1;
         setText(
           text,
-          `${p.name} · ${p.specialism} · Vault ${vault} · ${task} · ${p.minutesToday}/${catalogue.crew.shiftMinutes} min today · ${p.work?.productiveMinutes ?? 0} productive min total`,
+          `${p.name} · ${p.specialism} · Vault ${vault} · ${task} · ${p.minutesToday}/${catalogue.crew.shiftMinutes} min today`,
         );
       });
     }
   }
-  return (snapshot: Snapshot) => {
-    const { jobs, residents, departments } = snapshot.crew;
-    setText(
-      hint,
-      !residents.length
-        ? "Book Crew under Imports and bring them to a powered vault."
-        : !jobs.length
-          ? "Build a staffed laboratory or a Plant that makes resources, such as an extraction plant."
-          : "Set a department target, then adjust workplace targets. Priority 3 goes first. Reserve a specialist to keep them here even when work stops. Compare hourly yield while running, unattended → staffed. Inputs stay the same. Each person rests after 8 hours per Earth Day.",
-    );
-    const key = JSON.stringify([
-      departments.map((g) => [g.id, g.capacity]),
-      jobs.map((j) => [j.id, j.specialism, j.capacity]),
-      residents.map((p) => p.id),
-      snapshot.crew.casualties,
-      snapshot.crew.returning,
-      snapshot.crew.stranded.map((p) => p.id),
-      snapshot.crew.bookings,
-      snapshot.crew.candidates.map((p) => p.id),
-    ]);
-    if (previous !== key) {
-      rebuild(snapshot);
-      previous = key;
-    }
-    for (const update of updates) update(snapshot);
+  return {
+    open(specialism?: string) {
+      screen.open();
+      const field = specialism ? targets.get(specialism) : undefined;
+      if (field) {
+        field.focus();
+        field.scrollIntoView({ block: "center" });
+      } else screen.body.scrollTop = 0;
+    },
+    update(snapshot: Snapshot) {
+      const { jobs, residents, departments } = snapshot.crew;
+      const working = jobs.reduce((n, j) => n + j.workers.length, 0);
+      setText(
+        screen.figure,
+        `${working} working · ${residents.length} residents`,
+      );
+      setText(
+        hint,
+        !residents.length
+          ? "Book Crew under Launch manifest → Imports and bring them to a powered vault."
+          : !jobs.length
+            ? "Build a staffed laboratory or a Plant that makes resources, such as an extraction plant."
+            : "Set a count for automatic assignment or pick a workplace beside a name. A named assignment raises the count if needed. Each person works up to 8 hours per Earth Day.",
+      );
+      const key = JSON.stringify([
+        departments.map((g) => [g.id, g.capacity]),
+        jobs.map((j) => [j.id, j.specialism, j.capacity]),
+        residents.map((p) => p.id),
+        snapshot.crew.casualties,
+        snapshot.crew.returning,
+        snapshot.crew.stranded.map((p) => p.id),
+        snapshot.crew.bookings,
+        snapshot.crew.candidates.map((p) => p.id),
+      ]);
+      if (previous !== key) {
+        rebuild(snapshot);
+        previous = key;
+      }
+      for (const update of updates) update(snapshot);
+    },
   };
 }

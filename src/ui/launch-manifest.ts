@@ -1,4 +1,3 @@
-import { createCrewJobs, type Staffing } from "./crew-jobs";
 import { createCrewManifest, type CrewChoices } from "./crew-manifest";
 import { catalogue, type LaunchItem } from "../catalogue";
 import {
@@ -59,9 +58,7 @@ export interface LaunchManifestScreen {
  */
 export function createLaunchManifestScreen(
   container: HTMLElement,
-  campaign: Pick<Campaign, "setLaunchManifest" | "loadExports"> &
-    CrewChoices &
-    Staffing,
+  campaign: Pick<Campaign, "setLaunchManifest" | "loadExports"> & CrewChoices,
 ): LaunchManifestScreen {
   const screen = createScreen(container, {
     className: "launch-manifest",
@@ -69,22 +66,14 @@ export function createLaunchManifestScreen(
   });
   screen.lead.textContent =
     "What the next Launch brings from Earth, and the Exports the Lander takes back to sell.";
-  const [importsTab, exportsTab, jobsTab] = screen.addTabs("Launch manifest", [
+  const [importsTab, exportsTab] = screen.addTabs("Launch manifest", [
     { id: "launch", label: "Imports" },
     { id: "exports", label: "Exports" },
-    { id: "jobs", label: "Crew jobs" },
   ]);
-  if (
-    importsTab === undefined ||
-    exportsTab === undefined ||
-    jobsTab === undefined
-  ) {
+  if (importsTab === undefined || exportsTab === undefined) {
     throw new Error("The Launch manifest screen has no tabs");
   }
 
-  const updateJobs = createCrewJobs(jobsTab.panel, campaign, (message) => {
-    screen.refuse(message);
-  });
   const payloadMass = createGauge("Payload Mass");
   const cost = createGauge("Launch cost");
   const intro = document.createElement("p");
@@ -339,25 +328,11 @@ export function createLaunchManifestScreen(
     open(target) {
       screen.open();
       if (!target) return;
-      const previous = !jobsTab.panel.hidden
-        ? jobsTab
-        : importsTab.panel.hidden
-          ? exportsTab
-          : importsTab;
+      const previous = importsTab.panel.hidden ? exportsTab : importsTab;
       const filter = find.input.value;
       const scroll = screen.body.scrollTop;
       let focus: HTMLElement | undefined;
-      if (target.kind === "jobs") {
-        jobsTab.tab.click();
-        focus =
-          Array.from(jobsTab.panel.querySelectorAll("select")).find(
-            (s) =>
-              s.getAttribute("aria-label")?.toLowerCase() ===
-              target.id + " target",
-          ) ??
-          jobsTab.panel.querySelector("select") ??
-          jobsTab.tab;
-      } else if (target.kind === "crew") {
+      if (target.kind === "crew") {
         importsTab.tab.click();
         focus = crew.element.querySelector("select") ?? importsTab.tab;
       } else if (target.kind === "export") {
@@ -401,7 +376,6 @@ export function createLaunchManifestScreen(
       intro.classList.toggle("launch-manifest__intro--locked", locked);
       foodAvailable = snapshot.food.available;
       crew.update(snapshot);
-      updateJobs(snapshot);
       const population =
         snapshot.crew.residents.length +
         snapshot.crew.bookings.length -

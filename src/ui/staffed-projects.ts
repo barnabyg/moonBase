@@ -67,13 +67,13 @@ export function createProjects(
 ) {
   const section = document.createElement("section");
   section.setAttribute("aria-label", "Staffed projects");
-  section.className = "screen__card";
+  section.className = "staffed-projects";
   const heading = document.createElement("h3");
   heading.className = "screen__section-title";
-  heading.textContent = "Staffed projects";
+  heading.textContent = "Laboratory projects";
   const intro = document.createElement("p");
   intro.className = "research-tasks__now-detail";
-  intro.textContent = `Unlock Large-scale Crew Habitats and build a staffed laboratory under Science. Supply 1 kW day and night (0.5 kW for an insulated laboratory). One project per lab, with 1–${laboratoryCapacity} scientists. In Launch manifest → Crew jobs set the Scientist target. Staff and power interruptions keep all work. Automated experiments labs only speed up Research Tasks.`;
+  intro.textContent = `Each project needs a staffed laboratory and 1–${laboratoryCapacity} scientists. Supply 1 kW day and night, or 0.5 kW for an insulated laboratory.`;
   section.append(heading, intro);
   const cards = projects.map((spec) => {
     const design = catalogue.designs.find(
@@ -82,6 +82,7 @@ export function createProjects(
     const structure =
       design && catalogue.structureTypes.find((s) => s.designId === design.id);
     const card = document.createElement("article");
+    card.className = "screen__card";
     card.dataset["project"] = spec.id;
     card.tabIndex = -1;
     const title = document.createElement("h4");
@@ -91,7 +92,15 @@ export function createProjects(
     detail.className = "research-tasks__now-detail";
     const progress = document.createElement("p");
     const actions = document.createElement("div");
-    card.append(title, detail, progress, actions);
+    card.append(title, progress, actions, detail);
+    const balance = document.createElement("p");
+    if (spec.id === "water-recovery") {
+      const more = document.createElement("details");
+      const label = document.createElement("summary");
+      label.textContent = "Water balance and recovery capacity";
+      more.append(label, balance);
+      card.append(more);
+    }
     section.append(card);
     let key = "";
     return (snapshot: Snapshot) => {
@@ -121,11 +130,12 @@ export function createProjects(
           (done ? "Complete · " : "") + result + ".",
           done && !spec.repeatable ? "" : input,
           nextStep,
-          spec.id === "water-recovery" ? waterBalance(snapshot) : "",
         ]
           .filter(Boolean)
           .join(" "),
       );
+      if (spec.id === "water-recovery")
+        setText(balance, waterBalance(snapshot));
       const effort = Number(
         ((project?.workedMinutes ?? 0) / shiftMinutes).toFixed(3),
       );

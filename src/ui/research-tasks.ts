@@ -43,6 +43,7 @@ export function createResearchTasksScreen(
     Campaign,
     "startProject" | "queueResearchTask" | "removeQueuedResearchTask"
   >,
+  openScientistJobs: () => void,
 ): ResearchTasksScreen {
   const screen = createScreen(container, {
     className: "research-tasks",
@@ -165,11 +166,34 @@ export function createResearchTasksScreen(
   const projects = createProjects(campaign, (message) => {
     screen.refuse(message);
   });
-  screen.body.append(
+  const [tasksTab, projectsTab] = screen.addTabs("Research", [
+    { id: "tasks", label: "Task queue" },
+    { id: "projects", label: "Staffed projects" },
+  ]);
+  if (!tasksTab || !projectsTab) throw Error("Missing research tabs");
+  const assign = document.createElement("button");
+  assign.type = "button";
+  assign.className = "screen__button";
+  assign.textContent = "Assign scientists";
+  assign.addEventListener("click", openScientistJobs);
+  projectsTab.panel.append(assign, projects.section);
+  const taskLead = screen.lead.textContent;
+  const updateLead = () => {
+    screen.refuse(undefined);
+    screen.lead.textContent = projectsTab.panel.hidden
+      ? taskLead
+      : "Choose a project for each laboratory. Assign scientists in Crew jobs. Progress is kept while work is paused.";
+  };
+  for (const { tab } of [tasksTab, projectsTab]) {
+    tab.addEventListener("click", updateLead);
+    tab.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") updateLead();
+    });
+  }
+  tasksTab.panel.append(
     now,
     queued,
     standing,
-    projects.section,
     buys,
     available.section,
     completed.section,
@@ -214,6 +238,8 @@ export function createResearchTasksScreen(
 
   return {
     open(findTask) {
+      if (typeof findTask === "string") projectsTab.tab.click();
+      else if (findTask) tasksTab.tab.click();
       screen.open();
       if (typeof findTask === "string") projects.focus(findTask);
       else if (findTask)
@@ -221,6 +247,10 @@ export function createResearchTasksScreen(
     },
     update(snapshot) {
       projects.update(snapshot);
+      if (projects.section.hidden && !projectsTab.panel.hidden)
+        tasksTab.tab.click();
+      projectsTab.tab.hidden = tasksTab.tab.hidden = projects.section.hidden;
+      assign.hidden = !snapshot.crew.residents.length;
       setText(screen.figure, formatScience(snapshot.science));
       const running = snapshot.researchTask;
       if (running === undefined) {

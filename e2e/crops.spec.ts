@@ -32,10 +32,9 @@ test("fit a kit, confirm a change of round and restart a staffed crop after a lo
   await click("Change now");
   await expect(panel).toContainText("Science");
   await click("Lose round and change");
-  await expect(panel).toContainText("Botanist");
-  await page.getByRole("button", { name: "Launch manifest" }).click();
-  await page.getByRole("tab", { name: "Crew jobs" }).click();
-  await page.getByLabel("Botanist target").selectOption("1");
+  await expect(panel).toContainText("Assign one botanist in Crew jobs");
+  await page.getByRole("button", { name: "Crew jobs", exact: true }).click();
+  await page.getByLabel("Botanists to assign").selectOption("1");
   await page.keyboard.press("Escape");
   if (!(await panel.isVisible())) await open();
   await expect(panel).toContainText("Before harvest");

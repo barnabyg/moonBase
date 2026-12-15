@@ -25,6 +25,7 @@ import { saveFileStoreFor } from "./ui/save-file-store";
 import { createStatusPanel } from "./ui/status-panel";
 import { createStructurePopUp } from "./ui/structure-pop-up";
 import { createTechTreeScreen } from "./ui/tech-tree";
+import { createCrewJobsScreen } from "./ui/crew-jobs";
 import { createTopBar } from "./ui/top-bar";
 import { answerUnsavedProgressFor } from "./ui/unsaved-progress";
 
@@ -119,7 +120,10 @@ const findOnMap: MapFinder = {
   },
 };
 const expeditions = createExpeditionsScreen(container, campaign, findOnMap);
-const researchTasks = createResearchTasksScreen(container, campaign);
+const crewJobs = createCrewJobsScreen(container, campaign);
+const researchTasks = createResearchTasksScreen(container, campaign, () => {
+  crewJobs.open("scientist");
+});
 const guide = createGuideScreen(container);
 const report = createMissionDirectorReportScreen(container);
 const workPanel = createWorkPanel(rightColumn, campaign);
@@ -152,6 +156,9 @@ const topBar = createTopBar(
   showResult,
   () => {
     launchManifest.open();
+  },
+  () => {
+    crewJobs.open();
   },
   () => {
     researchTasks.open();
@@ -205,6 +212,8 @@ const statusPanel = createStatusPanel(
         researchTasks.open(target.id);
         break;
       case "jobs":
+        crewJobs.open(target.id);
+        break;
       case "crew":
       case "import":
       case "export":
@@ -268,6 +277,7 @@ function frame(time: number): void {
   workPanel.update(snapshot, loop.frameMs);
   launchManifest.update(snapshot);
   expeditions.update(snapshot);
+  crewJobs.update(snapshot);
   researchTasks.update(snapshot);
   techTree.update(snapshot);
   guide.update(snapshot);

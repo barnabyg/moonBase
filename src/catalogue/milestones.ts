@@ -192,7 +192,7 @@ export const milestones: Catalogue["milestones"] = [
     id: "staff-lab",
     actId: "act-5",
     label: "Staff a laboratory",
-    hint: "Build a staffed laboratory. Start a project in Research Tasks and set the Scientist target in Crew jobs.",
+    hint: "Build a staffed laboratory. Open Research Tasks → Staffed projects. Start a project and choose Assign scientists.",
     condition: { kind: "arrival", goal: "staff-lab" },
   },
   {
