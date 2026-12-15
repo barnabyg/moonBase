@@ -5,6 +5,11 @@ import {
   type Milestone,
   type MilestoneCondition,
 } from "../catalogue";
+import {
+  arrivalReached,
+  arrivalMinutes,
+  longestShift,
+} from "./arrival-milestones";
 import { bulkInStock } from "./bulk-resources";
 import type { CampaignState } from "./campaign";
 import { isShielded, findStructureType } from "./construction";
@@ -54,6 +59,13 @@ export interface MilestonesSnapshot {
  * what reaches the Milestone is its condition (see `MilestoneCondition`).
  */
 export type MilestoneMeasure =
+  | {
+      readonly kind: "arrival-time";
+      readonly minutes: number;
+      readonly total: number;
+      readonly residents?: number;
+      readonly interruption?: string | undefined;
+    }
   /**
    * The share of what the Mission Director used of a life support stock
    * that the base's Plants made, as self-sufficiency is judged: it is
@@ -162,6 +174,26 @@ function measuresOf(
   condition: MilestoneCondition,
 ): MilestoneMeasure[] {
   switch (condition.kind) {
+    case "arrival":
+      if (condition.goal === "first-shift")
+        return [
+          {
+            kind: "arrival-time",
+            minutes: longestShift(state),
+            total: catalogue.crew.shiftMinutes,
+          },
+        ];
+      if (condition.goal === "dozen-lunation")
+        return [
+          {
+            kind: "arrival-time",
+            minutes: state.crew?.arrival?.minutes ?? 0,
+            total: arrivalMinutes,
+            residents: state.crew?.residents.length ?? 0,
+            interruption: state.crew?.arrival?.interruption,
+          },
+        ];
+      return [];
     case "self-sufficient":
       return readSelfSufficiency(state)
         .filter((judged) => judged.stockId === condition.stockId)
@@ -253,23 +285,26 @@ export function watchMilestones(
   state: CampaignState,
   events: readonly GameEvent[],
 ): GameEvent[] {
-  const actIdBefore = currentActId(state);
-  const reached = catalogue.milestones.flatMap((milestone): GameEvent[] => {
+  const pending = notReached(state);
+  const actIdBefore = pending[0]?.actId;
+  const reached: GameEvent[] = [];
+  for (const { id, condition } of pending) {
+    // Until the first booking, only the vault trial can advance Arrival.
     if (
-      state.reachedMilestoneIds.includes(milestone.id) ||
-      !holds(state, milestone.condition, events)
-    ) {
-      return [];
-    }
-    state.reachedMilestoneIds.push(milestone.id);
-    return [
-      {
-        kind: "milestone-reached",
-        atMinute: state.elapsedMinutes,
-        milestoneId: milestone.id,
-      },
-    ];
-  });
+      condition.kind === "arrival" &&
+      !state.crew &&
+      condition.goal !== "prepare-berth"
+    )
+      continue;
+    if (!holds(state, condition, events)) continue;
+    state.reachedMilestoneIds.push(id);
+    reached.push({
+      kind: "milestone-reached",
+      atMinute: state.elapsedMinutes,
+      milestoneId: id,
+    });
+  }
+  if (!reached.length) return reached;
   const actId = currentActId(state);
   return actId === actIdBefore
     ? reached
@@ -285,6 +320,8 @@ function holds(
   events: readonly GameEvent[],
 ): boolean {
   switch (condition.kind) {
+    case "arrival":
+      return arrivalReached(state, condition.goal);
     case "power-storage-commissioned":
       return state.structures.some(
         (structure) =>

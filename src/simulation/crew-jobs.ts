@@ -1,0 +1,411 @@
+import { medicalRemoval, recordEvent } from "./careers";
+import { crewWorkFactor, incapacitated } from "./crew-supplies";
+import { labProblem } from "./projects";
+import { technicianTask, technicianPreview } from "./technicians";
+import { isStaffedLab, catalogue } from "../catalogue";
+import type { Specialism } from "../catalogue/crew";
+import type { CampaignState } from "./campaign";
+import type { Resident } from "./crew";
+import { MINUTES_PER_EARTH_DAY } from "./clock";
+import { outputsOf, workingRecipeOf, plantCantRun } from "./plants";
+
+export interface CrewJob {
+  id: string;
+  target: number;
+  priority: number;
+}
+
+export interface WorkRecord {
+  day: number;
+  minutes: number;
+  productiveMinutes: number;
+}
+
+function dayOf(minute: number) {
+  return Math.floor(minute / MINUTES_PER_EARTH_DAY);
+}
+export function minutesToday(person: Resident, minute: number) {
+  return person.work?.day === dayOf(minute) ? person.work.minutes : 0;
+}
+export function availability(person: Resident, minute: number) {
+  if (incapacitated(person)) return "incapacitated";
+  if (person.arrivedAtMinute > minute) return "arriving";
+  if (minutesToday(person, minute) >= catalogue.crew.shiftMinutes)
+    return "resting";
+  return "available";
+}
+
+export interface Workplace {
+  id: string;
+  specialism: Specialism;
+  capacity: number;
+  ready: boolean;
+}
+
+function workplaces(state: CampaignState): Workplace[] {
+  const result: Workplace[] = [];
+  for (const s of state.structures) {
+    if (isStaffedLab(s.structureTypeId)) {
+      result.push({
+        id: s.id,
+        specialism: "scientist",
+        capacity: catalogue.crew.laboratoryCapacity,
+        ready:
+          !!state.crew?.projects?.some((p) => p.labId === s.id) &&
+          !labProblem(state, s),
+      });
+      continue;
+    }
+    if (s.crop) {
+      result.push({
+        id: s.id,
+        specialism: "botanist",
+        capacity: 1,
+        ready:
+          s.powered &&
+          s.crop.mode !== "science" &&
+          (s.growingMinutes > 0 || (state.food?.nutrients ?? 0) > 0),
+      });
+      continue;
+    }
+    const recipe = workingRecipeOf(s);
+    if (s.structureTypeId === "water-recovery-plant") continue; // Fixed yield from a finite stream.
+    if (!recipe || !outputsOf(state, s, recipe).length) continue;
+    result.push({
+      id: s.id,
+      specialism: "engineer",
+      capacity: 1,
+      ready: s.powered && !plantCantRun(state, s, new Map()),
+    });
+  }
+  if (
+    state.maintenance.length ||
+    state.crew?.jobs?.some(
+      (j) => j.id === "technician" || j.id === "maintenance",
+    ) ||
+    state.crew?.residents.some((p) => p.reservation === "maintenance")
+  ) {
+    result.push({
+      id: "maintenance",
+      specialism: "technician",
+      capacity: 1,
+      ready:
+        !!technicianTask(state) &&
+        state.structures.some((s) => s.vault && s.powered),
+    });
+  }
+  return result;
+}
+
+/** Readiness can change during play. A blocked workplace still holds its reservations. */
+export function validReservations(state: CampaignState) {
+  const people = state.crew?.residents.filter(
+    (p) => p.reservation !== undefined,
+  );
+  if (!people?.length) return true;
+  const sites = workplaces(state);
+  return people.every((person) => {
+    const site = sites.find((s) => s.id === person.reservation);
+    if (!site || site.specialism !== person.specialism || site.capacity <= 0)
+      return false;
+    site.capacity--;
+    return true;
+  });
+}
+
+export function departments(state: CampaignState, sites = workplaces(state)) {
+  return catalogue.crew.specialisms.flatMap((specialism) => {
+    const places = sites.filter((s) => s.specialism === specialism);
+    const config = state.crew?.jobs?.find((j) => j.id === specialism);
+    if (!places.length && !config) return [];
+    return [
+      {
+        id: specialism,
+        capacity: places.reduce((sum, s) => sum + s.capacity, 0),
+        target: config?.target ?? 0,
+        priority: config?.priority ?? 1,
+      },
+    ];
+  });
+}
+
+function plan(state: CampaignState) {
+  const choices = state.crew?.jobs;
+  const sites = workplaces(state);
+  const groups = departments(state, sites);
+  return sites.map((site) => {
+    const choice = choices?.find((p) => p.id === site.id);
+    const group = groups.find((g) => g.id === site.specialism);
+    return {
+      ...site,
+      target: choice?.target ?? site.capacity,
+      priority: choice?.priority ?? 1,
+      departmentPriority: group?.priority ?? 1,
+    };
+  });
+}
+
+export function setCrewJob(
+  state: CampaignState,
+  id: string,
+  target: number,
+  priority: number,
+) {
+  const crew = state.crew;
+  if (state.ended || !crew?.residents.length)
+    return {
+      ok: false as const,
+      message: "Choose a running Campaign with resident Crew.",
+    };
+  const site =
+    departments(state).find((s) => s.id === id) ??
+    workplaces(state).find((s) => s.id === id);
+  if (!site)
+    return { ok: false as const, message: "Choose a commissioned workplace." };
+  if (!Number.isInteger(target) || target < 0 || target > site.capacity)
+    return {
+      ok: false as const,
+      message: `Choose a target from 0 to ${site.capacity}.`,
+    };
+  if (![1, 2, 3].includes(priority))
+    return { ok: false as const, message: "Choose priority 1, 2 or 3." };
+  crew.jobs = [
+    ...(crew.jobs ?? []).filter((j) => j.id !== id),
+    { id, target, priority },
+  ];
+  return { ok: true as const };
+}
+
+export function reserveCrew(
+  state: CampaignState,
+  personId: string,
+  id: string | undefined,
+) {
+  const person = state.crew?.residents.find((p) => p.id === personId);
+  if (!person || state.ended)
+    return {
+      ok: false as const,
+      message: "Choose a resident in an active Campaign.",
+    };
+  if (id !== undefined) {
+    if (medicalRemoval(person))
+      return {
+        ok: false as const,
+        message:
+          "Removed from duty for radiation exposure. Choose another specialist.",
+      };
+    const site = workplaces(state).find((s) => s.id === id);
+    if (!site || site.specialism !== person.specialism)
+      return {
+        ok: false as const,
+        message: "Choose a workplace matching this person's specialism.",
+      };
+    if (
+      (state.crew?.residents.filter(
+        (p) => p.id !== personId && p.reservation === id,
+      ).length ?? 0) >= site.capacity
+    )
+      return {
+        ok: false as const,
+        message: "Release another reservation here first.",
+      };
+  }
+  person.reservation = id;
+  return { ok: true as const };
+}
+
+function allocate(state: CampaignState, minute: number, previewSite?: string) {
+  const jobs = plan(state);
+  const people = (state.crew?.residents ?? [])
+    .filter((p) => availability(p, minute) === "available")
+    .sort(
+      (a, b) =>
+        b.experienceDays - a.experienceDays || a.id.localeCompare(b.id, "en"),
+    );
+  const assignments = new Map<string, Resident[]>();
+  const remaining = new Map(
+    departments(state, jobs).map((g) => [g.id, g.target]),
+  );
+  if (previewSite) {
+    const site = jobs.find((j) => j.id === previewSite);
+    if (site) {
+      site.target = 1;
+      remaining.set(site.specialism, 1);
+    }
+  }
+  const reserved = (job: Workplace) =>
+    Number(people.some((p) => p.reservation === job.id));
+  for (const job of [...jobs].sort(
+    (a, b) =>
+      b.departmentPriority - a.departmentPriority ||
+      reserved(b) - reserved(a) ||
+      b.priority - a.priority,
+  )) {
+    if (!job.ready || !job.target) continue;
+    const workers: Resident[] = [];
+    const needed = remaining.get(job.specialism) ?? 0;
+    for (let i = 0; i < Math.min(job.target, needed); i++) {
+      let index = people.findIndex(
+        (p) => p.reservation === job.id && p.specialism === job.specialism,
+      );
+      if (index < 0)
+        index = people.findIndex(
+          (p) => p.reservation === undefined && p.specialism === job.specialism,
+        );
+      if (index < 0) break;
+      workers.push(...people.splice(index, 1));
+    }
+    remaining.set(job.specialism, needed - workers.length);
+    assignments.set(job.id, workers);
+  }
+  return { jobs, assignments };
+}
+/** Hold Robot speed and supplies constant, allowing for the specialist's remaining shift. */
+export function readTechnician(
+  state: CampaignState,
+  jobs: ReturnType<typeof readJobs>,
+) {
+  const job = jobs.find((j) => j.id === "maintenance");
+  if (!job) return;
+  const task = technicianTask(state);
+  if (!task || !job.ready) return;
+  const person = job.workers.length
+    ? state.crew?.residents.find((p) => p.id === job.workers[0])
+    : allocate(state, state.elapsedMinutes, job.id).assignments.get(
+        job.id,
+      )?.[0];
+  return technicianPreview(
+    state,
+    task,
+    person,
+    person ? minutesToday(person, state.elapsedMinutes) : 0,
+    !!job.workers.length,
+  );
+}
+
+export function readJobs(state: CampaignState) {
+  if (!state.crew?.residents.length) return [];
+  const { jobs, assignments } = allocate(state, state.elapsedMinutes);
+  return jobs.map((job) => {
+    const site = state.structures.find((s) => s.id === job.id);
+    const outputs = site ? outputsOf(state, site, workingRecipeOf(site)) : [];
+    return {
+      ...job,
+      outputs: outputs.map((flow) => ({
+        ...flow,
+        resource: { ...flow.resource },
+      })),
+      workers: (assignments.get(job.id) ?? []).map((p) => p.id),
+    };
+  });
+}
+
+/** Decide once, after power and input allocation. The elapsed minute belongs to its starting day. */
+export function workCrew(state: CampaignState) {
+  const rates = new Map<string, number>();
+  const working = new Set<string>();
+  if (!state.crew?.jobs?.length) return { rates, working };
+  const minute = state.elapsedMinutes - 1;
+  const { assignments } = allocate(state, minute);
+  for (const [id, workers] of assignments) {
+    for (const person of workers) {
+      rates.set(id, (rates.get(id) ?? 0) + crewWorkFactor(state, person));
+      working.add(person.id);
+      person.work = {
+        day: dayOf(minute),
+        minutes: minutesToday(person, minute) + 1,
+        productiveMinutes: (person.work?.productiveMinutes ?? 0) + 1,
+      };
+      if (person.work.productiveMinutes % catalogue.crew.shiftMinutes === 0) {
+        person.experienceDays++;
+        if (person.experienceDays === 1)
+          recordEvent(person, state.elapsedMinutes, "Completed first shift");
+        if (
+          person.experienceDays * catalogue.crew.experiencePercentPerShift ===
+          catalogue.crew.maxExperiencePercent
+        )
+          recordEvent(
+            person,
+            state.elapsedMinutes,
+            "Reached maximum work bonus",
+          );
+      }
+    }
+  }
+  return { rates, working };
+}
+
+/** Estimate to the next shift boundary, then repeat a full day at current staffing and rations. */
+export function readLabs(
+  state: CampaignState,
+  jobs: ReturnType<typeof readJobs>,
+) {
+  const labs = state.structures.filter((s) => isStaffedLab(s.structureTypeId));
+  if (!labs.length) return [];
+  const start = state.elapsedMinutes;
+  const untilTomorrow = MINUTES_PER_EARTH_DAY - (start % MINUTES_PER_EARTH_DAY);
+  const next = allocate(state, start + untilTomorrow);
+  return labs.map((s) => {
+    const job = jobs.find((j) => j.id === s.id);
+    const project = state.crew?.projects?.find((p) => p.labId === s.id);
+    const spec = catalogue.crew.projects.find((p) => p.id === project?.id);
+    const workers =
+      state.crew?.residents.filter((p) => job?.workers.includes(p.id)) ?? [];
+    const tomorrow = next.assignments.get(s.id) ?? [];
+    const rate = tomorrow.reduce((sum, p) => sum + crewWorkFactor(state, p), 0);
+    const problem =
+      labProblem(state, s) ??
+      (!project
+        ? "Choose a project in Research Tasks."
+        : !job?.target ||
+            !state.crew?.jobs?.find((j) => j.id === "scientist")?.target
+          ? "Set Scientist and laboratory targets above zero in Launch manifest → Crew jobs."
+          : !workers.length
+            ? rate
+              ? "Resting until next Earth Day."
+              : "Book a scientist or check health, priorities and reservations in Crew jobs."
+            : undefined);
+    function finish() {
+      if (!spec || !project || !rate) return undefined;
+      const shift = catalogue.crew.shiftMinutes;
+      let remaining = spec.personDays * shift - project.workedMinutes;
+      for (
+        let m = 0;
+        m < Math.min(shift, untilTomorrow) && workers.length;
+        m++
+      ) {
+        let output = 0;
+        for (const person of workers)
+          if (minutesToday(person, start) + m < shift)
+            output += crewWorkFactor(state, person, m);
+        if (!output) break;
+        remaining -= output;
+        if (remaining <= 0) return m + 1;
+      }
+      // A worker may earn a bonus part way through a future shift.
+      for (let m = 0; remaining > 0; m++) {
+        for (const person of tomorrow) {
+          const today = workers.includes(person)
+            ? Math.min(shift - minutesToday(person, start), untilTomorrow)
+            : 0;
+          remaining -= crewWorkFactor(state, person, today + m);
+        }
+        if (remaining <= 0)
+          return (
+            untilTomorrow +
+            Math.floor(m / shift) * MINUTES_PER_EARTH_DAY +
+            (m % shift) +
+            1
+          );
+      }
+      return undefined;
+    }
+    return {
+      id: s.id,
+      problem,
+      rate,
+      finishInMinutes: finish(),
+      workers: workers.length,
+    };
+  });
+}

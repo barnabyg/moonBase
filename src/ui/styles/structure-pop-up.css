@@ -77,6 +77,16 @@
   font-size: 0.78rem;
 }
 
+.vault-controls {
+  width: 100%;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.vault-controls .panel-button {
+  margin: 4px 4px 0 0;
+}
+
 .celebration {
   max-width: 480px;
   padding: 20px 22px;
@@ -115,4 +125,15 @@
 .celebration button:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
+}
+
+.vault-emergency {
+  white-space: pre-line;
+  max-height: 10rem;
+  overflow-y: auto;
+}
+
+.structure-pop-up:has(.vault-controls) {
+  max-height: 85vh;
+  overflow-y: auto;
 }

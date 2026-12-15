@@ -305,9 +305,8 @@ export const buriedHabitat: StructureType = {
 // What the Campaign builds towards: a pressure vault for two dozen Crew, built from three Buried
 // Habitats' worth of vault sections and four of their life support cores, and
 // stocked with a Lunation of what two dozen people breathe and drink before it
-// is sealed. Nobody moves in, as Crew are still to come (ADR-0001), so it is not
-// a Habitat the Mission Director can live in, and it stands cold and draws
-// nothing. Its Components cost $13,920M and weigh 16,400 kg, nine Launches'
+// is sealed. The Mission Director cannot live here. It draws power only
+// while testing or occupied. Its Components cost $13,920M and weigh 16,400 kg, nine Launches'
 // worth: about $15,270M with their fees, two thirds of what the long-game base
 // had left idle at the end before it. Its 600 kg of oxygen takes more tanks
 // than the base's own and one oxygen tank, and its 2,500 kg of water more than

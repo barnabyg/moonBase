@@ -76,8 +76,8 @@ describe("the data catalogue", () => {
       }
     });
 
-    it("has thirteen beyond the starting ones, some needing another that isn't a starting one first", () => {
-      expect(industry).toHaveLength(13);
+    it("has fourteen beyond the starting ones, some needing another that isn't a starting one first", () => {
+      expect(industry).toHaveLength(14);
       expect(
         industry.some((design) =>
           design.prerequisiteDesignIds.some((id) => !designOf(id).starting),
@@ -355,9 +355,9 @@ describe("the data catalogue", () => {
       (design) => design.category === "life-support" && !design.starting,
     );
 
-    it("has two to six beyond the starting ones, some needing another that isn't a starting one first", () => {
+    it("has two to seven beyond the starting ones, some needing another that isn't a starting one first", () => {
       expect(lifeSupport.length).toBeGreaterThanOrEqual(2);
-      expect(lifeSupport.length).toBeLessThanOrEqual(6);
+      expect(lifeSupport.length).toBeLessThanOrEqual(7);
       expect(
         lifeSupport.some((design) =>
           design.prerequisiteDesignIds.some((id) => !designOf(id).starting),

@@ -1,4 +1,5 @@
 import { catalogue } from "../../src/catalogue";
+import { worn } from "../worn";
 import { loadCampaign } from "../../src/simulation";
 import {
   playReferenceCampaign,
@@ -12,6 +13,7 @@ import {
   fillStocks,
   freshSaveWith,
   reachEveryMilestoneBut,
+  saveWith,
   stockOf,
   unlockEverything,
   type EditableSaveState,
@@ -168,10 +170,10 @@ function longGameSaveOn(earthDay: number): string {
 export const CREW_HABITAT_SITE = { x: -24, y: 22 } as const;
 
 /**
- * Early in a Campaign with every Design unlocked and every Milestone reached but
- * the last, and a Large-scale Crew Habitat built as far as its Commissioning
+ * Early in a Campaign with every pre-discovery Design unlocked and every Milestone through Act 4
+ * reached except its last, and a Large-scale Crew Habitat built as far as its Commissioning
  * in Daylight from the Components and oxygen and water a save was edited to
- * have, so that the last Milestone and its celebration come in a few game-hours. It plays only
+ * have, so that Act 4’s last Milestone and its celebration come in a few game-hours. It plays only
  * as far as the Robot's building takes.
  */
 export function crewHabitatSave(): string {
@@ -182,8 +184,15 @@ export function crewHabitatSave(): string {
   const { stockedWith } = type;
   const loaded = loadCampaign(
     freshSaveWith((state) => {
-      unlockEverything(state);
-      reachEveryMilestoneBut(state, "crew-habitat-commissioned");
+      state.fundingMillionDollars = 5000;
+      state.unlockedDesignIds = catalogue.designs
+        .filter((d) => !d.requiresProjectId)
+        .map((d) => d.id);
+      state.reachedMilestoneIds = catalogue.milestones
+        .filter(
+          (m) => m.actId !== "act-5" && m.id !== "crew-habitat-commissioned",
+        )
+        .map((m) => m.id);
       addComponents(state, type.components);
       // What it is stocked with, and as much again, beyond what its tanks hold.
       for (const stock of state.lifeSupport) {
@@ -208,6 +217,11 @@ export function crewHabitatSave(): string {
     if (hours > 40 * 24) throw new Error("Daylight never came.");
     campaign.advance(60);
   }
+  const array = campaign.planConstruction({
+    structureTypeId: "solar-array",
+    position: { x: 40, y: 25 },
+  });
+  if (!array.ok) throw new Error(array.message);
   const planned = campaign.planConstruction({
     structureTypeId: type.id,
     position: CREW_HABITAT_SITE,
@@ -215,7 +229,10 @@ export function crewHabitatSave(): string {
   if (!planned.ok) throw new Error(planned.message);
   for (
     let hours = 0;
-    campaign.snapshot().constructions[0]?.stage !== "commissioning";
+    campaign
+      .snapshot()
+      .constructions.find((c) => c.id === planned.constructionId)?.stage !==
+    "commissioning";
     hours++
   ) {
     if (hours > 40 * 24) throw new Error("It never came to its Commissioning.");
@@ -224,7 +241,415 @@ export function crewHabitatSave(): string {
   return campaign.save();
 }
 
+/** A connected Crew vault with a separate home for the Director and the Lander ready. */
+export function crewLaunchSave(): string {
+  const sites = [
+    ["solar-array", { x: 40, y: 13 }],
+    ["solar-array", { x: 40, y: 1 }],
+    ["large-battery-bank", { x: 40, y: 37 }],
+    ["large-battery-bank", { x: 52, y: 37 }],
+    ["buried-habitat", { x: 10, y: 38 }],
+  ] as const;
+  const loaded = loadCampaign(crewHabitatSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const built = loadCampaign(
+    saveWith(loaded.campaign, (state) => {
+      addComponents(state, [
+        { componentId: catalogue.maintenance.spareComponentId, count: 100 },
+      ]);
+      addComponents(
+        state,
+        sites.flatMap(
+          ([id]) =>
+            catalogue.structureTypes.find((s) => s.id === id)?.components ?? [],
+        ),
+      );
+    }),
+  );
+  if (!built.ok) throw Error(built.message);
+  const { campaign } = built;
+  for (const [structureTypeId, position] of sites) {
+    const result = campaign.planConstruction({ structureTypeId, position });
+    if (!result.ok) throw Error(result.message);
+  }
+  for (let hours = 0; campaign.snapshot().constructions.length > 0; hours++) {
+    if (hours > 720) throw Error("Construction stalled");
+    campaign.advance(60);
+  }
+  const structures = campaign.snapshot().structures;
+  const connected = campaign.connectVault(
+    structures.find((s) => s.vault)?.id ?? "",
+  );
+  if (!connected.ok) throw Error(connected.message);
+  campaign.advance(1440);
+  const moved = campaign.moveMissionDirectorIn(
+    structures.find((s) => s.structureTypeId === "buried-habitat")?.id ?? "",
+  );
+  if (!moved.ok) throw Error(moved.message);
+  return campaign.save();
+}
+
+/** The four starters at the instant they move in. */
+export function crewResidentSave(): string {
+  const loaded = loadCampaign(crewLaunchSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const { campaign } = loaded;
+  const booked = campaign.suggestCrew(
+    campaign.snapshot().structures.find((s) => s.vault)?.id ?? "",
+  );
+  if (!booked.ok) throw Error(booked.message);
+  const sent = campaign.sendLander();
+  if (!sent.ok) throw Error(sent.message);
+  campaign.advance(toGameMinutes({ earthDays: 10 }));
+  if (campaign.snapshot().crew.residents.length !== 4)
+    throw Error("Crew failed to land.");
+  return campaign.save();
+}
+
+export function failedVaultSave() {
+  const doc = JSON.parse(crewResidentSave()) as {
+    state: import("../../src/simulation/campaign").CampaignState;
+  };
+  const { state } = doc;
+  const person = state.crew?.residents[0];
+  const good = state.structures.find((s) => s.vault);
+  if (!person || !good?.vault) throw Error("Missing vault");
+  person.vaultId = "broken";
+  person.exposure = { airUsed: 30, foodDebt: 60, waterDebt: 10 };
+  good.vault.occupiedBerths--;
+  state.structures.push({
+    ...good,
+    id: "broken",
+    position: { x: 80, y: 80 },
+    conditionPercent: 0,
+    powered: false,
+    vault: { ...good.vault, occupiedBerths: 1 },
+  });
+  return JSON.stringify(doc);
+}
+export function technicianSave(): string {
+  const base = loadCampaign(crewResidentSave());
+  if (!base.ok) throw Error(base.message);
+  const array = base.campaign
+    .snapshot()
+    .structures.find((s) => s.structureTypeId === "solar-array");
+  if (!array) throw Error("Missing solar array");
+  const game = worn(base.campaign, array.id, 60, 10);
+  for (let minute = 0; minute < 1000; minute++) {
+    game.advance(1);
+    if (game.snapshot().robots.some((r) => r.activity.kind === "maintaining"))
+      return game.save();
+  }
+  throw Error("Robot did not reach the array");
+}
+
+export function crewJobsSave(): string {
+  const base = loadCampaign(crewResidentSave());
+  if (!base.ok) throw Error(base.message);
+  const loaded = loadCampaign(
+    saveWith(base.campaign, (state) => {
+      addComponents(state, [
+        { componentId: "extraction-reactor", count: 2 },
+        { componentId: "oxygen-separator", count: 2 },
+      ]);
+    }),
+  );
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  for (const x of [23, 30]) {
+    const plan = game.planConstruction({
+      structureTypeId: "extraction-plant",
+      position: { x, y: 22 },
+    });
+    if (!plan.ok) throw Error(plan.message);
+  }
+  for (let hours = 0; hours < 360; hours++) {
+    game.advance(60);
+    const snap = game.snapshot();
+    if (
+      snap.lunation.part === "daylight" &&
+      snap.structures.filter((s) => s.plant?.running).length === 2
+    )
+      return game.save();
+  }
+  throw Error("Need two running extraction plants");
+}
+
+export function staffedLabSave(): string {
+  const residents = loadCampaign(crewResidentSave());
+  if (!residents.ok) throw Error(residents.message);
+  const loaded = loadCampaign(
+    saveWith(residents.campaign, (s) => {
+      s.completedResearchTaskIds = catalogue.researchTasks.map((t) => t.id);
+      s.science = 0;
+      addComponents(s, [
+        { componentId: "vault-section", count: 4 },
+        { componentId: "airlock", count: 2 },
+      ]);
+      stockOf(s, "regolith", 100);
+    }),
+  );
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  const plan = game.planConstruction({
+    structureTypeId: "staffed-lab",
+    position: { x: 25, y: 22 },
+  });
+  if (!plan.ok) throw Error(plan.message);
+  for (let i = 0; i < 480; i++) {
+    game.advance(60);
+    if (
+      game
+        .snapshot()
+        .structures.some(
+          (s) => s.structureTypeId === "staffed-lab" && s.powered,
+        )
+    )
+      return game.save();
+  }
+  throw Error("Laboratory failed to open.");
+}
+
+const labScenario: TryScenario = {
+  id: "staffed-lab",
+  title:
+    "Four residents, a staffed laboratory and every Research Task complete",
+  steps: [
+    "In Research Tasks, start Sample analysis. It needs a scientist.",
+    "Open Launch manifest → Crew jobs and set Scientist target to 1. Return to Research Tasks and run at 20x until the mineral profile earns 10 Science.",
+    "Unlock Insulated laboratories in the Tech Tree. Build an Insulated laboratory under Science with the spare parts. Repeat Thermal study in either lab for 5 Science and $1M per study.",
+  ],
+  save: staffedLabSave,
+};
+export function cropSave(): string {
+  const loaded = loadCampaign(crewLaunchSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  const vault = game.snapshot().structures.find((s) => s.vault);
+  if (!vault || !game.suggestCrew(vault.id).ok) throw Error("Need a crew");
+  const order = game.setLaunchManifest([
+    { itemId: "crop-kit", count: 1 },
+    { itemId: "nutrients", count: 3 },
+    { itemId: "food", count: 3 },
+  ]);
+  if (!order.ok) throw Error(order.message);
+  if (!game.sendLander().ok) throw Error("Flight failed");
+  game.advance(14400);
+  const built = loadCampaign(
+    saveWith(game, (state) => {
+      addComponents(state, [
+        { componentId: "greenhouse-dome", count: 1 },
+        { componentId: "growing-rack", count: 2 },
+      ]);
+      for (const stock of state.lifeSupport) stock.kilograms = 2000;
+    }),
+  );
+  if (!built.ok) throw Error(built.message);
+  const plan = built.campaign.planConstruction({
+    structureTypeId: "greenhouse",
+    position: { x: 23, y: 22 },
+  });
+  if (!plan.ok) throw Error(plan.message);
+  for (let i = 0; i < 360; i++) {
+    built.campaign.advance(60);
+    if (built.campaign.snapshot().structures.some((s) => s.growingMinutes > 0))
+      return built.campaign.save();
+  }
+  throw Error("Greenhouse stalled");
+}
+export function failedArrivalSave() {
+  const loaded = loadCampaign(crewLaunchSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  const home = game.snapshot().structures.find((s) => s.vault)?.id ?? "";
+  if (!game.suggestCrew(home).ok || !game.sendLander().ok)
+    throw Error("Need a Crew Launch");
+  game.advance(14399);
+  const broken = worn(game, home, 0);
+  broken.advance(1);
+  return broken.save();
+}
+/** Start in the last hour of a long study with both purifiers ready. */
+export function waterRecoverySave() {
+  const r = loadCampaign(staffedLabSave());
+  if (!r.ok) throw Error(r.message);
+  const lab = r.campaign.snapshot().crew.labs[0];
+  if (!lab || !r.campaign.startProject("water-recovery", lab.id).ok)
+    throw Error("Cannot start water recovery");
+  const save = JSON.parse(
+    saveWith(r.campaign, (s) => {
+      addComponents(s, [{ componentId: "water-purifier", count: 2 }]);
+      stockOf(s, "wastewater", 199);
+      for (const stock of s.lifeSupport)
+        stock.kilograms = stock.stockId === "water" ? 250 : 100;
+    }),
+  ) as {
+    state: {
+      crew: {
+        projects: [{ workedMinutes: number }];
+        waterRecovery: { grossKilograms: number };
+      };
+    };
+  };
+  save.state.crew.waterRecovery.grossKilograms = 200;
+  save.state.crew.projects[0].workedMinutes = 30 * 480 - 60;
+  return JSON.stringify(save);
+}
+/** A stocked Act 4 checkpoint. Both teams start with precisely this same base. */
+export function arrivalSave() {
+  const base = loadCampaign(crewLaunchSave());
+  if (!base.ok) throw Error(base.message);
+  const sites = [
+    ["staffed-lab", 25, 22],
+    ["greenhouse", 24, 6],
+    ["large-battery-bank", 64, 37],
+    ["water-tank", 51, 23],
+    ["water-tank", 51, 14],
+    ["oxygen-tank", 51, 4],
+    ["oxygen-tank", 60, 4],
+  ] as const;
+  const ready = loadCampaign(
+    saveWith(base.campaign, (s) => {
+      addComponents(
+        s,
+        sites.flatMap(
+          ([id]) =>
+            catalogue.structureTypes.find((t) => t.id === id)?.components ?? [],
+        ),
+      );
+      addComponents(s, [{ componentId: "water-purifier", count: 2 }]);
+      stockOf(s, "regolith", 100);
+      s.science = 0;
+      s.completedResearchTaskIds = catalogue.researchTasks.map((t) => t.id);
+      for (const stock of s.lifeSupport)
+        stock.kilograms = stock.stockId === "water" ? 2000 : 500;
+    }),
+  );
+  if (!ready.ok) throw Error(ready.message);
+  const game = ready.campaign;
+  for (const [structureTypeId, x, y] of sites) {
+    const plan = game.planConstruction({ structureTypeId, position: { x, y } });
+    if (!plan.ok) throw Error(structureTypeId + " " + plan.message);
+  }
+  for (let hours = 0; hours < 720; hours++) {
+    game.advance(60);
+    if (!game.snapshot().constructions.length) return game.save();
+  }
+  throw Error("Arrival base construction stalled");
+}
+
 export const campaignScenarios: readonly TryScenario[] = [
+  {
+    id: "act-5",
+    title: "Arrival with a connected vault, greenhouse and laboratory",
+    steps: [
+      "Follow Prepare a berth to the vault. Test one berth, run the clock, then stop the test.",
+      "Book the starter team. Bring six food packs in total, a cultivation kit and three nutrient packs, send the Lander and run at 20x until landing.",
+      "Start Sample analysis in Research Tasks. Set Scientist target to 1 in Crew jobs, then fit the kit, grow staples and set Botanist target to 1.",
+      "After the discovery, start Water recovery. Raise Scientist target to 3. Send two more teams with six food packs each. Switch off the greenhouse after the first harvest to save water.",
+      "Unlock Water recovery, build its plant and check the 12-resident timer. A minute on half rations resets it. Restore full rations for a Lunation and order oxygen before the Director runs out.",
+    ],
+    save: arrivalSave,
+  },
+  {
+    id: "crew-rescue",
+    title: "A vault broke just before four passengers landed",
+    steps: [
+      "Pause and open Launch manifest. One passenger can fly. Try relocating Nia to see why the vault needs repair.",
+      "Confirm partial evacuation. Run for one Earth Day while the Robot repairs the vault. Pause and relocate each remaining passenger before the transit supplies expire.",
+      "Check that three Crew have berths and Nia returns to Earth.",
+    ],
+    save: failedArrivalSave,
+  },
+  {
+    id: "water-recovery",
+    title: "An hour of Water recovery left and two water purifiers",
+    steps: [
+      "Set Scientist target to 1 under Launch manifest → Crew jobs. Run at 20x until Water recovery finishes.",
+      "Spend 10 Science on Water recovery in the Tech Tree. Build a water recovery plant under Life Support.",
+      "Watch Research Tasks for 2.8 kg recovered per powered batch. Switch the plant off to see the backlog grow.",
+    ],
+    save: waterRecoverySave,
+  },
+  labScenario,
+  {
+    id: "crops",
+    title: "Four Crew, one cultivation kit and three rounds of nutrients",
+    steps: [
+      "Open Greenhouse from Base. Fit kit, then choose Staple and Change now. Confirm losing the Science round.",
+      "Under Launch manifest → Crew jobs set Botanist target to 1. Check the harvest date in the Greenhouse.",
+      "At 20x switch off, confirm the loss and wait an hour of game time. Switch on. Expect a later harvest and 32 kg added after nine days.",
+    ],
+    save: cropSave,
+  },
+  {
+    id: "technician",
+    title: "A Robot has just started repairing a solar array",
+    steps: [
+      "In Launch manifest → Crew jobs compare 119 minutes alone with 65 staffed. Set Technician target to 1.",
+      "Run for 15 game minutes. During Assisted repair set Technician target to 0. The estimate rises but finished work stays done.",
+    ],
+    save: technicianSave,
+  },
+  {
+    id: "crew-jobs",
+    title: "Two working extraction plants and one engineer",
+    steps: [
+      "Open Launch manifest, then Crew jobs. Compare oxygen yields and set Engineer target to 1.",
+      "Reserve Esteban Reyes for the second extraction plant. Watch him change jobs and rest after 480 minutes worked.",
+    ],
+    save: crewJobsSave,
+  },
+  {
+    id: "crew-emergency",
+    title: "Four Crew and ten days of food",
+    steps: [
+      "Open the Large-scale Crew Habitat from Base. Check the 32 kg supply and 10 days of food.",
+      "Select Half rations. Food lasts 20 days but work drops to 75% and stops after 10 days if you keep this up.",
+      "Restore Full rations before that deadline. Import food from Supplies in Launch manifest before stores run out.",
+    ],
+    save() {
+      const doc = JSON.parse(crewResidentSave()) as {
+        state: { food: { kilograms: number } };
+      };
+      doc.state.food.kilograms = 32;
+      return JSON.stringify(doc);
+    },
+  },
+  {
+    id: "crew-return",
+    title: "Four residents and a Lander with 100 kg of metals to load",
+    steps: [
+      "Open Launch manifest. Under Return to Earth, check that one passenger displaces 100 kg of metals worth $100M.",
+      "Under Exports set metals to 0. Go back to Imports and choose Return for Nia Okafor. A second passenger needs propellant.",
+      "Close and Send the Lander. Skip until the Lander reaches Earth. Open Launch manifest and book Nia again. There should be three residents and berth 1 should be available for Nia.",
+    ],
+    save() {
+      const residents = loadCampaign(crewResidentSave());
+      if (!residents.ok) throw Error(residents.message);
+      const loaded = loadCampaign(
+        saveWith(residents.campaign, (state) => {
+          stockOf(state, "metals", 100);
+        }),
+      );
+      if (!loaded.ok) throw Error(loaded.message);
+      const result = loaded.campaign.loadExports([
+        { resourceId: "metals", kilograms: 100 },
+      ]);
+      if (!result.ok) throw Error(result.message);
+      return loaded.campaign.save();
+    },
+  },
+  {
+    id: "crew-launch",
+    title: "A powered Crew vault and a free Lander",
+    steps: [
+      "Open Launch manifest and book one scientist. Check for 150 kg and remove them.",
+      "Choose Suggest four with food. Expect 696 kg and 30 Earth Days of food. Close and Send the Lander.",
+      "Skip to next event until Earth departure. The manifest locks. Save and load, then skip to landing. Check the Crew vault for four occupants drawing 2 kW.",
+    ],
+    save: crewLaunchSave,
+  },
   {
     id: "everything-unlocked",
     title: "An hour into a Campaign with every Design unlocked and $5,000M",
@@ -244,8 +669,8 @@ export const campaignScenarios: readonly TryScenario[] = [
     steps: [
       'Look at the status panel\'s Milestones: it says "Act 1" and what the Act asks, then "Now" with Power storage before the first Night and the first two lines of its hint, with no "Next" line as none is left. Press "Show all" under the hint, or Tab to it and press Enter: the whole hint shows, and "Show less" folds it again.',
       "Pick the Battery bank in the build menu, place it on clear ground beside the Lander, and set the game to 20x. In a few real seconds the Robot has built it.",
-      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 4: Permanence begins, the last Act there is.',
-      'The panel now says "Act 4: Permanence" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
+      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 5: Arrival begins, the last Act there is.',
+      'The panel now says "Act 5: Arrival" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
       'A "Ready for Crew" message opens over everything, as every Milestone is now reached, with the game paused. Press Carry on: the game runs at 20x again.',
       "Leave the game running: it carries on, and nothing ends.",
       'Click the Milestones title to fold it: beside the title it says "every Milestone reached".',
@@ -356,26 +781,28 @@ export const campaignScenarios: readonly TryScenario[] = [
   {
     id: "act-4-end",
     title:
-      "The end of Act 4, on Earth Day 2,850, at the long-game play guide's finished base, with a Large-scale Crew Habitat and a vault cistern, $36,501M and every Milestone reached",
+      "The end of Act 4, on Earth Day 2,850, at the long-game play guide's finished base, with a Large-scale Crew Habitat and a vault cistern, $36,501M and Acts 1–4 complete",
     slow: true,
     steps: [
-      'Pause the game. The Milestones say every Milestone is reached: the guide commissioned its Large-scale Crew Habitat on about Earth Day 2,438 and its vault cistern on about 2,505. Water is about 4,392 of 4,400 kg. Funding is about $36,501M, and Science about 7,185, with every Design unlocked. Radiation says about "581.7 / 600 mSv", with the limit thousands of Earth Days off.',
+      'Pause the game. The Milestones say Prepare a berth: the guide commissioned its Large-scale Crew Habitat on about Earth Day 2,438 and its vault cistern on about 2,505. Water is about 4,392 of 4,400 kg. Funding is about $36,501M, and Science about 7,185, with every Act 4 Design unlocked. Radiation says about "581.7 / 600 mSv", with the limit thousands of Earth Days off.',
       "The guide has switched off the Greenhouse, growing hall, infrared telescope and automated experiments lab, with nothing left for Science to buy, and its optics works and grinding line run on the water the tanks hold.",
-      "Play on at 20x to Earth Day 3,000, about 30 minutes, where the Campaign's content runs out. Note whether there was anything left worth doing with the Funding, and whether those Earth Days had enough to do or dragged. The crew-habitat scenario tries the Large-scale Crew Habitat's commissioning and its celebration.",
+      "Play on at 20x to Earth Day 3,000, about 30 minutes, or begin Arrival by testing a berth. Note whether there was anything left worth doing with the Funding, and whether those Earth Days had enough to do or dragged. The crew-habitat scenario tries the Large-scale Crew Habitat's commissioning and its celebration.",
     ],
     save: () => longGameSaveOn(2850),
   },
   {
     id: "crew-habitat",
     title:
-      "Early in a Campaign with every Milestone reached but the last, and a Large-scale Crew Habitat being commissioned",
+      "Early in a Campaign with the last Milestone of Act 4 left, and a Large-scale Crew Habitat being commissioned",
     steps: [
       'Pause the game. The Milestones say "Act 4: Permanence", with Large-scale Crew Habitat commissioned as "Now". The Work panel shows the Large-scale Crew Habitat being commissioned. Find it on the map north-west of the Lander: three long white vaults side by side, joined by a lower spine with an airlock at each end.',
       "Click it: the pop-up says it is a Large-scale Crew Habitat. The status panel's Oxygen and Water are lower by the 600 kg and 2,500 kg it was stocked with as its Assembly started.",
       'Set the game to 20x. Within a few real seconds it is commissioned (if Commissioning fails, the Robot tries again), and a "Ready for Crew" message opens over everything, saying the base has moved on to its next phase and that the Campaign goes on. The game speed now shows Pause.',
-      'Press "Carry on": the message closes and the game runs at 20x again. A notification says "Milestone reached: Large-scale Crew Habitat commissioned", and the Milestones say every Milestone is reached. The Base panel has no "Move here" button beside it.',
+      'Press "Carry on": the message closes and the game runs at 20x again. A notification says "Milestone reached: Large-scale Crew Habitat commissioned", and Act 5 begins with Prepare a berth. The Base panel has no "Move here" button beside it.',
+      "Pause, open Launch manifest and check that food is 0 of 600 kg. Enter 4 projected residents and add one pack of food under Supplies. The forecast should show 10 Earth Days after landing. Add a Food store and check for 900 kg capacity and 132 kg Payload Mass.",
+      "Close the manifest. Select the vault in Base, press Connect power and resume the clock to let the Robot lay cable. Choose four berths, check the 2 kW load and Night shortfall, then press Test load. With the clock running, look for Berth check passed. Press Stop test and check Dormant at 0 kW.",
       "Save the game and load the save: the message doesn't open again.",
-      "Open the Guide: How it works says what the last Milestone builds towards, and the Structures tab has the Large-scale Crew Habitat under Life Support, saying what it is stocked with.",
+      "Open the Guide: How it works explains the vault and Arrival, and the Structures tab has the Large-scale Crew Habitat under Life Support, saying what it is stocked with.",
     ],
     save: crewHabitatSave,
   },

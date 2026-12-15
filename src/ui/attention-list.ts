@@ -124,9 +124,11 @@ export function createAttentionList(
         row.leadsTo = line.leadsTo;
         setText(row.button, line.text);
         row.item.classList.remove("attention__item--over");
-        if (row.button.title !== TITLES[line.leadsTo.kind]) {
-          row.button.title = TITLES[line.leadsTo.kind];
-        }
+        const title =
+          line.leadsTo.kind === "status" && line.leadsTo.line === "crew"
+            ? "Review Crew in Launch manifest"
+            : TITLES[line.leadsTo.kind];
+        if (row.button.title !== title) row.button.title = title;
       }
       for (const [id, row] of rows) {
         if (standing.has(id) || over.has(id)) continue;

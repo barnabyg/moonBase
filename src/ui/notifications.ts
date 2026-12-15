@@ -40,6 +40,8 @@ export function createNotificationList(
         const item = document.createElement("p");
         item.className = "notifications__item";
         if (
+          event.kind === "crew-danger" ||
+          event.kind === "crew-warning" ||
           event.kind === "life-support-warning" ||
           event.kind === "greenhouse-round-lost" ||
           event.kind === "infrared-round-lost" ||

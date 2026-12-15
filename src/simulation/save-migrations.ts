@@ -1,3 +1,4 @@
+import { sealedVault } from "./vault-state";
 import { nextFraction } from "./random";
 
 /**
@@ -1174,6 +1175,24 @@ export const migrations: readonly Migration[] = [
         ...rest,
         expeditions:
           expedition === null || expedition === undefined ? [] : [expedition],
+      },
+    };
+  },
+  // 56 to 57: in-progress Assembly retains its existing payment marker.
+  // Only commissioned vaults have stores that can be drawn down.
+  (document) => {
+    const state = document["state"];
+    if (!isRecord(state) || !Array.isArray(state["structures"]))
+      return { ...document };
+    return {
+      ...document,
+      state: {
+        ...state,
+        structures: state["structures"].map((structure: unknown) =>
+          isRecord(structure) && structure["structureTypeId"] === "crew-habitat"
+            ? { ...structure, vault: sealedVault() }
+            : structure,
+        ),
       },
     };
   },

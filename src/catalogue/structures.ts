@@ -25,6 +25,8 @@ import { lightMast, tallLightMast } from "./structures-lights";
 import {
   telescope,
   experimentsLab,
+  staffedLab,
+  efficientLab,
   infraredTelescope,
   radioTelescopeArray,
   antennaField,
@@ -54,6 +56,7 @@ import {
 } from "./structures-industry-refining";
 import {
   waterProcessingPlant,
+  waterRecoveryPlant,
   electrolysisPlant,
   greenhouse,
   growingHall,
@@ -93,6 +96,8 @@ export const structureTypes: Catalogue["structureTypes"] = [
   tallLightMast,
   telescope,
   experimentsLab,
+  staffedLab,
+  efficientLab,
   infraredTelescope,
   radioTelescopeArray,
   antennaField,
@@ -111,6 +116,7 @@ export const structureTypes: Catalogue["structureTypes"] = [
   extractionPlant,
   largeExtractionPlant,
   waterProcessingPlant,
+  waterRecoveryPlant,
   electrolysisPlant,
   vacuumFabricationPlant,
   circuitBoardPlant,

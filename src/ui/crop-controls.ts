@@ -1,0 +1,113 @@
+import { catalogue } from "../catalogue";
+import {
+  cropYield,
+  findStructureType,
+  type CropMode,
+  type Snapshot,
+  type StructureSnapshot,
+} from "../simulation";
+import { setText } from "./dom";
+import { formatMoment, plural } from "./format";
+import type { ChoiceResult } from "./refusal";
+import type { StructureChoices } from "./structure-controls";
+
+const kg = (n: number) => `${Number(n.toFixed(2))} kg`;
+
+export function createCropControls(
+  id: string,
+  campaign: StructureChoices,
+  showResult: (result: ChoiceResult) => void,
+) {
+  const element = document.createElement("div");
+  element.className = "vault-controls";
+  const stores = document.createElement("div");
+  const details = document.createElement("div");
+  const plan = document.createElement("div");
+  const select = document.createElement("select");
+  select.className = "panel-button";
+  select.setAttribute("aria-label", "Round to grow");
+  for (const mode of ["staple", "fresh", "experimental", "science"])
+    select.add(new Option(mode.charAt(0).toUpperCase() + mode.slice(1), mode));
+  const selected = () => select.value as CropMode;
+  function button(label: string, action: () => ChoiceResult) {
+    const control = document.createElement("button");
+    control.type = "button";
+    control.className = "panel-button";
+    control.textContent = label;
+    control.addEventListener("click", () => {
+      showResult(action());
+    });
+    return control;
+  }
+  const fit = button("Fit kit", () => campaign.fitCropKit(id));
+  let confirm = false;
+  function reset() {
+    confirm = false;
+    now.textContent = "Change now";
+  }
+  const now = button("Change now", () => {
+    const result = campaign.chooseCrop(
+      id,
+      selected(),
+      confirm ? "confirm" : "now",
+    );
+    if (!result.ok) {
+      confirm = true;
+      now.textContent = "Lose round and change";
+    } else reset();
+    return result;
+  });
+  const next = button("Next round", () => {
+    reset();
+    return campaign.chooseCrop(id, selected(), "next");
+  });
+  select.addEventListener("change", reset);
+  element.append(stores, fit, details, select, next, now, plan);
+  return {
+    element,
+    update({ food }: Snapshot, s: StructureSnapshot) {
+      const type = findStructureType(s.structureTypeId);
+      if (!type?.growing) return;
+      const { crop, harvest } = s;
+      fit.hidden = !!crop;
+      details.hidden =
+        select.hidden =
+        next.hidden =
+        now.hidden =
+        plan.hidden =
+          !crop;
+      setText(
+        stores,
+        crop
+          ? `Growing ${crop.mode === "science" ? "Science" : crop.mode}${crop.next ? ", then " + crop.next : ""} · ${plural(food.nutrients, "pack")} of nutrients · Harvested locally ${kg(food.harvestedKilograms)}${food.recentVarieties.length ? " · Recent: " + food.recentVarieties.join(", ") : ""}`
+          : `Science · ${plural(food.kits, "cultivation kit")}. Import a kit and nutrients in Launch manifest under Supplies to grow food.`,
+      );
+      if (!crop) return;
+      const mode = selected();
+      const output =
+        mode === "science"
+          ? `${type.growing.science} Science in ${type.growing.lengthHours} h`
+          : `${cropYield(type.id, mode)} kg food in ${catalogue.food.cropDays} days · 1 pack · 1 botanist per day`;
+      setText(
+        details,
+        `${output} · ${type.recipes?.[0]?.inputs[0]?.kilogramsPerHour} kg water/h · ${type.power.daylightDrawKilowatts}/${type.power.nightDrawKilowatts} kW day/Night. Next round preserves progress.`,
+      );
+      if (!harvest) {
+        setText(plan, "");
+        return;
+      }
+      const { atMinute, needs, before, shortfall, kilograms, lost } = harvest;
+      setText(
+        plan,
+        [
+          needs ?? "",
+          `If staffed and supplied at current rations and Condition, harvest ${formatMoment(atMinute)}. Before harvest ${kg(before)} food from current stocks. Yield ${kg(kilograms)}, overflow ${kg(lost)}.`,
+          shortfall > 0
+            ? `Import ${kg(shortfall)} more food or review rations.`
+            : "",
+          lost > 0 ? "Import a Food store." : "",
+        ].join(" "),
+      );
+    },
+  };
+}

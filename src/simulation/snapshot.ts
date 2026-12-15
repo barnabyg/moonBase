@@ -1,3 +1,7 @@
+import { readCrew } from "./crew";
+import { projectHarvest } from "./crops";
+import { readFood } from "./food";
+import { vaultNetwork } from "./vault";
 import {
   catalogue,
   type ComponentCount,
@@ -209,6 +213,7 @@ export interface ConstructionSnapshot {
 
 /** A commissioned Structure. */
 export interface StructureSnapshot {
+  readonly vault?: Readonly<import("./vault-state").VaultState> | undefined;
   readonly id: string;
   readonly structureTypeId: string;
   readonly position: GroundPosition;
@@ -288,6 +293,8 @@ export interface StructureSnapshot {
    * The game-minutes grown on its current round, if it is a Greenhouse, at full
    * performance. Always 0 for any other Structure.
    */
+  readonly harvest?: ReturnType<typeof projectHarvest>;
+  readonly crop?: Readonly<import("./crops").Crop> | undefined;
   readonly growingMinutes: number;
   /**
    * The game-minutes observed on its current round, if it is an infrared
@@ -338,6 +345,7 @@ export interface CableSnapshot {
 
 /** Commissioned Structures joined by cable, which share their power. */
 export interface PowerNetworkSnapshot {
+  readonly vaultNetwork?: ReturnType<typeof vaultNetwork>;
   /** In the order they were commissioned. */
   readonly structureIds: readonly string[];
   /**
@@ -362,6 +370,8 @@ export interface PowerNetworkSnapshot {
 
 /** An immutable view of everything the renderer and the interface need. */
 export interface Snapshot {
+  readonly crew: ReturnType<typeof readCrew>;
+  readonly food: Readonly<ReturnType<typeof readFood>>;
   readonly clock: ClockSnapshot;
   readonly lunation: LunationSnapshot;
   readonly map: MapSnapshot;
@@ -502,6 +512,8 @@ export function readSnapshot(state: CampaignState): Snapshot {
   const savingPower = nightLoadsSavingPower(state, suppliedAtNight);
   const runningOnAndOff = plantsRunningOnAndOff(state, suppliedAtNight);
   const expeditions = readExpeditions(state);
+  const food = readFood(state);
+  const crew = readCrew(state);
   return {
     clock: readClock(state.elapsedMinutes),
     lunation,
@@ -514,6 +526,8 @@ export function readSnapshot(state: CampaignState): Snapshot {
     radiationDoseMillisieverts: state.radiationDoseMillisieverts,
     solarParticleEvent: readSolarParticleEvent(state),
     fundingMillionDollars: state.fundingMillionDollars,
+    crew,
+    food,
     launchManifest: readLaunchManifest(state),
     science: state.science,
     researchTask: readResearchTask(state),
@@ -578,6 +592,9 @@ export function readSnapshot(state: CampaignState): Snapshot {
         findStructureType(structure.structureTypeId)?.lightRadiusMetres ?? 0;
       return {
         ...copy(structure),
+        ...(structure.crop
+          ? { harvest: projectHarvest(state, structure, food, crew.jobs) }
+          : {}),
         // The state keeps whether any Night load was on; only a light's
         // is a light.
         lit: structure.lit && lightRadiusMetres > 0,
@@ -617,6 +634,9 @@ export function readSnapshot(state: CampaignState): Snapshot {
     })),
     power: {
       networks: powerNetworks(state).map((network) => ({
+        ...(network.structures.some((s) => s.vault)
+          ? { vaultNetwork: vaultNetwork(network) }
+          : {}),
         structureIds: network.structures.map((structure) => structure.id),
         generationKilowatts:
           lunation.part === "daylight"

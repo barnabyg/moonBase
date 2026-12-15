@@ -19,7 +19,7 @@ import {
 import { describeDesignState } from "./tech-tree-text";
 
 export interface TechTreeScreen {
-  open(): void;
+  open(id?: string): void;
   update(snapshot: Snapshot): void;
 }
 
@@ -400,8 +400,12 @@ export function createTechTreeScreen(
   }
 
   return {
-    open() {
+    open(id) {
       screen.open();
+      if (id) {
+        show(id);
+        nodes.get(id)?.element.focus();
+      }
       // Laid out only once open, so the lines follow it.
       requestAnimationFrame(drawLines);
     },

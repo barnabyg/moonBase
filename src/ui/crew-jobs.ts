@@ -1,0 +1,329 @@
+import { careerCard } from "./careers";
+import { laboratoryStatus } from "./staffed-projects";
+import { isStaffedLab, catalogue } from "../catalogue";
+import type { Campaign, Snapshot } from "../simulation";
+import { formatMoment } from "./format";
+import { setText } from "./dom";
+import { resourceRefLabel, structureLabel } from "./labels";
+import { formatPlant } from "./structure-state";
+
+export type Staffing = Pick<Campaign, "setCrewJob" | "reserveCrew">;
+
+export function createCrewJobs(
+  panel: HTMLElement,
+  campaign: Staffing,
+  refuse: (message: string | undefined) => void,
+) {
+  const hint = document.createElement("p");
+  const departments = document.createElement("div");
+  const roster = document.createElement("div");
+  panel.append(hint, departments, roster);
+  let previous = "";
+  let updates: ((snap: Snapshot) => void)[] = [];
+
+  function select(
+    label: string,
+    options: readonly HTMLOptionElement[],
+    change: () => ReturnType<Campaign["setCrewJob"]>,
+  ) {
+    const wrapper = document.createElement("label");
+    const field = document.createElement("select");
+    field.className = "panel-button";
+    field.append(...options);
+    field.setAttribute("aria-label", label);
+    wrapper.append(
+      label.includes(" · ")
+        ? label.endsWith("target")
+          ? "Target "
+          : "Priority "
+        : label + " ",
+      field,
+    );
+    field.addEventListener("change", () => {
+      const result = change();
+      refuse(result.ok ? undefined : result.message);
+    });
+    return { wrapper, field };
+  }
+  function controls(
+    id: string,
+    name: string,
+    capacity: number,
+    group: boolean,
+  ) {
+    const row = document.createElement("div");
+    row.className = "crew-passenger";
+    const text = document.createElement("span");
+    const submit = (): ReturnType<Campaign["setCrewJob"]> =>
+      campaign.setCrewJob(
+        id,
+        Number(target.field.value),
+        Number(priority.field.value),
+      );
+    const target = select(
+      name + " target",
+      Array.from(
+        { length: capacity + 1 },
+        (_, i) => new Option(String(i), String(i)),
+      ),
+      submit,
+    );
+    const priority = select(
+      name + " priority",
+      [1, 2, 3].map((i) => new Option(String(i), String(i))),
+      submit,
+    );
+    row.append(text, target.wrapper, priority.wrapper);
+    departments.append(row);
+    updates.push(({ crew }) => {
+      const setting = (group ? crew.departments : crew.jobs).find(
+        (j) => j.id === id,
+      );
+      if (!setting) return;
+      target.field.value = String(setting.target);
+      priority.field.value = String(setting.priority);
+    });
+    return text;
+  }
+  function rebuild(snapshot: Snapshot) {
+    updates = [];
+    departments.replaceChildren();
+    roster.replaceChildren();
+    const { crew } = snapshot;
+    const place = (id: string) => {
+      if (id === "maintenance") return "Maintenance";
+      const s = snapshot.structures.find((s) => s.id === id);
+      return s
+        ? `${structureLabel(s.structureTypeId)} · ${s.position.x}, ${s.position.y} m`
+        : id;
+    };
+    for (const group of crew.departments) {
+      const name = group.id.slice(0, 1).toUpperCase() + group.id.slice(1);
+      const title = document.createElement("h3");
+      title.textContent = name + " department";
+      departments.append(title);
+      const summary = controls(
+        group.id,
+        name,
+        Math.max(group.target, group.capacity),
+        true,
+      );
+      updates.push(({ crew }) => {
+        const sites = crew.jobs.filter((j) => j.specialism === group.id);
+        const target =
+          crew.departments.find((g) => g.id === group.id)?.target ?? 0;
+        const working = sites.flatMap((j) => j.workers).length;
+        const open = sites
+          .filter((j) => j.ready)
+          .reduce((sum, j) => sum + j.target, 0);
+        const reason =
+          group.id === "technician" && open < target
+            ? "Check Maintenance below."
+            : open < target
+              ? "Supply and enable more workplaces."
+              : "Check health and reservations, wait for rest to end or book another " +
+                group.id +
+                ".";
+        setText(
+          summary,
+          `${working} working · ${open} ready · capacity ${group.capacity}` +
+            (working < target
+              ? ` · ${target - working} vacant. ${reason}`
+              : ""),
+        );
+      });
+      for (const job of crew.jobs.filter((j) => j.specialism === group.id)) {
+        const label = place(job.id);
+        const detail = controls(job.id, label, job.capacity, false);
+        updates.push((snap) => {
+          const current = snap.crew.jobs.find((j) => j.id === job.id);
+          const s = snap.structures.find((s) => s.id === job.id);
+          if (!current) return;
+          const names = current.workers
+            .map((id) => snap.crew.residents.find((p) => p.id === id)?.name)
+            .join(", ");
+          if (current.id === "maintenance") {
+            const task = snap.crew.technician;
+            const hint =
+              "Keep a vault powered. The Robot must collect any required spares and travel to the site.";
+            if (!task) {
+              setText(
+                detail,
+                (!snap.structures.some((s) => s.vault && s.powered)
+                  ? "Maintenance · Restore power to a vault to resume help."
+                  : snap.maintenance.length
+                    ? "Maintenance · Waiting for on-site work. Check Work for missing parts."
+                    : "Maintenance · No visits due. Leave the target at 1 for the next visit.") +
+                  " " +
+                  hint,
+              );
+              return;
+            }
+            const target = task.target;
+            const site =
+              target.kind === "structure"
+                ? place(target.structureId)
+                : target.kind === "machine"
+                  ? target.machineId
+                  : target.roverId;
+            const action =
+              names ||
+              (!task.available
+                ? "Book a fit technician or wait for rest to end."
+                : "Set Technician and Maintenance targets to 1.");
+            setText(
+              detail,
+              `${site} · ${names ? task.phase : `Robot alone · Next technician task is ${task.phase}`} · Estimate ${task.estimate} min. ${task.available ? `Alone → staffed ${task.solo} → ${task.staffed} min (save ${task.solo - task.staffed} min). ` : ""}${action} · ${hint}`,
+            );
+            return;
+          }
+          if (!s) return;
+          const status = current.ready
+            ? names || "Unstaffed"
+            : s.plant
+              ? (formatPlant(s.plant, s.switchedOff) ??
+                "Check power, inputs and storage")
+              : "Waiting";
+          if (s.crop) {
+            const h = s.harvest;
+            setText(
+              detail,
+              label +
+                " · " +
+                (h
+                  ? [
+                      h.needs ?? (names || "Between shifts"),
+                      `${h.kilograms} kg if supplied by ${formatMoment(h.atMinute)}`,
+                    ].join(" · ")
+                  : "Science. Choose food in the Greenhouse or growing hall."),
+            );
+            return;
+          }
+          if (isStaffedLab(s.structureTypeId)) {
+            setText(
+              detail,
+              label +
+                " · " +
+                laboratoryStatus(snap, s.id) +
+                (names ? " " + names : ""),
+            );
+            return;
+          }
+          const factor =
+            snap.crew.residents.find((p) => current.workers.includes(p.id))
+              ?.workFactor ??
+            (snap.crew.halfRations ? catalogue.crew.halfRationWorkFactor : 1);
+          const output = current.outputs
+            .map((flow) => {
+              const rate = flow.kilogramsPerHour * s.performance;
+              const kg = (n: number) => Number(n.toFixed(4));
+              return `${resourceRefLabel(flow.resource)} ${kg(rate)} → ${kg(rate * (1 + catalogue.crew.engineeringBonus * factor))} kg`;
+            })
+            .join(", ");
+          setText(detail, `${label} · ${status}. ${output}`);
+        });
+      }
+    }
+    const archive = [
+      ...crew.casualties,
+      ...crew.returning,
+      ...crew.stranded,
+      ...crew.bookings,
+      ...crew.candidates.filter((p) => p.history?.length),
+    ];
+    if (archive.length) {
+      const past = document.createElement("details");
+      const title = document.createElement("summary");
+      title.textContent = "Other careers · " + String(archive.length);
+      past.append(title);
+      for (const p of archive) {
+        const card = careerCard();
+        card.update(
+          p,
+          "cause" in p
+            ? "Deceased"
+            : crew.returning.includes(p)
+              ? "Returning"
+              : crew.stranded.some((s) => s.id === p.id)
+                ? "Stranded"
+                : crew.bookings.some((b) => b.id === p.id)
+                  ? "Booked"
+                  : "Earth",
+        );
+        past.append(card.element);
+      }
+      roster.append(past);
+    }
+    if (!crew.residents.length) return;
+    const heading = document.createElement("h3");
+    heading.textContent = "Residents";
+    roster.append(heading);
+    for (const person of crew.residents) {
+      const row = document.createElement("div");
+      row.className = "crew-passenger";
+      const text = document.createElement("span");
+      row.append(text);
+      const choices = crew.jobs
+        .filter((j) => j.specialism === person.specialism)
+        .map((j) => new Option(place(j.id), j.id));
+      const reserve = select(
+        "Reserve " + person.name,
+        [new Option("Automatic", ""), ...choices],
+        () => campaign.reserveCrew(person.id, reserve.field.value || undefined),
+      );
+      if (choices.length || person.reservation) row.append(reserve.wrapper);
+      const card = careerCard();
+      roster.append(row, card.element);
+      updates.push((snap) => {
+        const p = snap.crew.residents.find((p) => p.id === person.id);
+        if (!p) return;
+        card.update(
+          p,
+          p.availability,
+          p,
+          snap.crew.halfRations,
+          snap.lander.legEndsAtMinute !== undefined && snap.crew.forecast
+            ? snap.clock.elapsedMinutes + snap.crew.forecast.landing
+            : undefined,
+        );
+        reserve.field.value = p.reservation ?? "";
+        const site = snap.crew.jobs.find((j) => j.workers.includes(p.id));
+        const task = site ? "Working at " + place(site.id) : p.availability;
+        const vault =
+          snap.structures
+            .filter((s) => s.vault)
+            .findIndex((s) => s.id === p.vaultId) + 1;
+        setText(
+          text,
+          `${p.name} · ${p.specialism} · Vault ${vault} · ${task} · ${p.minutesToday}/${catalogue.crew.shiftMinutes} min today · ${p.work?.productiveMinutes ?? 0} productive min total`,
+        );
+      });
+    }
+  }
+  return (snapshot: Snapshot) => {
+    const { jobs, residents, departments } = snapshot.crew;
+    setText(
+      hint,
+      !residents.length
+        ? "Book Crew under Imports and bring them to a powered vault."
+        : !jobs.length
+          ? "Build a staffed laboratory or a Plant that makes resources, such as an extraction plant."
+          : "Set a department target, then adjust workplace targets. Priority 3 goes first. Reserve a specialist to keep them here even when work stops. Compare hourly yield while running, unattended → staffed. Inputs stay the same. Each person rests after 8 hours per Earth Day.",
+    );
+    const key = JSON.stringify([
+      departments.map((g) => [g.id, g.capacity]),
+      jobs.map((j) => [j.id, j.specialism, j.capacity]),
+      residents.map((p) => p.id),
+      snapshot.crew.casualties,
+      snapshot.crew.returning,
+      snapshot.crew.stranded.map((p) => p.id),
+      snapshot.crew.bookings,
+      snapshot.crew.candidates.map((p) => p.id),
+    ]);
+    if (previous !== key) {
+      rebuild(snapshot);
+      previous = key;
+    }
+    for (const update of updates) update(snapshot);
+  };
+}

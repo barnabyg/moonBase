@@ -64,11 +64,13 @@ import {
 } from "./status-panel-text";
 import { holdHeight } from "./hold";
 import type { MapFinder } from "./map-finder";
+import { milestoneStep, type Destination } from "./milestone-guidance";
 import { createMilestoneHint } from "./milestone-hint";
 import { createPanelSection, type PanelSection } from "./panel-section";
 import type { ChoiceResult } from "./refusal";
 import { createStatLine, type Stat, type StatLine } from "./stat";
 import {
+  warnsOfCrew,
   warnsOfHabitatPower,
   warnsOfLifeSupport,
   warnsOfRadiationDose,
@@ -129,10 +131,11 @@ export interface StatusPanel {
  */
 export function createStatusPanel(
   container: HTMLElement,
-  campaign: Pick<Campaign, "sendLander">,
+  campaign: Pick<Campaign, "sendLander" | "snapshot">,
   showResult: (result: ChoiceResult) => void,
   openExpeditions: () => void,
   map: MapFinder,
+  navigate: (target: Destination) => void,
 ): StatusPanel {
   const panel = document.createElement("aside");
   panel.className = "status-panel";
@@ -150,6 +153,10 @@ export function createStatusPanel(
     (target) => {
       if (target.kind === "map") {
         showResult(map.find(target.subject));
+        return;
+      }
+      if (target.line === "crew") {
+        navigate({ kind: "crew", id: "" });
         return;
       }
       const warning = warningLines.get(target.line);
@@ -185,12 +192,60 @@ export function createStatusPanel(
   // between its name and its hint. Most have none.
   const milestoneMeasures = createMeasureLines();
   const nextMilestone = createStatLine("Next", "Next Milestone");
+  const firstStep = createStatusBlock("p", "milestone-step", "First step");
+  const controls = document.createElement("div");
+  controls.className = "milestone-actions";
+  const shortcut = document.createElement("button");
+  shortcut.className = "panel-button";
+  shortcut.type = "button";
+  const checklist = document.createElement("details");
+  const title = document.createElement("summary");
+  title.textContent = "Act checklist";
+  const goals = document.createElement("ol");
+  goals.setAttribute("aria-label", "Act Milestones");
+  checklist.append(title, goals);
+  controls.append(shortcut, checklist);
+  // Keep the room the first step and shortcut took after the last goal.
+  // Only the player opening or closing the checklist releases that height.
+  const guidance = document.createElement("div");
+  guidance.className = "milestone-guidance";
+  guidance.append(firstStep, controls);
+  const holdGuidance = (): void => {
+    holdHeight(guidance, checklist.open ? "open" : "closed");
+  };
+  checklist.addEventListener("toggle", holdGuidance);
+  holdGuidance();
+  let shownAct: string | undefined;
+  let entries: { id: string; label: string; line: HTMLElement }[] = [];
+  // A command may have changed the Campaign since the last animation frame.
+  let returnToStep = false;
+  shortcut.addEventListener("click", () => {
+    const destination = milestoneStep(campaign.snapshot())?.target;
+    if (!destination) return;
+    if (destination.kind === "send") {
+      travelSection.element.open = true;
+      sendLander.focus();
+    } else navigate(destination);
+    // Native dialogs restore focus. Esc also returns from in-page targets.
+    returnToStep = !document.querySelector("dialog[open]");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (
+      returnToStep &&
+      e.key === "Escape" &&
+      !document.querySelector("dialog[open]")
+    ) {
+      returnToStep = false;
+      shortcut.focus();
+    }
+  });
   milestonesSection.body.append(
     heading,
     actAsksLine,
     currentMilestone.element,
     milestoneMeasures.element,
     milestoneHintLine.element,
+    guidance,
     nextMilestone.element,
   );
 
@@ -399,6 +454,7 @@ export function createStatusPanel(
     update(snapshot, forecasts, frameMs) {
       attention.show(listAttention(snapshot, forecasts), frameMs);
 
+      currentMilestone.warn(warnsOfCrew(snapshot));
       const { currentId } = snapshot.milestones;
       const act = formatAct(snapshot.milestones);
       setText(actLine, act.label);
@@ -415,6 +471,31 @@ export function createStatusPanel(
       milestoneMeasures.show(
         snapshot.milestones.measures.map(formatMilestoneMeasure),
       );
+      const step = milestoneStep(snapshot);
+
+      firstStep.hidden = shortcut.hidden = !step;
+      setText(firstStep, step?.text ?? "");
+      setText(shortcut, step?.action ?? "");
+      const { currentActId, reachedIds } = snapshot.milestones;
+      if (shownAct !== currentActId) {
+        shownAct = currentActId;
+        entries = catalogue.milestones
+          .filter((m) => m.actId === currentActId)
+          .map(({ id, label }) => ({
+            id,
+            label,
+            line: document.createElement("li"),
+          }));
+        goals.replaceChildren(...entries.map((e) => e.line));
+      }
+      for (const { id, label, line } of entries) {
+        const state = reachedIds.includes(id)
+          ? "Reached"
+          : id === currentId
+            ? "Now"
+            : "Pending";
+        setText(line, state + " · " + label);
+      }
       milestoneHintLine.show(
         currentId === undefined
           ? "The Campaign carries on: keep the base running and growing."
@@ -692,6 +773,7 @@ export function createStatusPanel(
       for (const section of sections) section.refreshWarning();
     },
     startAfresh() {
+      returnToStep = false;
       attention.startAfresh();
       bulkResources.replaceChildren(noneInStock);
       resourceCells.clear();

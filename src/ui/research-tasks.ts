@@ -1,3 +1,4 @@
+import { createProjects } from "./staffed-projects";
 import { catalogue } from "../catalogue";
 import {
   researchTaskMinutes,
@@ -19,7 +20,7 @@ import { createScreen } from "./screen";
 import { createMeter } from "./stat";
 
 export interface ResearchTasksScreen {
-  open(): void;
+  open(findTask?: boolean | string): void;
   update(snapshot: Snapshot): void;
 }
 
@@ -38,7 +39,10 @@ export interface ResearchTasksScreen {
  */
 export function createResearchTasksScreen(
   container: HTMLElement,
-  campaign: Pick<Campaign, "queueResearchTask" | "removeQueuedResearchTask">,
+  campaign: Pick<
+    Campaign,
+    "startProject" | "queueResearchTask" | "removeQueuedResearchTask"
+  >,
 ): ResearchTasksScreen {
   const screen = createScreen(container, {
     className: "research-tasks",
@@ -158,10 +162,14 @@ export function createResearchTasksScreen(
 
   const available = createGroup("Available");
   const completed = createGroup("Completed");
+  const projects = createProjects(campaign, (message) => {
+    screen.refuse(message);
+  });
   screen.body.append(
     now,
     queued,
     standing,
+    projects.section,
     buys,
     available.section,
     completed.section,
@@ -205,17 +213,24 @@ export function createResearchTasksScreen(
   });
 
   return {
-    open() {
+    open(findTask) {
       screen.open();
+      if (typeof findTask === "string") projects.focus(findTask);
+      else if (findTask)
+        cards.find((c) => !c.start.hidden && !c.card.hidden)?.start.focus();
     },
     update(snapshot) {
+      projects.update(snapshot);
       setText(screen.figure, formatScience(snapshot.science));
       const running = snapshot.researchTask;
       if (running === undefined) {
         setText(nowHeading, "Nothing running");
         setText(
           nowName,
-          "Start one below. It runs by itself, with no Robot, power or Components, and pays its Science when complete.",
+          snapshot.completedResearchTaskIds.length ===
+            catalogue.researchTasks.length
+            ? "Every Research Task is complete."
+            : "Start one below. It runs by itself, with no Robot, power or Components, and pays its Science when complete.",
         );
         setText(
           nowDetail,

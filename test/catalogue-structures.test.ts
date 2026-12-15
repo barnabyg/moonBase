@@ -1,3 +1,4 @@
+import { isStaffedLab } from "../src/catalogue";
 import { describe, expect, it } from "vitest";
 import {
   catalogue,
@@ -109,12 +110,13 @@ describe("the data catalogue", () => {
       }
       expect(type.lightRadiusMetres).toBeGreaterThanOrEqual(0);
       // A light needs power to shine, a telescope or an infrared telescope
-      // power to observe, an automated experiments lab power to run, and only
+      // power to observe, a laboratory power to run, and only
       // these Night loads draw power at Night only.
       expect(
         type.lightRadiusMetres > 0 ||
           type.telescope === true ||
           type.observingRounds !== undefined ||
+          isStaffedLab(type.id) ||
           type.speedsResearch !== undefined,
       ).toBe(type.power.nightDrawKilowatts > 0);
     }

@@ -1,3 +1,29 @@
+import { startProject, runProjects } from "./projects";
+import { fitCropKit, chooseCrop, type CropMode, type Timing } from "./crops";
+import {
+  acceptCrewRisk,
+  editPlan,
+  riskRefusal,
+  watchCrewForecast,
+} from "./crew-risk";
+import { reserveCrew, setCrewJob, workCrew } from "./crew-jobs";
+import { assistMaintenance } from "./technicians";
+import { useCrewSupplies, settleCrew } from "./crew-supplies";
+import {
+  setCrewReturn,
+  checkTransit,
+  relocateCrew,
+  bookCrew,
+  cancelCrew,
+  suggestCrew,
+  type CrewState,
+} from "./crew";
+import {
+  refillVault,
+  connectVault,
+  testVault,
+  type VaultResult,
+} from "./vault";
 import { workingTanks } from "./storage-limits";
 import { tanksWithoutPower, watchTanks } from "./storage-tanks";
 import { catalogue, inSentence } from "../catalogue";
@@ -60,6 +86,7 @@ import {
   type ManifestLine,
   type ManifestResult,
 } from "./launch-manifest";
+import { recordArrival } from "./arrival-milestones";
 import { watchMilestones } from "./milestones";
 import {
   moveMissionDirectorIn,
@@ -261,6 +288,26 @@ export interface Campaign {
    * stock.
    */
   dismantleStructure(structureId: string): DismantleResult;
+  refillVault(structureId: string): VaultResult;
+  connectVault(structureId: string): VaultResult;
+  /** Zero stops the trial. */
+  startProject(id: string, labId: string): VaultResult;
+  reserveCrew(personId: string, id: string | undefined): VaultResult;
+  fitCropKit(id: string): VaultResult;
+  chooseCrop(id: string, mode: CropMode, timing: Timing): VaultResult;
+  setCrewJob(id: string, target: number, priority: number): VaultResult;
+  prioritiseRepair(structureId: string): VaultResult;
+  setHalfRations(enabled: boolean): VaultResult;
+  acceptCrewRisk(): VaultResult;
+  suggestCrew(vaultId: string, acceptRisk?: boolean): VaultResult;
+  bookCrew(
+    candidateId: string,
+    vaultId: string,
+    acceptRisk?: boolean,
+  ): VaultResult;
+  setCrewReturn(id: string, selected: boolean): VaultResult;
+  cancelCrew(candidateId: string): VaultResult;
+  testVault(structureId: string, berths: number): VaultResult;
   /**
    * Moves the Mission Director into a commissioned Habitat that has power,
    * at once: from the Lander, freeing it for good, or from the Habitat they
@@ -272,7 +319,8 @@ export interface Campaign {
    * can't make while the Mission Director lives aboard it, or before the
    * Robot has taken its cargo off.
    */
-  sendLander(): SendLanderResult;
+  sendLander(allowPartial?: boolean): SendLanderResult;
+  relocateCrew(id: string, vaultId: string): VaultResult;
   /**
    * Sets what the next Launch is to bring from Earth, in place of the
    * manifest so far. A manifest the Launch can't carry, or the Funding
@@ -280,7 +328,10 @@ export interface Campaign {
    * one with an item whose Design isn't unlocked is refused, naming the
    * Design.
    */
-  setLaunchManifest(manifest: readonly ManifestLine[]): ManifestResult;
+  setLaunchManifest(
+    manifest: readonly ManifestLine[],
+    acceptRisk?: boolean,
+  ): ManifestResult;
   /**
    * Sets the kilograms of each Export the Lander is to carry when it next
    * takes off, in place of those set before, to be sold when it reaches
@@ -384,6 +435,18 @@ export interface CampaignState {
    */
   spareComponentsWarnedMinutes: number | undefined;
   fundingMillionDollars: number;
+  crew?: CrewState | undefined;
+  /** Absent until the first food, growing supplies or store lands, including in older saves. */
+  food?:
+    | {
+        kilograms: number;
+        stores: number;
+        kits?: number | undefined;
+        nutrients?: number | undefined;
+        harvestedKilograms?: number | undefined;
+        recentVarieties?: Array<Exclude<CropMode, "science">> | undefined;
+      }
+    | undefined;
   /** What the next Launch is to bring, in catalogue order, each item once with a count from 1 up. */
   launchManifest: { itemId: string; count: number }[];
   /**
@@ -441,7 +504,7 @@ export interface CampaignState {
   cables: CableState[];
   /** Planned cables to Structures cut off from power. */
   reconnections: ReconnectionState[];
-  /** Maintenance Work Orders, in the order they were raised. */
+  /** Maintenance Work Orders, in priority order. */
   maintenance: MaintenanceState[];
   /** "Park" Work Orders, for Machines and Rovers, in the order they were raised. */
   parking: ParkingState[];
@@ -612,6 +675,89 @@ function campaignFrom(state: CampaignState): Campaign {
       }
       return deepFreeze(cancelConstruction(state, constructionId));
     },
+    refillVault(id) {
+      if (state.ended !== undefined)
+        return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
+      return deepFreeze(refillVault(state, id));
+    },
+    connectVault(id) {
+      if (state.ended !== undefined)
+        return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
+      return deepFreeze(connectVault(state, id));
+    },
+    startProject(id, labId) {
+      return deepFreeze(startProject(state, id, labId));
+    },
+    reserveCrew(personId, id) {
+      return deepFreeze(reserveCrew(state, personId, id));
+    },
+    fitCropKit(id) {
+      return deepFreeze(fitCropKit(state, id));
+    },
+    chooseCrop(id, mode, timing) {
+      return deepFreeze(chooseCrop(state, id, mode, timing));
+    },
+    setCrewJob(id, target, priority) {
+      return deepFreeze(setCrewJob(state, id, target, priority));
+    },
+    prioritiseRepair(id) {
+      if (state.ended) return { ok: false, message: "The Campaign has ended." };
+      const order = state.maintenance.find(
+        ({ target }) =>
+          target.kind === "structure" && target.structureId === id,
+      );
+      if (!order)
+        return {
+          ok: false,
+          message: "Wait for a Maintenance order before changing priority.",
+        };
+      state.maintenance = [
+        order,
+        ...state.maintenance.filter((m) => m !== order),
+      ];
+      return { ok: true };
+    },
+    setHalfRations(enabled) {
+      if (state.ended) return { ok: false, message: "The Campaign has ended." };
+      if (!state.crew?.residents.length)
+        return { ok: false, message: "Land Crew before changing rations." };
+      if (state.crew.halfRations !== enabled)
+        state.crew.forecastWarning = undefined;
+      state.crew.halfRations = enabled;
+      state.crew.acceptedRisk = undefined;
+      return { ok: true };
+    },
+    acceptCrewRisk() {
+      return deepFreeze(acceptCrewRisk(state));
+    },
+    suggestCrew(vaultId, accept) {
+      return deepFreeze(
+        editPlan(state, (draft) => suggestCrew(draft, vaultId), accept),
+      );
+    },
+    bookCrew(id, vaultId, accept) {
+      return deepFreeze(
+        editPlan(state, (draft) => bookCrew(draft, id, vaultId), accept),
+      );
+    },
+    setCrewReturn(id, selected) {
+      const result = setCrewReturn(state, id, selected);
+      if (result.ok && state.crew) state.crew.acceptedRisk = undefined;
+      return deepFreeze(result);
+    },
+    relocateCrew(id, vaultId) {
+      return deepFreeze(relocateCrew(state, id, vaultId));
+    },
+    cancelCrew(id) {
+      const result = cancelCrew(state, id);
+      if (result.ok && state.crew) state.crew.acceptedRisk = undefined;
+      return deepFreeze(result);
+    },
+    testVault(id, berths) {
+      if (state.ended !== undefined)
+        return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
+      return deepFreeze(testVault(state, id, berths));
+    },
     dismantleStructure(structureId) {
       if (state.ended !== undefined) {
         return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
@@ -628,7 +774,7 @@ function campaignFrom(state: CampaignState): Campaign {
       }
       return deepFreeze(moveMissionDirectorIn(state, habitatId));
     },
-    sendLander() {
+    sendLander(allowPartial) {
       if (state.ended !== undefined) {
         return deepFreeze({
           ok: false,
@@ -636,9 +782,15 @@ function campaignFrom(state: CampaignState): Campaign {
           message: CAMPAIGN_OVER,
         });
       }
-      return deepFreeze(sendLander(state));
+      const draft = { ...state, lander: { ...state.lander } };
+      const result = sendLander(draft, allowPartial);
+      if (!result.ok) return deepFreeze(result);
+      const risk = riskRefusal(state);
+      if (risk) return deepFreeze(risk);
+      state.lander.trip = draft.lander.trip;
+      return deepFreeze(result);
     },
-    setLaunchManifest(manifest) {
+    setLaunchManifest(manifest, accept) {
       if (state.ended !== undefined) {
         return deepFreeze({
           ok: false,
@@ -646,7 +798,15 @@ function campaignFrom(state: CampaignState): Campaign {
           message: CAMPAIGN_OVER,
         });
       }
-      return deepFreeze(setLaunchManifest(state, manifest));
+      return deepFreeze(
+        state.crew?.bookings.length
+          ? editPlan(
+              state,
+              (draft) => setLaunchManifest(draft, manifest),
+              accept,
+            )
+          : setLaunchManifest(state, manifest),
+      );
     },
     loadExports(exports) {
       if (state.ended !== undefined) {
@@ -799,7 +959,11 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   events.push(...chillDriven(state, partSupplied === "night"));
 
   coatSolarArrays(state, partBefore === "daylight");
+  const supplies = state.crew?.residents.length
+    ? useCrewSupplies(state)
+    : undefined;
   events.push(...flyLander(state));
+  if (state.crew?.stranded.length) events.push(...checkTransit(state));
   events.push(...watchMicrometeorites(state));
   planUnloading(state);
   planExportLoading(state);
@@ -821,8 +985,13 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
       partBefore === "night",
     ),
   );
-  runPlants(state);
-  events.push(...runGreenhouses(state));
+  const { rates: crewRates, working } = workCrew(state);
+  const technician = crewRates.get("maintenance");
+  if (technician) events.push(...assistMaintenance(state, technician));
+  if (state.crew?.projects?.length)
+    events.push(...runProjects(state, crewRates));
+  runPlants(state, crewRates);
+  events.push(...runGreenhouses(state, crewRates));
   events.push(...runInfraredTelescopes(state));
   events.push(...runRadioArrays(state));
   events.push(...runResearch(state));
@@ -834,6 +1003,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
       atMinute: state.elapsedMinutes,
     });
   }
+  if (supplies) events.push(...settleCrew(state, supplies, working));
   events.push(...watchSolarParticleEvents(state));
   events.push(...watchSpareComponents(state, sparesBefore));
   // Last, so that the Mission Director's death ends the game-minute. It is
@@ -851,7 +1021,9 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   const death = dangers.find((event) => event.kind === "mission-director-died");
   events.push(...(death === undefined ? dangers : [death]));
   if (death === undefined) {
+    watchCrewForecast(state, events);
     events.push(...watchSelfSufficiency(state, selfSufficiencyBefore));
+    if (supplies) recordArrival(state, supplies);
     events.push(...watchMilestones(state, events));
   }
   return events;

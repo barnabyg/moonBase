@@ -275,6 +275,34 @@
   color: var(--text-muted);
 }
 
+.milestone-guidance {
+  display: flow-root;
+}
+
+.milestone-step,
+.milestone-actions {
+  margin: 3px 0;
+  line-height: 1.35;
+  font-size: 0.8rem;
+}
+
+.milestone-actions {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.milestone-actions summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.milestone-actions ol {
+  padding-left: 1.6em;
+  margin: 5px 0;
+}
+
 .milestone-hint {
   margin: 0 0 2px;
   /* Under the figure, past the label column of the stat lines (6.2em of their 0.85rem). */

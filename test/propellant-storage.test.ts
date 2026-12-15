@@ -152,10 +152,12 @@ describe("the propellant limit", () => {
     ).toMatch(new RegExp(` of ${TANK_HOLDS} kg of propellant$`));
   });
 
-  it("leaves every other bulk resource but the dug one with no limit, water ice among them", () => {
+  it("limits domestic wastewater to 200 kg and leaves water ice and the remaining uncontained resources unlimited", () => {
     const { state } = scenario();
     for (const line of state.bulkResources) {
-      if (
+      if (line.resourceId === "wastewater") {
+        expect(line.limitKilograms).toBe(200);
+      } else if (
         line.resourceId !== "propellant" &&
         line.resourceId !== catalogue.digging.resourceId
       ) {

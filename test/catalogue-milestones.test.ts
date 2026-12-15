@@ -75,6 +75,14 @@ describe("the Milestones", () => {
       "moved-into-buried-habitat",
       "precision-optics-sold",
       "crew-habitat-commissioned",
+      "prepare-berth",
+      "first-crew",
+      "first-shift",
+      "staff-lab",
+      "first-harvest",
+      "first-discovery",
+      "recover-water",
+      "dozen-lunation",
     ]);
     expect(new Set(milestones.map((milestone) => milestone.id)).size).toBe(
       milestones.length,
@@ -98,7 +106,7 @@ describe("the Milestones", () => {
     }
   });
 
-  it("carry no reward, only a condition, and the last alone a celebration", () => {
+  it("carry no reward, only a condition, and the end of Act 4 alone a celebration", () => {
     for (const milestone of catalogue.milestones) {
       const { celebration, ...rest } = milestone;
       expect(Object.keys(rest).sort()).toEqual([
@@ -109,13 +117,18 @@ describe("the Milestones", () => {
         "label",
       ]);
       expect(celebration !== undefined).toBe(
-        milestone === catalogue.milestones.at(-1),
+        milestone ===
+          catalogue.milestones.find(
+            (m) => m.id === "crew-habitat-commissioned",
+          ),
       );
     }
   });
 
-  it("celebrate the last with a title and one paragraph that says the Campaign goes on", () => {
-    const celebration = catalogue.milestones.at(-1)?.celebration;
+  it("celebrate the end of Act 4 with a title and one paragraph that says the Campaign goes on", () => {
+    const celebration = catalogue.milestones.find(
+      (m) => m.id === "crew-habitat-commissioned",
+    )?.celebration;
 
     expect(celebration?.title.trim()).not.toBe("");
     expect(celebration?.text).toMatch(/^[A-Z].*\.$/);

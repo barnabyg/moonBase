@@ -113,6 +113,11 @@ export function formatEvent(
       return event.sold.length === 0
         ? "Lander reached Earth for turnaround"
         : `Lander reached Earth for turnaround, and sold ${formatExportLines(event.sold)} for ${formatMillionDollars(event.earnedMillionDollars)}`;
+    case "crew-danger":
+    case "project-completed":
+    case "crew-warning":
+    case "crew-travel":
+      return event.message;
     case "lander-left-earth":
       return event.chargedMillionDollars === 0
         ? "Lander left Earth for the Moon, with nothing aboard"
@@ -214,6 +219,8 @@ export function formatEvent(
       return `${researchTaskLabel(event.researchTaskId)} complete, earning ${formatScience(event.science)}`;
     case "research-task-started":
       return `${researchTaskLabel(event.researchTaskId)} started from the queue`;
+    case "food-harvested":
+      return `Food harvest: ${Number(event.kept.toFixed(2))} kg stored, ${Number(event.lost.toFixed(2))} kg lost to overflow.`;
     case "greenhouse-round-completed":
       return `${structureLabel(event.structureTypeId)}: a round of growing complete, earning ${formatScience(event.science)}`;
     case "greenhouse-round-lost":

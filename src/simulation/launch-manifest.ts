@@ -1,3 +1,4 @@
+import { readFood } from "./food";
 import { catalogue, type LaunchItem } from "../catalogue";
 import { deliverRobots } from "./arrival";
 import { deliverRovers } from "./rovers";
@@ -84,6 +85,8 @@ export type ExportsCounted =
   "none" | "aboard" | "to-load" | "aboard-and-to-load";
 
 export type ManifestRefusal =
+  | "crew-risk"
+  | "vault-required"
   | "unknown-item"
   /** A better item has replaced it since its Design was unlocked. */
   | "no-longer-made"
@@ -154,6 +157,18 @@ export function setLaunchManifest(
         `${launchItemLabel(item)} needs the ${designLabel(missing)} Design unlocked first.`,
       );
     }
+    if (
+      (item.brings.kind === "food" ||
+        item.brings.kind === "food-store" ||
+        item.brings.kind === "crop-kit" ||
+        item.brings.kind === "nutrients") &&
+      !readFood(state).available
+    ) {
+      return refuse(
+        "vault-required",
+        "Commission a Large-scale Crew Habitat before ordering food, stores or growing supplies.",
+      );
+    }
     // What is on it already leaves in the next game-minute (see dropRetiredItems).
     const already =
       state.launchManifest.find((line) => line.itemId === itemId)?.count ?? 0;
@@ -172,6 +187,7 @@ export function setLaunchManifest(
       lines.find((line) => line.itemId === item.id && line.count > 0) ?? [],
   );
   const { payloadMassKilograms, costMillionDollars } = totals(
+    state,
     items,
     catalogue.launch.feeMillionDollars,
   );
@@ -199,6 +215,7 @@ export function readLaunchManifest(
   const feeMillionDollars =
     state.launchFeePaidMillionDollars ?? catalogue.launch.feeMillionDollars;
   const { payloadMassKilograms, costMillionDollars } = totals(
+    state,
     state.launchManifest,
     feeMillionDollars,
   );
@@ -215,7 +232,7 @@ export function readLaunchManifest(
 }
 
 function readOverLimits(state: CampaignState): ManifestOverLimit[] {
-  return catalogue.lifeSupportStocks.flatMap((stock) => {
+  const limits = catalogue.lifeSupportStocks.flatMap((stock) => {
     const kilograms = state.launchManifest.reduce((sum, { itemId, count }) => {
       const brings = findLaunchItem(itemId)?.brings;
       return brings?.kind === "life-support" && brings.stockId === stock.id
@@ -230,6 +247,14 @@ function readOverLimits(state: CampaignState): ManifestOverLimit[] {
       ? [{ stockId: stock.id, kilograms, spaceKilograms: space }]
       : [];
   });
+  const food = readFood(state);
+  if (food.overflowKilograms > 0)
+    limits.push({
+      stockId: "food",
+      kilograms: food.incomingKilograms,
+      spaceKilograms: food.incomingKilograms - food.overflowKilograms,
+    });
+  return limits;
 }
 
 /**
@@ -240,7 +265,7 @@ function readOverLimits(state: CampaignState): ManifestOverLimit[] {
  */
 export function payForLaunch(state: CampaignState): number {
   const fee = catalogue.launch.feeMillionDollars;
-  const { costMillionDollars } = totals(state.launchManifest, fee);
+  const { costMillionDollars } = totals(state, state.launchManifest, fee);
   state.fundingMillionDollars -= costMillionDollars;
   state.launchFeePaidMillionDollars = fee;
   return costMillionDollars;
@@ -261,6 +286,15 @@ export function deliverLaunch(
 ): { delivered: ManifestLine[]; lost: LostOnLanding[] } {
   const delivered = state.launchManifest;
   const lost = new Map<string, number>();
+  const food = readFood(state);
+  if (food.incomingKilograms > 0 || food.incomingStores > 0) {
+    state.food = {
+      ...state.food,
+      kilograms: food.landingKilograms,
+      stores: food.stores + food.incomingStores,
+    };
+    if (food.overflowKilograms > 0) lost.set("food", food.overflowKilograms);
+  }
   for (const { itemId, count } of delivered) {
     const brings = findLaunchItem(itemId)?.brings;
     if (brings?.kind === "component") {
@@ -280,6 +314,10 @@ export function deliverLaunch(
           (lost.get(brings.stockId) ?? 0) + kilograms - kept,
         );
       }
+    } else if (brings?.kind === "crop-kit" || brings?.kind === "nutrients") {
+      const key = brings.kind === "crop-kit" ? "kits" : "nutrients";
+      state.food ??= { kilograms: 0, stores: 0 };
+      state.food[key] = (state.food[key] ?? 0) + count;
     } else if (brings?.kind === "robot") {
       deliverRobots(state, count);
     } else if (brings?.kind === "rover") {
@@ -385,14 +423,16 @@ function isLocked(state: CampaignState): boolean {
 }
 
 function totals(
+  state: CampaignState,
   items: readonly ManifestLine[],
   feeMillionDollars: number,
 ): {
   payloadMassKilograms: number;
   costMillionDollars: number;
 } {
-  let payloadMassKilograms = 0;
-  let price = 0;
+  const passengers = state.crew?.bookings.length ?? 0;
+  let payloadMassKilograms = passengers * catalogue.crew.inboundKilograms;
+  let price = passengers * catalogue.crew.recruitmentMillionDollars;
   for (const { itemId, count } of items) {
     const item = findLaunchItem(itemId);
     payloadMassKilograms += (item?.massKilograms ?? 0) * count;
@@ -400,7 +440,8 @@ function totals(
   }
   return {
     payloadMassKilograms,
-    costMillionDollars: items.length === 0 ? 0 : feeMillionDollars + price,
+    costMillionDollars:
+      items.length === 0 && passengers === 0 ? 0 : feeMillionDollars + price,
   };
 }
 
@@ -412,6 +453,10 @@ export function millionDollars(value: number): string {
 /** Names something a Launch can bring, for example "Solar panel", "Oxygen, 25 kg" or "Robot". */
 export function launchItemLabel(item: LaunchItem): string {
   const { brings } = item;
+  if (brings.kind === "food") return `Packaged food, ${brings.kilograms} kg`;
+  if (brings.kind === "crop-kit") return "Cultivation kit";
+  if (brings.kind === "nutrients") return "Nutrients";
+  if (brings.kind === "food-store") return "Food store";
   if (brings.kind === "robot") return "Robot";
   if (brings.kind === "rover") return catalogue.rover.label;
   if (brings.kind === "component") {

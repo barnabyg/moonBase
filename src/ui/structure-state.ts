@@ -1,3 +1,4 @@
+import { isStaffedLab } from "../catalogue";
 import {
   batchHoursOf,
   catalogue,
@@ -8,6 +9,7 @@ import {
   type ResourceRef,
 } from "../catalogue";
 import {
+  reserveKilograms,
   isExperimentsLab,
   isInfraredTelescope,
   isGreenhouse,
@@ -123,6 +125,7 @@ export function formatGreenhouse(
     | "structureTypeId"
     | "plant"
     | "growingMinutes"
+    | "harvest"
     | "performance"
     | "switchedOff"
   >,
@@ -130,6 +133,7 @@ export function formatGreenhouse(
   const { plant } = structure;
   if (plant?.running === true) {
     if (structure.switchedOff) return "growing to the end of its last batch";
+    if (structure.harvest) return structure.harvest.needs ?? "growing food";
     const rounds = growingRoundsOf(structure.structureTypeId);
     const left =
       ((rounds?.lengthHours ?? 0) * 60 - structure.growingMinutes) /
@@ -268,13 +272,17 @@ export function structureNotes(
     observing: structure.observing ? "observing" : undefined,
     antennaFields: radioArrayNote(snapshot, structure),
     tank: formatTank(structure, snapshot.lunation.part === "night"),
-    light: structure.lit
-      ? "lit"
-      : structure.savingPower
-        ? isTelescope(structure)
-          ? "not observing, to save power"
-          : "light off to save power"
-        : undefined,
+    light: isStaffedLab(structure.structureTypeId)
+      ? structure.savingPower
+        ? "saving power"
+        : undefined
+      : structure.lit
+        ? "lit"
+        : structure.savingPower
+          ? isTelescope(structure)
+            ? "not observing, to save power"
+            : "light off to save power"
+          : undefined,
     shielding: isHabitat(structure.structureTypeId)
       ? structure.buried
         ? "buried"
@@ -503,7 +511,7 @@ export function formatPlant(
     case "no-input":
       return `waiting for ${resourceRefLabel(stop.resource)}: ${plantKilograms(stop.kilograms)} of ${plantKilograms(stop.kilogramsNeeded)} kg`;
     case "reserve":
-      return `waiting for ${resourceRefLabel(stop.resource)}: ${plantKilograms(stop.kilograms)} of ${plantKilograms(stop.kilogramsNeeded)} kg, to leave the Mission Director's reserve of ${plantKilograms(stop.reserveKilograms)} kg`;
+      return `waiting for ${resourceRefLabel(stop.resource)}: ${plantKilograms(stop.kilograms)} of ${plantKilograms(stop.kilogramsNeeded)} kg, to leave the ${stop.resource.kind === "life-support" && stop.reserveKilograms > reserveKilograms(stop.resource.stockId) ? "Director and Crew" : "Mission Director's"} reserve of ${plantKilograms(stop.reserveKilograms)} kg`;
     case "output-full":
       return `waiting for ${isDug(stop.resource) ? "room to store it" : "tank space"}: ${resourceRefLabel(stop.resource)} is ${stop.kilograms.toFixed(1)} of ${plantKilograms(stop.limitKilograms)} kg`;
     case "night":

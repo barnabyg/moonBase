@@ -14,6 +14,7 @@ export const bulkResources: Catalogue["bulkResources"] = [
   { id: "propellant", label: "Propellant" },
   { id: "precision-optics", label: "Precision optics" },
   { id: "samples", label: "Samples" },
+  { id: "wastewater", label: "Domestic wastewater" },
 ];
 
 // About as long as an Expedition takes to bring more water ice. Regolith

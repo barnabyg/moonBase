@@ -23,6 +23,11 @@ export const acts: Catalogue["acts"] = [
     label: "Act 4: Permanence",
     asks: "Stay for good: sell the most valuable thing the Moon can make, and ready the base for Crew.",
   },
+  {
+    id: "act-5",
+    label: "Act 5: Arrival",
+    asks: "Bring the first team and keep it alive. Grow food, recover water and sustain a dozen Crew through a Lunation.",
+  },
 ];
 
 export const milestones: Catalogue["milestones"] = [
@@ -159,7 +164,63 @@ export const milestones: Catalogue["milestones"] = [
     },
     celebration: {
       title: "Ready for Crew",
-      text: "The Large-scale Crew Habitat is commissioned, stocked with a Lunation of oxygen and water for two dozen people. What began as one Mission Director in a Lander is a base that can keep a Crew alive, and the Moon base moves on to its next phase. The Campaign goes on for as long as you want to play it.",
+      text: "The Large-scale Crew Habitat is commissioned, stocked with a Lunation of oxygen and water for two dozen people. What began as one Mission Director in a Lander is a base that can keep a Crew alive, and the Moon base moves on to its next phase. The Campaign goes on. Select the vault in Base, connect power and test one berth.",
     },
+  },
+  {
+    id: "prepare-berth",
+    actId: "act-5",
+    label: "Prepare a berth",
+    hint: "Connect the vault to power. Test one berth.",
+    condition: { kind: "arrival", goal: "prepare-berth" },
+  },
+  {
+    id: "first-crew",
+    actId: "act-5",
+    label: "First Crew on the Moon",
+    hint: "Book a candidate for the vault in Launch manifest, add food and send the Lander. A scientist can begin research.",
+    condition: { kind: "arrival", goal: "first-crew" },
+  },
+  {
+    id: "first-shift",
+    actId: "act-5",
+    label: "First shift",
+    hint: "Set targets in Crew jobs for an available workplace. One person needs eight productive hours across any number of shifts.",
+    condition: { kind: "arrival", goal: "first-shift" },
+  },
+  {
+    id: "staff-lab",
+    actId: "act-5",
+    label: "Staff a laboratory",
+    hint: "Build a staffed laboratory. Start a project in Research Tasks and set the Scientist target in Crew jobs.",
+    condition: { kind: "arrival", goal: "staff-lab" },
+  },
+  {
+    id: "first-harvest",
+    actId: "act-5",
+    label: "First food harvest",
+    hint: "Fit a crop kit to a greenhouse, supply nutrients and water, assign a botanist and cover the next Night. Leave room for the harvest.",
+    condition: { kind: "arrival", goal: "first-harvest" },
+  },
+  {
+    id: "first-discovery",
+    actId: "act-5",
+    label: "First discovery",
+    hint: "Finish Sample analysis or Water recovery in a staffed laboratory. Check samples, staff and projected finish in Research Tasks.",
+    condition: { kind: "arrival", goal: "first-discovery" },
+  },
+  {
+    id: "recover-water",
+    actId: "act-5",
+    label: "Recover water",
+    hint: "Complete Water recovery in a staffed laboratory, unlock the Design and build a recovery plant. Return at least 1 kg to stock.",
+    condition: { kind: "arrival", goal: "recover-water" },
+  },
+  {
+    id: "dozen-lunation",
+    actId: "act-5",
+    label: "A dozen through a Lunation",
+    hint: "Keep at least 12 residents for a full Lunation without deaths, shortages, backup power or rationing. Compare reserves, the next harvest and power on each occupied network before expanding.",
+    condition: { kind: "arrival", goal: "dozen-lunation" },
   },
 ];

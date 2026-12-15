@@ -64,6 +64,12 @@ export function dismantleStructure(
   if (isDueToBeDismantled(state, structureId)) {
     return { ok: false, message: "It is already being dismantled." };
   }
+  if (structure.vault?.occupiedBerths || structure.vault?.bookedBerths)
+    return {
+      ok: false,
+      message:
+        "Move residents and release all booked berths before dismantling this vault.",
+    };
   if (padUnderLander(state)?.id === structureId) {
     return {
       ok: false,
@@ -166,6 +172,13 @@ export function takeOffBase(state: CampaignState, structureId: string): void {
       (cable.fromStructureId === structureId ||
         cable.toStructureId === structureId),
   );
+  if (state.crew) {
+    for (const p of state.crew.residents)
+      if (p.reservation === structureId) p.reservation = undefined;
+    for (const p of state.crew.projects ?? [])
+      if (p.labId === structureId) p.labId = undefined;
+    state.crew.jobs = state.crew.jobs?.filter((job) => job.id !== structureId);
+  }
   state.structures = state.structures.filter(
     (structure) => structure.id !== structureId,
   );

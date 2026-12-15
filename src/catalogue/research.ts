@@ -959,6 +959,28 @@ export const designs: Catalogue["designs"] = [
     scienceCost: 2,
     prerequisiteDesignIds: ["optical-telescopes", "precision-optics"],
   },
+  {
+    id: "water-recovery",
+    label: "Water recovery",
+    description:
+      "Build a water recovery plant under Life Support. With 2 kW it returns 2.8 kg from each 4 kg batch of domestic wastewater in an hour. Optics coolant cannot be recovered.",
+    category: "life-support",
+    starting: false,
+    scienceCost: 10,
+    prerequisiteDesignIds: ["crew-habitats"],
+    requiresProjectId: "water-recovery",
+  },
+  {
+    id: "efficient-labs",
+    label: "Insulated laboratories",
+    description:
+      "Sample analysis measures local mineral content for insulating panels. Build a new insulated laboratory under Science for 0.5 kW day and night. Existing laboratories keep their original draw.",
+    category: "industry",
+    starting: false,
+    scienceCost: 10,
+    prerequisiteDesignIds: ["crew-habitats"],
+    requiresProjectId: "sample-analysis",
+  },
   // Act 4's third (ADR-0009): a radio telescope array, past Optical telescopes and
   // Precision optics as the infrared telescope is. Its price is in Components,
   // cable and the Robot's time rather than Science: 1 is the least a Design may

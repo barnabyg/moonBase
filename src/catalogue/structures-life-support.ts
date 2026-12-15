@@ -59,6 +59,33 @@ export const waterProcessingPlant: StructureType = {
   ],
 };
 
+export const waterRecoveryPlant: StructureType = {
+  ...waterProcessingPlant,
+  id: "water-recovery-plant",
+  label: "Water recovery plant",
+  designId: "water-recovery",
+  components: [{ componentId: "water-purifier", count: 2 }],
+  recipes: [
+    {
+      id: "recover-water",
+      label: "Recover water",
+      inputs: [
+        {
+          resource: { kind: "bulk-resource", resourceId: "wastewater" },
+          kilogramsPerHour: 4,
+        },
+      ],
+      outputs: [
+        {
+          resource: { kind: "life-support", stockId: "water" },
+          kilogramsPerHour: 2.8,
+        },
+      ],
+      drawKilowatts: 2,
+    },
+  ],
+};
+
 // A water-processing plant's ice melter feeding an electrolyser stack,
 // which splits the water into oxygen and hydrogen; the hydrogen is
 // vented. Water is eight-ninths oxygen by mass, so most of the ice comes

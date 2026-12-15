@@ -243,3 +243,43 @@
 .launch-manifest__kilograms:disabled {
   opacity: 0.4;
 }
+
+.crew-passenger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--panel-border);
+}
+#launch-manifest-panel-jobs .crew-passenger {
+  flex-wrap: wrap;
+}
+#launch-manifest-panel-jobs .crew-passenger span {
+  flex-basis: 18rem;
+}
+#launch-manifest-panel-jobs .crew-passenger select {
+  max-width: 100%;
+}
+.crew-passenger span {
+  flex: 1;
+}
+
+.crew-career {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  border-inline-start: 2px solid var(--panel-border);
+  padding-inline: 0.8rem;
+  margin-block: 0.4rem 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.crew-career summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.crew-career p {
+  margin: 0.45rem 0;
+}
+.crew-career ol {
+  padding-inline-start: 1.4rem;
+}

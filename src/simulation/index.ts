@@ -1,3 +1,4 @@
+export { cropYield, type CropMode } from "./crops";
 export {
   isOnSale,
   isPlannedAsItself,
@@ -11,9 +12,12 @@ export {
   hasDesignsFor,
   isInBuildMenu,
 } from "./battery-banks";
+export { removalDose, medicalRemoval, bonusPercent } from "./careers";
+export { survival } from "./crew-supplies";
+export { BERTHS, vaultDrawKilowatts } from "./vault";
 export { createCampaign, loadCampaign } from "./campaign";
 export { readClock } from "./clock";
-export { designLabel } from "./tech-tree";
+export { designLabel, missingDiscovery } from "./tech-tree";
 export {
   actAsks,
   actLabel,

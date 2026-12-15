@@ -1,4 +1,16 @@
-import { catalogue, type ResourceRef } from "../catalogue";
+import { MINUTES_PER_EARTH_DAY } from "./clock";
+import { arrivalMinutes, requiredResidents } from "./arrival-milestones";
+import { validReservations } from "./crew-jobs";
+import { survival } from "./crew-supplies";
+import { candidate, transitMinutes } from "./crew";
+import type { Specialism } from "../catalogue/crew";
+import { BERTHS, sealedVault } from "./vault-state";
+import {
+  projectComplete,
+  isStaffedLab,
+  catalogue,
+  type ResourceRef,
+} from "../catalogue";
 import type { CampaignEnd, CampaignState } from "./campaign";
 import type {
   ConstructionStage,
@@ -115,7 +127,12 @@ export function readSaveDocument(
   }
   try {
     const { random, state } = saveDocument(document, "");
-    return { ok: true, state: { random, ...state } };
+    const campaign = { random, ...state };
+    if (!validReservations(campaign))
+      return damaged(
+        "invalid Crew reservation, qualification or workplace capacity",
+      );
+    return { ok: true, state: campaign };
   } catch (error) {
     if (error instanceof DamagedSave) return damaged(error.message);
     throw error;
@@ -339,6 +356,17 @@ const bulkStock: Decoder<{ resourceId: string; kilograms: number }[]> = (
       kilograms: amount,
     }),
   )(value, path);
+  if (
+    saved.some(
+      (s) =>
+        s.resourceId === "wastewater" &&
+        s.kilograms > catalogue.crew.wastewaterCapacityKilograms,
+    )
+  )
+    throw refuse(
+      path,
+      "has more domestic wastewater than the collection tank holds",
+    );
   return catalogue.bulkResources.map(
     ({ id }) =>
       saved.find((stock) => stock.resourceId === id) ?? {
@@ -390,8 +418,26 @@ const plantStop: Decoder<PlantStop> = tagged("reason", {
  * batch it has started, must be one of its type's; if it isn't, it has no
  * recipe, batch or reason it didn't run, and isn't switched off.
  */
+const cropMode = oneOf({
+  science: true,
+  staple: true,
+  fresh: true,
+  experimental: true,
+});
 const structure: Decoder<StructureState> = (() => {
   const fields = object({
+    vault: optional(
+      object({
+        oxygenKilograms: amount,
+        waterKilograms: amount,
+        backupMinutes: optional(amount),
+        trialBerths: wholeNumber,
+        occupiedBerths: wholeNumber,
+        bookedBerths: wholeNumber,
+        connectedRequested: boolean,
+        passed: boolean,
+      }),
+    ),
     id: text,
     structureTypeId,
     position: groundPosition,
@@ -401,15 +447,51 @@ const structure: Decoder<StructureState> = (() => {
     conditionPercent: finiteNumber,
     dustCoatingPercent: finiteNumber,
     recipeId: optional(text),
-    batch: optional(object({ recipeId: text, minutesWorked: amount })),
+    batch: optional(
+      object({
+        recipeId: text,
+        minutesWorked: amount,
+        bonus: optional(amount),
+      }),
+    ),
     plantStop: optional(plantStop),
     switchedOff: boolean,
+    crop: optional(
+      object({
+        mode: cropMode,
+        next: optional(cropMode),
+        careMinutes: amount,
+      }),
+    ),
     growingMinutes: amount,
     observedMinutes: amount,
     arrayId: optional(text),
   });
   return (value, path) => {
     const decoded = fields(value, path);
+    if (
+      decoded.crop &&
+      (!findStructureType(decoded.structureTypeId)?.growing ||
+        decoded.crop.careMinutes > 1440 ||
+        (decoded.crop.mode !== "science" &&
+          decoded.growingMinutes >= catalogue.food.cropDays * 1440))
+    )
+      throw refuse(at(path, "crop"), "has invalid cultivation progress");
+    const { vault } = decoded;
+    if ((decoded.structureTypeId === "crew-habitat") !== (vault !== undefined))
+      throw refuse(at(path, "vault"), "doesn't match the Structure type");
+    if (vault !== undefined) {
+      const capacity = sealedVault();
+      if (
+        vault.oxygenKilograms > capacity.oxygenKilograms ||
+        vault.waterKilograms > capacity.waterKilograms ||
+        vault.occupiedBerths + vault.bookedBerths > BERTHS ||
+        vault.trialBerths > BERTHS ||
+        (vault.backupMinutes ?? 0) > survival.backup ||
+        (vault.trialBerths > 0 && vault.occupiedBerths > 0)
+      )
+        throw refuse(at(path, "vault"), "has invalid stores or berths");
+    }
     const recipes = findStructureType(decoded.structureTypeId)?.recipes ?? [];
     const notAPlant = "isn't null, though the Structure isn't a Plant";
     /** Refuses a recipe the Structure's type doesn't have, or any recipe if it isn't a Plant. */
@@ -432,6 +514,11 @@ const structure: Decoder<StructureState> = (() => {
     };
     refuseUnknownRecipe(decoded.recipeId, at(path, "recipeId"));
     if (decoded.batch !== undefined) {
+      if (
+        (decoded.batch.bonus ?? 0) >
+        (decoded.batch.recipeId === "recover-water" ? 0 : 1)
+      )
+        throw refuse(at(path, "batch"), "has excessive extra yield");
       refuseUnknownRecipe(
         decoded.batch.recipeId,
         at(at(path, "batch"), "recipeId"),
@@ -723,6 +810,46 @@ const lifeSupportRecord = object({
 
 const spareComponentRecord = object({ made: amount, used: amount });
 
+const person = {
+  id: text,
+  name: text,
+  specialism: oneOf<Specialism>({
+    scientist: true,
+    engineer: true,
+    botanist: true,
+    technician: true,
+    geologist: true,
+    medic: true,
+  }),
+  portrait: wholeNumber,
+  experienceDays: amount,
+  doseMillisieverts: optional(amount),
+  doseWarningDays: optional(wholeNumber),
+  history: optional(list(object({ atMinute: wholeNumber, event: text }))),
+  work: optional(
+    object({
+      day: wholeNumber,
+      minutes: wholeNumber,
+      productiveMinutes: wholeNumber,
+    }),
+  ),
+  exposure: optional(
+    object({
+      foodDebt: amount,
+      waterDebt: amount,
+      airUsed: amount,
+      danger: optional(text),
+      airShort: optional(boolean),
+      waterShort: optional(boolean),
+    }),
+  ),
+};
+const passenger = { ...person, vaultId: text, berth: wholeNumber };
+const resident = {
+  reservation: optional(text),
+  ...passenger,
+  arrivedAtMinute: wholeNumber,
+};
 const simulationFields = object({
   elapsedMinutes: wholeNumber,
   nextStructureNumber: wholeNumber,
@@ -770,6 +897,62 @@ const simulationFields = object({
   micrometeorite: object({ strikesAtMinute: wholeNumber }),
   spareComponentsWarnedMinutes: optional(wholeNumber),
   fundingMillionDollars: finiteNumber,
+  crew: optional(
+    object({
+      arrival: optional(
+        object({ minutes: wholeNumber, interruption: optional(text) }),
+      ),
+      generations: list(wholeNumber),
+      bookings: list(object(passenger)),
+      waterRecovery: optional(
+        object({
+          grossKilograms: amount,
+          overflowKilograms: amount,
+          returnedKilograms: amount,
+        }),
+      ),
+      projects: optional(
+        list(
+          object({ id: text, labId: optional(text), workedMinutes: amount }),
+        ),
+      ),
+      jobs: optional(
+        list(object({ id: text, target: wholeNumber, priority: wholeNumber })),
+      ),
+      halfRations: optional(boolean),
+      acceptedRisk: optional(text),
+      forecastWarning: optional(text),
+      residents: list(object(resident)),
+      casualties: optional(
+        list(
+          object({
+            ...resident,
+            vaultId: optional(text),
+            berth: optional(wholeNumber),
+            cause: text,
+            atMinute: wholeNumber,
+          }),
+        ),
+      ),
+      stranded: list(object(person)),
+      strandedAtMinute: optional(wholeNumber),
+      returnIds: optional(list(text)),
+      returning: optional(list(object(person))),
+      alumni: optional(list(object(person))),
+    }),
+  ),
+  food: optional(
+    object({
+      kilograms: amount,
+      stores: wholeNumber,
+      kits: optional(wholeNumber),
+      nutrients: optional(wholeNumber),
+      harvestedKilograms: optional(amount),
+      recentVarieties: optional(
+        list(oneOf({ staple: true, fresh: true, experimental: true })),
+      ),
+    }),
+  ),
   launchManifest: list(
     object({
       itemId: catalogueId(catalogue.launch.items, "Launch item"),
@@ -921,6 +1104,8 @@ const simulationFields = object({
         object({ spareComponents: wholeNumber, cleaning: boolean }),
       ),
       workedMinutes: amount,
+      diagnosis: optional(amount),
+      assisted: optional(boolean),
     }),
   ),
   parking: list(
@@ -992,6 +1177,199 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   path,
 ) => {
   const state = simulationFields(value, path);
+  const { crew } = state;
+  const booked = crew?.bookings ?? [];
+  const residents = crew?.residents ?? [];
+  for (const { vault, id } of state.structures) {
+    if (
+      vault &&
+      (vault.bookedBerths !== booked.filter((p) => p.vaultId === id).length ||
+        vault.occupiedBerths !==
+          residents.filter((p) => p.vaultId === id).length)
+    )
+      throw refuse(at(path, "crew"), "has inconsistent berth counts");
+  }
+  if (crew) {
+    const field = at(path, "crew");
+    const elapsed = crew.arrival?.minutes ?? 0;
+    if (
+      elapsed > Math.min(state.elapsedMinutes, arrivalMinutes) ||
+      (elapsed > 0 &&
+        elapsed < arrivalMinutes &&
+        (residents.length < requiredResidents ||
+          (crew.casualties?.at(-1)?.atMinute ?? 0) >
+            state.elapsedMinutes - elapsed))
+    )
+      throw refuse(field, "has an invalid residency interval");
+    if (crew.stranded.length) {
+      crew.strandedAtMinute ??= state.elapsedMinutes;
+      const elapsed = state.elapsedMinutes - crew.strandedAtMinute;
+      if (elapsed < 0 || elapsed >= transitMinutes)
+        throw refuse(field, "has invalid transit supplies");
+    } else if (crew.strandedAtMinute !== undefined)
+      throw refuse(field, "has no stranded passengers");
+    if (
+      state.maintenance.some(
+        (order) => (order.diagnosis ?? 0) > catalogue.crew.diagnosisMinutes,
+      )
+    )
+      throw refuse(at(path, "maintenance"), "has invalid diagnosis progress");
+    const roles = catalogue.crew.specialisms;
+    const projects = crew.projects ?? [];
+    const labs = new Set<string>();
+    if (
+      new Set(projects.map((p) => p.id)).size !== projects.length ||
+      projects.some((p) => {
+        const spec = catalogue.crew.projects.find((t) => t.id === p.id);
+        if (!spec) return true;
+        const required = spec.personDays * catalogue.crew.shiftMinutes;
+        if (p.workedMinutes > required) return true;
+        if (p.labId === undefined) return false;
+        if (projectComplete(spec, p) || labs.has(p.labId)) return true;
+        labs.add(p.labId);
+        return !state.structures.some(
+          (s) => s.id === p.labId && isStaffedLab(s.structureTypeId),
+        );
+      })
+    )
+      throw refuse(field, "has invalid staffed projects");
+    const jobs = crew.jobs ?? [];
+    if (
+      new Set(jobs.map((j) => j.id)).size !== jobs.length ||
+      jobs.some(
+        (j) =>
+          j.priority < 1 ||
+          j.priority > 3 ||
+          j.target >
+            state.nextStructureNumber *
+              (j.id === "scientist" ? catalogue.crew.laboratoryCapacity : 1) ||
+          (j.target > catalogue.crew.laboratoryCapacity &&
+            state.structures.some(
+              (s) => s.id === j.id && isStaffedLab(s.structureTypeId),
+            )) ||
+          ((j.id === "maintenance" || j.id === "technician") && j.target > 1) ||
+          (j.id !== "maintenance" &&
+            !roles.some((r) => r === j.id) &&
+            !state.structures.some((s) => s.id === j.id)),
+      )
+    )
+      throw refuse(field, "has invalid staffing targets");
+    const trip = state.lander.trip;
+    const locked = trip?.leg === "travelling-to-moon";
+    const selected = crew.returnIds ?? [];
+    const aboard = crew.returning?.length ?? 0;
+    const waiting = selected.length + crew.stranded.length;
+    const sent =
+      trip?.leg === "travelling-to-earth" &&
+      state.elapsedMinutes === trip.legStartedAtMinute;
+    if (
+      selected.some((id) => !residents.some((p) => p.id === id)) ||
+      new Set(selected).size !== selected.length ||
+      waiting + aboard > catalogue.crew.seats ||
+      (selected.length > 0 && trip !== undefined && !sent) ||
+      (crew.stranded.length > 0 &&
+        trip !== undefined &&
+        (trip.leg !== "travelling-to-earth" || (!sent && !aboard))) ||
+      (aboard > 0 && (trip?.leg !== "travelling-to-earth" || sent))
+    )
+      throw refuse(field, "has invalid return passengers");
+    if (
+      crew.generations.length !== roles.length ||
+      booked.length > catalogue.crew.seats ||
+      crew.casualties?.some(
+        (p) =>
+          p.atMinute > state.elapsedMinutes ||
+          p.arrivedAtMinute > p.atMinute ||
+          !p.cause.trim(),
+      ) ||
+      residents.some((p) => p.arrivedAtMinute > state.elapsedMinutes)
+    )
+      throw refuse(field, "has invalid Crew records");
+    for (const p of [...residents, ...(crew.casualties ?? [])]) {
+      p.history ??= [
+        {
+          atMinute: p.arrivedAtMinute,
+          event: "Arrived at berth " + String(p.berth),
+        },
+      ];
+    }
+    const ids = new Set<string>();
+    for (const person of [
+      ...booked,
+      ...residents,
+      ...crew.stranded,
+      ...(crew.casualties ?? []),
+      ...(crew.returning ?? []),
+      ...(crew.alumni ?? []),
+    ]) {
+      if (
+        person.history?.some(
+          (e, i, list) =>
+            !e.event ||
+            e.atMinute > state.elapsedMinutes ||
+            e.atMinute < (list[i - 1]?.atMinute ?? 0),
+        )
+      )
+        throw refuse(field, "has invalid career events");
+      const dose = person.doseMillisieverts ?? 0;
+      if (
+        dose > catalogue.radiation.doseLimitMillisieverts ||
+        (!("cause" in person) &&
+          dose >= catalogue.radiation.doseLimitMillisieverts) ||
+        (booked.some((p) => p.id === person.id) &&
+          dose >=
+            catalogue.radiation.doseLimitMillisieverts *
+              catalogue.crew.medicalRemovalFraction)
+      )
+        throw refuse(field, "has invalid Radiation Dose");
+      const exposure = person.exposure;
+      if (
+        !("cause" in person) &&
+        exposure &&
+        (exposure.airUsed >= survival.air ||
+          exposure.waterDebt >= survival.waterDeath ||
+          exposure.foodDebt >= survival.foodDeath)
+      )
+        throw refuse(field, "has invalid exposure");
+      const work = person.work;
+      if (
+        work &&
+        (work.day > Math.floor(state.elapsedMinutes / MINUTES_PER_EARTH_DAY) ||
+          work.minutes > catalogue.crew.shiftMinutes ||
+          work.productiveMinutes < work.minutes ||
+          work.productiveMinutes > state.elapsedMinutes)
+      )
+        throw refuse(field, "has invalid working hours");
+      const index = roles.indexOf(person.specialism);
+      const next = crew.generations[index] ?? 0;
+      const serial = Number(person.id.split("-")[1]);
+      const profile = candidate(person.specialism, serial);
+      const pending = booked.some((b) => b.id === person.id);
+      if (
+        !Number.isSafeInteger(serial) ||
+        serial < 0 ||
+        ids.has(person.id) ||
+        profile.id !== person.id ||
+        profile.name !== person.name ||
+        profile.portrait !== person.portrait ||
+        (pending && !locked ? serial > next : serial >= next)
+      )
+        throw refuse(field, "has an invalid or duplicate passenger");
+      ids.add(person.id);
+    }
+    const berths = new Set<string>();
+    for (const p of [...booked, ...residents]) {
+      const key = `${p.vaultId}#${p.berth}`;
+      if (
+        !state.structures.some((s) => s.vault && s.id === p.vaultId) ||
+        p.berth < 1 ||
+        p.berth > BERTHS ||
+        berths.has(key)
+      )
+        throw refuse(field, "has an invalid or duplicate berth");
+      berths.add(key);
+    }
+  }
   for (const key of ["structures", "constructions"] as const) {
     for (const [index, joining] of state[key].entries()) {
       const isField =

@@ -5,6 +5,22 @@
  * pointing east and y pointing north.
  */
 export interface Catalogue {
+  readonly crew: typeof import("./crew").crew;
+  readonly food: {
+    readonly perResidentDayKilograms: number;
+    readonly perVaultKilograms: number;
+    readonly cropDays: number;
+    readonly hallMultiplier: number;
+    readonly yields: Readonly<
+      Record<"staple" | "fresh" | "experimental", number>
+    >;
+    readonly perStoreKilograms: number;
+  };
+  readonly crewVault: {
+    readonly berths: number;
+    readonly standbyKilowatts: number;
+    readonly perBerthKilowatts: number;
+  };
   /** Bumped whenever the shape or meaning of the catalogue changes. */
   readonly version: number;
   readonly map: MapSize;
@@ -311,7 +327,7 @@ export interface Milestone {
   readonly hint: string;
   readonly condition: MilestoneCondition;
   /**
-   * If reaching it is celebrated, as the last is: what the celebration says,
+   * What the celebration says when all Milestones through this one are reached,
    * shown over everything as it is reached, before the Campaign goes on.
    */
   readonly celebration?: { readonly title: string; readonly text: string };
@@ -323,6 +339,18 @@ export interface Milestone {
  * they happen.
  */
 export type MilestoneCondition =
+  | {
+      readonly kind: "arrival";
+      readonly goal:
+        | "prepare-berth"
+        | "first-crew"
+        | "first-shift"
+        | "staff-lab"
+        | "first-harvest"
+        | "first-discovery"
+        | "recover-water"
+        | "dozen-lunation";
+    }
   /** A Structure that stores power, such as a battery bank, is commissioned. */
   | { readonly kind: "power-storage-commissioned" }
   /** The Mission Director has moved into a Habitat. */
@@ -498,6 +526,10 @@ export interface LaunchItem {
    * Component, so neither joins the base's stock.
    */
   readonly brings:
+    | { readonly kind: "food"; readonly kilograms: number }
+    | { readonly kind: "food-store" }
+    | { readonly kind: "crop-kit" }
+    | { readonly kind: "nutrients" }
     | { readonly kind: "component"; readonly componentId: string }
     | {
         readonly kind: "life-support";
@@ -696,6 +728,7 @@ export interface Design {
   readonly scienceCost: number;
   /** The Designs that must be unlocked before it can be. */
   readonly prerequisiteDesignIds: readonly string[];
+  readonly requiresProjectId?: string;
 }
 
 /**

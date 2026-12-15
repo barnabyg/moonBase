@@ -98,6 +98,7 @@ export interface ConstructionState {
 }
 
 export interface StructureState {
+  vault?: import("./vault-state").VaultState | undefined;
   id: string;
   structureTypeId: string;
   position: GroundPosition;
@@ -136,6 +137,7 @@ export interface StructureState {
    * performance: less for each game-minute at a lower Condition. Always 0 for
    * any other Structure.
    */
+  crop?: import("./crops").Crop | undefined;
   growingMinutes: number;
   /**
    * The game-minutes observed on its current round, if it is an infrared

@@ -2,6 +2,8 @@
 
 Wafers, circuit boards, metals, propellant, precision optics and samples are Exports. A Plant's rate is what limits circuit boards, but metals are cheap to make and sell for little by the kilogram, so they run into the Return Mass instead: they are for filling what the circuit boards leave of it, and a full Return Mass of them doesn't pay the Launch fee. The Launch manifest screen's Exports tab sets how many kilograms of each to load, against the Lander's Return Mass and the base's stock, with what they will sell for. Its Aboard column shows the kilograms of each already on the Lander, until they are sold. They can't be changed while the Lander is away.
 
+The Return Mass gauge includes 100 kg per [return passenger](launches.md#return-to-earth). Only Exports earn Funding.
+
 Propellant raises the Return Mass. The Lander carries 100 kg on what it brings from Earth, and a kilogram more for every 2 kg of propellant in stock, up to 400 kg. It burns only what it needs, as it takes off. Propellant loaded to be sold doesn't count, as it can't be burned as well. So the Return Mass reaches its 400 kg with 600 kg of propellant to burn, and one trip can use at most 1,000 kg, burning 600 kg to lift 400 kg of propellant to sell. 2 kg of propellant would sell for $2.40M, so while it is short it is worth burning only to carry circuit boards or precision optics, not metals. A base with more than it can sell can burn it for anything. How much the base can hold has a limit (see [Storage limits](plants.md)).
 
 - **At the landing site**, Exports stay in the base's stock until take-off, then go aboard (as much as is left).

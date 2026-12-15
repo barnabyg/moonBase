@@ -74,6 +74,10 @@ It reads only the data catalogue, plays nothing, and takes a second or two. Each
 - **Science and Funding over an Act:** what the Research Tasks pay and the Designs unlocked cost over Act 2, which Designs are still to buy at Earth Day 700, when research ends, what the Act's big purchases come to, and what Exports earn over it.
 - **Designs that something cheaper beats outright:** anything listed is no reason to spend the Science. It compares only things that do the same job, across everything they cost and do; anything else, such as a Design that's better in a way the player doesn't value, is for a person to see.
 
+## The Arrival playthrough
+
+The 3,000-day long game remains the baseline without residents. The [Arrival playthrough](balancing.md#arrival-trials) uses the same seed from a prepared checkpoint with the first 18 Milestones reached. This keeps the cost of comparing decisions independent of replaying the first four Acts. From the repository root, `npm.cmd run try -- act-5` opens this checkpoint. Follow the printed instructions. The first load test should open First Crew on the Moon. Staff a laboratory before finishing the first shift and the checklist should credit it immediately.
+
 ## The long-game play guide
 
 To see how the Campaign holds up past the reference Campaign's end, run this from the repository's root folder:

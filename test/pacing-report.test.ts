@@ -580,14 +580,28 @@ describe("Designs that something cheaper beats outright", () => {
 describe("the pacing report on today's catalogue", () => {
   const report = formatPacingReport(catalogue).join("\n");
 
+  it("separates the Arrival team and project budget from the research timeline", () => {
+    expect(report).toContain("Science and Funding over Arrival");
+    expect(report).toContain(
+      "20 Science in one-off discoveries against 20 Science for project Designs",
+    );
+    expect(report).toContain("Thermal study per run earns 5 Science and $1M");
+    expect(report).toContain(
+      "4 recruits, 3 food packs, 1 crop kit, 1 nutrient pack and 1 food store cost $319M including the Launch fee (900 kg)",
+    );
+    expect(report).toContain(
+      "Projected pay is $4M per Lunation. No ongoing charge",
+    );
+  });
   it("gives the Research Tasks' length and the Designs' cost", () => {
     expect(report).toContain("2979 Earth Days");
-    expect(report).toContain("22648 Science");
+    expect(report).toContain("22668 Science");
   });
 
   it("gives how many Launches' profit buys one of every Launch item", () => {
-    expect(report).toContain("$13723M");
-    expect(report).toMatch(/Circuit boards.*92 Launches/);
+    // $13,752M plus a $50M cultivation kit and $2M of nutrients, 93 trips at $150M profit.
+    expect(report).toContain("One of every Launch item comes to $13804M");
+    expect(report).toMatch(/Circuit boards.*93 Launches/);
   });
 
   it("says what limits each Export, and they differ", () => {

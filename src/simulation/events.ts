@@ -20,6 +20,19 @@ export type RadioRoundLoss = "power" | "plant";
  * simulation until one of these happens.
  */
 export type GameEvent =
+  | {
+      readonly kind: "food-harvested";
+      readonly structureId: string;
+      readonly atMinute: number;
+      readonly kept: number;
+      readonly lost: number;
+    }
+  | {
+      readonly kind:
+        "crew-travel" | "crew-danger" | "crew-warning" | "project-completed";
+      readonly atMinute: number;
+      readonly message: string;
+    }
   | { readonly kind: "night-started"; readonly atMinute: number }
   | { readonly kind: "daylight-started"; readonly atMinute: number }
   | {
@@ -249,6 +262,7 @@ export type GameEvent =
       /** The spare Components it used up: none if it only cleaned. */
       readonly spareComponents: number;
       readonly cleaned: boolean;
+      readonly assisted?: boolean;
     }
   | {
       /**

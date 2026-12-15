@@ -29,6 +29,7 @@ import {
 } from "./build-menu-text";
 
 export interface BuildMenu {
+  focus(id: string): void;
   update(snapshot: Snapshot): void;
   /** Whether the player is placing a Structure, so that a click on the map plans it. */
   isPlacing(): boolean;
@@ -379,6 +380,11 @@ export function createBuildMenu(
   }
 
   return {
+    focus(id) {
+      const group = groups.find((g) => g.types.some((t) => t.id === id));
+      if (group) group.section.element.open = true;
+      buttons.find((b) => b.type.id === id)?.button.focus();
+    },
     isPlacing() {
       return placing !== undefined;
     },

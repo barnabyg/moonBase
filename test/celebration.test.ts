@@ -3,15 +3,24 @@ import { catalogue } from "../src/catalogue";
 import type { GameEvent } from "../src/simulation";
 import { findCelebration } from "../src/ui/celebration-text";
 
-const last = catalogue.milestones.at(-1);
+const legacy = catalogue.milestones.filter((m) => m.actId !== "act-5");
+const last = legacy.at(-1);
 const first = catalogue.milestones[0];
-const everyId = catalogue.milestones.map(({ id }) => id);
+const everyId = legacy.map(({ id }) => id);
 
 function reached(milestoneId: string): GameEvent {
   return { kind: "milestone-reached", atMinute: 60, milestoneId };
 }
 
 describe("the celebration", () => {
+  it("never replays after Arrival begins", () => {
+    expect(
+      findCelebration(
+        [reached("prepare-berth")],
+        [...everyId, "prepare-berth"],
+      ),
+    ).toBeUndefined();
+  });
   it("is found as the last Milestone is reached with every other reached, among other events, with what it says", () => {
     if (last === undefined || first === undefined) {
       throw new Error("expected Milestones");

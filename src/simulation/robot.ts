@@ -1,3 +1,4 @@
+import { sealedVault } from "./vault-state";
 import type { ComponentCount, GroundPosition } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import {
@@ -373,6 +374,9 @@ function finishCommissioning(
     (other) => other !== construction,
   );
   state.structures.push({
+    ...(construction.structureTypeId === "crew-habitat"
+      ? { vault: sealedVault() }
+      : {}),
     id: construction.id,
     structureTypeId: construction.structureTypeId,
     position: { ...construction.position },

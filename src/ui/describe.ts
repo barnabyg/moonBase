@@ -1,5 +1,6 @@
 import {
   batchHoursOf,
+  isStaffedLab,
   catalogue,
   componentOutputs,
   resourceOutputs,
@@ -14,6 +15,7 @@ import {
 } from "../catalogue";
 import {
   designLabel,
+  missingDiscovery,
   isPlannedAsItself,
   reserveKilograms,
   SOLAR_ARRAY_ID,
@@ -50,16 +52,19 @@ const generates = (kilowatts: number) =>
 const stores = (kilowattHours: number) => `stores ${kilowattHours} kWh`;
 /** What a Night load draws: a light while it is on, or a telescope while it observes. */
 const drawsAtNight = ({
+  id,
   power,
   telescope,
   speedsResearch,
   observingRounds,
 }: StructureType) =>
-  telescope === true || observingRounds !== undefined
-    ? `draws ${power.nightDrawKilowatts} kW at Night while it observes, and nothing in Daylight`
-    : speedsResearch !== undefined
-      ? `draws ${power.nightDrawKilowatts} kW at Night while it runs`
-      : `draws ${power.nightDrawKilowatts} kW while its light is on`;
+  isStaffedLab(id)
+    ? `draws ${power.nightDrawKilowatts} kW at Night while reserves allow`
+    : telescope === true || observingRounds !== undefined
+      ? `draws ${power.nightDrawKilowatts} kW at Night while it observes, and nothing in Daylight`
+      : speedsResearch !== undefined
+        ? `draws ${power.nightDrawKilowatts} kW at Night while it runs`
+        : `draws ${power.nightDrawKilowatts} kW while its light is on`;
 const drawsThroughNight = (kilowatts: number) =>
   `draws ${kilowatts} kW all through the Night, and nothing in Daylight`;
 const drawsWhileRunning = (kilowatts: number) =>
@@ -195,8 +200,13 @@ export function describeStructure(type: StructureType): string {
     ...(type.stockedWith === undefined
       ? []
       : [
-          `is stocked all at once as it is assembled with ${listInWords(type.stockedWith.map(({ kilograms, stockId }) => `${kilograms} kg of ${stockLabel(stockId).toLowerCase()}`))} from the base's tanks, which must leave the Mission Director their reserve: nobody moves in until Crew come`,
+          `is stocked all at once as it is assembled with ${listInWords(type.stockedWith.map(({ kilograms, stockId }) => `${kilograms} kg of ${stockLabel(stockId).toLowerCase()}`))} from the base's tanks, leaving the Mission Director their reserve and protecting these supplies in the vault`,
         ]),
+    ...(isStaffedLab(type.id)
+      ? [
+          "runs one investigation for 1–3 scientists. Choose a project under Research Tasks and staff it in Launch manifest → Crew jobs",
+        ]
+      : []),
     ...(type.landingPad
       ? ["the Lander lands on it without blasting Plume Ejecta"]
       : []),
@@ -258,7 +268,11 @@ export function describeStructure(type: StructureType): string {
           "It is there for how it looks and what it means, and does nothing else.",
         ]
       : []),
-    facts.length === 0 ? "It needs no power." : `It ${listInWords(facts)}.`,
+    type.id === "crew-habitat"
+      ? "It draws no power until tested or occupied."
+      : facts.length === 0
+        ? "It needs no power."
+        : `It ${listInWords(facts)}.`,
     ...(type.recipes?.[0] === undefined
       ? []
       : [
@@ -338,6 +352,13 @@ export function describeUnlocks(design: Design): string[] {
               return inSentence(componentLabel(brings.componentId));
             case "life-support":
               return stockLabel(brings.stockId).toLowerCase();
+            case "food":
+              return "packaged food after commissioning";
+            case "crop-kit":
+            case "nutrients":
+              return "cultivation kits and nutrients after commissioning";
+            case "food-store":
+              return "food stores after commissioning";
             case "robot":
               return "Robots";
             case "rover":
@@ -424,6 +445,14 @@ export function describeLaunchItemUse(item: LaunchItem): string {
         ? ""
         : `In a Habitat, the Mission Director uses ${stock.usePerEarthDayKilograms} kg of ${stock.label.toLowerCase()} an Earth Day, so this lasts them about ${Math.floor(brings.kilograms / stock.usePerEarthDayKilograms)} Earth Days.`;
     }
+    case "food":
+      return `Crew use ${catalogue.food.perResidentDayKilograms} kg each per Earth Day. The Mission Director needs none.`;
+    case "crop-kit":
+      return "Fit to a Greenhouse or growing hall for edible crops. Bring a botanist and nutrients.";
+    case "nutrients":
+      return "Feeds one edible round in a fitted Greenhouse or growing hall.";
+    case "food-store":
+      return `Adds room for ${catalogue.food.perStoreKilograms} kg before food on this Launch is unloaded.`;
     case "robot":
       return "Another Robot, which shares the Work Orders with the rest.";
     case "rover":
@@ -436,12 +465,14 @@ export function describeLaunchItemUse(item: LaunchItem): string {
  * unlocked yet whose prerequisites all are.
  */
 export function nextDesigns(
-  snapshot: Pick<Snapshot, "unlockedDesignIds">,
+  snapshot: Pick<Snapshot, "unlockedDesignIds"> &
+    Partial<Pick<Snapshot, "crew">>,
 ): Design[] {
   return catalogue.designs
     .filter(
       (design) =>
         !snapshot.unlockedDesignIds.includes(design.id) &&
+        !missingDiscovery(design, snapshot.crew?.projects) &&
         design.prerequisiteDesignIds.every((id) =>
           snapshot.unlockedDesignIds.includes(id),
         ),
@@ -455,7 +486,8 @@ export function nextDesigns(
  * no more than that and the Science earned.
  */
 export function designsBroughtWithinReach(
-  snapshot: Pick<Snapshot, "unlockedDesignIds" | "science">,
+  snapshot: Pick<Snapshot, "unlockedDesignIds" | "science"> &
+    Partial<Pick<Snapshot, "crew">>,
   earned: number,
 ): Design[] {
   return nextDesigns(snapshot).filter(
@@ -473,7 +505,8 @@ export function designsBroughtWithinReach(
  * or there is none.
  */
 export function describeScienceReach(
-  snapshot: Pick<Snapshot, "unlockedDesignIds" | "science">,
+  snapshot: Pick<Snapshot, "unlockedDesignIds" | "science"> &
+    Partial<Pick<Snapshot, "crew">>,
   earned: number,
 ): string | undefined {
   const within = designsBroughtWithinReach(snapshot, earned);

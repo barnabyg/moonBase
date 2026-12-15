@@ -1,4 +1,5 @@
-import { catalogue, type StructureType } from "../catalogue";
+import { laboratoryStatus } from "./staffed-projects";
+import { isStaffedLab, catalogue, type StructureType } from "../catalogue";
 import {
   baysTaken,
   habitatDoseRate,
@@ -219,7 +220,9 @@ export function structureDetails(
     structureId,
     structureTypeId,
     title: structureLabel(structureTypeId),
-    description: designOf(type.designId)?.description ?? "",
+    description: isStaffedLab(type.id)
+      ? `Staff an investigation under Research Tasks. This laboratory draws ${type.power.daylightDrawKilowatts} kW even while idle.`
+      : (designOf(type.designId)?.description ?? ""),
     lines: [
       stageLine(phase),
       stateLine(snapshot, phase),
@@ -238,6 +241,14 @@ export function structureDetails(
         : plantLines(snapshot, type, structure)),
       ...(type.habitat ? habitatLines(snapshot, structureId, structure) : []),
       ...(type.growing === undefined ? [] : [roundLine(type, structure)]),
+      ...(isStaffedLab(type.id)
+        ? [
+            {
+              label: "Investigation",
+              stat: { value: laboratoryStatus(snapshot, structureId) },
+            },
+          ]
+        : []),
       ...(type.speedsResearch === undefined
         ? []
         : [speedUpLine(snapshot, structure)]),
@@ -363,6 +374,7 @@ function describePowerRatings(
   type: StructureType,
   structure: StructureSnapshot | undefined,
 ): string {
+  if (type.id === "crew-habitat") return "Dormant until tested or occupied";
   // A Plant draws what the recipe it runs needs, while it runs.
   const recipe =
     type.recipes?.find(({ id }) => id === structure?.recipeId) ??
@@ -558,13 +570,18 @@ function roundLine(
   if (structure === undefined || type.growing === undefined) {
     return { label, stat: NOT_YET };
   }
-  const { lengthHours, science } = type.growing;
+  const { science } = type.growing;
+  const lengthHours = structure.harvest
+    ? catalogue.food.cropDays * 24
+    : type.growing.lengthHours;
   const fraction = Math.min(structure.growingMinutes / (lengthHours * 60), 1);
   return {
     label,
     stat: {
       value: `${Math.floor(fraction * 100)}% of ${formatHours(lengthHours)}`,
-      note: `pays ${formatScience(science)}; a shortage of water or power loses it`,
+      note: structure.harvest
+        ? `yields ${structure.harvest.kilograms} kg food only. A shortage of water or power loses it.`
+        : `pays ${formatScience(science)}; a shortage of water or power loses it`,
     },
     fraction,
     meter: "progress",

@@ -1,0 +1,185 @@
+import { projectComplete, catalogue } from "../catalogue";
+import type { Campaign, Snapshot } from "../simulation";
+import { setText } from "./dom";
+import { formatDuration } from "./format";
+
+const { projects, shiftMinutes, laboratoryCapacity } = catalogue.crew;
+
+export function laboratoryStatus({ crew }: Snapshot, id: string) {
+  const lab = crew.labs.find((l) => l.id === id);
+  const project = crew.projects.find((p) => p.labId === id);
+  const spec = projects.find((p) => p.id === project?.id);
+  if (!lab) return "Commission the laboratory.";
+  const staff = `${lab.workers} of ${laboratoryCapacity} scientists`;
+  const finish =
+    lab.finishInMinutes === undefined
+      ? ""
+      : " Estimated finish in " +
+        formatDuration(lab.finishInMinutes) +
+        " at current supplies and staffing.";
+  return `${spec ? spec.label + " · " : ""}${staff} · ${Number(lab.rate.toFixed(4))} person-days per Earth Day. ${lab.problem ?? "Working."}${finish}`;
+}
+
+function waterBalance({ crew }: Snapshot) {
+  const w = crew.waterRecovery;
+  const kg = (n: number) => String(Number(n.toFixed(2))) + " kg";
+  return [
+    "Domestic wastewater " +
+      kg(w.storedKilograms) +
+      " of " +
+      kg(w.capacityKilograms) +
+      ". Overflow lost " +
+      kg(w.overflowKilograms) +
+      ".",
+    "Gross Crew use " +
+      kg(w.grossKilograms) +
+      ". Recovered " +
+      kg(w.returnedKilograms) +
+      ". Fresh demand " +
+      kg(w.freshKilograms) +
+      " so far.",
+    "Per Earth Day at current rates, Crew need " +
+      kg(w.grossPerDay) +
+      ". Running recovery capacity " +
+      kg(w.recoveryPerDay) +
+      ". Optics coolant takes " +
+      kg(w.opticsPerDay) +
+      " from the same supply (24 kg per works or 60 kg per grinding line at full speed). Switch off optics to conserve water.",
+    "Each powered hour takes 4 kg of domestic wastewater and returns 2.8 kg. Leave room in shared water tanks. Check power and repair Broken plants to clear the backlog.",
+  ].join(" ");
+}
+
+function sampleInstructions(
+  snapshot: Snapshot,
+  spec: (typeof projects)[number],
+) {
+  if ("wastewaterKilograms" in spec)
+    return "Supply Crew with water to collect domestic wastewater. Starting takes 1 kg once.";
+  const stock =
+    snapshot.bulkResources.find((b) => b.resourceId === "regolith")
+      ?.kilograms ?? 0;
+  return `Dig ${spec.regolithKilograms} kg Regolith with the excavator. ${Math.floor(stock)} kg in stock. Taken once at start.`;
+}
+
+export function createProjects(
+  campaign: Pick<Campaign, "startProject">,
+  refuse: (message: string | undefined) => void,
+) {
+  const section = document.createElement("section");
+  section.setAttribute("aria-label", "Staffed projects");
+  section.className = "screen__card";
+  const heading = document.createElement("h3");
+  heading.className = "screen__section-title";
+  heading.textContent = "Staffed projects";
+  const intro = document.createElement("p");
+  intro.className = "research-tasks__now-detail";
+  intro.textContent = `Unlock Large-scale Crew Habitats and build a staffed laboratory under Science. Supply 1 kW day and night (0.5 kW for an insulated laboratory). One project per lab, with 1–${laboratoryCapacity} scientists. In Launch manifest → Crew jobs set the Scientist target. Staff and power interruptions keep all work. Automated experiments labs only speed up Research Tasks.`;
+  section.append(heading, intro);
+  const cards = projects.map((spec) => {
+    const design = catalogue.designs.find(
+      (d) => d.requiresProjectId === spec.id,
+    );
+    const structure =
+      design && catalogue.structureTypes.find((s) => s.designId === design.id);
+    const card = document.createElement("article");
+    card.dataset["project"] = spec.id;
+    card.tabIndex = -1;
+    const title = document.createElement("h4");
+    title.className = "task-card__name";
+    title.textContent = spec.label + " · " + spec.question;
+    const detail = document.createElement("p");
+    detail.className = "research-tasks__now-detail";
+    const progress = document.createElement("p");
+    const actions = document.createElement("div");
+    card.append(title, detail, progress, actions);
+    section.append(card);
+    let key = "";
+    return (snapshot: Snapshot) => {
+      const { crew } = snapshot;
+      const project = crew.projects.find((p) => p.id === spec.id);
+      const done = projectComplete(spec, project);
+      const input =
+        project && !done
+          ? "Sample collected."
+          : sampleInstructions(snapshot, spec);
+      const result =
+        `${spec.result} · +${spec.science} Science` +
+        (spec.grantMillionDollars
+          ? ` · +$${spec.grantMillionDollars}M Funding per study`
+          : "");
+      const nextStep =
+        design && structure
+          ? snapshot.unlockedDesignIds.includes(design.id)
+            ? "Build " +
+              structure.label +
+              " from the build menu. Existing Structures stay unchanged."
+            : `Unlock ${design.label} in the Tech Tree for ${design.scienceCost} Science${done ? "" : " after completion"}.`
+          : "";
+      setText(
+        detail,
+        [
+          (done ? "Complete · " : "") + result + ".",
+          done && !spec.repeatable ? "" : input,
+          nextStep,
+          spec.id === "water-recovery" ? waterBalance(snapshot) : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
+      const effort = Number(
+        ((project?.workedMinutes ?? 0) / shiftMinutes).toFixed(3),
+      );
+      const where = project?.labId
+        ? laboratoryStatus(snapshot, project.labId)
+        : !crew.labs.length
+          ? "Build a staffed laboratory."
+          : !crew.residents.length
+            ? "Bring a scientist on the next Launch."
+            : "Choose an idle laboratory.";
+      setText(
+        progress,
+        `${effort} / ${spec.personDays} person-days. ${done ? "" : where}`,
+      );
+      const choices =
+        done && !spec.repeatable
+          ? []
+          : crew.labs.filter(
+              (l) => !crew.projects.some((p) => p.labId === l.id),
+            );
+      const next = JSON.stringify([
+        done,
+        project?.labId,
+        choices.map((l) => l.id),
+      ]);
+      if (next === key) return;
+      key = next;
+      actions.replaceChildren();
+      for (const lab of choices) {
+        const s = snapshot.structures.find((s) => s.id === lab.id);
+        if (!s) continue;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "screen__button";
+        button.textContent = `${done ? "Repeat" : project ? "Move" : "Start"} ${spec.label} · ${s.position.x}, ${s.position.y} m`;
+        button.addEventListener("click", () => {
+          const result = campaign.startProject(spec.id, lab.id);
+          refuse(result.ok ? undefined : result.message);
+        });
+        actions.append(button);
+      }
+    };
+  });
+  return {
+    section,
+    focus(id: string) {
+      const card = Array.from(section.querySelectorAll("article")).find(
+        (c) => c.dataset["project"] === id,
+      );
+      (card?.querySelector("button") ?? card)?.focus();
+    },
+    update(snapshot: Snapshot) {
+      section.hidden = !snapshot.unlockedDesignIds.includes("crew-habitats");
+      if (!section.hidden) for (const update of cards) update(snapshot);
+    },
+  };
+}

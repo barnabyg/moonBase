@@ -21,7 +21,7 @@ A named achievement that marks progress through the Campaign, such as the Lander
 _Avoid_: goal, objective, achievement
 
 **Act**:
-A stretch of the Campaign with its own bottleneck, Mechanic, Export, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. There are four: the first, then Independence, Scale and Permanence.
+A stretch of the Campaign with its own bottleneck, Mechanic, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. The first Act is followed by Independence, Scale, Permanence and Arrival.
 _Avoid_: chapter, level, stage, era
 
 **Mechanic**:
@@ -50,6 +50,18 @@ _Avoid_: config, game data, database
 A piece of scientific work carried out at the base whose successful completion earns Science.
 _Avoid_: experiment, mission, contract
 
+**Staffed laboratory**:
+A Structure for one staffed project at a time. Up to three scientists share the work independently of the Research queue.
+
+**Staffed project**:
+An investigation that requires a laboratory, scientists and physical evidence. The work is measured in person-days, each equivalent to eight hours at full output. A discovery is a one-time result that can make a Design available to buy with Science.
+
+**Applied study**:
+A repeatable staffed project. Each round takes a fresh sample, measures it and earns Science and Funding.
+
+**Insulated laboratory**:
+A staffed laboratory that draws 0.5 kW. Sample analysis makes its Design available.
+
 **Research queue**:
 The Research Tasks waiting behind the one running, up to three, each starting by itself as the one before it completes.
 _Avoid_: backlog, schedule
@@ -59,7 +71,7 @@ The standing Research Task the base's telescopes carry out at Night, a round at 
 _Avoid_: passive science, science income
 
 **Science**:
-The currency spent to unlock Designs in the Tech Tree, earned through Research Tasks, the observing programme, the rounds of growing of Greenhouses and growing halls, and the rounds of infrared telescopes and radio telescope arrays.
+The currency spent to unlock Designs in the Tech Tree, earned through staffed projects, Research Tasks, the observing programme, the rounds of growing of Greenhouses and growing halls, and the rounds of infrared telescopes and radio telescope arrays.
 _Avoid_: research points, RP, knowledge
 
 **Tech Tree**:
@@ -85,7 +97,7 @@ A product manufactured at the base, or brought back by an Expedition as samples 
 _Avoid_: trade good, sale item
 
 **Import**:
-Anything a Launch brings from Earth: the Components, oxygen and water, and Robots on the Launch manifest, listed on its Imports tab. Imports are limited by the Payload Mass and paid for with Funding.
+Anything a Launch brings from Earth: the Components, supplies, Robots and Rovers on the Launch manifest, listed on its Imports tab. Imports are limited by the Payload Mass and paid for with Funding.
 _Avoid_: shipment, delivery, upmass
 
 **Launch item**:
@@ -96,8 +108,11 @@ _Avoid_: import item, product
 The Components aboard the Lander after it lands on a landing pad, and on a Robot's way to the Stockpile. The Lander can't leave until the Robot has taken them off. At the Stockpile they become stock, not cargo.
 _Avoid_: payload, load
 
+**Transit supplies**:
+Three Earth Days of personal life support from landing for a passenger without a working berth. The deadline stays fixed if the Lander leaves without them.
+
 **Return Mass**:
-The mass of Exports the Lander can carry off the Moon when it leaves: 100 kg on what it brings from Earth, and up to 400 kg as it burns propellant made at the base.
+The combined mass of Exports and returning Crew the Lander can lift off the Moon. It can lift 100 kg on what it brings from Earth and up to 400 kg by burning propellant made at the base. Each returning passenger takes 100 kg and one of four seats.
 _Avoid_: downmass, return cargo
 
 **Samples**:
@@ -105,7 +120,7 @@ Rock and Regolith gathered by sample return, a bulk resource that no Plant makes
 _Avoid_: specimens, rocks, souvenirs
 
 **Precision optics**:
-The last Act's Export: optical parts made in the Moon's vacuum, worth far more for their mass than circuit boards.
+Permanence's Export: optical parts made in the Moon's vacuum, worth far more for their mass than circuit boards.
 _Avoid_: lenses, mirrors
 
 **Propellant**:
@@ -137,7 +152,7 @@ The mass a Launch can carry, and the main limit on what can be imported from Ear
 _Avoid_: cargo capacity, weight
 
 **Launch manifest**:
-The list of what the next Launch is to bring from Earth: Components, oxygen and water in set amounts, and Robots. Its cost is the Launch fee plus each item's price, or nothing while it is empty, and it must stay within the Payload Mass and the Funding balance, counting what the Exports aboard the Lander and to load will sell for first. It is paid for and locked as the Lander leaves Earth, and joins the base's stock as the Lander lands, except the Robots, which climb down and join the work, and any oxygen or water over the storage limit, which is lost.
+The list of what the next Launch is to bring from Earth: Components, supplies in set amounts, Robots, Rovers and booked Crew. Its cost is the Launch fee plus each item's price, or nothing while it is empty, and it must stay within the Payload Mass and the Funding balance, counting what the Exports aboard the Lander and to load will sell for first. It is paid for and locked as the Lander leaves Earth, and joins the base's stock as the Lander lands, except the Robots, which climb down and join the work, and any oxygen, water or food over the storage limit, which is lost.
 _Avoid_: order, shopping list, cargo list
 
 **Launch fee**:
@@ -161,6 +176,12 @@ _Avoid_: ornament, monument, cosmetic
 **Workshop**:
 A Plant that makes spare Components from metals at the base, so that they no longer need a Launch.
 _Avoid_: factory, fabricator, printer
+
+**Domestic wastewater**:
+Water the Crew actually use from the common supply and vault stores. Up to 200 kg waits for sampling or recovery. Industrial water and the Mission Director's share never enter this store.
+
+**Water recovery plant**:
+A Plant that cleans 4 kg of domestic wastewater in one powered hour at full Condition and returns 2.8 kg to common water storage. Water recovery is the staffed project and Design that enable it.
 
 **Propellant plant**:
 A Plant that makes propellant from Regolith. A large one makes three times as much, and holds no more of it: each holds a set amount, which is what the base's storage limit for propellant is made of, with any propellant tanks.
@@ -207,8 +228,13 @@ How near a radio telescope array, or any antenna field joining it, a Plant, comm
 _Avoid_: radio-quiet zone, exclusion zone
 
 **Round of growing**:
-What a Greenhouse or growing hall grows towards, a set time of having its water and power, which earns its Science as it is complete. Each grows its own.
-_Avoid_: harvest, crop cycle
+What a Greenhouse or growing hall grows towards, a set time of having its water and power, which earns Science by default or yields food in a fitted Structure. Each grows its own.
+
+**Cultivation kit**:
+An import fitted once to a Greenhouse or growing hall to enable edible rounds. Each sowing also costs one pack of nutrients.
+
+**Harvest**:
+The food from a completed edible round. Only what fits in storage counts towards the first food harvest.
 
 **Cold-trap ice line**:
 A Plant that brings water ice in from a shadowed crater by a heated line, so that no Robot has to go on an Expedition for it.
@@ -284,8 +310,32 @@ _Avoid_: buggy, truck, vehicle
 A journey a Robot makes in a Rover beyond the base, returning some time later with resources, Science, or, from a Landmark, spare Components. Each takes a Rover and a Robot of its own, so a base has as many under way at once as it has free Rovers and Robots.
 _Avoid_: sortie, trip, run
 
+**Food**:
+The shared stock of edible supplies in kilograms. Crew need 0.8 kg each per Earth Day. The Mission Director needs none. A working Large-scale Crew Habitat has room for 600 kg and an imported Food store adds room for 300 kg. Both start empty.
+
+**Department**:
+Workplaces for the same Crew specialism. A staffing target limits how many people work at once. A reservation keeps someone for a particular workplace until released.
+
+**Productive shift**:
+Eight hours of actual work by one resident, accumulated across interruptions and jobs. The daily limit resets at midnight.
+
+**Half rations**:
+An order for all resident Crew to eat 0.4 kg of food each per Earth Day and work at 75% output. Each day adds half a day of food deficit.
+
+**Emergency air**:
+Six hours of personal oxygen for a Crew member whose vault cannot supply breathable air. Each person carries what is left when they move. Refilled from real oxygen stocks.
+
 **Crew**:
-Planned: the humans living at the base other than the Mission Director. For now the Mission Director lives there alone.
+The people living at the base besides the Mission Director. Each resident needs a powered berth, oxygen, water and food.
+
+**Booking**:
+A named passenger on the Launch manifest with a seat and a reserved berth. Editable until the Lander leaves Earth.
+
+**Expansion forecast**:
+The Launch manifest's comparison of the current population with the proposed passenger list. It shows the lowest stocks and stored power through dawn, who faces the first shortfall and when to intervene.
+
+**Specialism**:
+A recruit's qualification as a scientist, engineer, botanist, technician, geologist or medic.
 _Avoid_: colonists, astronauts, settlers
 
 **Habitat**:
@@ -297,8 +347,11 @@ A Habitat built under the Regolith, with neither Regolith shielding nor a water 
 _Avoid_: bunker, underground base, deep Habitat
 
 **Large-scale Crew Habitat**:
-What the Campaign builds towards: a pressure vault for two dozen Crew, three Buried Habitats' worth of vault sections, stocked with a Lunation of their oxygen and water before it is sealed. Commissioning it is the last Milestone, which is celebrated, and the Campaign goes on. Nobody moves in, as Crew are still to come, so the Mission Director can't live in it, though it is named for a Habitat.
+A pressure vault for two dozen Crew, three Buried Habitats' worth of vault sections, stocked with a Lunation of their oxygen and water before it is sealed. Its 24 berths and protected stores are separate from the Mission Director's Habitat. An empty vault draws power only during a load test.
 _Avoid_: colony, settlement, crew quarters
+
+**Berth check**:
+A Crew vault passes when its own network supplies a full game-minute of power for at least one berth, on trial or occupied.
 
 **Water wall**:
 Bladders of water laid over a Habitat's Regolith shielding, filled from the base's water, which cut the Radiation Dose inside further than Regolith alone.
@@ -317,6 +370,12 @@ _Avoid_: health, HP, durability
 **Broken**:
 The state of something whose Condition has reached 0%: it stops working until repaired, but is not destroyed.
 _Avoid_: destroyed, dead, disabled
+
+**Diagnosis**:
+A technician's first check of a fault during Maintenance. The Robot works throughout the check.
+
+**Assisted repair**:
+After Diagnosis, a technician helps a Robot restore Condition. Preventive cleaning of solar arrays needs no Diagnosis.
 
 **Maintenance**:
 Work Orders that restore Condition, using up spare Components.
@@ -353,7 +412,7 @@ A type of Expedition that brings back samples to sell as an Export, and the Desi
 _Avoid_: sample run, collecting
 
 **Storage limit**:
-How much of a life support stock, of propellant or of Regolith the base can hold, as the data catalogue sets: of a stock, in the base's own tanks and its storage tanks; of propellant, in its propellant plants and propellant tanks; and of Regolith, in its heap and Regolith bins. What doesn't fit is lost. A Plant that makes only that stock waits for room instead of making more, and the status panel says the stock is holding full. Water ice and the other bulk resources have none.
+How much of a life support stock, of propellant or of Regolith the base can hold, as the data catalogue sets: of a stock, in the base's own tanks and its storage tanks; of propellant, in its propellant plants and propellant tanks; and of Regolith, in its heap and Regolith bins. What doesn't fit is lost. A Plant that makes only that stock waits for room instead of making more, and the status panel says the stock is holding full. Domestic wastewater has a separate collection limit. Water ice and the remaining bulk resources have none.
 _Avoid_: capacity, cap, maximum
 
 **Storage tank**:
@@ -383,7 +442,7 @@ A burst of solar radiation, announced a few hours in advance, during which peopl
 _Avoid_: solar flare, radiation storm
 
 **Radiation Dose**:
-The total radiation a person has absorbed. It rises faster the less shielding they have, never falls, and beyond a limit they die.
+The total radiation a person has absorbed. It rises faster the less shielding they have, never falls, and at the limit they die. Each Crew member keeps their own dose through Earth rotations.
 _Avoid_: exposure, rads
 
 **Micrometeorite**:

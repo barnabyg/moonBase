@@ -12,6 +12,7 @@ import { toGameMinutes } from "../scenario";
 export interface EditableSaveState {
   unlockedDesignIds: string[];
   science: number;
+  completedResearchTaskIds: string[];
   fundingMillionDollars: number;
   bulkResources: { resourceId: string; kilograms: number }[];
   reachedMilestoneIds: string[];
@@ -66,7 +67,7 @@ export function unlockEverything(state: EditableSaveState): void {
 export function stockEveryBulkResource(state: EditableSaveState): void {
   state.bulkResources = catalogue.bulkResources.map((resource, index) => ({
     resourceId: resource.id,
-    kilograms: 40 + index * 25,
+    kilograms: resource.id === "wastewater" ? 100 : 40 + index * 25,
   }));
 }
 

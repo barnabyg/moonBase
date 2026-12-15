@@ -1,3 +1,4 @@
+import { departCrew, reachEarth, lockCrew, landCrew } from "./crew";
 import {
   catalogue,
   type ComponentCount,
@@ -15,6 +16,8 @@ import { isDueToBeDismantled } from "./dismantling";
 import type { GameEvent } from "./events";
 import {
   burnPropellant,
+  returnRefusal,
+  rescueSeats,
   isShortOfExportsToLoad,
   sellExports,
   takeExportsAboard,
@@ -27,6 +30,7 @@ import {
   readLaunchManifest,
 } from "./launch-manifest";
 import { blastPlumeEjecta } from "./plume-ejecta";
+import { vaultRefusal } from "./vault";
 
 /** The legs of the Lander's round trip, in the order it flies them. */
 export type LanderLeg =
@@ -80,10 +84,14 @@ export interface LanderSnapshot {
 }
 
 export type SendLanderRefusal =
+  | "partial-evacuation"
+  | "crew-risk"
+  | "invalid-berth"
   | "mission-director-aboard"
   | "lander-away"
   | "cargo-aboard"
   | "robot-aboard"
+  | "over-return-mass"
   | "exports-loading"
   /** The Launch manifest costs more than it can be paid with. */
   | "over-funding"
@@ -109,7 +117,10 @@ export type SendLanderResult =
  * set. It takes off in the game-minute that follows, before anything else
  * can use up the Exports to load.
  */
-export function sendLander(state: CampaignState): SendLanderResult {
+export function sendLander(
+  state: CampaignState,
+  allowPartial = false,
+): SendLanderResult {
   if (state.missionDirector.residence === "lander") {
     return refuse(
       "mission-director-aboard",
@@ -143,6 +154,15 @@ export function sendLander(state: CampaignState): SendLanderResult {
       "The Exports to load aren't aboard yet. The Robot has to finish loading them onto the Lander first.",
     );
   }
+  const reason = returnRefusal(state);
+  if (reason) return refuse("over-return-mass", reason);
+  const waiting = state.crew?.stranded.length ?? 0;
+  const seats = rescueSeats(state);
+  if (waiting > seats && (!allowPartial || !seats))
+    return refuse(
+      "partial-evacuation",
+      `Only ${seats} of ${waiting} stranded passengers can fly. Open Launch manifest to relocate them, make more propellant or confirm partial evacuation.`,
+    );
   const { costMillionDollars, funds } = readLaunchManifest(state);
   if (funds?.overFunding === true) {
     // Loading more won't help if the stock is short of those set already.
@@ -153,6 +173,23 @@ export function sendLander(state: CampaignState): SendLanderResult {
       "over-funding",
       `The Lander can't leave with a Launch manifest that costs ${millionDollars(costMillionDollars)}, more than ${fundsInWords(funds)}${advice}`,
     );
+  }
+  for (const { name, vaultId } of state.crew?.bookings ?? []) {
+    const home = state.structures.find((s) => s.id === vaultId)?.vault;
+    const message = vaultRefusal(
+      state,
+      vaultId,
+      home ? home.occupiedBerths + home.bookedBerths : 0,
+      true,
+    );
+    if (message)
+      return refuse(
+        "invalid-berth",
+        name +
+          " cannot board. " +
+          message +
+          " Or remove the booking in Launch manifest.",
+      );
   }
   state.lander.trip = startLeg("travelling-to-earth", state.elapsedMinutes);
   return { ok: true };
@@ -181,6 +218,7 @@ export function flyLander(state: CampaignState): GameEvent[] {
   ) {
     const fromPad = padAt(state, state.lander.position) !== undefined;
     if (!fromPad) takeExportsAboard(state);
+    departCrew(state);
     burnPropellant(state);
     const exports = state.lander.exports.map((line) => ({ ...line }));
     return [
@@ -191,19 +229,23 @@ export function flyLander(state: CampaignState): GameEvent[] {
   if (atMinute < trip.legEndsAtMinute) return [];
   switch (trip.leg) {
     case "travelling-to-earth":
+      reachEarth(state);
       state.lander.trip = startLeg("turnaround", atMinute);
       return [
         { kind: "lander-reached-earth", atMinute, ...sellExports(state) },
       ];
-    case "turnaround":
+    case "turnaround": {
+      const released = lockCrew(state);
       state.lander.trip = startLeg("travelling-to-moon", atMinute);
       return [
+        ...released,
         {
           kind: "lander-left-earth",
           atMinute,
           chargedMillionDollars: payForLaunch(state),
         },
       ];
+    }
     case "travelling-to-moon": {
       const pad = workingLandingPad(state);
       state.lander.trip = undefined;
@@ -211,6 +253,7 @@ export function flyLander(state: CampaignState): GameEvent[] {
       const { delivered, lost } = deliverLaunch(state, pad !== undefined);
       return [
         { kind: "lander-landed", atMinute, delivered },
+        ...landCrew(state),
         ...lost.map((line): GameEvent => ({
           kind: "lost-on-landing",
           atMinute,

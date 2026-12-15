@@ -8,6 +8,7 @@ import {
   type Snapshot,
 } from "../src/simulation";
 import { scenario, scenarioOf, type Scenario } from "./scenario";
+import { saveWith, unlockEverything } from "./try-scenarios/save-editing";
 import { changed, withFunding } from "./worn";
 
 // The Mission Director has to live in the Habitat for a whole round trip,
@@ -225,6 +226,55 @@ describe("paying for the Launch", () => {
 });
 
 describe("the cargo", () => {
+  it("installs extra storage before unloading food and keeps only what fits across saves", () => {
+    // The first vault has since been dismantled.
+    const loaded = loadCampaign(
+      saveWith(landerFree().campaign, (state) => {
+        unlockEverything(state);
+        state.reachedMilestoneIds.push("crew-habitat-commissioned");
+      }),
+    );
+    if (!loaded.ok) throw new Error(loaded.message);
+    const game = scenarioOf(loaded.campaign);
+    expect(
+      game.campaign.setLaunchManifest([{ itemId: "food", count: 63 }]),
+    ).toMatchObject({ reason: "over-payload-mass" });
+    expect(
+      withFunding(game.campaign, 153).setLaunchManifest([
+        { itemId: "food", count: 1 },
+      ]),
+    ).toMatchObject({ reason: "over-funding" });
+    setManifest(game, [
+      { itemId: "food", count: 10 },
+      { itemId: "food-store", count: 1 },
+    ]);
+    expect(game.state.launchManifest).toMatchObject({
+      payloadMassKilograms: 420,
+      costMillionDollars: 215,
+      overLimits: [{ stockId: "food", kilograms: 320, spaceKilograms: 300 }],
+    });
+    send(game);
+    skipUntil(game, "travelling-to-moon");
+    expect(game.state.fundingMillionDollars).toBe(4785);
+    const flight = scenarioOf(changed(game.campaign, () => {}));
+    expect(flight.state.food.kilograms).toBe(0);
+    expect(skipUntil(flight, "landed-free")).toContainEqual(
+      expect.objectContaining({
+        kind: "lost-on-landing",
+        stockId: "food",
+        kilograms: 20,
+      }),
+    );
+    const landed = scenarioOf(changed(flight.campaign, () => {})).advance({
+      hours: 1,
+    });
+    expect(landed.state.food).toMatchObject({
+      kilograms: 300,
+      stores: 1,
+      capacityKilograms: 300,
+      incomingKilograms: 0,
+    });
+  });
   it("joins the base's stock and the life support stocks as the Lander lands, and a new manifest starts empty", () => {
     const game = landerFree();
     setManifest(game, cargo);

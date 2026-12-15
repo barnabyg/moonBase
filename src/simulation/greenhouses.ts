@@ -1,3 +1,4 @@
+import { runCrop, nextRound } from "./crops";
 import type { CampaignState } from "./campaign";
 import { structurePerformance } from "./condition";
 import { type StructureState, findStructureType } from "./construction";
@@ -24,10 +25,21 @@ export function isGreenhouse(
  * starts with anything grown beyond it. One short of either, or switched off, loses
  * what it has grown. A Broken one keeps it, as a Plant's batch waits for its repair.
  */
-export function runGreenhouses(state: CampaignState): GameEvent[] {
+export function runGreenhouses(
+  state: CampaignState,
+  rates: ReadonlyMap<string, number>,
+): GameEvent[] {
   return state.structures.flatMap((structure): GameEvent[] => {
     const growing = findStructureType(structure.structureTypeId)?.growing;
     if (growing === undefined) return [];
+    if (structure.crop && structure.crop.mode !== "science")
+      return runCrop(
+        state,
+        structure,
+        structure.crop,
+        rates.get(structure.id) ?? 0,
+        whyTheRoundIsLost(structure),
+      );
     if (structure.powered) {
       const completed = workRound(
         state,
@@ -36,6 +48,8 @@ export function runGreenhouses(state: CampaignState): GameEvent[] {
         "growingMinutes",
         structurePerformance(structure),
       );
+      if (completed && structure.crop?.next)
+        nextRound(structure, structure.crop);
       return completed
         ? [
             {
@@ -50,7 +64,13 @@ export function runGreenhouses(state: CampaignState): GameEvent[] {
     }
     const reason = whyTheRoundIsLost(structure);
     if (reason === undefined) return [];
-    return loseRound(structure, "growingMinutes", batchMinutes(structure))
+    const lost = loseRound(
+      structure,
+      "growingMinutes",
+      batchMinutes(structure),
+    );
+    if (structure.crop?.next) nextRound(structure, structure.crop);
+    return lost
       ? [
           {
             kind: "greenhouse-round-lost",

@@ -2,6 +2,12 @@
 
 A `.moonbase` file is JSON: `"format": "moonbase-save"`, the format `version`, the random generator's state (`random`) and the rest of the simulation state (`state`), with anything unset written as `null`. `src/simulation/save.ts` writes it and reads it back, checking every field, and `src/simulation/save-migrations.ts` holds the migrations. Saves are files the player manages: the game never keeps a Campaign itself, at most the folder last used for one (ADR-0006).
 
+The optional `crew.arrival` clock keeps full qualifying minutes and the last interruption for A dozen through a Lunation. Older saves start at zero, with every earned Milestone intact. A save with all 18 earlier goals starts at Prepare a berth, without the celebration. The next minute checks any live evidence, including an active load test in the version 57 sample.
+
+Optional `crew.waterRecovery` records cumulative resident water consumption, wastewater overflow and recovered water actually stored, all in kg. The domestic wastewater stock is a bulk resource. Earlier saves start with empty counters and no wastewater. In-flight recovery uses the existing Plant Batch record.
+
+Optional `crop` on a Greenhouse or growing hall stores a fitted kit's current mode, queued change and minutes of remaining care. The original `growingMinutes` holds progress. Absence keeps the original Science round. Optional kit and nutrient counts, stored harvest total and recent varieties in `food` start empty in earlier saves.
+
 ## Where save files go
 
 In the desktop app, the way to play, Save and Load open the operating system's save and open dialogs, filtered to `.moonbase` files and starting in the folder last used (kept as `save-folder.json` in the app's user-data folder, or Documents until a file has been saved or opened). In a browser, which only the end-to-end tests and development use (the dev server), Save downloads the file and Load opens a file picker. The file is the same either way, with the same name, format and version, so a save from one loads in the other, and older saves load through their migrations in both.
@@ -16,6 +22,24 @@ Each released format version is a compatibility contract:
 - Check in a sample save of the new version beside the old ones in `test/saves/`, where every file must go on loading. Never edit or regenerate a sample.
 - New Components and bulk resources don't change the format. A save has one count for each Component and bulk resource it knew of, and from version 40 reading gives a count of none to any that a save doesn't have a count for, whatever the save's version, and puts the counts in catalogue order, so adding one needs no migration. It may go anywhere in its list.
 - A count naming something the data catalogue doesn't have is refused as damaged, as any other unknown id is, so removing or renaming a Component or bulk resource still changes the format and needs a migration. Every other check stays as strict: a whole number or amount is still needed where a count is given, and a stock that isn't a list is refused. Structures built without Components, and Launch items that aren't Components (such as oxygen and water), have no counts at all.
+
+Format version 57 adds a commissioned Crew vault’s protected oxygen and water, trial, connection request, booked and occupied berths and passed check. Older commissioned vaults receive the stores already paid at Assembly. Older Constructions retain their stage and work done, so those past the start of Assembly owe nothing and others still pay once. The sample in `test/saves/version-57.moonbase` has a four-berth test running.
+
+Optional personal Crew fields keep accumulated dose in mSv, the latest radiation warning level and chronological career events. Earlier saves start with no recorded dose or warning and retain the known arrival for residents and casualties. Living people must be below the Campaign limit. Booking is refused from the medical threshold.
+
+Crew survival records are optional. Older saves start with full rations, charged backup and no exposure or casualties. Each vault keeps its remaining backup minutes. Each resident keeps personal air use, food and water deficits in minutes and the most recent danger for Skip. Death records preserve the resident's identity, time, cause and productive work.
+
+Optional Crew return selections refer to resident IDs until lift-off. The flight then carries each person's record until Earth arrival, when it joins the available candidates. Older saves without return selections, returning passengers and former residents start with those lists empty.
+
+Stranded passengers share one landing time, `strandedAtMinute`. Their supplies expire 4,320 minutes later, even when some leave for Earth. An older stranded save missing this time starts the clock on first load. Casualties in transit have no vault or berth.
+
+Two optional Crew fields remember the accepted passenger risk and the last forecast warning. Missing fields mean no acceptance and no prior warning. The forecast itself is computed afresh without drawing random numbers.
+
+Optional `crew.projects` records each paid sample by project id, with minutes worked and an assigned laboratory while active. A completed record at the required effort prevents a second payout. Sample analysis already complete in a save counts for Insulated laboratories. Starting a new Thermal study replaces its completed record only after taking a fresh sample. Both lab types use the existing project and staffing fields. An unfinished record can stand unassigned after dismantling. Earlier saves start without projects. Loading refuses duplicate projects, double-booked or unknown laboratories and work outside the project's bounds.
+
+Optional Crew job targets, priorities, individual reservations and working minutes carry over between sessions. An unfinished Plant Batch keeps any extra yield earned. Older saves have no staffing or earned bonuses.
+
+The shared technician workplace uses the ID `maintenance` for targets and reservations. A visit may store `diagnosis` (0 to 10 minutes of effective effort) and `assisted` (help applied). Missing fields mean no diagnosis or assistance. The visit’s worked minutes already include any help.
 
 The migrations themselves, with their comments, are the history of what each version added. Those before version 40 add a count for each new Component or bulk resource; that was how it had to be done then, and they stay as released.
 
@@ -49,7 +73,7 @@ The Research queue (format version 45) keeps the Research Tasks waiting behind t
 
 Types of Expedition (format version 46, data catalogue version 75) keep the type of an Expedition under way as `typeId` on `expedition`. Only water ice could be under way before, so the migration from 45 gives that. `test/saves/version-46.moonbase` holds a Survey under way. The Grinding line yield survey is 15 Earth Days shorter, so a save with it running when loaded finishes it sooner.
 
-The Large-scale Crew Habitat (data catalogue version 76) doesn't change the format. Its Components are a Buried Habitat's, it is stocked from the base's oxygen and water by a water wall's rule, with no state of its own, and its Milestone comes from the Structures commissioned. A save from before it loads as it is, with the last Milestone not reached, whatever else it has reached; the celebration comes only as the Milestone is reached, never on loading.
+The Large-scale Crew Habitat (data catalogue version 76) doesn't change the format. Its Components are a Buried Habitat's, it is stocked from the base's oxygen and water by a water wall's rule, with no state of its own, and its Milestone comes from the Structures commissioned. A save from before it loads as it is, with the commissioning Milestone not reached, whatever else it has reached; the celebration comes only as the Milestone is reached, never on loading.
 
 Cumulative solar array upgrades (data catalogue version 74) don't change the format, which stays as it was. Every older kind of solar array keeps its id, so one already built, under construction or in a save stays what it was; its new Components are new ones, which need no migration. A solar array planned but not yet given its parts can become another kind after loading, if one of its parts is no longer made. A manifest in a save may hold a part no longer made: it stays, and can come off, but no more can go on.
 

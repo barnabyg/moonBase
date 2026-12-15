@@ -1,3 +1,4 @@
+import { crew } from "./crew";
 import {
   map,
   lander,
@@ -49,7 +50,17 @@ import type { Catalogue } from "./types";
  * directory, with its types in `types.ts`.
  */
 export const catalogue: Catalogue = {
-  version: 99,
+  version: 112,
+  crew,
+  food: {
+    perResidentDayKilograms: 0.8,
+    perVaultKilograms: 600,
+    cropDays: 9,
+    hallMultiplier: 3,
+    yields: { staple: 32, fresh: 24, experimental: 12 },
+    perStoreKilograms: 300,
+  },
+  crewVault: { berths: 24, standbyKilowatts: 1, perBerthKilowatts: 0.25 },
   map,
   lander,
   stockpile,

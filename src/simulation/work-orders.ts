@@ -336,7 +336,11 @@ function canBeWorkedOn(
  * there is a powered Structure to lay one from.
  */
 export function needsCable(state: CampaignState, target: CableTarget): boolean {
-  if (!usesPower(target.structureTypeId)) return false;
+  if (
+    !usesPower(target.structureTypeId) &&
+    !("vault" in target && target.vault)
+  )
+    return false;
   const cable = findCable(state, target.id);
   return cable === undefined
     ? nearestPoweredStructure(state, target.position) !== undefined

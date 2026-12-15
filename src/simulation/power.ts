@@ -1,3 +1,5 @@
+import { survival } from "./crew-supplies";
+import { BERTHS, vaultDrawKilowatts } from "./vault-state";
 import {
   catalogue,
   type GroundPosition,
@@ -556,10 +558,19 @@ export function supplyPower(state: CampaignState, daylight: boolean): void {
       structure.powered =
         !isBroken(structure) &&
         (drawn === 0 ||
-          (isHabitat(structure)
+          (isHabitat(structure) || structure.vault !== undefined
             ? left >= drawn - ENERGY_TOLERANCE_KWH
             : left > ENERGY_TOLERANCE_KWH));
-      if (structure.powered) left = Math.max(left - drawn, 0);
+      if (structure.powered) {
+        left = Math.max(left - drawn, 0);
+        if (
+          structure.vault &&
+          drawn > 0 &&
+          hasPowerSource(network) &&
+          !isDueToBeDismantled(state, structure.id)
+        )
+          structure.vault.passed = true;
+      }
       structure.lit = false;
     }
     for (const driven of network.heated) {
@@ -610,6 +621,21 @@ export function supplyPower(state: CampaignState, daylight: boolean): void {
           });
     }
     const stored = Math.min(left, network.storageCapacityKilowattHours);
+    // Charge only from energy that would otherwise spill on this network.
+    let excess = left - stored;
+    if (excess > ENERGY_TOLERANCE_KWH) {
+      const unit = vaultDrawKilowatts(BERTHS) / 60;
+      for (const { vault, powered } of network.structures) {
+        if (!powered || vault?.backupMinutes === undefined) continue;
+        const minutes = Math.min(
+          survival.backup - vault.backupMinutes,
+          1,
+          excess / unit,
+        );
+        vault.backupMinutes += minutes;
+        excess = Math.max(0, excess - minutes * unit);
+      }
+    }
 
     for (const structure of network.structures) {
       // Each battery bank holds its share, in proportion to its capacity.
@@ -746,16 +772,18 @@ export function watchLights(
 
 /**
  * The order a network supplies its Structures in: the Habitat the Mission
- * Director lives in first, then any other Habitats, then everything else,
+ * Director lives in first, occupied vaults, other Habitats, other Structures and finally trials,
  * each in the order they were commissioned.
  */
-function supplyOrder(
+export function supplyOrder(
   state: CampaignState,
   structures: readonly StructureState[],
 ): StructureState[] {
   const rank = (structure: StructureState) => {
     if (livesIn(state, structure.id)) return 0;
-    return isHabitat(structure) ? 1 : 2;
+    if (structure.vault?.occupiedBerths) return 1;
+    if (structure.vault?.trialBerths) return 4;
+    return isHabitat(structure) ? 2 : 3;
   };
   // Sorting is stable, so each group keeps the order of commissioning.
   return [...structures].sort((a, b) => rank(a) - rank(b));
@@ -840,7 +868,7 @@ export function minutesUntilPowerLost(
  * take no more than that, so that the energy stored never runs out during
  * the part on their account.
  */
-function partConsumptionKilowatts(
+export function partConsumptionKilowatts(
   network: PowerNetwork,
   part: { daylight: boolean; minutes: number },
   storedKilowattHours: number,
@@ -950,7 +978,7 @@ function isHabitat(structure: StructureState): boolean {
  * What a Structure draws in the given part of the Lunation, with or without any
  * Night load, which may be off.
  */
-function drawKilowatts(
+export function drawKilowatts(
   structure: StructureState,
   daylight: boolean,
   nightLoad: boolean,
@@ -1026,6 +1054,14 @@ function powerOf(structureTypeId: string): Power {
 function workingPower(structure: StructureState): Power {
   if (isBroken(structure) || isIdle(structure)) return noPower;
   const power = powerOf(structure.structureTypeId);
+  const vault = structure.vault;
+  if (vault)
+    return {
+      ...power,
+      drawKilowatts: vaultDrawKilowatts(
+        vault.occupiedBerths || vault.trialBerths,
+      ),
+    };
   // Most Structures neither generate nor store, and this is asked of each of
   // them many times a game-minute.
   if (power.generationKilowatts === 0 && power.storageKilowattHours === 0) {

@@ -11,6 +11,10 @@ import type {
 // warning on, by the data catalogue's thresholds. The panel's lines and the
 // needs-attention list at its top both ask here, so that they can't disagree.
 
+export function warnsOfCrew(snapshot: Pick<Snapshot, "crew">) {
+  return !!snapshot.crew.forecast?.warning;
+}
+
 /** The Habitat the Mission Director lives in, if they have moved into one. */
 export function homeHabitat(
   snapshot: Pick<Snapshot, "missionDirector" | "structures">,

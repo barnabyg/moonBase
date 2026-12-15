@@ -18,6 +18,7 @@ import {
 } from "./construction";
 import {
   kilogramsAboveReserve,
+  crewReserveKilograms,
   reserveKilograms,
 } from "./life-support-reserve";
 import { propellantKeptForTheLander } from "./exports";
@@ -43,6 +44,8 @@ function batchMinutes(recipe: PlantRecipe): number {
 
 /** A batch a Plant has started and not yet finished. */
 export interface PlantBatch {
+  /** Additional fraction of resource yield earned while a qualified engineer attended. */
+  bonus?: number | undefined;
   /** The recipe it took the batch's inputs for, which it finishes it with. */
   recipeId: string;
   /** Game-minutes of work done on it at full performance: less at a lower Condition. */
@@ -348,7 +351,7 @@ function batchKilograms(recipe: PlantRecipe, flow: ResourceFlow): number {
  * the recipe's own rates, with more of a Deposit's resource for a Plant standing
  * wholly on it (see `depositFactor`).
  */
-function outputsOf(
+export function outputsOf(
   state: Pick<CampaignState, "deposits">,
   structure: Pick<StructureState, "structureTypeId" | "position">,
   recipe: PlantRecipe | undefined,
@@ -568,7 +571,10 @@ export function plantDrawKilowatts(
  * A batch keeps the work done on it while its Plant has no power, as at Night, or is
  * Broken.
  */
-export function runPlants(state: CampaignState): void {
+export function runPlants(
+  state: CampaignState,
+  crewRates: ReadonlyMap<string, number>,
+): void {
   for (const structure of state.structures) {
     if (!isPlant(structure) || !structure.powered) continue;
     if (structure.batch === undefined) {
@@ -579,8 +585,18 @@ export function runPlants(state: CampaignState): void {
       }
       structure.batch = { recipeId: recipe.id, minutesWorked: 0 };
     }
-    structure.batch.minutesWorked += structurePerformance(structure);
     const working = workingRecipeOf(structure);
+    const minutes = structurePerformance(structure);
+    const rate = crewRates.get(structure.id);
+    if (rate && working) {
+      const duration = batchMinutes(working);
+      const share =
+        Math.min(minutes, duration - structure.batch.minutesWorked) / duration;
+      structure.batch.bonus =
+        (structure.batch.bonus ?? 0) +
+        share * rate * catalogue.crew.engineeringBonus;
+    }
+    structure.batch.minutesWorked += minutes;
     if (
       working === undefined ||
       structure.batch.minutesWorked < batchMinutes(working) - MINUTE_TOLERANCE
@@ -588,8 +604,11 @@ export function runPlants(state: CampaignState): void {
       continue;
     }
     for (const flow of outputsOf(state, structure, working)) {
-      const made = batchKilograms(working, flow);
-      addWithinLimit(state, flow.resource, made);
+      const made =
+        batchKilograms(working, flow) * (1 + (structure.batch.bonus ?? 0));
+      const kept = addWithinLimit(state, flow.resource, made);
+      if (working.id === "recover-water" && state.crew?.waterRecovery)
+        state.crew.waterRecovery.returnedKilograms += kept;
       if (flow.resource.kind === "life-support") {
         recordLifeSupport(state, flow.resource.stockId, { produced: made });
       }
@@ -971,7 +990,9 @@ function readStop(
   );
   const needed = flow === undefined ? 0 : batchKilograms(recipe, flow);
   if (stop.resource.kind === "life-support") {
-    const reserve = reserveKilograms(stop.resource.stockId);
+    const reserve =
+      reserveKilograms(stop.resource.stockId) +
+      crewReserveKilograms(state, stop.resource.stockId);
     return {
       reason: "reserve",
       resource: { ...stop.resource },

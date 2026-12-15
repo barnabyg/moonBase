@@ -1,3 +1,5 @@
+import { createCrewJobs, type Staffing } from "./crew-jobs";
+import { createCrewManifest, type CrewChoices } from "./crew-manifest";
 import { catalogue, type LaunchItem } from "../catalogue";
 import {
   isOnSale,
@@ -22,6 +24,7 @@ import {
   formatExportPrice,
   formatExportsValue,
   formatItemsShown,
+  formatFoodForecast,
   formatLaunchCost,
   formatLaunchStorage,
   formatLaunchItem,
@@ -34,7 +37,7 @@ import {
 import { createGauge, createScreen } from "./screen";
 
 export interface LaunchManifestScreen {
-  open(): void;
+  open(target?: { kind: string; id: string }): void;
   update(snapshot: Snapshot): void;
 }
 
@@ -56,7 +59,9 @@ export interface LaunchManifestScreen {
  */
 export function createLaunchManifestScreen(
   container: HTMLElement,
-  campaign: Pick<Campaign, "setLaunchManifest" | "loadExports">,
+  campaign: Pick<Campaign, "setLaunchManifest" | "loadExports"> &
+    CrewChoices &
+    Staffing,
 ): LaunchManifestScreen {
   const screen = createScreen(container, {
     className: "launch-manifest",
@@ -64,14 +69,22 @@ export function createLaunchManifestScreen(
   });
   screen.lead.textContent =
     "What the next Launch brings from Earth, and the Exports the Lander takes back to sell.";
-  const [importsTab, exportsTab] = screen.addTabs("Launch manifest", [
+  const [importsTab, exportsTab, jobsTab] = screen.addTabs("Launch manifest", [
     { id: "launch", label: "Imports" },
     { id: "exports", label: "Exports" },
+    { id: "jobs", label: "Crew jobs" },
   ]);
-  if (importsTab === undefined || exportsTab === undefined) {
+  if (
+    importsTab === undefined ||
+    exportsTab === undefined ||
+    jobsTab === undefined
+  ) {
     throw new Error("The Launch manifest screen has no tabs");
   }
 
+  const updateJobs = createCrewJobs(jobsTab.panel, campaign, (message) => {
+    screen.refuse(message);
+  });
   const payloadMass = createGauge("Payload Mass");
   const cost = createGauge("Launch cost");
   const intro = document.createElement("p");
@@ -84,11 +97,30 @@ export function createLaunchManifestScreen(
   storageWarning.setAttribute("role", "status");
   storageWarning.setAttribute("aria-label", "Storage warning");
   storageWarning.hidden = true;
+  const crew = createCrewManifest(campaign, (message) => {
+    screen.refuse(message);
+  });
+  screen.dialog.addEventListener("close", crew.comparison.clear);
+  let projected: number | undefined;
+  const foodPlan = document.createElement("div");
+  const residents = document.createElement("input");
+  residents.type = "number";
+  residents.min = "0";
+  residents.value = "0";
+  residents.className = "launch-manifest__kilograms";
+  const label = document.createElement("label");
+  label.append("Projected residents ", residents);
+  const forecast = document.createElement("p");
+  forecast.setAttribute("role", "status");
+  forecast.setAttribute("aria-label", "Food forecast");
+  foodPlan.append(label, forecast);
   const find = createItemFinder();
   importsTab.panel.append(
     createSummary(payloadMass.element, cost.element, find.element),
     storageWarning,
     intro,
+    foodPlan,
+    crew.element,
   );
 
   /** The manifest as of the latest snapshot. */
@@ -101,7 +133,14 @@ export function createLaunchManifestScreen(
       ...manifest.filter((line) => line.itemId !== itemId),
       { itemId, count: Math.max(countOf(itemId) + by, 0) },
     ];
+    crew.comparison.clear();
     const result = campaign.setLaunchManifest(asked);
+    if (!result.ok && result.reason === "crew-risk")
+      crew.comparison.pending(result.message, () => {
+        const next = campaign.setLaunchManifest(asked, true);
+        if (next.ok) manifest = asked;
+        screen.refuse(next.ok ? undefined : next.message);
+      });
     // At once, in case the player clicks again before the next snapshot.
     if (result.ok) manifest = asked;
     screen.refuse(result.ok ? undefined : result.message);
@@ -181,12 +220,19 @@ export function createLaunchManifestScreen(
 
   /** The Designs unlocked as of the latest snapshot. */
   let unlocked: readonly string[] = [];
+  let foodAvailable = false;
   /**
    * Whether an item has a row: on sale, or no longer made but still on the
    * manifest, so that the player can take it off.
    */
   const isListed = (item: LaunchItem): boolean =>
-    isOnSale(item, unlocked) || countOf(item.id) > 0;
+    (isOnSale(item, unlocked) &&
+      (foodAvailable ||
+        (item.brings.kind !== "food" &&
+          item.brings.kind !== "food-store" &&
+          item.brings.kind !== "crop-kit" &&
+          item.brings.kind !== "nutrients"))) ||
+    countOf(item.id) > 0;
   /**
    * Shows the rows of the items whose Design is unlocked and that match what
    * is typed, in the groups that have any. They keep their order throughout,
@@ -290,8 +336,54 @@ export function createLaunchManifestScreen(
   });
 
   return {
-    open() {
+    open(target) {
       screen.open();
+      if (!target) return;
+      const previous = !jobsTab.panel.hidden
+        ? jobsTab
+        : importsTab.panel.hidden
+          ? exportsTab
+          : importsTab;
+      const filter = find.input.value;
+      const scroll = screen.body.scrollTop;
+      let focus: HTMLElement | undefined;
+      if (target.kind === "jobs") {
+        jobsTab.tab.click();
+        focus =
+          Array.from(jobsTab.panel.querySelectorAll("select")).find(
+            (s) =>
+              s.getAttribute("aria-label")?.toLowerCase() ===
+              target.id + " target",
+          ) ??
+          jobsTab.panel.querySelector("select") ??
+          jobsTab.tab;
+      } else if (target.kind === "crew") {
+        importsTab.tab.click();
+        focus = crew.element.querySelector("select") ?? importsTab.tab;
+      } else if (target.kind === "export") {
+        exportsTab.tab.click();
+        focus = exportRows.find((r) => r.sold.resourceId === target.id)?.input;
+      } else {
+        importsTab.tab.click();
+        const entry = rows.find((r) => r.item.id === target.id);
+        if (entry?.row.hidden) {
+          find.input.value = "";
+          showRows();
+        }
+        focus = entry?.add.disabled ? entry.remove : entry?.add;
+      }
+      focus?.focus();
+      focus?.scrollIntoView({ block: "center" });
+      screen.dialog.addEventListener(
+        "close",
+        () => {
+          find.input.value = filter;
+          showRows();
+          previous.tab.click();
+          screen.body.scrollTop = scroll;
+        },
+        { once: true },
+      );
     },
     update(snapshot) {
       setText(
@@ -307,6 +399,23 @@ export function createLaunchManifestScreen(
           : "Choose what the next Launch brings from Earth. It is paid for as the Lander leaves Earth.",
       );
       intro.classList.toggle("launch-manifest__intro--locked", locked);
+      foodAvailable = snapshot.food.available;
+      crew.update(snapshot);
+      updateJobs(snapshot);
+      const population =
+        snapshot.crew.residents.length +
+        snapshot.crew.bookings.length -
+        snapshot.crew.returnIds.length;
+      if (population !== projected) {
+        projected = population;
+        residents.value = String(population);
+      }
+      foodPlan.hidden = !foodAvailable;
+      if (foodAvailable)
+        setText(
+          forecast,
+          formatFoodForecast(snapshot.food, residents.valueAsNumber),
+        );
       unlocked = snapshot.unlockedDesignIds;
       showRows();
       for (const {
@@ -385,7 +494,9 @@ export function createLaunchManifestScreen(
       );
       returnMass.show(
         formatReturnMass(snapshot.exports),
-        (snapshot.exports.massKilograms + massAboard) /
+        (snapshot.exports.massKilograms +
+          massAboard +
+          (snapshot.exports.passengerKilograms ?? 0)) /
           snapshot.exports.returnMassKilograms,
       );
       exportsValue.show(formatExportsValue(snapshot.exports), undefined);
