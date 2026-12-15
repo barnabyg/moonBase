@@ -416,7 +416,7 @@ const labScenario: TryScenario = {
     "Four residents, a staffed laboratory and every Research Task complete",
   steps: [
     "In Research Tasks, start Sample analysis. It needs a scientist.",
-    "Open Launch manifest → Crew jobs and set Scientist target to 1. Return to Research Tasks and run at 20x until the mineral profile earns 10 Science.",
+    "Open Crew jobs and assign one scientist. Return to Research Tasks and run at 20x until the mineral profile earns 10 Science.",
     "Unlock Insulated laboratories in the Tech Tree. Build an Insulated laboratory under Science with the spare parts. Repeat Thermal study in either lab for 5 Science and $1M per study.",
   ],
   save: staffedLabSave,
@@ -545,8 +545,8 @@ export const campaignScenarios: readonly TryScenario[] = [
     steps: [
       "Follow Prepare a berth to the vault. Test one berth, run the clock, then stop the test.",
       "Book the starter team. Bring six food packs in total, a cultivation kit and three nutrient packs, send the Lander and run at 20x until landing.",
-      "Start Sample analysis in Research Tasks. Set Scientist target to 1 in Crew jobs, then fit the kit, grow staples and set Botanist target to 1.",
-      "After the discovery, start Water recovery. Raise Scientist target to 3. Send two more teams with six food packs each. Switch off the greenhouse after the first harvest to save water.",
+      "Start Sample analysis in Research Tasks → Staffed projects. Assign one scientist in Crew jobs, then fit the kit, grow staples and assign one botanist.",
+      "After the discovery, start Water recovery. Assign three scientists. Send two more teams with six food packs each. Switch off the greenhouse after the first harvest to save water.",
       "Unlock Water recovery, build its plant and check the 12-resident timer. A minute on half rations resets it. Restore full rations for a Lunation and order oxygen before the Director runs out.",
     ],
     save: arrivalSave,
@@ -565,7 +565,7 @@ export const campaignScenarios: readonly TryScenario[] = [
     id: "water-recovery",
     title: "An hour of Water recovery left and two water purifiers",
     steps: [
-      "Set Scientist target to 1 under Launch manifest → Crew jobs. Run at 20x until Water recovery finishes.",
+      "Assign one scientist under Crew jobs. Run at 20x until Water recovery finishes.",
       "Spend 10 Science on Water recovery in the Tech Tree. Build a water recovery plant under Life Support.",
       "Watch Research Tasks for 2.8 kg recovered per powered batch. Switch the plant off to see the backlog grow.",
     ],
@@ -577,7 +577,7 @@ export const campaignScenarios: readonly TryScenario[] = [
     title: "Four Crew, one cultivation kit and three rounds of nutrients",
     steps: [
       "Open Greenhouse from Base. Fit kit, then choose Staple and Change now. Confirm losing the Science round.",
-      "Under Launch manifest → Crew jobs set Botanist target to 1. Check the harvest date in the Greenhouse.",
+      "Under Crew jobs assign one botanist. Check the harvest date in the Greenhouse.",
       "At 20x switch off, confirm the loss and wait an hour of game time. Switch on. Expect a later harvest and 32 kg added after nine days.",
     ],
     save: cropSave,
@@ -586,8 +586,8 @@ export const campaignScenarios: readonly TryScenario[] = [
     id: "technician",
     title: "A Robot has just started repairing a solar array",
     steps: [
-      "In Launch manifest → Crew jobs compare 119 minutes alone with 65 staffed. Set Technician target to 1.",
-      "Run for 15 game minutes. During Assisted repair set Technician target to 0. The estimate rises but finished work stays done.",
+      "In Crew jobs compare 119 minutes alone with 65 staffed. Assign one technician.",
+      "Run for 15 game minutes. During Assisted repair set the technician count to 0. The estimate rises but finished work stays done.",
     ],
     save: technicianSave,
   },
@@ -595,7 +595,7 @@ export const campaignScenarios: readonly TryScenario[] = [
     id: "crew-jobs",
     title: "Two working extraction plants and one engineer",
     steps: [
-      "Open Launch manifest, then Crew jobs. Compare oxygen yields and set Engineer target to 1.",
+      "Open Crew jobs on the top bar. Compare oxygen yields and assign one engineer.",
       "Reserve Esteban Reyes for the second extraction plant. Watch him change jobs and rest after 480 minutes worked.",
     ],
     save: crewJobsSave,

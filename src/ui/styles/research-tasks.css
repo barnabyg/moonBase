@@ -143,3 +143,21 @@
 .task-card--completed .task-card__state {
   color: var(--good);
 }
+
+.staffed-projects {
+  margin-top: 16px;
+}
+.staffed-projects article > * + * {
+  margin-top: 6px;
+}
+.staffed-projects article {
+  margin-block: 12px;
+  font-size: 0.9rem;
+}
+.staffed-projects summary {
+  cursor: pointer;
+  color: var(--science);
+}
+.staffed-projects .screen__button {
+  margin: 0 6px 4px 0;
+}

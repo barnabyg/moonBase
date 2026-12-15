@@ -40,12 +40,12 @@ test("finishes a dozen through a Lunation and rehires the same scientist", async
   await skip.click();
   await expect(goal).toHaveText("Now Every Milestone reached");
   const open = button("Launch manifest");
-  await open.click();
-  const jobs = page.getByRole("tab", { name: "Crew jobs" });
+  const jobs = button("Crew jobs");
   await jobs.click();
   const career = page.getByText(/^Career · Nia Okafor/);
   const before = await career.innerText();
-  await page.getByRole("tab", { name: "Imports" }).click();
+  await page.keyboard.press("Escape");
+  await open.click();
   await button("Return Nia Okafor").click();
   await page.keyboard.press("Escape");
   await button("Send the Lander").click();
@@ -67,6 +67,7 @@ test("finishes a dozen through a Lunation and rehires the same scientist", async
   await skipTo("Lander landed");
   await open.click();
   await expect(button("Return Nia Okafor")).toBeVisible();
+  await page.keyboard.press("Escape");
   await jobs.click();
   await expect(career).toHaveText(before);
   await career.click();
@@ -91,9 +92,13 @@ test("a three-day delay leaves only the four-person crop team short", async ({
     ).toContainText(
       "Projected pay is $1M per Lunation per person. No ongoing charge applies.",
     );
-    await page.getByRole("tab", { name: "Crew jobs" }).click();
-    await page.getByLabel("Botanist target", { exact: true }).selectOption("1");
-    await page.getByRole("tab", { name: "Imports" }).click();
+    await page.keyboard.press("Escape");
+    await button("Crew jobs").click();
+    await page
+      .getByLabel("Botanists to assign", { exact: true })
+      .selectOption("1");
+    await page.keyboard.press("Escape");
+    await button("Launch manifest").click();
     const forecast = page.getByRole("region", { name: "Expansion forecast" });
     await expect(forecast).toContainText(
       count === 2 ? "12.8 kg before harvest" : "Short by 6.4 kg before harvest",
@@ -173,7 +178,7 @@ test("Arrival keeps a food warning visible while guiding a first shift, discover
   await start.click();
   await page.keyboard.press("Escape");
   await button("Find Crew jobs").click();
-  const scientist = page.getByLabel("Scientist target", { exact: true });
+  const scientist = page.getByLabel("Scientists to assign", { exact: true });
   await expect(scientist).toBeFocused();
   await scientist.selectOption("1");
   await page.keyboard.press("Escape");
@@ -192,7 +197,7 @@ test("Arrival keeps a food warning visible while guiding a first shift, discover
   await popup.getByRole("button", { name: "Lose round and change" }).click();
   await page.keyboard.press("Escape");
   await button("Find Crew jobs").click();
-  const botanist = page.getByLabel("Botanist target", { exact: true });
+  const botanist = page.getByLabel("Botanists to assign", { exact: true });
   await expect(botanist).toBeFocused();
   await botanist.selectOption("1");
   await page.keyboard.press("Escape");

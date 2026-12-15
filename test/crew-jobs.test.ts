@@ -2,6 +2,22 @@ import { expect, it, beforeAll } from "vitest";
 import { loadCampaign } from "../src/simulation";
 import { crewJobsSave } from "./try-scenarios/campaign";
 let ready: string;
+it("assigns a named engineer in one action and preserves the choice through reload", () => {
+  const game = load();
+  const site = game.snapshot().crew.jobs[0];
+  if (!site) throw Error("Missing Plant");
+  game.setCrewJob(site.id, 0, 3);
+  expect(game.reserveCrew("engineer-0", site.id)).toEqual({ ok: true });
+  const saved = loadCampaign(game.save());
+  if (!saved.ok) throw Error(saved.message);
+  const { jobs, departments } = saved.campaign.snapshot().crew;
+  expect(departments.find((d) => d.id === "engineer")?.target).toBe(1);
+  expect(jobs.find((j) => j.id === site.id)).toMatchObject({
+    target: 1,
+    priority: 3,
+    workers: ["engineer-0"],
+  });
+});
 it("rejects incompatible and overbooked reservations but accepts a blocked workplace", () => {
   const game = load();
   const site = game.snapshot().crew.jobs[0];

@@ -22,15 +22,25 @@ test("start and staff an investigation after the last Research Task", async ({
   });
   const research = button("Research Tasks");
   await research.click();
+  const tab = page.getByRole("tab", { name: "Staffed projects" });
+  await expect(page.getByRole("tab", { name: "Task queue" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await tab.click();
+  await expect(page.getByLabel("Research Task running")).toBeHidden();
   const projects = page.getByRole("region", { name: "Staffed projects" });
   await projects.getByRole("button", { name: /Start Sample analysis/ }).click();
-  await expect(projects).toContainText("Set Scientist");
-  await button("Close").click();
-  await button("Launch manifest").click();
-  await page.getByRole("tab", { name: "Crew jobs" }).click();
-  await page.getByLabel("Scientist target", { exact: true }).selectOption("1");
-  await button("Close").click();
-  await research.click();
+  await expect(projects).toContainText("Assign a scientist");
+  await button("Assign scientists").click();
+  await expect(
+    page.getByLabel("Scientists to assign", { exact: true }),
+  ).toBeFocused();
+  await page
+    .getByLabel("Scientists to assign", { exact: true })
+    .selectOption("1");
+  await page.keyboard.press("Escape");
+  await expect(tab).toHaveAttribute("aria-selected", "true");
   await expect(projects).toContainText("1 of 3 scientists");
   await expect(projects).toContainText("Estimated finish");
   await button("Close").click();
@@ -66,9 +76,12 @@ test("start and staff an investigation after the last Research Task", async ({
   const popup = page.getByRole("dialog", { name: "Insulated laboratory" });
   await expect(popup).toContainText("under Construction");
   await button("20x").click();
-  await expect(popup).toContainText("Choose a project in Research Tasks.", {
-    timeout: 120000,
-  });
+  await expect(popup).toContainText(
+    "Choose a project in Research Tasks → Staffed projects.",
+    {
+      timeout: 120000,
+    },
+  );
   await research.click();
   await expect(projects).toContainText("+$1M Funding per study");
   await projects

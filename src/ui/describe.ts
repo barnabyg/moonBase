@@ -204,7 +204,7 @@ export function describeStructure(type: StructureType): string {
         ]),
     ...(isStaffedLab(type.id)
       ? [
-          "runs one investigation for 1–3 scientists. Choose a project under Research Tasks and staff it in Launch manifest → Crew jobs",
+          "runs one investigation for 1–3 scientists. Choose a project under Research Tasks → Staffed projects and staff it in Crew jobs",
         ]
       : []),
     ...(type.landingPad

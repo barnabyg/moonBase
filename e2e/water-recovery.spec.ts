@@ -22,14 +22,24 @@ test("finish Water recovery, build a plant and recover the first batch", async (
   });
   const research = button("Research Tasks");
   await research.click();
+  const tab = page.getByRole("tab", { name: "Staffed projects" });
+  await expect(page.getByRole("tab", { name: "Task queue" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await tab.click();
+  await expect(page.getByLabel("Research Task running")).toBeHidden();
   const projects = page.getByRole("region", { name: "Staffed projects" });
-  await expect(projects).toContainText("Set Scientist");
-  await button("Close").click();
-  await button("Launch manifest").click();
-  await page.getByRole("tab", { name: "Crew jobs" }).click();
-  await page.getByLabel("Scientist target", { exact: true }).selectOption("1");
-  await button("Close").click();
-  await research.click();
+  await expect(projects).toContainText("Assign a scientist");
+  await button("Assign scientists").click();
+  await expect(
+    page.getByLabel("Scientists to assign", { exact: true }),
+  ).toBeFocused();
+  await page
+    .getByLabel("Scientists to assign", { exact: true })
+    .selectOption("1");
+  await page.keyboard.press("Escape");
+  await expect(tab).toHaveAttribute("aria-selected", "true");
   await expect(projects).toContainText("1 of 3 scientists");
   await expect(projects).toContainText("Estimated finish");
   await button("Close").click();
@@ -60,6 +70,7 @@ test("finish Water recovery, build a plant and recover the first batch", async (
   await expect(popup).toContainText("under Construction");
   await button("20x").click();
   await research.click();
+  await projects.getByText("Water balance and recovery capacity").click();
   await expect(projects).toContainText(/Recovered [1-9]/, { timeout: 180000 });
   await expect(projects).toContainText("Fresh demand");
   await expect(projects).toContainText("Optics coolant");

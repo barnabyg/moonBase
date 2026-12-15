@@ -252,13 +252,29 @@
   font-size: 0.85rem;
   border-bottom: 1px solid var(--panel-border);
 }
-#launch-manifest-panel-jobs .crew-passenger {
+.crew-jobs .screen__card {
+  margin-bottom: 16px;
+}
+.crew-jobs details,
+.crew-jobs__workplaces {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.crew-jobs summary {
+  cursor: pointer;
+  color: var(--science);
+  padding: 6px 0;
+}
+.crew-jobs .crew-passenger label {
+  max-width: 100%;
+}
+.crew-jobs .crew-passenger {
   flex-wrap: wrap;
 }
-#launch-manifest-panel-jobs .crew-passenger span {
+.crew-jobs .crew-passenger span {
   flex-basis: 18rem;
 }
-#launch-manifest-panel-jobs .crew-passenger select {
+.crew-jobs .crew-passenger select {
   max-width: 100%;
 }
 .crew-passenger span {

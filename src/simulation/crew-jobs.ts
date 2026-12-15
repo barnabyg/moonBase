@@ -209,6 +209,26 @@ export function reserveCrew(
         ok: false as const,
         message: "Release another reservation here first.",
       };
+    // Choosing a named workplace should work even when staffing started at zero.
+    const reserved = (state.crew?.residents ?? []).filter(
+      (p) =>
+        p.id !== personId &&
+        p.specialism === person.specialism &&
+        p.reservation !== undefined,
+    );
+    const job = plan(state).find((j) => j.id === id);
+    const department = departments(state).find(
+      (g) => g.id === person.specialism,
+    );
+    const needed = 1 + reserved.filter((p) => p.reservation === id).length;
+    if (job && job.target < needed) setCrewJob(state, id, needed, job.priority);
+    if (department && department.target <= reserved.length)
+      setCrewJob(
+        state,
+        department.id,
+        reserved.length + 1,
+        department.priority,
+      );
   }
   person.reservation = id;
   return { ok: true as const };
@@ -356,10 +376,10 @@ export function readLabs(
     const problem =
       labProblem(state, s) ??
       (!project
-        ? "Choose a project in Research Tasks."
+        ? "Choose a project in Research Tasks → Staffed projects."
         : !job?.target ||
             !state.crew?.jobs?.find((j) => j.id === "scientist")?.target
-          ? "Set Scientist and laboratory targets above zero in Launch manifest → Crew jobs."
+          ? "Assign a scientist in Crew jobs and check the laboratory limit."
           : !workers.length
             ? rate
               ? "Resting until next Earth Day."

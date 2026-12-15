@@ -163,7 +163,7 @@ export function projectHarvest(
             ? "Book a fit botanist or release a reservation."
             : !job?.target ||
                 !state.crew?.jobs?.some((g) => g.id === "botanist" && g.target)
-              ? "Set Botanist and workplace targets to 1 under Launch manifest → Crew jobs."
+              ? "Assign one botanist in Crew jobs and check the workplace limit."
               : !job.workers.length &&
                   availability(botanist, state.elapsedMinutes) !== "resting"
                 ? "Reserve a botanist here under Crew jobs."
