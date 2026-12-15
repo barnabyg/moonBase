@@ -1289,6 +1289,8 @@ const simulationFields = object({
     object({
       robotId: text,
       roverId: text,
+      stationFailed: optional(boolean),
+      stationId: optional(text),
       recalled: optional(boolean),
       typeId: expeditionTypeId,
       stage: oneOf<ExpeditionStage>({
@@ -1695,6 +1697,25 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   }
   for (const [index, expedition] of state.expeditions.entries()) {
     const where = at(at(path, "expeditions"), index);
+    if (
+      expedition.stationFailed &&
+      (!expedition.recalled || !expedition.stationId)
+    )
+      throw refuse(where, "has an invalid station recall");
+    if (
+      expedition.stationId !== undefined &&
+      (!expedition.stationId ||
+        !catalogue.expeditions.deposits.kinds.some(
+          (k) =>
+            k.expeditionTypeId === expedition.typeId &&
+            deposits.some((d) => d.kindId === k.id),
+        ) ||
+        (!expedition.recalled &&
+          expedition.stage === "away" &&
+          (!expedition.returnsAtMinute ||
+            (expedition.awayMinutes ?? 0) < 2 * MINUTES_PER_EARTH_DAY)))
+    )
+      throw refuse(where, "has an invalid field station visit");
     if (surveyed.includes(expedition.typeId)) {
       throw refuse(
         at(where, "typeId"),

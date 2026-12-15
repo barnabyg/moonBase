@@ -24,6 +24,7 @@ export interface ConstructionPlan {
 }
 
 export type PlacementRefusal =
+  | "outside-station-reach"
   | "unknown-structure-type"
   /** The Design the Structure belongs to isn't unlocked. */
   | "design-locked"
@@ -67,6 +68,7 @@ export type PlacementCheck =
        * field; left out for anything else.
        */
       readonly arrayId?: string;
+      readonly stationPreview?: string;
     }
   | {
       readonly ok: false;

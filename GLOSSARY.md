@@ -332,7 +332,10 @@ What a Robot drives, mainly to go on Expeditions, one at a time. The base starts
 _Avoid_: buggy, truck, vehicle
 
 **Field evidence**:
-A record brought home by a geologist riding with a Robot on a Prospecting Expedition to a known Deposit. Each completed trip supplies one repeatable Field geology study.
+A record brought home by a geologist riding with a Robot on a Prospecting Expedition to a known Deposit. Each record supplies one repeatable Field geology study.
+
+**Field station**:
+A powered Structure within 40 m of a known Deposit centre. Local Regolith shelters a geologist for two days of work, yielding two records instead of one.
 
 **Expedition**:
 A journey a Robot makes in a Rover beyond the base, returning some time later with resources, Science, or, from a Landmark, spare Components. Each takes a Rover and a Robot of its own, so a base has as many under way at once as it has free Rovers and Robots.

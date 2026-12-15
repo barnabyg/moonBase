@@ -8,7 +8,7 @@ import {
 } from "../simulation";
 import { createFieldwork } from "./fieldwork";
 import { setText } from "./dom";
-import { listInWords } from "./format";
+import { listInWords, formatMoment } from "./format";
 import {
   createExpeditionTrack,
   type ExpeditionTrack,
@@ -356,6 +356,25 @@ function createExpeditionCard(onRecall: (id: string) => void): ExpeditionCard {
             " · " +
             (p.doseMillisieverts ?? 0).toFixed(2) +
             " mSv. " +
+            (expedition.stationId
+              ? (expedition.stationFailed
+                  ? "Station failed. Restore power or repair it. "
+                  : expedition.recalled
+                    ? ""
+                    : p.radiation.shielding === "Field station"
+                      ? "Under cover. "
+                      : "Field station booked. ") +
+                (expedition.stage === "away" && expedition.returnsAtMinute
+                  ? (expedition.recalled
+                      ? "Revised map return "
+                      : "Map return ") +
+                    formatMoment(expedition.returnsAtMinute) +
+                    ". "
+                  : "") +
+                "Last safe return at current exposure with planned cover " +
+                formatMoment(p.radiation.lastSafeReturnAtMinute) +
+                ". "
+              : "") +
             (expedition.recalled
               ? "Recalled. Returning empty."
               : recall.hidden

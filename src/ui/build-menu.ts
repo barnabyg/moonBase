@@ -168,7 +168,7 @@ export function createBuildMenu(
     const kind = kindOf(type);
     setText(
       hint,
-      `Click the map to place the ${inSentence(kind.label)}. Right-click or press Esc to cancel.${type.id === SOLAR_ARRAY_ID ? nextArray : ""}${stockWarning(kind)}`,
+      `Click the map to place the ${inSentence(kind.label)}. Right-click or press Esc to cancel.${type.id === SOLAR_ARRAY_ID ? nextArray : ""}${kind.id === "field-station" ? " Within 40 m of a known Deposit centre. Needs a power cable, 1 kW, Regolith cover, 1 vault section and 1 airlock. Pack 1 spare Component per extended visit." : ""}${stockWarning(kind)}`,
     );
   }
 
@@ -266,7 +266,7 @@ export function createBuildMenu(
     setText(
       hint,
       check.ok
-        ? `Click to place the ${inSentence(kind.label)} here.${keepClearWarning(kind, at)}${siteNote(kind, at)}${plumeWarning(kind, check.position)}${placing.id === SOLAR_ARRAY_ID ? nextArray : ""}${stockWarning(kind)}`
+        ? `Click to place the ${inSentence(kind.label)} here.${check.stationPreview ? " " + check.stationPreview : ""}${keepClearWarning(kind, at)}${siteNote(kind, at)}${plumeWarning(kind, check.position)}${placing.id === SOLAR_ARRAY_ID ? nextArray : ""}${stockWarning(kind)}`
         : check.message,
     );
     return { type: kind, position };

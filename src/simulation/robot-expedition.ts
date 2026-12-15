@@ -1,3 +1,5 @@
+import { shelterWindow } from "./field-station";
+import { MINUTES_PER_EARTH_DAY as day } from "./clock";
 import { catalogue, type GroundPosition } from "../catalogue";
 import { findObservingSite } from "./observing-sites";
 import { addBulk } from "./bulk-resources";
@@ -127,7 +129,13 @@ export function goOnExpedition(
       if (atMinute < (expedition.returnsAtMinute ?? atMinute)) {
         robot.activity = { kind: "on-expedition" };
         rover.activity = { kind: "on-expedition" };
-        wearRoverOnExpedition(rover);
+        const window = shelterWindow(expedition);
+        if (
+          !window ||
+          atMinute < window.start ||
+          atMinute >= window.start + day
+        )
+          wearRoverOnExpedition(rover);
         return [];
       }
       expedition.stage = "driving-back";

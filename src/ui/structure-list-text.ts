@@ -27,6 +27,7 @@ export function stacksInList(structureTypeId: string): boolean {
   return (
     type !== undefined &&
     !facility(type.id) &&
+    type.id !== "field-station" &&
     type.id !== "infirmary" &&
     !isStaffedLab(type.id) &&
     !type.habitat &&

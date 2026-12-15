@@ -4,6 +4,8 @@ A `.moonbase` file is JSON: `"format": "moonbase-save"`, the format `version`, t
 
 Optional `furnaceBatch` records completed casting. The optional `production` list counts local array parts made, installed and discarded in cancelled Assembly. Each Construction keeps `localComponents` from pickup through delivery and Assembly, then transfers them to its Structure at Commissioning. Available local stock is production less these outstanding deliveries, installations, discards and prior claims. Earlier saves have no verified local parts. Recorded Workshop output in the spare Component history still proves a furnace Batch. Repairs and dismantling leave lifetime installations intact.
 
+Optional Expedition `stationId` reserves an extended stay and `stationFailed` records an automatic recall. The departure and return determine the shelter interval. Earlier visits remain ordinary visits.
+
 A resident's optional `fieldRoverId` reserves one seat on a Prospecting Expedition to a known Deposit. Only one geologist can occupy it. The Expedition keeps its optional `recalled` flag and adjusted return time. The optional `crew.fieldEvidence` counts unspent returns. Older files start with no field passengers or evidence.
 
 The optional `visitor` flag follows one new scientist through booking, stranding, residence and return, clearing at Earth. Existing berth, return selection, arrival time and productive minutes preserve the contract. Take-off settles it once, before the passenger enters `crew.returning`. Earlier saves without the flag have no visit.

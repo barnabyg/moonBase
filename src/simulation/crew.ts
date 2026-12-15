@@ -1,3 +1,4 @@
+import { stationFor } from "./field-station";
 import { hiringRefusal, readPayroll, type Payroll } from "./payroll";
 import { availableLocal } from "./fabrication";
 import { nightWatch } from "./living-milestones";
@@ -215,6 +216,10 @@ export function readCrew(state: CampaignState) {
         ?.installed ?? 0,
     availableLocal: availableLocal(state),
     furnaceBatch: state.furnaceBatch ?? false,
+    fieldStations: state.deposits.map((d) => ({
+      kindId: d.kindId,
+      ...stationFor(state, d.kindId),
+    })),
     fieldEvidence: state.crew?.fieldEvidence ?? 0,
     projects: (state.crew?.projects ?? []).map((p) => ({ ...p })),
     residents: (state.crew?.residents ?? []).map((p) => ({

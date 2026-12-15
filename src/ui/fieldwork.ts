@@ -1,3 +1,4 @@
+import { formatDuration } from "./format";
 import { catalogue } from "../catalogue";
 import { fieldPack, type Campaign, type Snapshot } from "../simulation";
 import { setText } from "./dom";
@@ -40,9 +41,22 @@ export function createFieldwork(
       );
       screen.refuse(result.ok ? undefined : result.message);
     };
-    row.append(cost, button);
+    const extend = document.createElement("button");
+    extend.type = "button";
+    extend.className = "screen__button";
+    extend.textContent = "Extend at " + site.label;
+    extend.onclick = () => {
+      const result = campaign.startFieldwork(
+        site.expeditionTypeId,
+        choose.value,
+        true,
+      );
+      screen.refuse(result.ok ? undefined : result.message);
+    };
+    const station = document.createElement("p");
+    row.append(cost, button, station, extend);
     plan.append(row);
-    return { site, row, cost };
+    return { site, row, cost, station, extend };
   });
   let roster = "";
   return {
@@ -87,7 +101,7 @@ export function createFieldwork(
                 : "No current job left uncovered.")
           : "Book a geologist in Launch manifest.",
       );
-      for (const { site, row, cost } of sites) {
+      for (const { site, row, cost, station, extend } of sites) {
         row.hidden = !snapshot.deposits.some((d) => d.kindId === site.id);
         if (row.hidden) continue;
         const id = site.expeditionTypeId;
@@ -97,11 +111,38 @@ export function createFieldwork(
         const pack = forecast?.comesBack
           ? fieldPack(forecast.awayMinutes)
           : undefined;
+        const support = crew.fieldStations.find((s) => s.kindId === site.id);
+        extend.hidden = !support?.id;
+        const extended = forecast?.comesBack
+          ? fieldPack(forecast.awayMinutes + 1440)
+          : undefined;
+        const spares =
+          snapshot.stockpile.components.find(
+            (c) => c.componentId === "spare-component",
+          )?.count ?? 0;
+        setText(
+          station,
+          (support?.message ?? "") +
+            ` 48 h under cover at ${catalogue.radiation.doseRateMillisievertsPerEarthDay.buriedHabitat} mSv/day before storms for two records.` +
+            (support?.id && extended && forecast?.comesBack
+              ? " Away " +
+                formatDuration(forecast.awayMinutes + 1440) +
+                ". Pack " +
+                extended.food.toFixed(1) +
+                " kg food, " +
+                String(extended.water) +
+                " kg water, " +
+                extended.oxygen.toFixed(2) +
+                " kg oxygen and 1 spare Component (" +
+                String(spares) +
+                " in stock). Station failure recalls the team empty."
+              : ""),
+        );
         setText(
           cost,
           describeRoverCost(snapshot, id) +
             (pack
-              ? ` Pack ${Number(pack.food.toFixed(2))} kg food, ${pack.water} kg water and ${Number(pack.oxygen.toFixed(2))} kg oxygen from vault stores, including two days spare. Rover exposure ${catalogue.radiation.doseRateMillisievertsPerEarthDay.shieldedHabitat} mSv/day before storms.`
+              ? ` Pack ${Number(pack.food.toFixed(2))} kg food, ${pack.water} kg water and ${Number(pack.oxygen.toFixed(2))} kg oxygen from vault stores, including two days spare. Work 24 h for one record. Rover exposure ${catalogue.radiation.doseRateMillisievertsPerEarthDay.shieldedHabitat} mSv/day before storms.`
               : ""),
         );
       }

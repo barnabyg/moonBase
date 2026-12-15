@@ -1,7 +1,12 @@
 import { previewVisitor } from "./visitors";
 import { runPayroll } from "./payroll";
 import { upgradePurification } from "./water-recovery";
-import { startFieldwork, recallFieldwork } from "./fieldwork";
+import { stationPlacement } from "./field-station";
+import {
+  startFieldwork,
+  recallFieldwork,
+  checkFieldStations,
+} from "./fieldwork";
 import { startProject, runProjects } from "./projects";
 import { fitCropKit, chooseCrop, type CropMode, type Timing } from "./crops";
 import {
@@ -388,7 +393,11 @@ export interface Campaign {
    * unlocked, and for a Landmark already surveyed or under way.
    */
   recallFieldwork(roverId: string): VaultResult;
-  startFieldwork(typeId: string, personId: string): VaultResult;
+  startFieldwork(
+    typeId: string,
+    personId: string,
+    extended?: boolean,
+  ): VaultResult;
   startExpedition(typeId?: string): StartExpeditionResult;
   /**
    * Starts a Research Task, which runs by itself for its length and then
@@ -883,8 +892,8 @@ function campaignFrom(state: CampaignState): Campaign {
     recallFieldwork(roverId) {
       return deepFreeze(recallFieldwork(state, roverId));
     },
-    startFieldwork(typeId, personId) {
-      return deepFreeze(startFieldwork(state, typeId, personId));
+    startFieldwork(typeId, personId, extended) {
+      return deepFreeze(startFieldwork(state, typeId, personId, extended));
     },
     startExpedition(typeId) {
       if (state.ended !== undefined) {
@@ -1023,6 +1032,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   for (const robot of state.robots) events.push(...workRobot(state, robot));
   planReconnections(state);
   supplyPower(state, partBefore === "daylight");
+  if (state.expeditions.length) checkFieldStations(state, events);
   events.push(
     ...watchLights(state, partBefore === "night", nightLoadsSavingBefore),
     ...watchTanks(
@@ -1104,7 +1114,10 @@ function checkCampaignPlacement(
       message: `The ${inSentence(type.label)} needs the ${designLabel(locked)} Design unlocked first.`,
     };
   }
-  return checkPlacement(state, plan);
+  const check = checkPlacement(state, plan);
+  return check.ok && plan.structureTypeId === "field-station"
+    ? stationPlacement(state, plan.position)
+    : check;
 }
 
 function deepFreeze<T>(value: T): T {

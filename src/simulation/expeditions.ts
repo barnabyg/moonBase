@@ -31,6 +31,8 @@ export type ExpeditionStage =
  * many under way at once as it has Rovers and Robots to spare (ADR-0016).
  */
 export interface ExpeditionState {
+  stationFailed?: boolean | undefined;
+  stationId?: string | undefined;
   recalled?: boolean | undefined;
   robotId: string;
   roverId: string;
@@ -55,6 +57,8 @@ export interface ExpeditionState {
 }
 
 export interface ExpeditionSnapshot {
+  readonly stationFailed?: boolean | undefined;
+  readonly stationId?: string | undefined;
   readonly recalled?: boolean | undefined;
   readonly robotId: string;
   readonly roverId: string;
@@ -387,7 +391,8 @@ export function endExpedition(
   if (crew && person) {
     delete person.fieldRoverId;
     if (!expedition.recalled && expedition.stage === "unloading")
-      crew.fieldEvidence = (crew.fieldEvidence ?? 0) + 1;
+      crew.fieldEvidence =
+        (crew.fieldEvidence ?? 0) + (expedition.stationId ? 2 : 1);
   }
   state.expeditions = state.expeditions.filter((each) => each !== expedition);
 }
@@ -491,10 +496,12 @@ export function awayMinutes(
   expedition: ExpeditionState,
   rover: Pick<RoverState, "conditionPercent">,
 ): number {
-  return awayMinutesAt(
-    expeditionTypeOf(expedition),
-    // No lower than its wear stops, so that the time always has an end.
-    Math.max(rover.conditionPercent, WEAR_FLOOR_PERCENT),
+  return (
+    awayMinutesAt(
+      expeditionTypeOf(expedition),
+      // No lower than its wear stops, so that the time always has an end.
+      Math.max(rover.conditionPercent, WEAR_FLOOR_PERCENT),
+    ) + (expedition.stationId ? MINUTES_PER_EARTH_DAY : 0)
   );
 }
 
@@ -690,6 +697,8 @@ function readExpedition(
 ): ExpeditionSnapshot {
   const type = expeditionTypeOf(expedition);
   return {
+    ...(expedition.stationFailed && { stationFailed: true }),
+    ...(expedition.stationId && { stationId: expedition.stationId }),
     ...(expedition.recalled && { recalled: true }),
     robotId: expedition.robotId,
     roverId: expedition.roverId,

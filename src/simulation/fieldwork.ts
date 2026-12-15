@@ -1,3 +1,8 @@
+import type { GameEvent } from "./events";
+import { stationFor, shelterWindow } from "./field-station";
+import { spares } from "./maintenance";
+import { takeFromStock } from "./stockpile";
+import { recordSpareComponents } from "./self-sufficiency";
 import { catalogue } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import { availability } from "./crew-jobs";
@@ -23,6 +28,7 @@ export function startFieldwork(
   state: CampaignState,
   typeId: string,
   personId: string,
+  extended = false,
 ) {
   if (state.ended) return refuse("The Campaign has ended.");
   const site = catalogue.expeditions.deposits.kinds.find(
@@ -50,7 +56,7 @@ export function startFieldwork(
     (f) => f.typeId === typeId,
   );
   if (!forecast?.comesBack) throw Error("Missing field forecast");
-  const pack = fieldPack(forecast.awayMinutes);
+  const pack = fieldPack(forecast.awayMinutes + (extended ? day : 0));
   const vault = state.structures.find((s) => s.id === person.vaultId)?.vault;
   if (
     !vault ||
@@ -62,6 +68,18 @@ export function startFieldwork(
     );
   if (!state.food || state.food.kilograms < pack.food)
     return refuse("Harvest or import enough food for the round trip first.");
+  if (extended) {
+    const station = stationFor(state, site.id);
+    if (!station.id) return refuse(station.message);
+    const journey = draft.expeditions.at(-1);
+    if (!journey) throw Error("Missing Expedition");
+    if (!takeFromStock(state, spares(1)))
+      return refuse(
+        "Import or make one spare Component in a Workshop for the field station.",
+      );
+    recordSpareComponents(state, { used: 1 });
+    journey.stationId = station.id;
+  }
   vault.oxygenKilograms -= pack.oxygen;
   vault.waterKilograms -= pack.water;
   state.food.kilograms -= pack.food;
@@ -88,6 +106,7 @@ export function recallFieldwork(state: CampaignState, roverId: string) {
     return refuse("The Rover is already returning. Wait for unloading.");
   if (journey.stage === "boarding") endExpedition(state, journey);
   else {
+    const window = shelterWindow(journey);
     journey.recalled = true;
     if (journey.stage === "driving-out") journey.stage = "driving-back";
     else {
@@ -96,10 +115,39 @@ export function recallFieldwork(state: CampaignState, roverId: string) {
         (journey.returnsAtMinute ?? state.elapsedMinutes) -
         state.elapsedMinutes;
       const elapsed = (journey.awayMinutes ?? 0) - left;
-      const back = Math.min(left, elapsed);
+      const back = Math.min(left, elapsed, window?.drive ?? Infinity);
       journey.returnsAtMinute = state.elapsedMinutes + back;
       journey.awayMinutes = elapsed + back;
     }
   }
   return { ok: true as const };
+}
+
+export function checkFieldStations(state: CampaignState, events: GameEvent[]) {
+  for (const e of state.expeditions) {
+    if (
+      !e.stationId ||
+      e.recalled ||
+      e.stage === "driving-back" ||
+      e.stage === "unloading"
+    )
+      continue;
+    const window = shelterWindow(e);
+    if (window && state.elapsedMinutes >= window.end) continue;
+    const station = state.structures.find((s) => s.id === e.stationId);
+    if (
+      station?.powered &&
+      station.conditionPercent > 0 &&
+      !state.dismantlings.some((d) => d.id === station.id)
+    )
+      continue;
+    if (!recallFieldwork(state, e.roverId).ok) continue;
+    e.stationFailed = true;
+    events.push({
+      kind: "crew-warning",
+      atMinute: state.elapsedMinutes,
+      message:
+        "Field station failed. Geologist recalled. Check the revised return in Expeditions. Repair the station or restore power.",
+    });
+  }
 }

@@ -275,17 +275,22 @@ export function structureNotes(
     observing: structure.observing ? "observing" : undefined,
     antennaFields: radioArrayNote(snapshot, structure),
     tank: formatTank(structure, snapshot.lunation.part === "night"),
-    light: isStaffedLab(structure.structureTypeId)
-      ? structure.savingPower
-        ? "saving power"
-        : undefined
-      : structure.lit
-        ? "lit"
-        : structure.savingPower
-          ? isTelescope(structure)
-            ? "not observing, to save power"
-            : "light off to save power"
-          : undefined,
+    light:
+      structure.structureTypeId === "field-station"
+        ? structure.powered && structure.conditionPercent > 0
+          ? "field shelter ready"
+          : "shelter unavailable"
+        : isStaffedLab(structure.structureTypeId)
+          ? structure.savingPower
+            ? "saving power"
+            : undefined
+          : structure.lit
+            ? "lit"
+            : structure.savingPower
+              ? isTelescope(structure)
+                ? "not observing, to save power"
+                : "light off to save power"
+              : undefined,
     shielding: isHabitat(structure.structureTypeId)
       ? structure.buried
         ? "buried"

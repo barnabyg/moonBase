@@ -490,6 +490,43 @@ export function fieldworkSave() {
   ];
   return JSON.stringify(doc);
 }
+export function stationSave() {
+  const loaded = loadCampaign(fieldworkSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  const placed = game.planConstruction({
+    structureTypeId: "field-station",
+    position: { x: 130, y: 0 },
+  });
+  if (!placed.ok) throw Error(placed.message);
+  for (let i = 0; i < 80; i++) {
+    game.advance(180);
+    if (
+      game
+        .snapshot()
+        .structures.some((s) => s.id === placed.constructionId && s.powered)
+    )
+      return game.save();
+  }
+  throw Error("Station unpowered");
+}
+export function stationFailureSave() {
+  const loaded = loadCampaign(stationSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  const trip = game.startFieldwork("prospecting-metals", "geologist-0", true);
+  if (!trip.ok) throw Error(trip.message);
+  game.advance(1440 * 3 + 720);
+  const doc = JSON.parse(game.save()) as {
+    state: import("../../src/simulation/campaign").CampaignState;
+  };
+  const s = doc.state.structures.find(
+    (s) => s.structureTypeId === "field-station",
+  );
+  if (!s) throw Error("Station missing");
+  s.conditionPercent = 0.0001;
+  return JSON.stringify(doc);
+}
 const labScenario: TryScenario = {
   id: "staffed-lab",
   title:
@@ -671,6 +708,16 @@ export const campaignScenarios: readonly TryScenario[] = [
       "Expect 115 of 150 kg local with one new panel and the local mast. Place it, resume and check the commissioned array.",
     ],
     save: fabricationSave,
+  },
+  {
+    id: "field-station",
+    title: "A geologist under cover as the field station breaks down",
+    steps: [
+      "In Expeditions note the map return and last safe return. Close and skip to the next event.",
+      "Open Expeditions to see the station failure, earlier map return and revised exposure deadline. Skip to events until the team comes home empty.",
+      "Wait for Maintenance, then in Plan fieldwork compare Visit with Extend at Metals Deposit. Extend to bring back two records.",
+    ],
+    save: stationFailureSave,
   },
   {
     id: "fieldwork",

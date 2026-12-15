@@ -176,6 +176,12 @@ export function createStructureModel(
     return createRadioTelescopeArrayModel("field");
   }
   if (structureTypeId === "greenhouse") return createGreenhouseModel();
+  if (structureTypeId === "field-station") {
+    const station = createBuriedHabitatModel(groundMaterial);
+    station.group.scale.setScalar(0.65);
+    station.group.name = "Field station";
+    return station;
+  }
   const room = facility(structureTypeId);
   if (room || structureTypeId === "infirmary") {
     const ward = createExperimentsLabModel();
