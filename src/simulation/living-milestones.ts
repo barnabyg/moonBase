@@ -1,4 +1,4 @@
-import { catalogue, type MilestoneCondition } from "../catalogue";
+import { catalogue, type SustainGoal } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import { readCare } from "./medical-care";
 import { readSustainability } from "./sustainability";
@@ -61,7 +61,7 @@ export function operationalHomes(state: CampaignState) {
 }
 export function livingReached(
   state: CampaignState,
-  goal: Extract<MilestoneCondition, { kind: "sustain" }>["goal"],
+  goal: SustainGoal,
   working: Set<string>,
   dawn: boolean,
 ) {

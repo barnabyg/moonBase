@@ -1,5 +1,5 @@
 import { laboratoryStatus } from "./staffed-projects";
-import { catalogue, projectComplete } from "../catalogue";
+import { catalogue, projectComplete, type SustainGoal } from "../catalogue";
 import {
   findStructureType,
   missingDiscovery,
@@ -611,7 +611,7 @@ function recoveryStudy(
   };
 }
 
-function livingStep(s: Snapshot, goal: string): Step | undefined {
+function livingStep(s: Snapshot, goal: SustainGoal): Step | undefined {
   const { crew } = s;
   const homes = s.structures.filter((t) => t.vault);
   const people = crew.sustainability.population.current;
@@ -744,13 +744,13 @@ function livingStep(s: Snapshot, goal: string): Step | undefined {
       if (grid && site && grid.share < catalogue.crew.dawnReserve)
         return locate(
           site,
-          "Below 20% on this network. Add charged storage or switch off optional loads before Night.",
+          `Below ${100 * catalogue.crew.dawnReserve}% on this network. Add charged storage or switch off optional loads before Night.`,
         );
       return jobStep(
         "supplies",
         "Check the weakest network. " +
           (crew.night.unbroken
-            ? "Keep 24 residents supplied all Night."
+            ? `Keep ${catalogue.crew.nightResidents} residents supplied all Night.`
             : "This Night cannot count. Try again next Night."),
       );
     }

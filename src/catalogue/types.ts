@@ -360,15 +360,7 @@ export type MilestoneCondition =
     }
   | {
       readonly kind: "sustain";
-      readonly goal:
-        | "medical-cover"
-        | "food-for-everyone"
-        | "recover-four-fifths"
-        | "breathe-again"
-        | "second-home"
-        | "night-reserve"
-        | "two-full-teams"
-        | "between-flights";
+      readonly goal: SustainGoal;
     }
   /** A Structure that stores power, such as a battery bank, is commissioned. */
   | { readonly kind: "power-storage-commissioned" }
@@ -1540,3 +1532,13 @@ export interface GameSpeed {
   readonly label: string;
   readonly gameMinutesPerRealSecond: number;
 }
+
+export type SustainGoal =
+  | "medical-cover"
+  | "food-for-everyone"
+  | "recover-four-fifths"
+  | "breathe-again"
+  | "second-home"
+  | "night-reserve"
+  | "two-full-teams"
+  | "between-flights";
