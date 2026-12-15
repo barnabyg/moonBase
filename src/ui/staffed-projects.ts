@@ -20,6 +20,20 @@ export function laboratoryStatus({ crew }: Snapshot, id: string) {
   return `${spec ? spec.label + " · " : ""}${staff} · ${Number(lab.rate.toFixed(4))} person-days per Earth Day. ${lab.problem ?? "Working."}${finish}`;
 }
 
+function overflowTime(
+  w: Snapshot["crew"]["waterRecovery"] | Snapshot["crew"]["oxygenRecovery"],
+) {
+  const remaining = w.capacityKilograms - w.storedKilograms;
+  if (remaining <= 0) return " The collector is full.";
+  if (!w.grossPerDay) return " No Crew demand. The collector is not filling.";
+  const minutes = Math.floor((1440 * remaining) / w.grossPerDay);
+  return (
+    " Without processing, the collector fills in " +
+    (minutes < 1 ? "less than a minute" : String(minutes) + " min") +
+    " at full supply."
+  );
+}
+
 function waterBalance({ crew }: Snapshot) {
   const w = crew.waterRecovery;
   const kg = (n: number) => String(Number(n.toFixed(2))) + " kg";
@@ -30,7 +44,8 @@ function waterBalance({ crew }: Snapshot) {
       kg(w.capacityKilograms) +
       ". Overflow lost " +
       kg(w.overflowKilograms) +
-      ".",
+      "." +
+      overflowTime(w),
     "Gross Crew use " +
       kg(w.grossKilograms) +
       ". Recovered " +
@@ -52,16 +67,6 @@ function waterBalance({ crew }: Snapshot) {
 function oxygenBalance({ crew, structures }: Snapshot) {
   const w = crew.oxygenRecovery;
   const kg = (n: number) => String(Number(n.toFixed(2))) + " kg";
-  const wait =
-    w.grossPerDay > 0
-      ? " Without processing, the collector fills in " +
-        formatDuration(
-          Math.floor(
-            (1440 * (w.capacityKilograms - w.storedKilograms)) / w.grossPerDay,
-          ),
-        ) +
-        " at full supply."
-      : "";
   const actions = new Set<string>();
   for (const site of structures) {
     if (site.structureTypeId !== "carbon-dioxide-processor") continue;
@@ -92,7 +97,7 @@ function oxygenBalance({ crew, structures }: Snapshot) {
       ". Overflow lost " +
       kg(w.overflowKilograms) +
       "." +
-      wait,
+      overflowTime(w),
     "Gross Crew use " +
       kg(w.grossKilograms) +
       ". Processed " +

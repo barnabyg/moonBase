@@ -21,5 +21,10 @@ test("pair an engineer with a scientist and upgrade a working plant", async ({
   await projects.getByRole("button", { name: /Upgrade plant/ }).click();
   await expect(projects).toContainText("90% installed");
   await projects.getByText("Water balance and recovery capacity").click();
+  await expect(
+    projects
+      .locator("details")
+      .filter({ hasText: "Water balance and recovery capacity" }),
+  ).toContainText(/Without processing, the collector fills in \d+ min/);
   await expect(projects).toContainText("Running recovery capacity 86.4 kg");
 });

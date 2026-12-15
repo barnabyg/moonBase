@@ -12,7 +12,7 @@ Sample analysis measures the minerals in that sample. The local mineral profile 
 
 **Carbon dioxide processing** takes 1 kg of oxygen equivalent from Crew breath on starting. Assign one to three scientists in Crew jobs for ten person-days. Spend the 10 Science earned on the Design. See Oxygen balance and recovery capacity in Staffed projects for actual returns and fresh demand.
 
-**Water recovery** takes a 1 kg domestic wastewater sample once, when work starts. Up to three scientists share 30 person-days. Spend the 10 Science earned on the Water recovery Design. Research Tasks tracks gross use, wastewater, returns and fresh demand.
+**Water recovery** takes a 1 kg domestic wastewater sample once, when work starts. Up to three scientists share 30 person-days. Spend the 10 Science earned on the Water recovery Design. Research Tasks tracks gross use, wastewater, returns and fresh demand. The water and oxygen panels show the minutes until the collector fills at full supply without processing, rounded down. They flag a full collector or zero Crew demand separately.
 
 **Advanced purification** costs 10 Science once, after a plant returns at least 1 kg to storage. Repeat Thermal study twice if needed. Keep a water recovery plant in repair. Assign one engineer to Advanced purification in Crew jobs alongside one to three scientists at the powered laboratory. Only joint work advances the ten scientist-days. The study releases the engineer's reservation on completion. Under Research Tasks → Staffed projects, upgrade each [plant](plants.md) separately.
 
