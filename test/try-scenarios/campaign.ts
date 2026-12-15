@@ -1,3 +1,4 @@
+import { livingBase } from "../living-trials";
 import { catalogue } from "../../src/catalogue";
 import { worn } from "../worn";
 import { loadCampaign } from "../../src/simulation";
@@ -542,6 +543,16 @@ export function arrivalSave() {
 }
 
 export const campaignScenarios: readonly TryScenario[] = [
+  {
+    id: "act-6",
+    title: "Living off the Moon with twelve residents",
+    steps: [
+      "Pause, open Milestones and choose Find Crew jobs. Set Medics to assign to 1.",
+      "Close and Skip to next event. Medical cover should be reached and Food for everyone should appear.",
+      "Open Crew jobs and expand Sustainable population to see recovery targets, opening stocks and the weakest occupied network.",
+    ],
+    save: () => livingBase(6, false).save(),
+  },
   {
     id: "act-5",
     title: "Arrival with a connected vault, greenhouse and laboratory",

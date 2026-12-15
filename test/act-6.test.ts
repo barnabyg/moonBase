@@ -1,3 +1,4 @@
+import { tryScenarios } from "./try-scenarios";
 import { expect, it } from "vitest";
 import { livingBase, check } from "./living-trials";
 import { load } from "./arrival-trials";
@@ -7,7 +8,10 @@ import type { CampaignState } from "../src/simulation/campaign";
 import { milestoneStep } from "../src/ui/milestone-guidance";
 
 it("guides a twelve-person checkpoint from Medical cover to local harvests", () => {
-  const game = load(livingBase(6, false).save());
+  const scenario = tryScenarios.find((s) => s.id === "act-6");
+  if (!scenario) throw Error("Missing Act 6");
+  const game = load(scenario.save());
+  expect(game.snapshot().crew.residents).toHaveLength(12);
   expect(game.snapshot().milestones).toMatchObject({
     currentActId: "act-6",
     place: { number: 1, of: 8 },

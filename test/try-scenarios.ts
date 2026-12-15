@@ -1,4 +1,3 @@
-import { livingBase } from "./living-trials";
 import { vaults } from "./try-scenarios/vaults";
 import { sustainability } from "./try-scenarios/sustainability";
 import { oxygenScenario } from "./try-scenarios/oxygen";
@@ -61,16 +60,6 @@ export {
 export { LATE_GAME_SCIENCE } from "./try-scenarios/late-game";
 
 export const tryScenarios: readonly TryScenario[] = [
-  {
-    id: "act-6",
-    title: "Living off the Moon with twelve residents",
-    steps: [
-      "Pause, open Milestones and choose Find Crew jobs. Set Medics to assign to 1.",
-      "Close and Skip to next event. Medical cover should be reached and Food for everyone should appear.",
-      "Open Crew jobs and expand Sustainable population to see recovery targets, opening stocks and the weakest occupied network.",
-    ],
-    save: () => livingBase(6, false).save(),
-  },
   vaults,
   sustainability,
   ...campaignScenarios,
