@@ -10,7 +10,7 @@ Shielding, the water wall and the vault cistern are the only Structures that may
 
 ## Crew careers
 
-In Crew jobs open **Career** by a name. It shows specialism, availability, shifts, rate, deficits, dose and dated events. **Other careers** keeps records of people travelling, back on Earth or lost. The Mission Director’s own clock remains separate.
+Crew jobs shows each person's dose in whole mSv, with **<1 mSv** for small positive doses. Open **Career** by a name to see tenths of a mSv, specialism, availability, shifts, rate, deficits and dated events. Both readings round down. Warnings and deadlines use the full dose. **Other careers** keeps records of people travelling, back on Earth or lost. The Mission Director’s own clock remains separate.
 
 A working minute takes the shielded rate (1.5 mSv per Earth Day). A resident off shift takes the buried vault rate (0.015), or 30 in a Broken vault. A Solar Particle Event multiplies these rates by ten. The displayed limit assumes the rest of today's active shift, then shelter under current vault conditions, including announced events. **Last safe return** gives the last minute to send the Lander. At lift-off one minute later, passengers are safe aboard at zero dose. If the Lander is away, compare its landing time first.
 

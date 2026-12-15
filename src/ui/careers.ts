@@ -42,14 +42,13 @@ export function careerCard() {
     }
     const current = p.doseMillisieverts ?? 0;
     const limit = catalogue.radiation.doseLimitMillisieverts;
-    setText(
-      summary,
-      "Career · " +
-        p.name +
-        " · " +
-        String(Number(current.toFixed(5))) +
-        " mSv",
-    );
+    // Never show a removal or fatal threshold before it is reached.
+    function reading(decimals: 0 | 1) {
+      const scale = 10 ** decimals;
+      if (current > 0 && current < 1 / scale) return "<" + String(1 / scale);
+      return (Math.floor(current * scale) / scale).toFixed(decimals);
+    }
+    setText(summary, "Career · " + p.name + " · " + reading(0) + " mSv");
     const rules = catalogue.crew;
     const ration = half ? rules.halfRationWorkFactor : 1;
     const modifier =
@@ -83,11 +82,7 @@ export function careerCard() {
     setText(
       dose,
       [
-        "Radiation Dose " +
-          String(Number(current.toFixed(6))) +
-          " / " +
-          String(limit) +
-          " mSv",
+        "Radiation Dose " + reading(1) + " / " + String(limit) + " mSv",
         forecast &&
           forecast.shielding +
             " · " +
