@@ -1,3 +1,5 @@
+import { wearStructures } from "./condition";
+import { coatSolarArrays } from "./dust-coating";
 import { catalogue } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import {
@@ -50,8 +52,8 @@ function margins(state: CampaignState) {
   };
 }
 
-// Replay the resource part of advanceOneTick on a private copy. Hold infrastructure
-// fixed: no future construction, repairs, random hazards or discretionary commands.
+// Replay the resource part of advanceOneTick on a private copy. Allow wear and Dust
+// but no future construction, repairs, random hazards or discretionary commands.
 function* project(
   source: CampaignState,
   scenario: Scenario,
@@ -80,6 +82,8 @@ function* project(
       "daylight";
     state.elapsedMinutes++;
     minutes++;
+    wearStructures(state);
+    coatSolarArrays(state, daylight);
     const supplies = useCrewSupplies(state);
     sample(minutes);
     flyLander(state);

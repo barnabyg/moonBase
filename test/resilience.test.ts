@@ -89,3 +89,21 @@ it("predicts a lost harvest without changing the live save and replays its first
   expect(early.snapshot().crew.residents[0]?.treatment).toBeUndefined();
   expect(early.snapshot().food.kilograms).toBeCloseTo(16);
 }, 120000);
+
+it("predicts the first power loss when wear breaks an occupied vault before supply", () => {
+  const doc = JSON.parse(purificationSave()) as { state: CampaignState };
+  const home = doc.state.structures.find((s) => s.vault?.occupiedBerths);
+  if (!home) throw Error("Need vault");
+  home.conditionPercent = 0.000001;
+  home.powered = true;
+  const game = load(JSON.stringify(doc));
+  const [ordinary] = [...game.resilience()].filter((r) => r !== undefined);
+  const events = game.advance(1);
+  expect(
+    events.some(
+      (e) => e.kind === "structure-broken" && e.structureId === home.id,
+    ),
+  ).toBe(true);
+  expect(events.some((e) => e.kind === "crew-danger")).toBe(true);
+  expect(ordinary?.shortage).toMatchObject({ kind: "power", minutes: 0 });
+});

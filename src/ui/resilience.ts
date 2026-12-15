@@ -129,7 +129,7 @@ export function createResilience(campaign: Pick<Campaign, "resilience">) {
     intro.textContent =
       "Read-only from " +
       formatMoment(start) +
-      ". Recheck after edits. Current equipment and Condition through Night and dawn, with shifts and batches. No repairs, new hazards or new flights except the extra supply test. To try that delivery, add one pack in Supplies and send the Lander now if home. Check passenger risk first.";
+      ". Recheck after edits. Current equipment through Night and dawn, with wear, Dust, shifts and batches. No repairs, new hazards or new flights except the extra supply test. To try that delivery, add one pack in Supplies and send the Lander now if home. Check passenger risk first.";
     results.replaceChildren(intro);
     function step() {
       const until = performance.now() + 8;
