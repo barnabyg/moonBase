@@ -1,3 +1,4 @@
+import { vaults } from "./try-scenarios/vaults";
 import { sustainability } from "./try-scenarios/sustainability";
 import { oxygenScenario } from "./try-scenarios/oxygen";
 import { purificationScenario } from "./try-scenarios/purification";
@@ -59,6 +60,7 @@ export {
 export { LATE_GAME_SCIENCE } from "./try-scenarios/late-game";
 
 export const tryScenarios: readonly TryScenario[] = [
+  vaults,
   sustainability,
   ...campaignScenarios,
   purificationScenario,

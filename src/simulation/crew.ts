@@ -437,18 +437,10 @@ export function relocateCrew(
   const crew = state.crew;
   const resident = crew?.residents.find((person) => person.id === id);
   const p = resident ?? crew?.stranded.find((person) => person.id === id);
-  if (!crew || !p)
-    return refuse("Choose a stranded passenger or someone in a failed vault.");
+  if (!crew || !p) return refuse("Choose a resident or stranded passenger.");
   const source = state.structures.find((s) => s.id === resident?.vaultId);
-  if (
-    resident &&
-    (!source?.vault ||
-      source.id === vaultId ||
-      (source.powered && source.conditionPercent > 0))
-  )
-    return refuse(
-      "Only residents in a Broken or unpowered vault can move. Choose a different powered vault.",
-    );
+  if (resident && (!source?.vault || source.id === vaultId))
+    return refuse("Choose a different powered vault.");
   if (
     state.lander.trip &&
     state.elapsedMinutes === state.lander.trip.legStartedAtMinute
@@ -463,6 +455,7 @@ export function relocateCrew(
     vaultId,
     home.occupiedBerths + home.bookedBerths + 1,
     true,
+    source?.id,
   );
   if (reason) return refuse(reason);
   home.occupiedBerths++;
@@ -474,7 +467,7 @@ export function relocateCrew(
     recordEvent(
       resident,
       state.elapsedMinutes,
-      "Emergency move to " + vaultId + ", berth " + String(berth),
+      "Moved to " + vaultId + ", berth " + String(berth),
     );
     crew.acceptedRisk = undefined;
     crew.forecastWarning = undefined;
