@@ -35,6 +35,18 @@ describe.each(structures)("the $label", (type) => {
     expect(campaign.snapshot().constructions).toEqual([]);
   });
 
+  if (design.requiresProjectId) {
+    it("still requires its discovery with all prerequisite Designs and ample Science", () => {
+      const { campaign } = scenarioWithScience();
+      for (const id of design.prerequisiteDesignIds) unlock(campaign, id);
+      expect(campaign.unlockDesign(design.id)).toMatchObject({
+        ok: false,
+        reason: "prerequisite-missing",
+      });
+    });
+    // The staffed Campaign exercises purchase and Construction after discovery.
+    return;
+  }
   it("can be planned once its Design is unlocked, with every Component it needs shippable", () => {
     const { campaign } = scenarioWithScience();
     unlock(campaign, design.id);

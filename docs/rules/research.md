@@ -4,7 +4,11 @@
 
 **Staffed projects** in Research Tasks are independent of the queue and automated experiments labs. Even with every Research Task complete, unlock Large-scale Crew Habitats and build a Staffed laboratory under Science. Its two vault sections and airlock fit in one Launch (1,400 kg, $1,060M before the fee). The lab draws 1 kW even while idle, giving up power at Night to protect the network reserve.
 
-Choose Start Sample analysis at an idle lab. The excavator supplies the 1 kg Regolith taken at the start. In Launch manifest → Crew jobs set Scientist target to 1 and leave the laboratory target above zero. One to three scientists share one project in each lab. At full rations a scientist works one person-day in eight hours. Three working together finish this one-person-day study in two hours. Half rations give 75% output. The estimated finish assumes unchanged staffing and supplies and allows for the daily rest. The first analysis records a local mineral profile and pays 10 Science once. Skip stops at completion. This one-off award is separate from the recurring Science forecast.
+Choose Start Sample analysis at an idle lab. The excavator supplies the 1 kg Regolith taken at the start. In Launch manifest → Crew jobs set Scientist target to 1 and leave the laboratory target above zero. One to three scientists share one project in each lab. At full rations a scientist works one person-day in eight hours. Three working together finish this one-person-day study in two hours and forty minutes. Half rations give 75% output. The estimated finish assumes unchanged staffing and supplies and allows for the daily rest. The first analysis records a local mineral profile and pays 10 Science once. Skip stops at completion. This one-off award is separate from the recurring Science forecast.
+
+Sample analysis measures the minerals in that sample. The local mineral profile makes Insulated laboratories available for 10 Science in the Tech Tree under Industry. Buy it, then build an Insulated laboratory under Science with two vault sections and an airlock. Supply 0.5 kW day and night. It has the same three places. The original laboratory still draws 1 kW.
+
+**Thermal study** is a repeatable applied study. At an idle laboratory choose Start Thermal study, then Repeat Thermal study after completion. Each round measures cooling in a fresh 2 kg Regolith sample from the excavator, takes one person-day and pays 5 Science and $1M Funding. Repeat even after every Design has been unlocked.
 
 Staff shortages, a Broken lab or a power cut pause work. Restore the supply, repair the lab or adjust staffing. Move the project to another idle lab even after dismantling the first. The sample and all work carry over.
 
@@ -76,6 +80,7 @@ The Designs beyond the starting ones:
 | Industry     | Automated experiments        | An automated experiments lab, which speeds up the Research Task running for power, water and oxygen (see [Plants](plants.md))                    |
 | Industry     | Infrared astronomy           | An infrared telescope, which observes at Night away from lights, cooled by propellant (see [Plants](plants.md))                                  |
 | Industry     | Radio astronomy              | A radio telescope array, which works through Daylight and Night away from Plants (see [Research and the Tech Tree](#research-and-the-tech-tree)) |
+| Industry     | Insulated laboratories       | An insulated laboratory after Sample analysis, with half the power demand of the first lab                                                       |
 | Mobility     | Robots                       | Extra Robots on the Launch manifest (see [Robots](robots.md))                                                                                    |
 | Mobility     | Landing pad lights           | A lit landing pad, whose lights come on at Night so you can see the Lander land and be unloaded                                                  |
 | Mobility     | Survey Expeditions           | A Survey, an Expedition that earns Science, and the old landing site Landmark                                                                    |

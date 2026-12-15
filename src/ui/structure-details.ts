@@ -1,5 +1,5 @@
 import { laboratoryStatus } from "./staffed-projects";
-import { catalogue, type StructureType } from "../catalogue";
+import { isStaffedLab, catalogue, type StructureType } from "../catalogue";
 import {
   baysTaken,
   habitatDoseRate,
@@ -220,10 +220,9 @@ export function structureDetails(
     structureId,
     structureTypeId,
     title: structureLabel(structureTypeId),
-    description:
-      type.id === "staffed-lab"
-        ? "Staff an investigation under Research Tasks. This laboratory draws 1 kW even while idle."
-        : (designOf(type.designId)?.description ?? ""),
+    description: isStaffedLab(type.id)
+      ? `Staff an investigation under Research Tasks. This laboratory draws ${type.power.daylightDrawKilowatts} kW even while idle.`
+      : (designOf(type.designId)?.description ?? ""),
     lines: [
       stageLine(phase),
       stateLine(snapshot, phase),
@@ -242,7 +241,7 @@ export function structureDetails(
         : plantLines(snapshot, type, structure)),
       ...(type.habitat ? habitatLines(snapshot, structureId, structure) : []),
       ...(type.growing === undefined ? [] : [roundLine(type, structure)]),
-      ...(type.id === "staffed-lab"
+      ...(isStaffedLab(type.id)
         ? [
             {
               label: "Investigation",

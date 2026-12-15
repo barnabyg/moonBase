@@ -1,3 +1,4 @@
+import { isStaffedLab } from "../catalogue";
 import type { Snapshot, StructureSnapshot } from "../simulation";
 import { maintenanceState } from "./base-panel-text";
 import { formatCondition } from "./format";
@@ -24,7 +25,7 @@ export function stacksInList(structureTypeId: string): boolean {
   const type = findStructureType(structureTypeId);
   return (
     type !== undefined &&
-    type.id !== "staffed-lab" &&
+    !isStaffedLab(type.id) &&
     !type.habitat &&
     !type.shieldsHabitat &&
     type.waterWall === undefined &&

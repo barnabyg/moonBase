@@ -1,3 +1,4 @@
+import { isStaffedLab } from "../catalogue";
 import * as THREE from "three";
 import { findStructureType } from "../simulation";
 // In the order they were first written, so that the materials they make at load
@@ -174,9 +175,12 @@ export function createStructureModel(
     return createRadioTelescopeArrayModel("field");
   }
   if (structureTypeId === "greenhouse") return createGreenhouseModel();
-  if (structureTypeId === "staffed-lab") {
+  if (isStaffedLab(structureTypeId)) {
     const lab = createExperimentsLabModel();
-    lab.group.name = "Staffed laboratory";
+    lab.group.name =
+      structureTypeId === "efficient-lab"
+        ? "Insulated laboratory"
+        : "Staffed laboratory";
     return lab;
   }
   if (structureTypeId === "experiments-lab") {

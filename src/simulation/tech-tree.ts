@@ -62,6 +62,8 @@ export function unlockDesign(
       `${design.label} needs ${designLabel(missing)} unlocked first.`,
     );
   }
+  const discovery = missingDiscovery(design, state.crew?.projects);
+  if (discovery) return refuse("prerequisite-missing", discovery);
   if (state.science < design.scienceCost) {
     return refuse(
       "not-enough-science",
@@ -79,6 +81,34 @@ export function unlockDesign(
       science: design.scienceCost,
     },
   };
+}
+
+/** Shared by the Tech Tree, Science forecasts and purchase command. */
+export function missingDiscovery(
+  design: Design,
+  projects: readonly {
+    readonly id: string;
+    readonly workedMinutes: number;
+  }[] = [],
+) {
+  if (!design.requiresProjectId) return undefined;
+  const spec = catalogue.crew.projects.find(
+    (p) => p.id === design.requiresProjectId,
+  );
+  if (
+    spec &&
+    projects.some(
+      (p) =>
+        p.id === spec.id &&
+        p.workedMinutes === spec.personDays * catalogue.crew.shiftMinutes,
+    )
+  )
+    return undefined;
+  return (
+    "Complete " +
+    (spec?.label ?? design.requiresProjectId) +
+    " in Research Tasks first."
+  );
 }
 
 /** Whether a Design is unlocked; one the catalogue doesn't have never is. */

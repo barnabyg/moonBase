@@ -1,5 +1,6 @@
 import {
   batchHoursOf,
+  isStaffedLab,
   componentOutputs,
   resourceOutputs,
   type Catalogue,
@@ -112,6 +113,7 @@ export function scienceTimeline(
           (design) =>
             !unlocked.has(design.id) &&
             design.scienceCost <= earned - spent &&
+            !design.requiresProjectId &&
             design.prerequisiteDesignIds.every((id) => unlocked.has(id)),
         )
         .sort((a, b) => a.scienceCost - b.scienceCost)[0];
@@ -237,6 +239,7 @@ export function greenhouseChainDates(
           (design) =>
             !unlocked.has(design.id) &&
             design.scienceCost <= science &&
+            !design.requiresProjectId &&
             design.prerequisiteDesignIds.every((id) => unlocked.has(id)),
         )
         .sort((a, b) => a.scienceCost - b.scienceCost)[0];
@@ -271,6 +274,7 @@ export function greenhouseChainDates(
       .filter(
         (design) =>
           !unlocked.has(design.id) &&
+          !design.requiresProjectId &&
           design.prerequisiteDesignIds.every((id) => unlocked.has(id)),
       )
       .map(({ scienceCost }) => scienceCost);
@@ -741,6 +745,10 @@ export function catalogueUpToAct<C extends PacedCatalogue>(
 ): C {
   const later = ACT_ADDITIONS.filter((additions) => additions.act > act);
   const designIds = later.flatMap(({ designIds }) => designIds);
+  if (act < 5)
+    designIds.push(
+      ...catalogue.designs.filter((d) => d.requiresProjectId).map((d) => d.id),
+    );
   const researchTaskIds = later.flatMap(
     ({ researchTaskIds }) => researchTaskIds,
   );
@@ -896,6 +904,7 @@ export interface Offering {
 /** The job a Structure type does, undefined for one that is a Plant, each of whose recipes has its own. */
 function structureJob(type: StructureType): string | undefined {
   if (type.recipes !== undefined) return undefined;
+  if (isStaffedLab(type.id)) return "staffed laboratory";
   if (type.habitat) return "habitat";
   if (type.shieldsHabitat) return "shielding";
   if (type.waterWall?.overBuriedHabitat === true) return "vault cistern";

@@ -1,4 +1,4 @@
-import { catalogue } from "../catalogue";
+import { isStaffedLab, catalogue } from "../catalogue";
 import { addBulk, bulkInStock } from "./bulk-resources";
 import type { CampaignState } from "./campaign";
 import type { GameEvent } from "./events";
@@ -24,9 +24,17 @@ export function labProblem(state: CampaignState, s: StructureState) {
       readLunation(Math.max(0, state.elapsedMinutes - 1), catalogue.lunation)
         .part === "night")
   )
-    return "No power. Supply 1 kW on this network and check Night reserves.";
+    return "No power. Connect this laboratory and check Night reserves.";
   return undefined;
 }
+
+function takeSample(state: CampaignState, spec: (typeof projects)[number]) {
+  if (bulkInStock(state, "regolith") < spec.regolithKilograms)
+    return `Dig ${spec.regolithKilograms} kg Regolith with the excavator first.`;
+  addBulk(state, "regolith", -spec.regolithKilograms);
+  return undefined;
+}
+
 export function startProject(state: CampaignState, id: string, labId: string) {
   const refuse = (message: string) => ({ ok: false as const, message });
   const crew = state.crew;
@@ -35,21 +43,24 @@ export function startProject(state: CampaignState, id: string, labId: string) {
   const spec = projects.find((p) => p.id === id);
   if (!spec) return refuse("Choose a listed project.");
   const lab = state.structures.find(
-    (s) => s.id === labId && s.structureTypeId === "staffed-lab",
+    (s) => s.id === labId && isStaffedLab(s.structureTypeId),
   );
   if (!lab || isDueToBeDismantled(state, labId))
     return refuse("Build a staffed laboratory first.");
   const project = crew.projects?.find((p) => p.id === id);
-  if (project && project.workedMinutes >= spec.personDays * shiftMinutes)
+  const finished = project?.workedMinutes === spec.personDays * shiftMinutes;
+  if (finished && !spec.repeatable)
     return refuse("Discovery already recorded.");
   if (crew.projects?.some((p) => p.labId === labId))
     return refuse("Choose an idle laboratory.");
-  if (project) project.labId = labId;
+  if (project && !finished) project.labId = labId;
   else {
-    if (bulkInStock(state, "regolith") < spec.regolithKilograms)
-      return refuse("Dig Regolith with the excavator first.");
-    addBulk(state, "regolith", -spec.regolithKilograms);
-    (crew.projects ??= []).push({ id, labId, workedMinutes: 0 });
+    const missing = takeSample(state, spec);
+    if (missing) return refuse(missing);
+    if (project) {
+      project.labId = labId;
+      project.workedMinutes = 0;
+    } else (crew.projects ??= []).push({ id, labId, workedMinutes: 0 });
   }
   return { ok: true as const };
 }
@@ -70,10 +81,11 @@ export function runProjects(
     if (project.workedMinutes === required) {
       project.labId = undefined;
       state.science += spec.science;
+      state.fundingMillionDollars += spec.grantMillionDollars;
       events.push({
         kind: "project-completed",
         atMinute: state.elapsedMinutes,
-        message: `${spec.label} complete. ${spec.result} · +${spec.science} Science.`,
+        message: `${spec.label} complete. ${spec.result} · +${spec.science} Science.${spec.grantMillionDollars ? ` Funding +$${spec.grantMillionDollars}M.` : ""}`,
       });
     }
   }

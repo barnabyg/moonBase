@@ -1,3 +1,4 @@
+import { isStaffedLab } from "../catalogue";
 import {
   batchHoursOf,
   catalogue,
@@ -271,18 +272,17 @@ export function structureNotes(
     observing: structure.observing ? "observing" : undefined,
     antennaFields: radioArrayNote(snapshot, structure),
     tank: formatTank(structure, snapshot.lunation.part === "night"),
-    light:
-      structure.structureTypeId === "staffed-lab"
-        ? structure.savingPower
-          ? "saving power"
-          : undefined
-        : structure.lit
-          ? "lit"
-          : structure.savingPower
-            ? isTelescope(structure)
-              ? "not observing, to save power"
-              : "light off to save power"
-            : undefined,
+    light: isStaffedLab(structure.structureTypeId)
+      ? structure.savingPower
+        ? "saving power"
+        : undefined
+      : structure.lit
+        ? "lit"
+        : structure.savingPower
+          ? isTelescope(structure)
+            ? "not observing, to save power"
+            : "light off to save power"
+          : undefined,
     shielding: isHabitat(structure.structureTypeId)
       ? structure.buried
         ? "buried"

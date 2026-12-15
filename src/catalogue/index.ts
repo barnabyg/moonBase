@@ -1,3 +1,4 @@
+export { isStaffedLab } from "./crew";
 export { catalogue } from "./catalogue";
 export { inSentence } from "./labels";
 export { solarArrayComponentEffects } from "./solar-arrays";

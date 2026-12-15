@@ -1,5 +1,6 @@
 import {
   batchHoursOf,
+  isStaffedLab,
   catalogue,
   componentOutputs,
   resourceOutputs,
@@ -14,6 +15,7 @@ import {
 } from "../catalogue";
 import {
   designLabel,
+  missingDiscovery,
   isPlannedAsItself,
   reserveKilograms,
   SOLAR_ARRAY_ID,
@@ -56,8 +58,8 @@ const drawsAtNight = ({
   speedsResearch,
   observingRounds,
 }: StructureType) =>
-  id === "staffed-lab"
-    ? "draws 1 kW at Night while reserves allow"
+  isStaffedLab(id)
+    ? `draws ${power.nightDrawKilowatts} kW at Night while reserves allow`
     : telescope === true || observingRounds !== undefined
       ? `draws ${power.nightDrawKilowatts} kW at Night while it observes, and nothing in Daylight`
       : speedsResearch !== undefined
@@ -200,7 +202,7 @@ export function describeStructure(type: StructureType): string {
       : [
           `is stocked all at once as it is assembled with ${listInWords(type.stockedWith.map(({ kilograms, stockId }) => `${kilograms} kg of ${stockLabel(stockId).toLowerCase()}`))} from the base's tanks, leaving the Mission Director their reserve and protecting these supplies in the vault`,
         ]),
-    ...(type.id === "staffed-lab"
+    ...(isStaffedLab(type.id)
       ? [
           "runs one investigation for 1–3 scientists. Choose a project under Research Tasks and staff it in Launch manifest → Crew jobs",
         ]
@@ -463,12 +465,14 @@ export function describeLaunchItemUse(item: LaunchItem): string {
  * unlocked yet whose prerequisites all are.
  */
 export function nextDesigns(
-  snapshot: Pick<Snapshot, "unlockedDesignIds">,
+  snapshot: Pick<Snapshot, "unlockedDesignIds"> &
+    Partial<Pick<Snapshot, "crew">>,
 ): Design[] {
   return catalogue.designs
     .filter(
       (design) =>
         !snapshot.unlockedDesignIds.includes(design.id) &&
+        !missingDiscovery(design, snapshot.crew?.projects) &&
         design.prerequisiteDesignIds.every((id) =>
           snapshot.unlockedDesignIds.includes(id),
         ),
@@ -482,7 +486,8 @@ export function nextDesigns(
  * no more than that and the Science earned.
  */
 export function designsBroughtWithinReach(
-  snapshot: Pick<Snapshot, "unlockedDesignIds" | "science">,
+  snapshot: Pick<Snapshot, "unlockedDesignIds" | "science"> &
+    Partial<Pick<Snapshot, "crew">>,
   earned: number,
 ): Design[] {
   return nextDesigns(snapshot).filter(
@@ -500,7 +505,8 @@ export function designsBroughtWithinReach(
  * or there is none.
  */
 export function describeScienceReach(
-  snapshot: Pick<Snapshot, "unlockedDesignIds" | "science">,
+  snapshot: Pick<Snapshot, "unlockedDesignIds" | "science"> &
+    Partial<Pick<Snapshot, "crew">>,
   earned: number,
 ): string | undefined {
   const within = designsBroughtWithinReach(snapshot, earned);

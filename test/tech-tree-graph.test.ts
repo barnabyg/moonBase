@@ -39,7 +39,7 @@ describe("the Tech Tree's shape", () => {
       "tall-light-masts",
       "thermal-storage",
     ]);
-    expect(designsLeadingFrom("crew-habitats")).toEqual([]);
+    expect(designsLeadingFrom("crew-habitats")).toEqual(["efficient-labs"]);
   });
 
   it("knows everything a Design needs first, however far back", () => {

@@ -20,6 +20,19 @@ export const crew = {
       personDays: 1,
       regolithKilograms: 1,
       science: 10,
+      repeatable: false,
+      grantMillionDollars: 0,
+    },
+    {
+      id: "thermal-study",
+      label: "Thermal study",
+      question: "How quickly does a fresh sample lose heat?",
+      result: "Cooling measurements",
+      personDays: 1,
+      regolithKilograms: 2,
+      science: 5,
+      repeatable: true,
+      grantMillionDollars: 1,
     },
   ],
   engineeringBonus: 0.2,
@@ -44,3 +57,7 @@ export const crew = {
   specialisms,
   starter: specialisms.slice(0, 4),
 } as const;
+
+export function isStaffedLab(id: string) {
+  return id === "staffed-lab" || id === "efficient-lab";
+}

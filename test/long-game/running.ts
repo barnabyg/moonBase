@@ -452,6 +452,7 @@ export function unlockEveryDesign(play: Play): void {
   const next = catalogue.designs
     .filter(
       (design) =>
+        !design.requiresProjectId &&
         !state.unlockedDesignIds.includes(design.id) &&
         design.scienceCost <= state.science &&
         design.prerequisiteDesignIds.every((id) =>
@@ -475,7 +476,8 @@ export function checkEverythingResearched(play: Play): void {
     );
   }
   const designsLeft = catalogue.designs.filter(
-    (design) => !state.unlockedDesignIds.includes(design.id),
+    (design) =>
+      !design.requiresProjectId && !state.unlockedDesignIds.includes(design.id),
   );
   if (designsLeft.length > 0) {
     throw new Error(

@@ -1,6 +1,6 @@
 import { crewWorkFactor, incapacitated } from "./crew-supplies";
 import { labProblem } from "./projects";
-import { catalogue } from "../catalogue";
+import { isStaffedLab, catalogue } from "../catalogue";
 import type { Specialism } from "../catalogue/crew";
 import type { CampaignState } from "./campaign";
 import type { Resident } from "./crew";
@@ -43,7 +43,7 @@ export interface Workplace {
 function workplaces(state: CampaignState): Workplace[] {
   const result: Workplace[] = [];
   for (const s of state.structures) {
-    if (s.structureTypeId === "staffed-lab") {
+    if (isStaffedLab(s.structureTypeId)) {
       result.push({
         id: s.id,
         specialism: "scientist",
@@ -253,9 +253,7 @@ export function readLabs(
   state: CampaignState,
   jobs: ReturnType<typeof readJobs>,
 ) {
-  const labs = state.structures.filter(
-    (s) => s.structureTypeId === "staffed-lab",
-  );
+  const labs = state.structures.filter((s) => isStaffedLab(s.structureTypeId));
   if (!labs.length) return [];
   const start = state.elapsedMinutes;
   const untilTomorrow = MINUTES_PER_EARTH_DAY - (start % MINUTES_PER_EARTH_DAY);

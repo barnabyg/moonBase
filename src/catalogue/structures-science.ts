@@ -333,3 +333,15 @@ export const staffedLab: StructureType = {
   shieldsHabitat: false,
   landingPad: false,
 };
+
+export const efficientLab: StructureType = {
+  ...staffedLab,
+  id: "efficient-lab",
+  label: "Insulated laboratory",
+  designId: "efficient-labs",
+  power: {
+    ...staffedLab.power,
+    daylightDrawKilowatts: 0.5,
+    nightDrawKilowatts: 0.5,
+  },
+};

@@ -169,7 +169,7 @@ function longGameSaveOn(earthDay: number): string {
 export const CREW_HABITAT_SITE = { x: -24, y: 22 } as const;
 
 /**
- * Early in a Campaign with every Design unlocked and every Milestone reached but
+ * Early in a Campaign with every pre-discovery Design unlocked and every Milestone reached but
  * the last, and a Large-scale Crew Habitat built as far as its Commissioning
  * in Daylight from the Components and oxygen and water a save was edited to
  * have, so that the last Milestone and its celebration come in a few game-hours. It plays only
@@ -183,7 +183,10 @@ export function crewHabitatSave(): string {
   const { stockedWith } = type;
   const loaded = loadCampaign(
     freshSaveWith((state) => {
-      unlockEverything(state);
+      state.fundingMillionDollars = 5000;
+      state.unlockedDesignIds = catalogue.designs
+        .filter((d) => !d.requiresProjectId)
+        .map((d) => d.id);
       reachEveryMilestoneBut(state, "crew-habitat-commissioned");
       addComponents(state, type.components);
       // What it is stocked with, and as much again, beyond what its tanks hold.
@@ -336,9 +339,10 @@ export function staffedLabSave(): string {
   const loaded = loadCampaign(
     saveWith(residents.campaign, (s) => {
       s.completedResearchTaskIds = catalogue.researchTasks.map((t) => t.id);
+      s.science = 0;
       addComponents(s, [
-        { componentId: "vault-section", count: 2 },
-        { componentId: "airlock", count: 1 },
+        { componentId: "vault-section", count: 4 },
+        { componentId: "airlock", count: 2 },
       ]);
       stockOf(s, "regolith", 100);
     }),
@@ -371,6 +375,7 @@ const labScenario: TryScenario = {
   steps: [
     "In Research Tasks, start Sample analysis. It needs a scientist.",
     "Open Launch manifest → Crew jobs and set Scientist target to 1. Return to Research Tasks and run at 20x until the mineral profile earns 10 Science.",
+    "Unlock Insulated laboratories in the Tech Tree. Build an Insulated laboratory under Science with the spare parts. Repeat Thermal study in either lab for 5 Science and $1M per study.",
   ],
   save: staffedLabSave,
 };
@@ -615,7 +620,7 @@ export const campaignScenarios: readonly TryScenario[] = [
       "The end of Act 4, on Earth Day 2,850, at the long-game play guide's finished base, with a Large-scale Crew Habitat and a vault cistern, $36,501M and every Milestone reached",
     slow: true,
     steps: [
-      'Pause the game. The Milestones say every Milestone is reached: the guide commissioned its Large-scale Crew Habitat on about Earth Day 2,438 and its vault cistern on about 2,505. Water is about 4,392 of 4,400 kg. Funding is about $36,501M, and Science about 7,185, with every Design unlocked. Radiation says about "581.7 / 600 mSv", with the limit thousands of Earth Days off.',
+      'Pause the game. The Milestones say every Milestone is reached: the guide commissioned its Large-scale Crew Habitat on about Earth Day 2,438 and its vault cistern on about 2,505. Water is about 4,392 of 4,400 kg. Funding is about $36,501M, and Science about 7,185, with every Act 4 Design unlocked. Radiation says about "581.7 / 600 mSv", with the limit thousands of Earth Days off.',
       "The guide has switched off the Greenhouse, growing hall, infrared telescope and automated experiments lab, with nothing left for Science to buy, and its optics works and grinding line run on the water the tanks hold.",
       "Play on at 20x to Earth Day 3,000, about 30 minutes, where the Campaign's content runs out. Note whether there was anything left worth doing with the Funding, and whether those Earth Days had enough to do or dragged. The crew-habitat scenario tries the Large-scale Crew Habitat's commissioning and its celebration.",
     ],

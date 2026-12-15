@@ -54,7 +54,13 @@ _Avoid_: experiment, mission, contract
 A Structure for one staffed project at a time. Up to three scientists share the work independently of the Research queue.
 
 **Staffed project**:
-An investigation that requires a laboratory, scientists and physical evidence. The work is measured in person-days, each equivalent to eight hours at full output. A discovery is the result of a completed project.
+An investigation that requires a laboratory, scientists and physical evidence. The work is measured in person-days, each equivalent to eight hours at full output. A discovery is a one-time result that can make a Design available to buy with Science.
+
+**Applied study**:
+A repeatable staffed project. Each round takes a fresh sample, measures it and earns Science and Funding.
+
+**Insulated laboratory**:
+A staffed laboratory that draws 0.5 kW. Sample analysis makes its Design available.
 
 **Research queue**:
 The Research Tasks waiting behind the one running, up to three, each starting by itself as the one before it completes.

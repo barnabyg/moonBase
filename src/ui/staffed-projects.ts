@@ -20,6 +20,16 @@ export function laboratoryStatus({ crew }: Snapshot, id: string) {
   return `${spec ? spec.label + " · " : ""}${staff} · ${lab.rate} person-days per Earth Day. ${lab.problem ?? "Working."}${finish}`;
 }
 
+function sampleInstructions(
+  snapshot: Snapshot,
+  spec: (typeof projects)[number],
+) {
+  const stock =
+    snapshot.bulkResources.find((b) => b.resourceId === "regolith")
+      ?.kilograms ?? 0;
+  return `Dig ${spec.regolithKilograms} kg Regolith with the excavator. ${Math.floor(stock)} kg in stock. Taken once at start.`;
+}
+
 export function createProjects(
   campaign: Pick<Campaign, "startProject">,
   refuse: (message: string | undefined) => void,
@@ -32,9 +42,14 @@ export function createProjects(
   heading.textContent = "Staffed projects";
   const intro = document.createElement("p");
   intro.className = "research-tasks__now-detail";
-  intro.textContent = `Unlock Large-scale Crew Habitats and build a staffed laboratory under Science. Supply 1 kW day and night. One project per lab, with 1–${laboratoryCapacity} scientists. In Launch manifest → Crew jobs set the Scientist target. Staff and power interruptions keep all work. Automated experiments labs only speed up Research Tasks.`;
+  intro.textContent = `Unlock Large-scale Crew Habitats and build a staffed laboratory under Science. Supply 1 kW day and night (0.5 kW for an insulated laboratory). One project per lab, with 1–${laboratoryCapacity} scientists. In Launch manifest → Crew jobs set the Scientist target. Staff and power interruptions keep all work. Automated experiments labs only speed up Research Tasks.`;
   section.append(heading, intro);
   const cards = projects.map((spec) => {
+    const design = catalogue.designs.find(
+      (d) => d.requiresProjectId === spec.id,
+    );
+    const structure =
+      design && catalogue.structureTypes.find((s) => s.designId === design.id);
     const card = document.createElement("article");
     const title = document.createElement("h4");
     title.className = "task-card__name";
@@ -50,14 +65,33 @@ export function createProjects(
       const { crew } = snapshot;
       const project = crew.projects.find((p) => p.id === spec.id);
       const done = project?.workedMinutes === spec.personDays * shiftMinutes;
-      const stock =
-        snapshot.bulkResources.find((b) => b.resourceId === "regolith")
-          ?.kilograms ?? 0;
-      const input = project
-        ? "Sample collected."
-        : `Dig ${spec.regolithKilograms} kg Regolith with the excavator. ${Math.floor(stock)} kg in stock. Taken once at start.`;
-      const result = `${spec.result} · +${spec.science} Science`;
-      setText(detail, done ? "Complete · " + result : result + ". " + input);
+      const input =
+        project && !done
+          ? "Sample collected."
+          : sampleInstructions(snapshot, spec);
+      const result =
+        `${spec.result} · +${spec.science} Science` +
+        (spec.grantMillionDollars
+          ? ` · +$${spec.grantMillionDollars}M Funding per study`
+          : "");
+      const nextStep =
+        design && structure
+          ? snapshot.unlockedDesignIds.includes(design.id)
+            ? "Build " +
+              structure.label +
+              " from the build menu. Existing Structures stay unchanged."
+            : `Unlock ${design.label} in the Tech Tree for ${design.scienceCost} Science${done ? "" : " after completion"}.`
+          : "";
+      setText(
+        detail,
+        [
+          (done ? "Complete · " : "") + result + ".",
+          done && !spec.repeatable ? "" : input,
+          nextStep,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
       const effort = Number(
         ((project?.workedMinutes ?? 0) / shiftMinutes).toFixed(3),
       );
@@ -72,10 +106,17 @@ export function createProjects(
         progress,
         `${effort} / ${spec.personDays} person-days. ${done ? "" : where}`,
       );
-      const choices = done
-        ? []
-        : crew.labs.filter((l) => !crew.projects.some((p) => p.labId === l.id));
-      const next = JSON.stringify([project?.labId, choices.map((l) => l.id)]);
+      const choices =
+        done && !spec.repeatable
+          ? []
+          : crew.labs.filter(
+              (l) => !crew.projects.some((p) => p.labId === l.id),
+            );
+      const next = JSON.stringify([
+        done,
+        project?.labId,
+        choices.map((l) => l.id),
+      ]);
       if (next === key) return;
       key = next;
       actions.replaceChildren();
@@ -85,7 +126,7 @@ export function createProjects(
         const button = document.createElement("button");
         button.type = "button";
         button.className = "screen__button";
-        button.textContent = `${project ? "Move" : "Start"} ${spec.label} · ${s.position.x}, ${s.position.y} m`;
+        button.textContent = `${done ? "Repeat" : project ? "Move" : "Start"} ${spec.label} · ${s.position.x}, ${s.position.y} m`;
         button.addEventListener("click", () => {
           const result = campaign.startProject(spec.id, lab.id);
           refuse(result.ok ? undefined : result.message);

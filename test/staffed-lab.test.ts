@@ -1,5 +1,6 @@
 import { expect, it, beforeAll } from "vitest";
 import { loadCampaign } from "../src/simulation";
+import { saveWith } from "./try-scenarios/save-editing";
 import { staffedLabSave } from "./try-scenarios/campaign";
 let ready: string;
 beforeAll(() => {
@@ -67,4 +68,72 @@ it("keeps work, input and staff limits through a power cut and a change of shift
       cut.save().replace(/"workedMinutes": \d+/, '"workedMinutes": 99999999'),
     ).ok,
   ).toBe(false);
+});
+
+it("requires a measured mineral profile, Science and new Construction for the efficient lab", () => {
+  const game = load();
+  const plan = { structureTypeId: "efficient-lab", position: { x: 25, y: 38 } };
+  const result = game.unlockDesign("efficient-labs");
+  expect(result.ok).toBe(false);
+  if (!result.ok) expect(result.message).toContain("Sample analysis");
+  const lab = game.snapshot().crew.labs[0];
+  if (!lab) throw Error("Expected a lab");
+  game.startProject("sample-analysis", lab.id);
+  game.setCrewJob("scientist", 1, 1);
+  game.advance(2880);
+  const short = load(
+    saveWith(game, (s) => {
+      s.science = 9;
+    }),
+  );
+  expect(short.unlockDesign("efficient-labs")).toMatchObject({
+    ok: false,
+    reason: "not-enough-science",
+  });
+  const resumed = load(game.save());
+  expect(resumed.planConstruction(plan).ok).toBe(false);
+  expect(resumed.unlockDesign("efficient-labs").ok).toBe(true);
+  expect(resumed.snapshot().science).toBe(0);
+  expect(resumed.snapshot().crew.labs).toHaveLength(1);
+  expect(resumed.planConstruction(plan)).toMatchObject({ ok: true });
+  resumed.advance(4320);
+  expect(resumed.snapshot().crew.labs).toHaveLength(2);
+  expect(
+    resumed
+      .snapshot()
+      .structures.some((s) => s.structureTypeId === "staffed-lab"),
+  ).toBe(true);
+});
+
+it("repeats thermal measurements with fresh samples and pays once per round through Load", () => {
+  let game = load();
+  game.setCrewJob("scientist", 1, 1);
+  const lab = game.snapshot().crew.labs[0];
+  if (!lab) throw Error("Expected a laboratory");
+  const kg = () =>
+    game.snapshot().bulkResources.find((b) => b.resourceId === "regolith")
+      ?.kilograms ?? 0;
+
+  const empty = load(
+    saveWith(game, (s) => {
+      s.bulkResources = s.bulkResources.map((b) =>
+        b.resourceId === "regolith" ? { ...b, kilograms: 1 } : b,
+      );
+    }),
+  );
+  expect(empty.startProject("thermal-study", lab.id).ok).toBe(false);
+  expect(empty.snapshot().crew.projects).toHaveLength(0);
+  const grant = game.snapshot().fundingMillionDollars;
+  for (const round of [1, 2]) {
+    const start = kg();
+    expect(game.startProject("thermal-study", lab.id).ok).toBe(true);
+    expect(game.startProject("thermal-study", lab.id).ok).toBe(false);
+    expect(kg()).toBe(start - 2);
+    game.advance(60);
+    game = load(game.save());
+    game.advance(2880);
+    game = load(game.save());
+    expect(game.snapshot().science).toBe(5 * round);
+    expect(game.snapshot().fundingMillionDollars).toBe(grant + round);
+  }
 });

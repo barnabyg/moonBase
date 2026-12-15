@@ -1,5 +1,5 @@
 import { catalogue, type Design } from "../catalogue";
-import { designLabel, type Snapshot } from "../simulation";
+import { missingDiscovery, designLabel, type Snapshot } from "../simulation";
 
 // Whether a Design can be unlocked, in words, for the Tech Tree screen and
 // the Guide.
@@ -11,7 +11,8 @@ import { designLabel, type Snapshot } from "../simulation";
  */
 export function describeDesignState(
   design: Design,
-  snapshot: Pick<Snapshot, "science" | "unlockedDesignIds">,
+  snapshot: Pick<Snapshot, "science" | "unlockedDesignIds"> &
+    Partial<Pick<Snapshot, "crew">>,
 ): {
   readonly state: "unlocked" | "unlockable" | "out-of-reach";
   readonly text: string;
@@ -28,6 +29,8 @@ export function describeDesignState(
       text: `Needs ${missing.map(designLabel).join(" and ")} first`,
     };
   }
+  const missingProject = missingDiscovery(design, snapshot.crew?.projects);
+  if (missingProject) return { state: "out-of-reach", text: missingProject };
   if (snapshot.science < design.scienceCost) {
     return {
       state: "out-of-reach",
@@ -43,7 +46,8 @@ export function describeDesignState(
  * order.
  */
 export function designsToUnlock(
-  snapshot: Pick<Snapshot, "science" | "unlockedDesignIds">,
+  snapshot: Pick<Snapshot, "science" | "unlockedDesignIds"> &
+    Partial<Pick<Snapshot, "crew">>,
 ): Design[] {
   return catalogue.designs.filter(
     (design) => describeDesignState(design, snapshot).state === "unlockable",

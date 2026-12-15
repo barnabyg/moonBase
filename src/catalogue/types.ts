@@ -716,6 +716,7 @@ export interface Design {
   readonly scienceCost: number;
   /** The Designs that must be unlocked before it can be. */
   readonly prerequisiteDesignIds: readonly string[];
+  readonly requiresProjectId?: string;
 }
 
 /**

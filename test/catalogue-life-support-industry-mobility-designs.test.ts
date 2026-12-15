@@ -76,8 +76,8 @@ describe("the data catalogue", () => {
       }
     });
 
-    it("has thirteen beyond the starting ones, some needing another that isn't a starting one first", () => {
-      expect(industry).toHaveLength(13);
+    it("has fourteen beyond the starting ones, some needing another that isn't a starting one first", () => {
+      expect(industry).toHaveLength(14);
       expect(
         industry.some((design) =>
           design.prerequisiteDesignIds.some((id) => !designOf(id).starting),

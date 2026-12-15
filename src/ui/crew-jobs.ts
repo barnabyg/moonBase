@@ -1,5 +1,5 @@
 import { laboratoryStatus } from "./staffed-projects";
-import { catalogue } from "../catalogue";
+import { isStaffedLab, catalogue } from "../catalogue";
 import type { Campaign, Snapshot } from "../simulation";
 import { formatMoment } from "./format";
 import { setText } from "./dom";
@@ -159,7 +159,7 @@ export function createCrewJobs(
             );
             return;
           }
-          if (s.structureTypeId === "staffed-lab") {
+          if (isStaffedLab(s.structureTypeId)) {
             setText(
               detail,
               label +

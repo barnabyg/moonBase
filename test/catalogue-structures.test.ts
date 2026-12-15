@@ -1,3 +1,4 @@
+import { isStaffedLab } from "../src/catalogue";
 import { describe, expect, it } from "vitest";
 import {
   catalogue,
@@ -115,7 +116,7 @@ describe("the data catalogue", () => {
         type.lightRadiusMetres > 0 ||
           type.telescope === true ||
           type.observingRounds !== undefined ||
-          type.id === "staffed-lab" ||
+          isStaffedLab(type.id) ||
           type.speedsResearch !== undefined,
       ).toBe(type.power.nightDrawKilowatts > 0);
     }

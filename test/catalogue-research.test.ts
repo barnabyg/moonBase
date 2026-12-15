@@ -154,6 +154,15 @@ describe("the data catalogue", () => {
     );
   });
 
+  it("only gates Designs on named, permanent discoveries", () => {
+    for (const design of catalogue.designs) {
+      if (!design.requiresProjectId) continue;
+      expect(
+        catalogue.crew.projects.find((p) => p.id === design.requiresProjectId)
+          ?.repeatable,
+      ).toBe(false);
+    }
+  });
   it("has no cycles in the Tech Tree, and every Design can be reached from the starting Designs", () => {
     // Unlocks in turn every Design whose prerequisites are all unlocked.
     // A Design on a cycle, or after one, is never reached.
@@ -205,7 +214,7 @@ describe("the data catalogue", () => {
     expect(GREENHOUSE_CHAIN_DESIGN_IDS).toContain("vault-cistern");
   });
 
-  it("lets a player unlock every Design and complete every Research Task, completing all the Research Tasks on offer, then unlocking the cheapest Design they can, in turn", () => {
+  it("checks the Designs attainable without staffed projects or growing rounds, completing all the Research Tasks on offer, then unlocking the cheapest Design they can, in turn", () => {
     // A Research Task gated by a Design can only pay for that Design's
     // successors, so the total alone isn't enough: this plays the tree.
     const unlocked = new Set(
@@ -231,6 +240,7 @@ describe("the data catalogue", () => {
         .filter(
           (design) =>
             !unlocked.has(design.id) &&
+            !design.requiresProjectId &&
             design.scienceCost <= science &&
             design.prerequisiteDesignIds.every((id) => unlocked.has(id)),
         )
@@ -248,7 +258,7 @@ describe("the data catalogue", () => {
       catalogue.designs
         .filter(({ id }) => !unlocked.has(id))
         .map(({ id }) => id),
-    ).toEqual(["vault-cistern"]);
+    ).toEqual(["vault-cistern", "efficient-labs"]);
     expect(completed.size).toBe(catalogue.researchTasks.length);
   });
 

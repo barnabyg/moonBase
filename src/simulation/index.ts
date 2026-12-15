@@ -16,7 +16,7 @@ export { survival } from "./crew-supplies";
 export { BERTHS, vaultDrawKilowatts } from "./vault";
 export { createCampaign, loadCampaign } from "./campaign";
 export { readClock } from "./clock";
-export { designLabel } from "./tech-tree";
+export { designLabel, missingDiscovery } from "./tech-tree";
 export {
   actAsks,
   actLabel,

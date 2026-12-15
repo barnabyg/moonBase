@@ -3,7 +3,7 @@ import { survival } from "./crew-supplies";
 import { candidate } from "./crew";
 import type { Specialism } from "../catalogue/crew";
 import { BERTHS, sealedVault } from "./vault-state";
-import { catalogue, type ResourceRef } from "../catalogue";
+import { isStaffedLab, catalogue, type ResourceRef } from "../catalogue";
 import type { CampaignEnd, CampaignState } from "./campaign";
 import type {
   ConstructionStage,
@@ -1155,7 +1155,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         if (p.workedMinutes === required || labs.has(p.labId)) return true;
         labs.add(p.labId);
         return !state.structures.some(
-          (s) => s.id === p.labId && s.structureTypeId === "staffed-lab",
+          (s) => s.id === p.labId && isStaffedLab(s.structureTypeId),
         );
       })
     )
@@ -1172,7 +1172,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
               (j.id === "scientist" ? catalogue.crew.laboratoryCapacity : 1) ||
           (j.target > catalogue.crew.laboratoryCapacity &&
             state.structures.some(
-              (s) => s.id === j.id && s.structureTypeId === "staffed-lab",
+              (s) => s.id === j.id && isStaffedLab(s.structureTypeId),
             )) ||
           (!roles.some((r) => r === j.id) &&
             !state.structures.some((s) => s.id === j.id)),
