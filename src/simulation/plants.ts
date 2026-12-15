@@ -18,6 +18,7 @@ import {
 } from "./construction";
 import {
   kilogramsAboveReserve,
+  crewReserveKilograms,
   reserveKilograms,
 } from "./life-support-reserve";
 import { propellantKeptForTheLander } from "./exports";
@@ -971,7 +972,9 @@ function readStop(
   );
   const needed = flow === undefined ? 0 : batchKilograms(recipe, flow);
   if (stop.resource.kind === "life-support") {
-    const reserve = reserveKilograms(stop.resource.stockId);
+    const reserve =
+      reserveKilograms(stop.resource.stockId) +
+      crewReserveKilograms(state, stop.resource.stockId);
     return {
       reason: "reserve",
       resource: { ...stop.resource },

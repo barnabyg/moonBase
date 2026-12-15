@@ -1,3 +1,4 @@
+import { readCrew } from "./crew";
 import { readFood } from "./food";
 import { vaultNetwork } from "./vault";
 import {
@@ -366,6 +367,7 @@ export interface PowerNetworkSnapshot {
 
 /** An immutable view of everything the renderer and the interface need. */
 export interface Snapshot {
+  readonly crew: ReturnType<typeof readCrew>;
   readonly food: Readonly<ReturnType<typeof readFood>>;
   readonly clock: ClockSnapshot;
   readonly lunation: LunationSnapshot;
@@ -519,6 +521,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
     radiationDoseMillisieverts: state.radiationDoseMillisieverts,
     solarParticleEvent: readSolarParticleEvent(state),
     fundingMillionDollars: state.fundingMillionDollars,
+    crew: readCrew(state),
     food: readFood(state),
     launchManifest: readLaunchManifest(state),
     science: state.science,

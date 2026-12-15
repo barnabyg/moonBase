@@ -243,3 +243,15 @@
 .launch-manifest__kilograms:disabled {
   opacity: 0.4;
 }
+
+.crew-passenger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--panel-border);
+}
+.crew-passenger span {
+  flex: 1;
+}

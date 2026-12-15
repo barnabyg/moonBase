@@ -540,3 +540,41 @@ test("a Design unlocked adds its group in its place, with every other row in the
   expect(sealed).toBeGreaterThan(after.indexOf("mast-pole"));
   expect(sealed).toBeLessThan(after.indexOf("habitat-core"));
 });
+
+test("named Crew can be edited before Earth departure and move in after a saved flight", async ({
+  page,
+}, info) => {
+  await page.goto("/?seed=1");
+  const scenario = tryScenarios.find((s) => s.id === "crew-launch");
+  if (!scenario) throw Error("Expected crew-launch");
+  await loadSave(page, info, scenario.save());
+  const open = page.getByRole("button", { name: "Launch manifest" });
+  await open.click();
+  const screen = page.getByRole("dialog", { name: "Launch manifest" });
+  const button = (name: string) =>
+    screen.getByRole("button", { name, exact: true });
+  await expect(screen.getByLabel("Projected residents")).toHaveValue("0");
+  await expect(button("Book Nia Okafor")).toBeVisible();
+  await button("Book Nia Okafor").click();
+  await expect(screen).toContainText("150 of 2000 kg");
+  await button("Remove Nia Okafor").click();
+  await button("Suggest four with food").click();
+  await expect(screen).toContainText("696 of 2000 kg");
+  await expect(screen).toContainText("96 kg after landing lasts 30 Earth Days");
+  await button("Close").click();
+  await page.getByRole("button", { name: "Send the Lander" }).click();
+  await skipUntil(page, "Lander left Earth");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  const file = info.outputPath("airborne.moonbase");
+  await (await download).saveAs(file);
+  await page.reload();
+  await loadSave(page, info, readFileSync(file, "utf8"));
+  await open.click();
+  await expect(button("Remove Nia Okafor")).toBeDisabled();
+  await button("Close").click();
+  await skipUntil(page, "Lander landed");
+  await open.click();
+  await expect(screen).toContainText("4 residents");
+  await expect(screen).toContainText("Nia Okafor");
+});

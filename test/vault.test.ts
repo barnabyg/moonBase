@@ -20,8 +20,9 @@ it("keeps depleted local stores on reload and transfers only the missing amount 
   expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
   vault.oxygenKilograms = 592;
   vault.bookedBerths = 1;
+  expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
+  vault.bookedBerths = 0;
   const resumed = load(JSON.stringify(doc));
-  expect(resumed.dismantleStructure(id).ok).toBe(false);
   expect(
     resumed.snapshot().structures.find((s) => s.vault)?.vault?.oxygenKilograms,
   ).toBe(592);

@@ -5,6 +5,7 @@
  * pointing east and y pointing north.
  */
 export interface Catalogue {
+  readonly crew: typeof import("./crew").crew;
   readonly food: {
     readonly perResidentDayKilograms: number;
     readonly perVaultKilograms: number;

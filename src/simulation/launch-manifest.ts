@@ -183,6 +183,7 @@ export function setLaunchManifest(
       lines.find((line) => line.itemId === item.id && line.count > 0) ?? [],
   );
   const { payloadMassKilograms, costMillionDollars } = totals(
+    state,
     items,
     catalogue.launch.feeMillionDollars,
   );
@@ -210,6 +211,7 @@ export function readLaunchManifest(
   const feeMillionDollars =
     state.launchFeePaidMillionDollars ?? catalogue.launch.feeMillionDollars;
   const { payloadMassKilograms, costMillionDollars } = totals(
+    state,
     state.launchManifest,
     feeMillionDollars,
   );
@@ -259,7 +261,7 @@ function readOverLimits(state: CampaignState): ManifestOverLimit[] {
  */
 export function payForLaunch(state: CampaignState): number {
   const fee = catalogue.launch.feeMillionDollars;
-  const { costMillionDollars } = totals(state.launchManifest, fee);
+  const { costMillionDollars } = totals(state, state.launchManifest, fee);
   state.fundingMillionDollars -= costMillionDollars;
   state.launchFeePaidMillionDollars = fee;
   return costMillionDollars;
@@ -412,14 +414,16 @@ function isLocked(state: CampaignState): boolean {
 }
 
 function totals(
+  state: CampaignState,
   items: readonly ManifestLine[],
   feeMillionDollars: number,
 ): {
   payloadMassKilograms: number;
   costMillionDollars: number;
 } {
-  let payloadMassKilograms = 0;
-  let price = 0;
+  const passengers = state.crew?.bookings.length ?? 0;
+  let payloadMassKilograms = passengers * catalogue.crew.inboundKilograms;
+  let price = passengers * catalogue.crew.recruitmentMillionDollars;
   for (const { itemId, count } of items) {
     const item = findLaunchItem(itemId);
     payloadMassKilograms += (item?.massKilograms ?? 0) * count;
@@ -427,7 +431,8 @@ function totals(
   }
   return {
     payloadMassKilograms,
-    costMillionDollars: items.length === 0 ? 0 : feeMillionDollars + price,
+    costMillionDollars:
+      items.length === 0 && passengers === 0 ? 0 : feeMillionDollars + price,
   };
 }
 

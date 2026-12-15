@@ -12,6 +12,7 @@ import {
   fillStocks,
   freshSaveWith,
   reachEveryMilestoneBut,
+  saveWith,
   stockOf,
   unlockEverything,
   type EditableSaveState,
@@ -232,7 +233,82 @@ export function crewHabitatSave(): string {
   return campaign.save();
 }
 
+/** A connected Crew vault with a separate home for the Director and the Lander ready. */
+export function crewLaunchSave(): string {
+  const sites = [
+    ["solar-array", { x: 40, y: 13 }],
+    ["solar-array", { x: 40, y: 1 }],
+    ["large-battery-bank", { x: 40, y: 37 }],
+    ["large-battery-bank", { x: 52, y: 37 }],
+    ["buried-habitat", { x: 10, y: 38 }],
+  ] as const;
+  const loaded = loadCampaign(crewHabitatSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const built = loadCampaign(
+    saveWith(loaded.campaign, (state) => {
+      addComponents(state, [
+        { componentId: catalogue.maintenance.spareComponentId, count: 100 },
+      ]);
+      addComponents(
+        state,
+        sites.flatMap(
+          ([id]) =>
+            catalogue.structureTypes.find((s) => s.id === id)?.components ?? [],
+        ),
+      );
+    }),
+  );
+  if (!built.ok) throw Error(built.message);
+  const { campaign } = built;
+  for (const [structureTypeId, position] of sites) {
+    const result = campaign.planConstruction({ structureTypeId, position });
+    if (!result.ok) throw Error(result.message);
+  }
+  for (let hours = 0; campaign.snapshot().constructions.length > 0; hours++) {
+    if (hours > 720) throw Error("Construction stalled");
+    campaign.advance(60);
+  }
+  const structures = campaign.snapshot().structures;
+  const connected = campaign.connectVault(
+    structures.find((s) => s.vault)?.id ?? "",
+  );
+  if (!connected.ok) throw Error(connected.message);
+  campaign.advance(1440);
+  const moved = campaign.moveMissionDirectorIn(
+    structures.find((s) => s.structureTypeId === "buried-habitat")?.id ?? "",
+  );
+  if (!moved.ok) throw Error(moved.message);
+  return campaign.save();
+}
+
+/** The four starters at the instant they move in. */
+export function crewResidentSave(): string {
+  const loaded = loadCampaign(crewLaunchSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const { campaign } = loaded;
+  const booked = campaign.suggestCrew(
+    campaign.snapshot().structures.find((s) => s.vault)?.id ?? "",
+  );
+  if (!booked.ok) throw Error(booked.message);
+  const sent = campaign.sendLander();
+  if (!sent.ok) throw Error(sent.message);
+  campaign.advance(toGameMinutes({ earthDays: 10 }));
+  if (campaign.snapshot().crew.residents.length !== 4)
+    throw Error("Crew failed to land.");
+  return campaign.save();
+}
+
 export const campaignScenarios: readonly TryScenario[] = [
+  {
+    id: "crew-launch",
+    title: "A powered Crew vault and a free Lander",
+    steps: [
+      "Open Launch manifest and book one scientist. Check for 150 kg and remove them.",
+      "Choose Suggest four with food. Expect 696 kg and 30 Earth Days of food. Close and Send the Lander.",
+      "Skip to next event until Earth departure. The manifest locks. Save and load, then skip to landing. Check the Crew vault for four occupants drawing 2 kW.",
+    ],
+    save: crewLaunchSave,
+  },
   {
     id: "everything-unlocked",
     title: "An hour into a Campaign with every Design unlocked and $5,000M",

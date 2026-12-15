@@ -1,3 +1,4 @@
+import { createCrewManifest, type CrewChoices } from "./crew-manifest";
 import { catalogue, type LaunchItem } from "../catalogue";
 import {
   isOnSale,
@@ -57,7 +58,7 @@ export interface LaunchManifestScreen {
  */
 export function createLaunchManifestScreen(
   container: HTMLElement,
-  campaign: Pick<Campaign, "setLaunchManifest" | "loadExports">,
+  campaign: Pick<Campaign, "setLaunchManifest" | "loadExports"> & CrewChoices,
 ): LaunchManifestScreen {
   const screen = createScreen(container, {
     className: "launch-manifest",
@@ -85,6 +86,10 @@ export function createLaunchManifestScreen(
   storageWarning.setAttribute("role", "status");
   storageWarning.setAttribute("aria-label", "Storage warning");
   storageWarning.hidden = true;
+  const crew = createCrewManifest(campaign, (message) => {
+    screen.refuse(message);
+  });
+  let projected: number | undefined;
   const foodPlan = document.createElement("div");
   const residents = document.createElement("input");
   residents.type = "number";
@@ -103,6 +108,7 @@ export function createLaunchManifestScreen(
     storageWarning,
     intro,
     foodPlan,
+    crew.element,
   );
 
   /** The manifest as of the latest snapshot. */
@@ -355,6 +361,13 @@ export function createLaunchManifestScreen(
       );
       intro.classList.toggle("launch-manifest__intro--locked", locked);
       foodAvailable = snapshot.food.available;
+      crew.update(snapshot);
+      const population =
+        snapshot.crew.residents.length + snapshot.crew.bookings.length;
+      if (population !== projected) {
+        projected = population;
+        residents.value = String(population);
+      }
       foodPlan.hidden = !foodAvailable;
       if (foodAvailable)
         setText(

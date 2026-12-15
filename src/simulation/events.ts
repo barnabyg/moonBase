@@ -20,6 +20,11 @@ export type RadioRoundLoss = "power" | "plant";
  * simulation until one of these happens.
  */
 export type GameEvent =
+  | {
+      readonly kind: "crew-travel";
+      readonly atMinute: number;
+      readonly message: string;
+    }
   | { readonly kind: "night-started"; readonly atMinute: number }
   | { readonly kind: "daylight-started"; readonly atMinute: number }
   | {

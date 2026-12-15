@@ -1,3 +1,4 @@
+import { lockCrew, landCrew } from "./crew";
 import {
   catalogue,
   type ComponentCount,
@@ -195,15 +196,18 @@ export function flyLander(state: CampaignState): GameEvent[] {
       return [
         { kind: "lander-reached-earth", atMinute, ...sellExports(state) },
       ];
-    case "turnaround":
+    case "turnaround": {
+      const released = lockCrew(state);
       state.lander.trip = startLeg("travelling-to-moon", atMinute);
       return [
+        ...released,
         {
           kind: "lander-left-earth",
           atMinute,
           chargedMillionDollars: payForLaunch(state),
         },
       ];
+    }
     case "travelling-to-moon": {
       const pad = workingLandingPad(state);
       state.lander.trip = undefined;
@@ -211,6 +215,7 @@ export function flyLander(state: CampaignState): GameEvent[] {
       const { delivered, lost } = deliverLaunch(state, pad !== undefined);
       return [
         { kind: "lander-landed", atMinute, delivered },
+        ...landCrew(state),
         ...lost.map((line): GameEvent => ({
           kind: "lost-on-landing",
           atMinute,

@@ -239,7 +239,7 @@ export function formatLaunchCost(manifest: LaunchManifestSnapshot): string {
       ? ""
       : ` and ${formatMillionDollars(funds.exportsMillionDollars)} from the Exports ${exportsCountedInWords(funds.exportsCounted)}`
   }`;
-  if (manifest.items.length === 0) {
+  if (manifest.costMillionDollars === 0) {
     return `Cost: nothing of ${funding}, while the manifest is empty`;
   }
   const over = funds.overFunding

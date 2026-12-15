@@ -27,6 +27,9 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
     moveMissionDirectorIn: (habitatId) =>
       current.moveMissionDirectorIn(habitatId),
     sendLander: () => current.sendLander(),
+    suggestCrew: (vaultId) => current.suggestCrew(vaultId),
+    bookCrew: (id, vaultId) => current.bookCrew(id, vaultId),
+    cancelCrew: (id) => current.cancelCrew(id),
     setLaunchManifest: (manifest) => current.setLaunchManifest(manifest),
     loadExports: (exports) => current.loadExports(exports),
     setPlantRecipe: (structureId, recipeId) =>

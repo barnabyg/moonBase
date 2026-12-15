@@ -1,3 +1,5 @@
+import { useCrewSupplies } from "./crew-supplies";
+import { bookCrew, cancelCrew, suggestCrew, type CrewState } from "./crew";
 import {
   refillVault,
   connectVault,
@@ -270,6 +272,9 @@ export interface Campaign {
   refillVault(structureId: string): VaultResult;
   connectVault(structureId: string): VaultResult;
   /** Zero stops the trial. */
+  suggestCrew(vaultId: string): VaultResult;
+  bookCrew(candidateId: string, vaultId: string): VaultResult;
+  cancelCrew(candidateId: string): VaultResult;
   testVault(structureId: string, berths: number): VaultResult;
   /**
    * Moves the Mission Director into a commissioned Habitat that has power,
@@ -394,6 +399,7 @@ export interface CampaignState {
    */
   spareComponentsWarnedMinutes: number | undefined;
   fundingMillionDollars: number;
+  crew?: CrewState | undefined;
   /** Absent until the first food or store lands, including in older saves. */
   food?: { kilograms: number; stores: number } | undefined;
   /** What the next Launch is to bring, in catalogue order, each item once with a count from 1 up. */
@@ -634,6 +640,15 @@ function campaignFrom(state: CampaignState): Campaign {
         return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
       return deepFreeze(connectVault(state, id));
     },
+    suggestCrew(vaultId) {
+      return deepFreeze(suggestCrew(state, vaultId));
+    },
+    bookCrew(id, vaultId) {
+      return deepFreeze(bookCrew(state, id, vaultId));
+    },
+    cancelCrew(id) {
+      return deepFreeze(cancelCrew(state, id));
+    },
     testVault(id, berths) {
       if (state.ended !== undefined)
         return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
@@ -826,6 +841,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   events.push(...chillDriven(state, partSupplied === "night"));
 
   coatSolarArrays(state, partBefore === "daylight");
+  if (state.crew?.residents.length) useCrewSupplies(state);
   events.push(...flyLander(state));
   events.push(...watchMicrometeorites(state));
   planUnloading(state);

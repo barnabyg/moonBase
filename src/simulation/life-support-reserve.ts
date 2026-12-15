@@ -24,6 +24,22 @@ export function reserveKilograms(stockId: string): number {
   return earthDaysOfUseKilograms(stockId, reserve);
 }
 
+/** Only the residents of a vault can count its protected stores. */
+export function crewReserveKilograms(state: CampaignState, id: string): number {
+  if (!state.crew?.residents.length || (id !== "oxygen" && id !== "water"))
+    return 0;
+  const field = id === "oxygen" ? "oxygenKilograms" : "waterKilograms";
+  const perPerson = catalogue.crew[id] * catalogue.crew.reserveDays;
+  return state.structures.reduce(
+    (sum, { vault }) =>
+      sum +
+      (vault
+        ? Math.max(0, vault.occupiedBerths * perPerson - vault[field])
+        : 0),
+    0,
+  );
+}
+
 /**
  * How many kilograms of a life support stock anything but the Mission Director
  * may take now, which is below nothing once the stock is below the reserve.
@@ -35,5 +51,7 @@ export function kilogramsAboveReserve(
   const kilograms =
     state.lifeSupport.find((stock) => stock.stockId === stockId)?.kilograms ??
     0;
-  return kilograms - reserveKilograms(stockId);
+  return (
+    kilograms - reserveKilograms(stockId) - crewReserveKilograms(state, stockId)
+  );
 }

@@ -137,7 +137,7 @@ The mass a Launch can carry, and the main limit on what can be imported from Ear
 _Avoid_: cargo capacity, weight
 
 **Launch manifest**:
-The list of what the next Launch is to bring from Earth: Components, supplies in set amounts, Robots and Rovers. Its cost is the Launch fee plus each item's price, or nothing while it is empty, and it must stay within the Payload Mass and the Funding balance, counting what the Exports aboard the Lander and to load will sell for first. It is paid for and locked as the Lander leaves Earth, and joins the base's stock as the Lander lands, except the Robots, which climb down and join the work, and any oxygen, water or food over the storage limit, which is lost.
+The list of what the next Launch is to bring from Earth: Components, supplies in set amounts, Robots, Rovers and booked Crew. Its cost is the Launch fee plus each item's price, or nothing while it is empty, and it must stay within the Payload Mass and the Funding balance, counting what the Exports aboard the Lander and to load will sell for first. It is paid for and locked as the Lander leaves Earth, and joins the base's stock as the Lander lands, except the Robots, which climb down and join the work, and any oxygen, water or food over the storage limit, which is lost.
 _Avoid_: order, shopping list, cargo list
 
 **Launch fee**:
@@ -288,7 +288,13 @@ _Avoid_: sortie, trip, run
 The shared stock of edible supplies in kilograms. Crew need 0.8 kg each per Earth Day. The Mission Director needs none. A working Large-scale Crew Habitat has room for 600 kg and an imported Food store adds room for 300 kg. Both start empty.
 
 **Crew**:
-Planned: the humans living at the base other than the Mission Director. For now the Mission Director lives there alone.
+The people living at the base besides the Mission Director. Each resident needs a powered berth, oxygen, water and food.
+
+**Booking**:
+A named passenger on the Launch manifest with a seat and a reserved berth. Editable until the Lander leaves Earth.
+
+**Specialism**:
+A recruit's qualification as a scientist, engineer, botanist, technician, geologist or medic.
 _Avoid_: colonists, astronauts, settlers
 
 **Habitat**:

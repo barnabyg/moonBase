@@ -8,6 +8,7 @@ import {
   type ResourceRef,
 } from "../catalogue";
 import {
+  reserveKilograms,
   isExperimentsLab,
   isInfraredTelescope,
   isGreenhouse,
@@ -503,7 +504,7 @@ export function formatPlant(
     case "no-input":
       return `waiting for ${resourceRefLabel(stop.resource)}: ${plantKilograms(stop.kilograms)} of ${plantKilograms(stop.kilogramsNeeded)} kg`;
     case "reserve":
-      return `waiting for ${resourceRefLabel(stop.resource)}: ${plantKilograms(stop.kilograms)} of ${plantKilograms(stop.kilogramsNeeded)} kg, to leave the Mission Director's reserve of ${plantKilograms(stop.reserveKilograms)} kg`;
+      return `waiting for ${resourceRefLabel(stop.resource)}: ${plantKilograms(stop.kilograms)} of ${plantKilograms(stop.kilogramsNeeded)} kg, to leave the ${stop.resource.kind === "life-support" && stop.reserveKilograms > reserveKilograms(stop.resource.stockId) ? "Director and Crew" : "Mission Director's"} reserve of ${plantKilograms(stop.reserveKilograms)} kg`;
     case "output-full":
       return `waiting for ${isDug(stop.resource) ? "room to store it" : "tank space"}: ${resourceRefLabel(stop.resource)} is ${stop.kilograms.toFixed(1)} of ${plantKilograms(stop.limitKilograms)} kg`;
     case "night":

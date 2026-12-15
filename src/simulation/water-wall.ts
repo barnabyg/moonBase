@@ -1,6 +1,9 @@
 import type { CampaignState } from "./campaign";
 import { type ConstructionState, findStructureType } from "./construction";
-import { earthDaysOfUseKilograms } from "./life-support-reserve";
+import {
+  crewReserveKilograms,
+  earthDaysOfUseKilograms,
+} from "./life-support-reserve";
 import { storageLimitKilograms } from "./storage-limits";
 
 /**
@@ -33,7 +36,10 @@ export function findWaterReserveWait(
   construction: ConstructionState,
 ): WaterReserveWait | undefined {
   for (const fill of fillsOf(construction)) {
-    const needed = fill.kilograms + fill.reserveKilograms;
+    const needed =
+      fill.kilograms +
+      fill.reserveKilograms +
+      crewReserveKilograms(state, fill.stockId);
     const missing = needed - inStock(state, fill.stockId);
     if (missing <= 0) continue;
     const limit = storageLimitKilograms(state, {

@@ -1,3 +1,5 @@
+import { candidate } from "./crew";
+import type { Specialism } from "../catalogue/crew";
 import { BERTHS, sealedVault } from "./vault-state";
 import { catalogue, type ResourceRef } from "../catalogue";
 import type { CampaignEnd, CampaignState } from "./campaign";
@@ -749,6 +751,21 @@ const lifeSupportRecord = object({
 
 const spareComponentRecord = object({ made: amount, used: amount });
 
+const person = {
+  id: text,
+  name: text,
+  specialism: oneOf<Specialism>({
+    scientist: true,
+    engineer: true,
+    botanist: true,
+    technician: true,
+    geologist: true,
+    medic: true,
+  }),
+  portrait: wholeNumber,
+  experienceDays: amount,
+};
+const passenger = { ...person, vaultId: text, berth: wholeNumber };
 const simulationFields = object({
   elapsedMinutes: wholeNumber,
   nextStructureNumber: wholeNumber,
@@ -796,6 +813,14 @@ const simulationFields = object({
   micrometeorite: object({ strikesAtMinute: wholeNumber }),
   spareComponentsWarnedMinutes: optional(wholeNumber),
   fundingMillionDollars: finiteNumber,
+  crew: optional(
+    object({
+      generations: list(wholeNumber),
+      bookings: list(object(passenger)),
+      residents: list(object({ ...passenger, arrivedAtMinute: wholeNumber })),
+      stranded: list(object(person)),
+    }),
+  ),
   food: optional(object({ kilograms: amount, stores: wholeNumber })),
   launchManifest: list(
     object({
@@ -1019,6 +1044,61 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   path,
 ) => {
   const state = simulationFields(value, path);
+  const { crew } = state;
+  const booked = crew?.bookings ?? [];
+  const residents = crew?.residents ?? [];
+  for (const { vault, id } of state.structures) {
+    if (
+      vault &&
+      (vault.bookedBerths !== booked.filter((p) => p.vaultId === id).length ||
+        vault.occupiedBerths !==
+          residents.filter((p) => p.vaultId === id).length)
+    )
+      throw refuse(at(path, "crew"), "has inconsistent berth counts");
+  }
+  if (crew) {
+    const field = at(path, "crew");
+    const roles = catalogue.crew.specialisms;
+    const locked = state.lander.trip?.leg === "travelling-to-moon";
+    if (
+      crew.generations.length !== roles.length ||
+      booked.length > catalogue.crew.seats ||
+      crew.stranded.length > catalogue.crew.seats ||
+      residents.some((p) => p.arrivedAtMinute > state.elapsedMinutes)
+    )
+      throw refuse(field, "has invalid Crew records");
+    const ids = new Set<string>();
+    for (const person of [...booked, ...residents, ...crew.stranded]) {
+      const index = roles.indexOf(person.specialism);
+      const next = crew.generations[index] ?? 0;
+      const serial = Number(person.id.split("-")[1]);
+      const profile = candidate(person.specialism, serial);
+      const pending = booked.some((b) => b.id === person.id);
+      if (
+        !Number.isSafeInteger(serial) ||
+        serial < 0 ||
+        ids.has(person.id) ||
+        profile.id !== person.id ||
+        profile.name !== person.name ||
+        profile.portrait !== person.portrait ||
+        (pending ? serial !== next - Number(locked) : serial >= next)
+      )
+        throw refuse(field, "has an invalid or duplicate passenger");
+      ids.add(person.id);
+    }
+    const berths = new Set<string>();
+    for (const p of [...booked, ...residents]) {
+      const key = `${p.vaultId}#${p.berth}`;
+      if (
+        !state.structures.some((s) => s.vault && s.id === p.vaultId) ||
+        p.berth < 1 ||
+        p.berth > BERTHS ||
+        berths.has(key)
+      )
+        throw refuse(field, "has an invalid or duplicate berth");
+      berths.add(key);
+    }
+  }
   for (const key of ["structures", "constructions"] as const) {
     for (const [index, joining] of state[key].entries()) {
       const isField =

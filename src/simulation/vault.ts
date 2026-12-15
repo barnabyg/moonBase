@@ -74,6 +74,7 @@ export function vaultRefusal(
   state: CampaignState,
   structureId: string,
   totalBerths: number,
+  includeBookings = false,
 ): string | undefined {
   const structure = findVault(state, structureId);
   if (!structure?.vault) return unavailable;
@@ -96,7 +97,22 @@ export function vaultRefusal(
   const existing = vaultDrawKilowatts(
     structure.vault.occupiedBerths || structure.vault.trialBerths,
   );
-  if (supplied + 1e-9 < demand - existing + vaultDrawKilowatts(totalBerths))
+  // Several reservations on a shared network must fit at the same time.
+  const otherBookings = includeBookings
+    ? network.structures.reduce((sum, other) => {
+        const v = other.vault;
+        if (other.id === structureId || !v?.bookedBerths) return sum;
+        return (
+          sum +
+          vaultDrawKilowatts(v.occupiedBerths + v.bookedBerths) -
+          vaultDrawKilowatts(v.occupiedBerths || v.trialBerths)
+        );
+      }, 0)
+    : 0;
+  if (
+    supplied + 1e-9 <
+    demand - existing + vaultDrawKilowatts(totalBerths) + otherBookings
+  )
     return "Not enough power on this network. Choose fewer berths or add generation or charged batteries.";
   return undefined;
 }
