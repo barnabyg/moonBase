@@ -126,6 +126,18 @@ export const crew = {
       repeatable: true,
       grantMillionDollars: 0,
     },
+    {
+      id: "materials-study",
+      label: "Materials study",
+      question: "Can a cast backing support thin-film cells?",
+      result:
+        "Make thin-film solar panels at the Array works with an engineer and the Thin-film solar cells Design",
+      personDays: 1,
+      furnaceBatch: true,
+      science: 0,
+      repeatable: false,
+      grantMillionDollars: 0,
+    },
   ],
   purifiedKilograms: 3.6,
   engineeringBonus: 0.2,

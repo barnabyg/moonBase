@@ -1,3 +1,4 @@
+import { localShare } from "./fabrication";
 import { laboratoryStatus } from "./staffed-projects";
 import { isStaffedLab, catalogue, type StructureType } from "../catalogue";
 import {
@@ -228,6 +229,24 @@ export function structureDetails(
           : (designOf(type.designId)?.description ?? ""),
     lines: [
       stageLine(phase),
+      ...(type.solarArray &&
+      (snapshot.crew.furnaceBatch || snapshot.crew.availableLocal.length) &&
+      phase.kind !== "dismantling"
+        ? [
+            {
+              label: phase.kind === "construction" ? "Allocated" : "Installed",
+              stat: {
+                value: localShare(
+                  type,
+                  (phase.kind === "construction"
+                    ? phase.construction
+                    : phase.structure
+                  ).localComponents ?? [],
+                ),
+              },
+            },
+          ]
+        : []),
       stateLine(snapshot, phase),
       conditionLine(snapshot, structure),
       {

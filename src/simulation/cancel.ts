@@ -1,3 +1,4 @@
+import { discardUsed } from "./fabrication";
 import type { ComponentCount } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import { addToStock } from "./stockpile";
@@ -66,6 +67,7 @@ export function cancelConstruction(
     };
   }
   const returned = unusedComponents(construction);
+  discardUsed(state, construction, returned);
   addToStock(state, returned);
   state.constructions = state.constructions.filter(
     (other) => other !== construction,

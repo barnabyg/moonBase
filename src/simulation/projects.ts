@@ -46,6 +46,10 @@ export function labProblem(state: CampaignState, s: StructureState) {
 }
 
 function takeSample(state: CampaignState, spec: (typeof projects)[number]) {
+  if ("furnaceBatch" in spec)
+    return state.furnaceBatch
+      ? undefined
+      : "Complete a casting furnace Batch. Power a Workshop with metals, or choose Array masts at the Array works.";
   if ("fieldEvidence" in spec) {
     const crew = state.crew;
     if (!crew?.fieldEvidence)

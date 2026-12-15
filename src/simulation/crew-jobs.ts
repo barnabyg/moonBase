@@ -84,12 +84,16 @@ function workplaces(state: CampaignState): Workplace[] {
       s.structureTypeId === "carbon-dioxide-processor"
     )
       continue; // Fixed yield from a finite stream.
-    if (!recipe || !outputsOf(state, s, recipe).length) continue;
+    const array = s.structureTypeId === "array-works";
+    if (!recipe || (!array && !outputsOf(state, s, recipe).length)) continue;
     result.push({
       id: s.id,
       specialism: "engineer",
       capacity: 1,
-      ready: s.powered && !plantCantRun(state, s, new Map()),
+      ready:
+        (!array || recipe.id === "thin-film-panels") &&
+        s.powered &&
+        !plantCantRun(state, s, new Map()),
     });
   }
   const study = state.crew?.projects?.find(
