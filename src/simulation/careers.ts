@@ -1,3 +1,4 @@
+import { sheltered, shelterWindow } from "./field-station";
 import { catalogue } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import { MINUTES_PER_EARTH_DAY as day } from "./clock";
@@ -35,7 +36,14 @@ export const removalDose = limit * catalogue.crew.medicalRemovalFraction;
 export function medicalRemoval(person: Candidate) {
   return (person.doseMillisieverts ?? 0) >= removalDose;
 }
-function homeRate(state: CampaignState, p: Resident) {
+function homeRate(
+  state: CampaignState,
+  p: Resident,
+  minute = state.elapsedMinutes,
+) {
+  if (p.fieldRoverId && sheltered(state, p.fieldRoverId, minute))
+    return rates.buriedHabitat;
+  if (p.fieldRoverId) return rates.shieldedHabitat;
   return state.structures.find((s) => s.id === p.vaultId)?.conditionPercent ===
     0
     ? rates.habitat
@@ -56,7 +64,13 @@ export function forecastCrewDose(
   let dose = p.doseMillisieverts ?? 0;
   let from = now;
   const end = Math.min(now + shift, now + day - (now % day));
+  const trip = p.fieldRoverId
+    ? state.expeditions.find((e) => e.roverId === p.fieldRoverId)
+    : undefined;
+  const window = trip && shelterWindow(trip);
   const changes = [
+    window?.start ?? now,
+    window?.end ?? now,
     end,
     storm?.startsAtMinute ?? now,
     storm?.endsAtMinute ?? now,
@@ -67,7 +81,11 @@ export function forecastCrewDose(
   for (const until of changes) {
     while (from < until) {
       const duty = from < end && dose < removalDose;
-      const base = duty ? rates.shieldedHabitat : home;
+      const base = duty
+        ? rates.shieldedHabitat
+        : window
+          ? homeRate(state, p, from)
+          : home;
       const rate = (base * (storm ? doseRateMultiplier(state, from) : 1)) / day;
       const target = duty ? removalDose : limit;
       const duration = Math.min(
@@ -83,11 +101,15 @@ export function forecastCrewDose(
           millisievertsPerEarthDay:
             (working ? rates.shieldedHabitat : home) *
             doseRateMultiplier(state, now),
-          shielding: working
-            ? "Shielded workplace"
-            : home === rates.habitat
-              ? "Broken vault"
-              : "Buried vault",
+          shielding: p.fieldRoverId
+            ? home === rates.buriedHabitat
+              ? "Field station"
+              : "Rover"
+            : working
+              ? "Shielded workplace"
+              : home === rates.habitat
+                ? "Broken vault"
+                : "Buried vault",
         };
     }
   }
@@ -100,7 +122,9 @@ export function absorbCrewDose(
 ) {
   const before = medicalRemoval(p);
   const rate =
-    ((working ? rates.shieldedHabitat : homeRate(state, p)) *
+    ((working
+      ? rates.shieldedHabitat
+      : homeRate(state, p, state.elapsedMinutes - 1)) *
       doseRateMultiplier(state, state.elapsedMinutes - 1)) /
     day;
   const dose = (p.doseMillisieverts ?? 0) + rate;

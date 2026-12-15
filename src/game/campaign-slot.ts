@@ -31,6 +31,7 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
     sendLander: (allowPartial) => current.sendLander(allowPartial),
     reserveCrew: (personId, id) => current.reserveCrew(personId, id),
     upgradePurification: (id) => current.upgradePurification(id),
+    previewContract: (id, labId) => current.previewContract(id, labId),
     startProject: (id, labId) => current.startProject(id, labId),
     fitCropKit: (id) => current.fitCropKit(id),
     chooseCrop: (id, mode, timing) => current.chooseCrop(id, mode, timing),
@@ -39,6 +40,8 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
     acceptCrewRisk: () => current.acceptCrewRisk(),
     resilience: () => current.resilience(),
     suggestCrew: (vaultId, accept) => current.suggestCrew(vaultId, accept),
+    previewVisitor: (vaultId) => current.previewVisitor(vaultId),
+    hostVisitor: (vaultId) => current.hostVisitor(vaultId),
     bookCrew: (id, vaultId, accept) => current.bookCrew(id, vaultId, accept),
     setCrewReturn: (id, selected) => current.setCrewReturn(id, selected),
     relocateCrew: (id, vaultId) => current.relocateCrew(id, vaultId),
@@ -50,6 +53,8 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
       current.setPlantRecipe(structureId, recipeId),
     switchPlant: (structureId, setting) =>
       current.switchPlant(structureId, setting),
+    recallFieldwork: (id) => current.recallFieldwork(id),
+    startFieldwork: (...args) => current.startFieldwork(...args),
     startExpedition: (typeId) => current.startExpedition(typeId),
     queueResearchTask: (researchTaskId) =>
       current.queueResearchTask(researchTaskId),

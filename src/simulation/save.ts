@@ -1,3 +1,8 @@
+import { needsStation, nearbyStations } from "./field-station";
+import { facility } from "../catalogue/community";
+import { validProduction } from "./fabrication";
+import { validWellbeing } from "./wellbeing";
+import { validCommunity } from "./community-milestones";
 import { validSupplyHistory } from "./sustainability";
 import { MINUTES_PER_EARTH_DAY } from "./clock";
 import { arrivalMinutes, requiredResidents } from "./arrival-milestones";
@@ -129,6 +134,15 @@ export function readSaveDocument(
   try {
     const { random, state } = saveDocument(document, "");
     const campaign = { random, ...state };
+    // Only Workshops produce recorded spares. Salvage and imports never enter this history.
+    const history = campaign.spareComponentSufficiency;
+    if (
+      !campaign.furnaceBatch &&
+      (history.current.made > 0 || history.records.some((r) => r.made > 0))
+    )
+      campaign.furnaceBatch = true;
+    if (!validProduction(campaign))
+      return damaged("inconsistent local Component production");
     if (!validReservations(campaign))
       return damaged(
         "invalid Crew reservation, qualification or workplace capacity",
@@ -417,6 +431,7 @@ const plantStop: Decoder<PlantStop> = tagged("reason", {
   "no-power": object({ reason: exactly("no-power") }),
   "switched-off": object({ reason: exactly("switched-off") }),
   "switched-on": object({ reason: exactly("switched-on") }),
+  "no-engineer": object({ reason: exactly("no-engineer") }),
   "no-research-task": object({ reason: exactly("no-research-task") }),
   daylight: object({ reason: exactly("daylight") }),
   "too-close": object({ reason: exactly("too-close") }),
@@ -455,6 +470,7 @@ const structure: Decoder<StructureState> = (() => {
     storedKilowattHours: finiteNumber,
     conditionPercent: finiteNumber,
     dustCoatingPercent: finiteNumber,
+    localComponents: optional(list(componentCount)),
     purified: optional(boolean),
     recipeId: optional(text),
     batch: optional(
@@ -544,7 +560,11 @@ const structure: Decoder<StructureState> = (() => {
     if (recipes.length === 0 && decoded.plantStop !== undefined) {
       throw refuse(at(path, "plantStop"), notAPlant);
     }
-    if (recipes.length === 0 && decoded.switchedOff) {
+    if (
+      recipes.length === 0 &&
+      decoded.switchedOff &&
+      !facility(decoded.structureTypeId)
+    ) {
       throw refuse(
         at(path, "switchedOff"),
         "is true, though the Structure isn't a Plant",
@@ -828,6 +848,7 @@ const lifeSupportRecord = object({
 const spareComponentRecord = object({ made: amount, used: amount });
 
 const person = {
+  visitor: optional(boolean),
   id: text,
   name: text,
   specialism: oneOf<Specialism>({
@@ -875,7 +896,15 @@ const person = {
 };
 const passenger = { ...person, vaultId: text, berth: wholeNumber };
 const resident = {
-  visitor: optional(boolean),
+  fieldRoverId: optional(text),
+  wellbeing: optional(
+    object({
+      units: wholeNumber,
+      lowMinutes: wholeNumber,
+      fullShifts: optional(wholeNumber),
+      restrictedMinutes: optional(wholeNumber),
+    }),
+  ),
   reservation: optional(text),
   ...passenger,
   arrivedAtMinute: wholeNumber,
@@ -927,10 +956,37 @@ const simulationFields = object({
   micrometeorite: object({ strikesAtMinute: wholeNumber }),
   spareComponentsWarnedMinutes: optional(wholeNumber),
   fundingMillionDollars: finiteNumber,
+  production: optional(
+    list(
+      object({
+        componentId: text,
+        made: wholeNumber,
+        installed: wholeNumber,
+        discarded: wholeNumber,
+      }),
+    ),
+  ),
+  furnaceBatch: optional(boolean),
   crew: optional(
     object({
+      payroll: optional(
+        object({
+          startedAtMinute: wholeNumber,
+          arrears: optional(
+            object({ since: wholeNumber, millionDollars: amount }),
+          ),
+        }),
+      ),
       arrival: optional(
         object({ minutes: wholeNumber, interruption: optional(text) }),
+      ),
+      community: optional(
+        object({
+          minutes: wholeNumber,
+          healthy: wholeNumber,
+          interruption: optional(text),
+          healthInterruption: optional(text),
+        }),
       ),
       sustainability: optional(
         object({
@@ -997,9 +1053,26 @@ const simulationFields = object({
           returnedKilograms: amount,
         }),
       ),
+      parallelResearch: optional(boolean),
+      researchHour: optional(
+        object({
+          hour: wholeNumber,
+          projectId: text,
+          labId: text,
+          changedLab: boolean,
+          changedProject: boolean,
+        }),
+      ),
+      contractsPaid: optional(wholeNumber),
+      fieldEvidence: optional(wholeNumber),
       projects: optional(
         list(
-          object({ id: text, labId: optional(text), workedMinutes: amount }),
+          object({
+            id: text,
+            labId: optional(text),
+            workedMinutes: amount,
+            deadlineMinute: optional(wholeNumber),
+          }),
         ),
       ),
       jobs: optional(
@@ -1050,6 +1123,8 @@ const simulationFields = object({
         return bin;
       }),
       harvestedKilograms: optional(amount),
+      cropEvidence: optional(wholeNumber),
+      freshHarvestMinute: optional(wholeNumber),
       recentVarieties: optional(
         list(oneOf({ staple: true, fresh: true, experimental: true })),
       ),
@@ -1144,6 +1219,7 @@ const simulationFields = object({
         commissioning: true,
       }),
       workedMinutes: amount,
+      localComponents: optional(list(componentCount)),
       componentsTaken: boolean,
       failedCommissionings: wholeNumber,
       arrayId: optional(text),
@@ -1225,6 +1301,9 @@ const simulationFields = object({
     object({
       robotId: text,
       roverId: text,
+      stationFailed: optional(boolean),
+      stationId: optional(text),
+      recalled: optional(boolean),
       typeId: expeditionTypeId,
       stage: oneOf<ExpeditionStage>({
         boarding: true,
@@ -1279,6 +1358,20 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   path,
 ) => {
   const state = simulationFields(value, path);
+  const food = state.food;
+  // Older saves prove retained trial crops, but not when a fresh crop came in.
+  if (food?.recentVarieties)
+    food.cropEvidence ??= food.recentVarieties.filter(
+      (mode) => mode === "experimental",
+    ).length;
+  if (
+    (food?.cropEvidence && !food.harvestedKilograms) ||
+    (food?.recentVarieties?.length ?? 0) > 3 ||
+    (food?.freshHarvestMinute !== undefined &&
+      (food.freshHarvestMinute > state.elapsedMinutes ||
+        !food.harvestedKilograms))
+  )
+    throw refuse(at(path, "food"), "has invalid harvest history");
   const { crew } = state;
   const booked = crew?.bookings ?? [];
   const residents = crew?.residents ?? [];
@@ -1293,14 +1386,46 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   }
   if (crew) {
     const field = at(path, "crew");
+    const occupiedRovers = new Set<string>();
+    for (const person of residents) {
+      const rover = person.fieldRoverId;
+      if (rover === undefined) continue;
+      const journey = state.expeditions.find((e) => e.roverId === rover);
+      if (
+        person.specialism !== "geologist" ||
+        crew.returnIds?.includes(person.id) ||
+        occupiedRovers.has(rover) ||
+        !journey ||
+        !state.rovers.some((r) => r.id === rover) ||
+        !catalogue.expeditions.deposits.kinds.some(
+          (k) =>
+            k.expeditionTypeId === journey.typeId &&
+            state.deposits.some((d) => d.kindId === k.id),
+        )
+      )
+        throw refuse(field, "has invalid Expedition staffing");
+      occupiedRovers.add(rover);
+    }
+    const pay = crew.payroll;
+    if (
+      pay &&
+      (pay.startedAtMinute > state.elapsedMinutes ||
+        (pay.arrears &&
+          (pay.arrears.since < pay.startedAtMinute + arrivalMinutes ||
+            pay.arrears.since > state.elapsedMinutes ||
+            !pay.arrears.millionDollars)))
+    )
+      throw refuse(field, "has invalid payroll dates or arrears");
     if (!validSupplyHistory(state))
       throw refuse(field, "has an invalid supply history");
+    if (!validCommunity(state))
+      throw refuse(field, "has invalid Community clocks");
     const elapsed = crew.arrival?.minutes ?? 0;
     if (
       elapsed > Math.min(state.elapsedMinutes, arrivalMinutes) ||
       (elapsed > 0 &&
         elapsed < arrivalMinutes &&
-        (residents.length < requiredResidents ||
+        (residents.filter((p) => !p.visitor).length < requiredResidents ||
           (crew.casualties?.at(-1)?.atMinute ?? 0) >
             state.elapsedMinutes - elapsed))
     )
@@ -1320,6 +1445,16 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       throw refuse(at(path, "maintenance"), "has invalid diagnosis progress");
     const roles = catalogue.crew.specialisms;
     const projects = crew.projects ?? [];
+    const mark = crew.researchHour;
+    if (
+      mark &&
+      (mark.hour * 60 >= state.elapsedMinutes ||
+        !projects.some((p) => p.id === mark.projectId) ||
+        (mark.changedLab && mark.changedProject))
+    )
+      throw refuse(field, "has invalid research hour");
+    if (crew.parallelResearch && projects.length < 2)
+      throw refuse(field, "needs two staffed projects");
     const labs = new Set<string>();
     if (
       new Set(projects.map((p) => p.id)).size !== projects.length ||
@@ -1328,6 +1463,22 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         if (!spec) return true;
         const required = spec.personDays * catalogue.crew.shiftMinutes;
         if (p.workedMinutes > required) return true;
+        if (p.deadlineMinute !== undefined) {
+          if (
+            !("sponsor" in spec) ||
+            p.workedMinutes >= required ||
+            p.deadlineMinute <= state.elapsedMinutes ||
+            p.deadlineMinute > state.elapsedMinutes + spec.deadlineMinutes ||
+            p.deadlineMinute < spec.deadlineMinutes
+          )
+            return true;
+        } else if (
+          "sponsor" in spec &&
+          (p.labId !== undefined ||
+            (p.workedMinutes !== 0 &&
+              (p.workedMinutes !== required || !crew.contractsPaid)))
+        )
+          return true;
         if (p.labId === undefined) return false;
         if (projectComplete(spec, p) || labs.has(p.labId)) return true;
         labs.add(p.labId);
@@ -1353,13 +1504,18 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
             )) ||
           ((j.id === "maintenance" ||
             j.id === "technician" ||
+            j.id === "field-geology" ||
             j.id === "advanced-purification") &&
             j.target > 1) ||
           (j.target > 1 &&
             state.structures.some(
-              (s) => s.id === j.id && s.structureTypeId === "infirmary",
+              (s) =>
+                s.id === j.id &&
+                (s.structureTypeId === "infirmary" ||
+                  facility(s.structureTypeId)),
             )) ||
           (j.id !== "maintenance" &&
+            j.id !== "field-geology" &&
             j.id !== "advanced-purification" &&
             !roles.some((r) => r === j.id) &&
             !state.structures.some((s) => s.id === j.id)),
@@ -1398,6 +1554,11 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
     )
       throw refuse(field, "has invalid Crew records");
     for (const p of [...residents, ...(crew.casualties ?? [])]) {
+      if (
+        p.wellbeing &&
+        !validWellbeing(p.wellbeing, state.elapsedMinutes - p.arrivedAtMinute)
+      )
+        throw refuse(field, "has invalid wellbeing");
       p.history ??= [
         {
           atMinute: p.arrivedAtMinute,
@@ -1405,6 +1566,27 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         },
       ];
     }
+    const guests = [
+      ...booked,
+      ...residents,
+      ...crew.stranded,
+      ...(crew.returning ?? []),
+    ].filter((p) => p.visitor);
+    if (
+      guests.length > 1 ||
+      guests.some((p) => p.specialism !== "scientist") ||
+      booked.some(
+        (p) => p.visitor && (p.work || p.history?.length || p.experienceDays),
+      ) ||
+      residents.some(
+        (p) =>
+          p.visitor &&
+          (p.work?.productiveMinutes ?? 0) >
+            state.elapsedMinutes - p.arrivedAtMinute,
+      ) ||
+      crew.alumni?.some((p) => p.visitor)
+    )
+      throw refuse(field, "has invalid visiting researchers");
     const ids = new Set<string>();
     for (const person of [
       ...booked,
@@ -1470,6 +1652,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         profile.id !== person.id ||
         profile.name !== person.name ||
         profile.portrait !== person.portrait ||
+        (pending && person.visitor && serial !== next - Number(locked)) ||
         (pending && !locked ? serial > next : serial >= next)
       )
         throw refuse(field, "has an invalid or duplicate passenger");
@@ -1544,6 +1727,29 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   }
   for (const [index, expedition] of state.expeditions.entries()) {
     const where = at(at(path, "expeditions"), index);
+    if (
+      expedition.stationFailed &&
+      (!expedition.recalled || !expedition.stationId)
+    )
+      throw refuse(where, "has an invalid station recall");
+    if (
+      expedition.stationId !== undefined &&
+      (!expedition.stationId ||
+        !catalogue.expeditions.deposits.kinds.some(
+          (k) =>
+            k.expeditionTypeId === expedition.typeId &&
+            deposits.some((d) => d.kindId === k.id) &&
+            (!needsStation(expedition, state.elapsedMinutes) ||
+              nearbyStations(state, k.id).some(
+                (site) => site.id === expedition.stationId,
+              )),
+        ) ||
+        (!expedition.recalled &&
+          expedition.stage === "away" &&
+          (!expedition.returnsAtMinute ||
+            (expedition.awayMinutes ?? 0) < 2 * MINUTES_PER_EARTH_DAY)))
+    )
+      throw refuse(where, "has an invalid field station visit");
     if (surveyed.includes(expedition.typeId)) {
       throw refuse(
         at(where, "typeId"),

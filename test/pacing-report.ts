@@ -1130,6 +1130,11 @@ function arrivalBudget(catalogue: ArrivalCatalogue) {
   const people = crew.starter.length;
   const recruits = crew.teamsResidents - crew.arrivalResidents;
   const flights = Math.ceil(recruits / crew.seats);
+  const communityRecruits = crew.communityResidents - crew.teamsResidents;
+  const communityFlights = Math.ceil(communityRecruits / crew.seats);
+  const communityCost =
+    communityRecruits * crew.recruitmentMillionDollars +
+    communityFlights * launch.feeMillionDollars;
   const expansion =
     recruits * crew.recruitmentMillionDollars +
     flights * launch.feeMillionDollars;
@@ -1167,9 +1172,11 @@ function arrivalBudget(catalogue: ArrivalCatalogue) {
       (p) =>
         `  ${p.label}${p.repeatable ? " per run" : ""} earns ${p.science} Science and ${money(p.grantMillionDollars)} for ${p.personDays} person-days.`,
     ),
-    `  With a commissioned vault, ${people} recruits, ${packs} food packs, 1 crop kit, 1 nutrient pack and 1 food store cost ${money(funding)} including the Launch fee (${mass} kg). Projected pay is ${money(people * crew.payMillionDollarsPerLunation)} per Lunation. No ongoing charge applies.`,
+    `  With a commissioned vault, ${people} recruits, ${packs} food packs, 1 crop kit, 1 nutrient pack and 1 food store cost ${money(funding)} including the Launch fee (${mass} kg). Pay is ${money(people * crew.payMillionDollarsPerLunation)} per full Lunation after arrival.`,
     "Science and Funding over Living off the Moon",
     `  From ${crew.arrivalResidents} residents, ${recruits} recruits over ${flights} Launches cost ${money(expansion)} (${recruits * crew.inboundKilograms} kg) before supplies or building. Staffed experiments spend another ${experiments} Science beyond project Designs.`,
+    "Science and Funding over Community",
+    `  From ${crew.teamsResidents} residents, ${communityRecruits} recruits over ${communityFlights} Launches cost ${money(communityCost)} (${communityRecruits * crew.inboundKilograms} kg) before supplies or building. ${crew.communityResidents} residents earn ${money(crew.communityResidents * crew.payMillionDollarsPerLunation)} per Lunation.`,
     ...catalogue.structureTypes
       .filter(
         (t) =>

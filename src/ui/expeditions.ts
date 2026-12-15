@@ -6,8 +6,9 @@ import {
   type ExpeditionSnapshot,
   type Snapshot,
 } from "../simulation";
+import { createFieldwork } from "./fieldwork";
 import { setText } from "./dom";
-import { listInWords } from "./format";
+import { listInWords, formatMoment } from "./format";
 import {
   createExpeditionTrack,
   type ExpeditionTrack,
@@ -47,7 +48,10 @@ export interface ExpeditionsScreen {
  */
 export function createExpeditionsScreen(
   container: HTMLElement,
-  campaign: Pick<Campaign, "startExpedition">,
+  campaign: Pick<
+    Campaign,
+    "startExpedition" | "startFieldwork" | "recallFieldwork"
+  >,
   map: Pick<MapFinder, "find">,
 ): ExpeditionsScreen {
   const screen = createScreen(container, {
@@ -150,9 +154,11 @@ export function createExpeditionsScreen(
   actions.className = "expeditions__actions";
   actions.append(note, toCome);
 
+  const fieldwork = createFieldwork(campaign, screen);
   screen.body.append(
     fleet,
     cards,
+    fieldwork.element,
     ...types
       .filter(({ type }) => type.kind !== "landmark")
       .map(({ row }) => row),
@@ -168,10 +174,12 @@ export function createExpeditionsScreen(
   return {
     open(id) {
       screen.open();
-      if (id) types.find((t) => t.type.id === id)?.start.focus();
+      if (id === "fieldwork") fieldwork.focus();
+      else if (id) types.find((t) => t.type.id === id)?.start.focus();
     },
     update(snapshot) {
       const { expeditions } = snapshot;
+      fieldwork.update(snapshot);
       setText(fleet, describeFleet(snapshot));
       if (idle.hidden !== expeditions.length > 0) {
         idle.hidden = expeditions.length > 0;
@@ -188,7 +196,10 @@ export function createExpeditionsScreen(
         seen.add(key);
         let card = underWayCards.get(key);
         if (card === undefined) {
-          card = createExpeditionCard();
+          card = createExpeditionCard((id) => {
+            const result = campaign.recallFieldwork(id);
+            screen.refuse(result.ok ? undefined : result.message);
+          });
           underWayCards.set(key, card);
           cards.append(card.element);
         }
@@ -296,7 +307,7 @@ interface ExpeditionCard {
  * name once the base has more than one, how it is going in a sentence, and
  * its progress track.
  */
-function createExpeditionCard(): ExpeditionCard {
+function createExpeditionCard(onRecall: (id: string) => void): ExpeditionCard {
   const element = document.createElement("section");
   element.className = "screen__card";
   const heading = document.createElement("p");
@@ -307,7 +318,12 @@ function createExpeditionCard(): ExpeditionCard {
   status.setAttribute("aria-label", "Expedition under way");
   // Its legs, and how far along them it is.
   const track: ExpeditionTrack = createExpeditionTrack();
-  element.append(heading, status, track.element);
+  const person = document.createElement("p");
+  const recall = document.createElement("button");
+  recall.type = "button";
+  recall.className = "screen__button";
+  recall.textContent = "Recall geologist";
+  element.append(heading, status, track.element, person, recall);
   return {
     element,
     update(expedition, snapshot) {
@@ -322,6 +338,56 @@ function createExpeditionCard(): ExpeditionCard {
         snapshot.clock.elapsedMinutes,
       );
       setText(status, described.charAt(0).toUpperCase() + described.slice(1));
+      const p = snapshot.crew.residents.find(
+        (r) => r.fieldRoverId === expedition.roverId,
+      );
+      person.hidden = !p;
+      recall.hidden =
+        !p ||
+        !!expedition.recalled ||
+        expedition.stage === "driving-back" ||
+        expedition.stage === "unloading";
+      if (p) {
+        recall.onclick = () => {
+          onRecall(expedition.roverId);
+        };
+        setText(
+          person,
+          p.name +
+            " · " +
+            (p.doseMillisieverts ?? 0).toFixed(2) +
+            " mSv. " +
+            (expedition.stationId
+              ? (expedition.stationFailed
+                  ? "Station failed. Restore power or repair it. "
+                  : expedition.recalled
+                    ? ""
+                    : p.radiation.shielding === "Field station"
+                      ? "Under cover. "
+                      : "Field station booked. ") +
+                (expedition.stage === "away" && expedition.returnsAtMinute
+                  ? (expedition.recalled
+                      ? "Revised map return "
+                      : "Map return ") +
+                    formatMoment(expedition.returnsAtMinute) +
+                    ". "
+                  : "") +
+                "Last safe return at current exposure with planned cover " +
+                formatMoment(p.radiation.lastSafeReturnAtMinute) +
+                ". "
+              : "") +
+            (expedition.recalled
+              ? "Recalled. Returning empty."
+              : recall.hidden
+                ? "Returning with field evidence."
+                : (expedition.recallMapMinute === undefined
+                    ? ""
+                    : "Recall now for map return " +
+                      formatMoment(expedition.recallMapMinute) +
+                      ". ") +
+                  "Recall retraces travel and forfeits cargo and evidence. Packed supplies are spent."),
+        );
+      }
       track.update(expedition, snapshot);
     },
   };

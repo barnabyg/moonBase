@@ -1,3 +1,6 @@
+import { wearRobot } from "./self-repair";
+import { goOnExpedition } from "./robot-expedition";
+import { checkFieldStations } from "./fieldwork";
 import { wearStructures } from "./condition";
 import { coatSolarArrays } from "./dust-coating";
 import { catalogue } from "../catalogue";
@@ -91,8 +94,19 @@ function* project(
     const supplies = useCrewSupplies(state);
     sample(minutes);
     flyLander(state);
+    for (const trip of state.expeditions) {
+      if (!state.crew?.residents.some((p) => p.fieldRoverId === trip.roverId))
+        continue;
+      const robot = state.robots.find((r) => r.id === trip.robotId);
+      if (robot) {
+        wearRobot(robot);
+        goOnExpedition(state, robot, trip);
+      }
+    }
     supplyPower(state, daylight);
-    const { rates, working } = workCrew(state);
+    if (state.expeditions.length) checkFieldStations(state, []);
+
+    const { rates, working, clinicians } = workCrew(state);
     runPlants(state, rates);
     const events = runGreenhouses(
       state,
@@ -102,7 +116,7 @@ function* project(
     for (const e of events)
       if (e.kind === "food-harvested")
         harvest ??= { id: e.structureId, minutes, kg: e.kept };
-    settleCrew(state, supplies, working, true);
+    settleCrew(state, supplies, working, rates, clinicians, true);
     const dangers = useLifeSupport(state);
     dangers.push(...watchHabitatPower(state, undefined, undefined));
     sample(minutes);
@@ -125,6 +139,7 @@ function* project(
     if (!harm || !shortage) {
       const affected = new Map<Threat["kind"], string[]>();
       for (const p of state.crew?.residents ?? []) {
+        if (p.fieldRoverId) continue;
         if (!p.treatment) treated.delete(p.id);
         else if (!treated.has(p.id))
           harm ??= { name: p.name, minutes, cause: p.treatment.cause };

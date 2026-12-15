@@ -1,3 +1,11 @@
+import { visitDeadline } from "./visitors";
+import { fieldWindow } from "./field-station";
+import { recallFieldwork } from "./fieldwork";
+import {
+  communityFactors,
+  settleWellbeing,
+  wellbeingWorkFactor,
+} from "./wellbeing";
 import { collectOrganics } from "./nutrient-recovery";
 import { settleCare, admitPatients } from "./medical-care";
 import {
@@ -31,7 +39,8 @@ export interface CrewSupply {
 /** Account for the elapsed minute before newly landed people or cargo join the base. */
 export function useCrewSupplies(state: CampaignState): Map<string, CrewSupply> {
   const served = new Map<string, CrewSupply>();
-  const count = state.crew?.residents.length ?? 0;
+  const onboard = state.crew?.residents.filter((p) => p.fieldRoverId) ?? [];
+  const count = (state.crew?.residents.length ?? 0) - onboard.length;
   if (!count) return served;
   const foodDemand =
     (count *
@@ -45,17 +54,20 @@ export function useCrewSupplies(state: CampaignState): Map<string, CrewSupply> {
   }
   const homes = state.structures.flatMap(({ id, vault }) => {
     if (!vault?.occupiedBerths) return [];
+    const occupants =
+      vault.occupiedBerths - onboard.filter((p) => p.vaultId === id).length;
+    if (!occupants) return [];
     const supply = { oxygen: 0, water: 0, food };
     served.set(id, supply);
-    return [{ vault, supply }];
+    return [{ vault, supply, occupants }];
   });
   for (const stock of state.lifeSupport) {
     const id = stock.stockId;
     if (id !== "oxygen" && id !== "water") continue;
     const field = id === "oxygen" ? "oxygenKilograms" : "waterKilograms";
     const demandPerPerson = catalogue.crew[id] / MINUTES_PER_EARTH_DAY;
-    const requests = homes.map(({ vault, supply }) => {
-      const need = demandPerPerson * vault.occupiedBerths;
+    const requests = homes.map(({ vault, supply, occupants }) => {
+      const need = demandPerPerson * occupants;
       const missing = Math.max(0, need - vault[field]);
       return { vault, supply, need, missing };
     });
@@ -111,6 +123,7 @@ export function crewWorkFactor(
 ) {
   if (incapacitated(person)) return 0;
   return (
+    wellbeingWorkFactor(person) *
     (1 + bonusPercent(person, extraMinutes) / 100) *
     (state.crew?.halfRations ? catalogue.crew.halfRationWorkFactor : 1)
   );
@@ -134,6 +147,7 @@ export function recordCasualty(
   if (crew.returnIds?.includes(person.id))
     crew.returnIds = crew.returnIds.filter((id) => id !== person.id);
   recordEvent(person, state.elapsedMinutes, "Died from " + cause);
+  delete person.wellbeing;
   (crew.casualties ??= []).push({
     ...person,
     cause,
@@ -173,10 +187,20 @@ export function settleCrew(
   state: CampaignState,
   supplies: Map<string, CrewSupply>,
   working: Set<string>,
+  rates: ReadonlyMap<string, number>,
+  clinicians: Set<string>,
   forecast = false,
 ) {
   const events: GameEvent[] = [];
-  const admitted = admitPatients(state, working);
+  const requests: string[] = [];
+  const factors = communityFactors(state, rates);
+  function updateWellbeing(p: Resident) {
+    if (settleWellbeing(state, p, factors(p))) {
+      recordEvent(p, state.elapsedMinutes, "Requested a return to Earth");
+      requests.push(p.name);
+    }
+  }
+  const admitted = admitPatients(state, clinicians);
   const warnings = new Map<string, string[]>();
   let breathedKilograms = 0;
   for (const { id, vault, powered, conditionPercent } of state.structures) {
@@ -193,8 +217,51 @@ export function settleCrew(
     }
   }
   for (const p of state.crew?.residents ?? []) {
+    if (p.fieldRoverId) {
+      const previouslyRemoved = medicalRemoval(p);
+      if (absorbCrewDose(state, p, false))
+        events.push(
+          recordCasualty(
+            state,
+            p,
+            "reaching the Radiation Dose limit in the Rover",
+          ),
+        );
+      else {
+        updateWellbeing(p);
+        if (!previouslyRemoved && medicalRemoval(p)) {
+          const trip = state.expeditions.find(
+            (e) => e.roverId === p.fieldRoverId,
+          );
+          const work = trip && fieldWindow(trip);
+          if (!work || state.elapsedMinutes < work.end)
+            recallFieldwork(state, p.fieldRoverId);
+          events.push(
+            alert(
+              state,
+              p.name +
+                " removed from duty for radiation exposure. Check return in Expeditions and send home in Launch manifest.",
+            ),
+          );
+        }
+      }
+      continue;
+    }
     const supply = supplies.get(p.vaultId);
     if (!supply || p.arrivedAtMinute === state.elapsedMinutes) continue;
+    if (p.visitor && !forecast) {
+      const remaining = visitDeadline(p.arrivedAtMinute) - state.elapsedMinutes;
+      if (remaining === day || !remaining)
+        events.push({
+          kind: "crew-warning",
+          atMinute: state.elapsedMinutes,
+          message: remaining
+            ? p.name +
+              "'s visit expires in one Earth Day. Check work in Contracts and the return seat in Launch manifest."
+            : p.name +
+              " missed the return window. No payment. Keep supplying the visitor and send them home in Launch manifest.",
+        });
+    }
     const e: Exposure = (p.exposure ??= {
       foodDebt: 0,
       waterDebt: 0,
@@ -228,6 +295,7 @@ export function settleCrew(
       events.push(recordCasualty(state, p, cause));
       continue;
     }
+    updateWellbeing(p);
     settleCare(
       state,
       p,
@@ -294,6 +362,15 @@ export function settleCrew(
       alert(
         state,
         names.join(", ") + " - " + issue + ". Check the Crew vault.",
+      ),
+    );
+  if (requests.length)
+    events.push(
+      alert(
+        state,
+        "Return requested by " +
+          requests.join(", ") +
+          ". Check Wellbeing in Crew jobs or choose Return under Imports.",
       ),
     );
   if (breathedKilograms) collectBreath(state, breathedKilograms);

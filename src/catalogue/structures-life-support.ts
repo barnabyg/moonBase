@@ -1,3 +1,4 @@
+import { facilities } from "./community";
 import type { StructureType } from "./types";
 
 // Plants and ice lines that make water, oxygen and food. structures.ts lists them in catalogue order.
@@ -379,3 +380,22 @@ export const infirmary: StructureType = {
   shieldsHabitat: false,
   landingPad: false,
 };
+
+function communityRoom({
+  id,
+  label,
+}: (typeof facilities)[number]): StructureType {
+  return {
+    ...infirmary,
+    id,
+    label,
+    components: [
+      { componentId: "vault-section", count: 2 },
+      { componentId: "airlock", count: 1 },
+    ],
+  };
+}
+export const diningHall = communityRoom(facilities[0]);
+export const recreationRoom = communityRoom(facilities[1]);
+export const communicationsRoom = communityRoom(facilities[2]);
+export const exerciseRoom = communityRoom(facilities[3]);

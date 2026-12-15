@@ -1,3 +1,5 @@
+import { createVisit } from "./visitors";
+import { createContracts } from "./contracts";
 import { createProjects } from "./staffed-projects";
 import { catalogue } from "../catalogue";
 import {
@@ -43,6 +45,9 @@ export function createResearchTasksScreen(
     Campaign,
     | "upgradePurification"
     | "startProject"
+    | "previewContract"
+    | "previewVisitor"
+    | "hostVisitor"
     | "queueResearchTask"
     | "removeQueuedResearchTask"
   >,
@@ -169,25 +174,38 @@ export function createResearchTasksScreen(
   const projects = createProjects(campaign, (message) => {
     screen.refuse(message);
   });
-  const [tasksTab, projectsTab] = screen.addTabs("Research", [
+  const contracts = createContracts(campaign, (message) => {
+    screen.refuse(message);
+  });
+  const [tasksTab, projectsTab, contractsTab] = screen.addTabs("Research", [
     { id: "tasks", label: "Task queue" },
     { id: "projects", label: "Staffed projects" },
+    { id: "contracts", label: "Contracts" },
   ]);
-  if (!tasksTab || !projectsTab) throw Error("Missing research tabs");
+  if (!tasksTab || !projectsTab || !contractsTab)
+    throw Error("Missing research tabs");
   const assign = document.createElement("button");
   assign.type = "button";
   assign.className = "screen__button";
   assign.textContent = "Assign scientists";
   assign.addEventListener("click", openScientistJobs);
   projectsTab.panel.append(assign, projects.section);
+  const staff = assign.cloneNode(true);
+  staff.addEventListener("click", openScientistJobs);
+  const visit = createVisit(campaign, (message) => {
+    screen.refuse(message);
+  });
+  contractsTab.panel.append(staff, contracts.section, visit.card);
   const taskLead = screen.lead.textContent;
   const updateLead = () => {
     screen.refuse(undefined);
-    screen.lead.textContent = projectsTab.panel.hidden
-      ? taskLead
-      : "Choose a project for each laboratory. Assign scientists in Crew jobs. Progress is kept while work is paused.";
+    screen.lead.textContent = !contractsTab.panel.hidden
+      ? "Lab briefs start on acceptance and deliver automatically. A visitor needs a return flight. Check staffing and deadlines before committing."
+      : projectsTab.panel.hidden
+        ? taskLead
+        : "Choose a project for each laboratory. Assign scientists in Crew jobs. Progress is kept while work is paused.";
   };
-  for (const { tab } of [tasksTab, projectsTab]) {
+  for (const { tab } of [tasksTab, projectsTab, contractsTab]) {
     tab.addEventListener("click", updateLead);
     tab.addEventListener("keydown", (event) => {
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") updateLead();
@@ -241,18 +259,27 @@ export function createResearchTasksScreen(
 
   return {
     open(findTask) {
-      if (typeof findTask === "string") projectsTab.tab.click();
+      if (findTask === "contracts") contractsTab.tab.click();
+      else if (typeof findTask === "string") projectsTab.tab.click();
       else if (findTask) tasksTab.tab.click();
       screen.open();
-      if (typeof findTask === "string") projects.focus(findTask);
+      if (findTask === "contracts") contractsTab.tab.focus();
+      else if (typeof findTask === "string") projects.focus(findTask);
       else if (findTask)
         cards.find((c) => !c.start.hidden && !c.card.hidden)?.start.focus();
     },
     update(snapshot) {
       projects.update(snapshot);
-      if (projects.section.hidden && !projectsTab.panel.hidden)
+      if (projects.section.hidden && tasksTab.panel.hidden)
         tasksTab.tab.click();
-      projectsTab.tab.hidden = tasksTab.tab.hidden = projects.section.hidden;
+      if (screen.dialog.open && !contractsTab.panel.hidden) {
+        contracts.update(snapshot);
+        visit.update(snapshot);
+      }
+      contractsTab.tab.hidden =
+        projectsTab.tab.hidden =
+        tasksTab.tab.hidden =
+          projects.section.hidden;
       assign.hidden = !snapshot.crew.residents.length;
       setText(screen.figure, formatScience(snapshot.science));
       const running = snapshot.researchTask;

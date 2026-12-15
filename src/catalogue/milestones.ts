@@ -33,6 +33,11 @@ export const acts: Catalogue["acts"] = [
     label: "Act 6: Living off the Moon",
     asks: "Replace routine supply flights. Grow to 48 residents and keep food, water and oxygen stocks steady.",
   },
+  {
+    id: "act-7",
+    label: "Act 7: Community",
+    asks: "Fund specialist work and keep a hundred residents supplied and in good health.",
+  },
 ];
 
 export const milestones: Catalogue["milestones"] = [
@@ -283,5 +288,61 @@ export const milestones: Catalogue["milestones"] = [
     label: "Between supply flights",
     hint: "Sustain 48+ for a Lunation without importing food, water or oxygen. Match or exceed each opening stock.",
     condition: { kind: "sustain", goal: "between-flights" },
+  },
+  {
+    id: "place-to-gather",
+    actId: "act-7",
+    label: "A place to gather",
+    hint: "Build a dining hall and a recreation room. Assign a botanist and an engineer to serve 48 residents together.",
+    condition: { kind: "community", goal: "place-to-gather" },
+  },
+  {
+    id: "two-programmes",
+    actId: "act-7",
+    label: "Two programmes",
+    hint: "Start different projects in two powered laboratories. Split scientists across both so each advances in the same hour.",
+    condition: { kind: "community", goal: "two-programmes" },
+  },
+  {
+    id: "research-for-earth",
+    actId: "act-7",
+    label: "Research for Earth",
+    hint: "In Research Tasks, compare contract deadlines with projected finishes. Deliver a sponsored project for payment.",
+    condition: { kind: "community", goal: "research-for-earth" },
+  },
+  {
+    id: "field-team-home",
+    actId: "act-7",
+    label: "Field team home",
+    hint: "Prospect for metals or silicon. Send a geologist by Rover to the Deposit, then spend the returned evidence on Field geology.",
+    condition: { kind: "community", goal: "field-team-home" },
+  },
+  {
+    id: "made-on-the-moon",
+    actId: "act-7",
+    label: "Made on the Moon",
+    hint: "Finish a furnace batch and Materials study. Assign an engineer at Array works to make thin-film panels, then commission a Solar array with a local panel.",
+    condition: { kind: "community", goal: "made-on-the-moon" },
+  },
+  {
+    id: "care-for-every-habitat",
+    actId: "act-7",
+    label: "Care for every Habitat",
+    hint: "At 48+ residents, staff infirmaries and supply one treatment bed per 12 residents, rounding up. Each medic covers two beds.",
+    condition: { kind: "community", goal: "care-for-every-habitat" },
+  },
+  {
+    id: "hundred-residents",
+    actId: "act-7",
+    label: "A hundred residents",
+    hint: "Test a fifth vault and its Night load. Keep 100 residents fully supplied for a Lunation.",
+    condition: { kind: "community", goal: "hundred-residents" },
+  },
+  {
+    id: "community-in-good-health",
+    actId: "act-7",
+    label: "A community in good health",
+    hint: "Keep 100+ residents supplied with 90% or more scoring at least 70 for a full Lunation. Check Wellbeing under Crew jobs.",
+    condition: { kind: "community", goal: "community-in-good-health" },
   },
 ];

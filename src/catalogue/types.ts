@@ -362,6 +362,7 @@ export type MilestoneCondition =
       readonly kind: "sustain";
       readonly goal: SustainGoal;
     }
+  | { readonly kind: "community"; readonly goal: CommunityGoal }
   /** A Structure that stores power, such as a battery bank, is commissioned. */
   | { readonly kind: "power-storage-commissioned" }
   /** The Mission Director has moved into a Habitat. */
@@ -1532,6 +1533,16 @@ export interface GameSpeed {
   readonly label: string;
   readonly gameMinutesPerRealSecond: number;
 }
+
+export type CommunityGoal =
+  | "place-to-gather"
+  | "two-programmes"
+  | "research-for-earth"
+  | "field-team-home"
+  | "made-on-the-moon"
+  | "care-for-every-habitat"
+  | "hundred-residents"
+  | "community-in-good-health";
 
 export type SustainGoal =
   | "medical-cover"

@@ -21,7 +21,7 @@ A named achievement that marks progress through the Campaign, such as the Lander
 _Avoid_: goal, objective, achievement
 
 **Act**:
-A stretch of the Campaign with its own bottleneck, Mechanic, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. The first Act is followed by Independence, Scale, Permanence, Arrival and Living off the Moon.
+A stretch of the Campaign with its own bottleneck, Mechanic, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. The first Act is followed by Independence, Scale, Permanence, Arrival, Living off the Moon and Community.
 _Avoid_: chapter, level, stage, era
 
 **Mechanic**:
@@ -59,6 +59,12 @@ An investigation that requires a laboratory, scientists and physical evidence. T
 **Applied study**:
 A repeatable staffed project. Each round takes a fresh sample, measures it and earns Science and Funding.
 
+**Research contract**:
+A repeatable staffed project sponsored from Earth. Accepting spends a sample and starts the deadline. Delivering the measurements on time earns Funding.
+
+**Two programmes**:
+Two different staffed projects advance in separate laboratories within the same clock hour. Moving one study between sites preserves its sample and work and still counts as one project.
+
 **Insulated laboratory**:
 A staffed laboratory that draws 0.5 kW. Sample analysis makes its Design available.
 
@@ -84,12 +90,15 @@ _Avoid_: blueprint, recipe, tech
 
 ## Economy and logistics
 
+**Wage arrears**:
+Unpaid Crew wages after the Launch manifest takes priority. New hiring pauses until Funding clears the balance.
+
 **Funding**:
-The money the base programme has to spend, earned by selling Exports.
+The programme’s money for Launches and Crew pay. Exports and paid research add to it.
 _Avoid_: credits, cash, budget
 
 **Programme Grant**:
-The fixed lump of Funding the Mission Director starts the Campaign with, and the only money available until Exports earn more.
+The fixed lump of Funding the Mission Director starts the Campaign with, before income from Exports or paid research.
 _Avoid_: starting money, seed funding, budget
 
 **Export**:
@@ -242,6 +251,14 @@ What a Greenhouse or growing hall grows towards, a set time of having its water 
 **Cultivation kit**:
 An import fitted once to a Greenhouse or growing hall to enable edible rounds. Each sowing also costs one pack of nutrients. A fitted kit processes organic waste.
 
+**Dietary variety**
+
+The temporary increase in the wellbeing target after storing food from a Fresh round.
+
+**Crop evidence**
+
+A record of a retained Experimental harvest. A laboratory spends one per round of Cultivation trials.
+
 **Organic waste**
 
 The quarter of eaten Crew food collected for nutrient recovery. Each 5 kg batch supplies one 4 kg pack.
@@ -289,6 +306,9 @@ _Avoid_: car park, garage, depot
 The first stage of Construction, when the ground is cleared and graded for a Structure, and, for a Structure the regolith printer prints, the Regolith it is printed from is dug on the site, with none of it going into the base's stock.
 _Avoid_: groundwork, levelling
 
+**Advanced fabrication**:
+An engineer making a thin-film solar panel from local metals and silicon at an Array works after Materials study. A locally made panel is an advanced Component. Its mass counts once when the solar array passes Commissioning.
+
 **Component**:
 A part needed to assemble a Structure, either delivered by Launch or fabricated locally.
 _Avoid_: part, kit, material
@@ -319,6 +339,12 @@ _Avoid_: device, equipment, building
 What a Robot drives, mainly to go on Expeditions, one at a time. The base starts with one; the Rovers Design ships more by Launch, each parked, maintained and sent like the first, and named by its number once there is more than one.
 _Avoid_: buggy, truck, vehicle
 
+**Field evidence**:
+A record brought home by a geologist riding with a Robot on a Prospecting Expedition to a known Deposit. Each record supplies one repeatable Field geology study.
+
+**Field station**:
+A powered Structure within 40 m of a known Deposit centre. Local Regolith shelters a geologist for two days of work, yielding two records instead of one.
+
 **Expedition**:
 A journey a Robot makes in a Rover beyond the base, returning some time later with resources, Science, or, from a Landmark, spare Components. Each takes a Rover and a Robot of its own, so a base has as many under way at once as it has free Rovers and Robots.
 _Avoid_: sortie, trip, run
@@ -338,6 +364,12 @@ The network serving a Crew vault with the lowest fraction of usable energy stora
 **Sustainable population**:
 The minimum number of residents supplied continuously at full rations and normal power over a rolling Lunation. Visitors use supplies but do not count towards the minimum.
 
+**Community facility**:
+A dining hall, recreation room, communications room or exercise room. Each serves up to 48 residents at base with one specialist on shift and raises their Wellbeing target while powered.
+
+**Wellbeing**:
+A resident’s score out of 100 for living and working conditions. At least 70 is good. Below 40 work slows, and a Lunation below 25 prompts a request to return to Earth.
+
 **Half rations**:
 An order for all resident Crew to eat 0.4 kg of food each per Earth Day and work at 75% output. Each day adds half a day of food deficit.
 
@@ -349,6 +381,9 @@ A Component imported by Launch. Assembly of an infirmary uses one kit. Each cour
 
 **Emergency air**:
 Six hours of personal oxygen for a Crew member whose vault cannot supply breathable air. Each person carries what is left when they move. Refilled from real oxygen stocks.
+
+**Visiting researcher**:
+A temporary scientist with a sponsored return flight. Visitors need a berth and supplies. Their work helps research, but they earn no resident wages and do not count towards resident goals.
 
 **Crew**:
 The people living at the base besides the Mission Director. Each resident needs a powered berth, oxygen, water and food.

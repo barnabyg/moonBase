@@ -1,3 +1,5 @@
+import { sharedNeeds } from "./wellbeing";
+import type { CommunityGoal } from "../catalogue";
 import { laboratoryStatus } from "./staffed-projects";
 import { catalogue, projectComplete, type SustainGoal } from "../catalogue";
 import {
@@ -30,7 +32,15 @@ export type Destination =
         | "structure";
       id: string;
     }
-  | { kind: "research" | "expeditions" | "send" | "skip" };
+  | {
+      kind:
+        | "research"
+        | "contracts"
+        | "fieldwork"
+        | "expeditions"
+        | "send"
+        | "skip";
+    };
 
 interface Step {
   text: string;
@@ -475,7 +485,8 @@ function harvestStep(s: Snapshot): Step | undefined {
 function arrivalStep(s: Snapshot, goal: string): Step | undefined {
   const home = find(s, "crew-habitat");
   if (!home) return build(s, "crew-habitat");
-  if (goal === "prepare-berth" || !s.crew.residents.length) {
+  const residents = s.crew.residents.filter((p) => !p.visitor);
+  if (goal === "prepare-berth" || !residents.length) {
     if (!home.conditionPercent)
       return locate(home, "Repair the Broken vault first.");
     const connected = s.power.networks.some(
@@ -497,7 +508,9 @@ function arrivalStep(s: Snapshot, goal: string): Step | undefined {
   }
   switch (goal) {
     case "first-shift": {
-      const busy = s.crew.jobs.find((j) => j.workers.length);
+      const busy = s.crew.jobs.find((j) =>
+        residents.some((p) => j.workers.includes(p.id)),
+      );
       if (busy)
         return wait(
           "Keep the " +
@@ -505,9 +518,7 @@ function arrivalStep(s: Snapshot, goal: string): Step | undefined {
             " working for eight productive hours in total.",
         );
       const ready = s.crew.jobs.find(
-        (j) =>
-          j.ready &&
-          s.crew.residents.some((p) => p.specialism === j.specialism),
+        (j) => j.ready && residents.some((p) => p.specialism === j.specialism),
       );
       if (ready)
         return jobStep(
@@ -547,11 +558,11 @@ function arrivalStep(s: Snapshot, goal: string): Step | undefined {
       return operate(s, "water-recovery-plant");
     }
     default:
-      if (s.crew.residents.length < catalogue.crew.arrivalResidents)
+      if (residents.length < catalogue.crew.arrivalResidents)
         return recruit(
           s,
           "another team (" +
-            String(catalogue.crew.arrivalResidents - s.crew.residents.length) +
+            String(catalogue.crew.arrivalResidents - residents.length) +
             " more residents needed)",
         );
       if (s.crew.halfRations)
@@ -787,12 +798,269 @@ function livingStep(s: Snapshot, goal: SustainGoal): Step | undefined {
   );
 }
 
+function communityStep(s: Snapshot, goal: CommunityGoal): Step | undefined {
+  const { crew } = s;
+  const { windows: w } = crew.community;
+  const { care, teamsResidents, communityResidents, goodPercent } =
+    catalogue.crew;
+  const active = crew.projects.filter((p) => p.labId);
+  const study = (id: string, text: string): Step => ({
+    text,
+    action: "Find project",
+    target: { kind: "project", id },
+  });
+  const contracts = (text: string): Step => ({
+    text,
+    action: "Find contracts",
+    target: { kind: "contracts" },
+  });
+  const scientists = crew.residents.filter(
+    (p) => p.specialism === "scientist",
+  ).length;
+  const run = (labId: string): Step => {
+    const lab = crew.labs.find((l) => l.id === labId);
+    if (lab?.finishInMinutes !== undefined)
+      return wait(laboratoryStatus(s, labId));
+    const site = s.structures.find((t) => t.id === labId);
+    if (
+      site &&
+      (!site.powered ||
+        !site.conditionPercent ||
+        lab?.problem?.includes("power"))
+    )
+      return locate(site, lab?.problem ?? "Restore laboratory power.");
+    return jobStep("scientist", lab?.problem ?? "Check laboratory staffing.");
+  };
+  const minimum =
+    goal === "place-to-gather" || goal === "care-for-every-habitat"
+      ? teamsResidents
+      : goal === "hundred-residents" || goal === "community-in-good-health"
+        ? communityResidents
+        : 0;
+  if (w.population < minimum) {
+    if (crew.payroll.arrearsMillionDollars)
+      return contracts(
+        "Clear wage arrears before hiring. Check a contract deadline or sell Exports.",
+      );
+    const homes = s.structures.filter((t) => t.vault);
+    if (homes.length * catalogue.crewVault.berths < minimum)
+      return build(s, "crew-habitat");
+    const trial = homes.find(
+      (t) => !t.vault?.passed && !t.vault?.occupiedBerths,
+    );
+    if (trial)
+      return locate(
+        trial,
+        "Connect power and Test load. Check the extra Night demand before booking.",
+      );
+    return recruit(s, `${minimum - w.population} more residents`);
+  }
+  switch (goal) {
+    case "place-to-gather": {
+      const room = crew.community.services.find(
+        (r) =>
+          (r.id === "dining-hall" || r.id === "recreation-room") &&
+          r.served < teamsResidents,
+      );
+      if (!room) return wait("Keep both rooms staffed for a minute.");
+      if (crew.community.population < teamsResidents)
+        return wait("Wait for residents on fieldwork to return.");
+      if (!find(s, room.id)) return build(s, room.id);
+      if (!crew.residents.some((p) => p.specialism === room.specialism))
+        return recruit(
+          s,
+          room.specialism === "engineer" ? "an engineer" : "a botanist",
+        );
+      return jobStep(
+        room.specialism,
+        room.label +
+          " · " +
+          (room.action ?? "Assign staff.") +
+          " Give this room priority 3.",
+      );
+    }
+    case "two-programmes": {
+      if (crew.labs.length < 2) return build(s, "staffed-lab");
+      if (scientists < 2) return recruit(s, "a second scientist");
+      if (active.length < 2) {
+        if (active.some((p) => p.id === "thermal-study"))
+          return contracts(
+            "Start Dust profile in a different lab. Check the deadline first.",
+          );
+        return study(
+          "thermal-study",
+          "Start Thermal study with 2 kg Regolith. In another lab start a different project, such as Dust profile under Contracts.",
+        );
+      }
+      const blocked = crew.labs.find(
+        (l) =>
+          l.problem?.includes("power") && active.some((p) => p.labId === l.id),
+      );
+      if (blocked) return run(blocked.id);
+      if (crew.labs.filter((l) => l.workers).length >= 2)
+        return wait("Run both projects for a minute in the same hour.");
+      return jobStep(
+        "scientist",
+        "Set Scientists to assign to 2 or more. Limit the first lab to 1 so the second can work in the same hour.",
+      );
+    }
+    case "research-for-earth": {
+      if (!crew.labs.length) return build(s, "staffed-lab");
+      if (!scientists) return recruit(s, "a scientist");
+      const brief = active.find((p) => p.deadlineMinute);
+      if (brief?.labId) return run(brief.labId);
+      return contracts(
+        "Compare projected finish with the deadline. Dust profile needs 2 kg Regolith and one scientist-day in two days.",
+      );
+    }
+    case "field-team-home": {
+      if (crew.fieldEvidence) {
+        if (!crew.labs.length) return build(s, "staffed-lab");
+        return study(
+          "field-geology",
+          "Start Field geology in an idle laboratory to use one unit of returned field evidence.",
+        );
+      }
+      if (crew.residents.some((p) => p.fieldRoverId))
+        return wait(
+          "Keep the Rover out until its work finishes. Wait for the Robot to unload field evidence.",
+        );
+      if (!crew.residents.some((p) => p.specialism === "geologist"))
+        return recruit(s, "a geologist");
+      return (
+        designStep(s, "prospecting-expeditions") ?? {
+          text: crew.fieldStations.length
+            ? "In Plan fieldwork, choose a geologist and visit a known Deposit with a free Rover."
+            : "Send a Prospecting Expedition for metals or silicon to find a Deposit first.",
+          action: "Find Expedition",
+          target: { kind: "fieldwork" },
+        }
+      );
+    }
+    case "made-on-the-moon": {
+      const local = s.constructions.find((c) =>
+        c.localComponents?.some(
+          (p) => p.componentId === "thin-film-solar-panel",
+        ),
+      );
+      if (local)
+        return wait(
+          local.waiting
+            ? formatWaiting(local.waiting)
+            : "Finish commissioning the Solar array with a local panel.",
+        );
+      if (
+        crew.availableLocal.some(
+          (p) => p.componentId === "thin-film-solar-panel" && p.count,
+        )
+      )
+        return build(s, "solar-array");
+      const works = find(s, "array-works");
+      if (!works) return build(s, "array-works");
+      if (!crew.furnaceBatch)
+        return locate(
+          works,
+          "Choose Array masts. Supply 6 kg metals and 4 kW through a complete batch.",
+        );
+      const project = crew.projects.find((p) => p.id === "materials-study");
+      if (!project) {
+        if (!crew.labs.length) return build(s, "staffed-lab");
+        return study(
+          "materials-study",
+          "Start Materials study after the casting batch. Assign a scientist for one day.",
+        );
+      }
+      if (project.labId) return run(project.labId);
+      const design = designStep(s, "thin-film-solar-cells");
+      if (design) return design;
+      if (
+        works.recipeId !== "thin-film-panels" ||
+        works.switchedOff ||
+        !works.powered
+      )
+        return locate(
+          works,
+          "Choose Thin-film solar panels and supply 4 kW, 24 kg metals and 12 kg silicon per panel.",
+        );
+      return jobStep(
+        "engineer",
+        "Reserve an engineer at Array works for six hours per panel. A Solar array needs two matching panels and a mast.",
+      );
+    }
+    case "care-for-every-habitat": {
+      const beds = crew.care.requiredBeds;
+      const n = Math.ceil(beds / care.bedsPerMedic);
+      const sites = crew.jobs.filter((j) => j.clinical);
+      if (sites.length < n) return build(s, "infirmary");
+      if (sites.filter((j) => j.ready).length < n)
+        return jobStep(
+          "medic",
+          "Check workplaces. Repair and supply 1 kW to each infirmary.",
+        );
+      if (crew.care.staffedBeds >= beds)
+        return wait("Keep the supplied beds staffed for a minute.");
+      if (
+        crew.care.staffedBeds < crew.care.capacity &&
+        crew.care.staffedBeds < beds
+      )
+        return order(
+          s,
+          "medical-kit",
+          "Import one medical kit per unsupplied bed.",
+        );
+      if (crew.residents.filter((p) => p.specialism === "medic").length < n)
+        return recruit(s, "another medic");
+      return jobStep(
+        "medic",
+        `Staff ${n} infirmaries with one medic each. Give them priority over exercise rooms. Need ${beds} beds for ${w.population} residents, rounded up.`,
+      );
+    }
+    case "hundred-residents":
+    case "community-in-good-health": {
+      const home = s.structures.find((t) => t.vault?.occupiedBerths);
+      if (crew.halfRations && home)
+        return locate(home, "Restore Full rations to restart the clocks.");
+      if (!w.minutes && w.interruption)
+        return jobStep(
+          "supplies",
+          "Last interruption · " +
+            w.interruption +
+            ". Restore full supplies and vault power.",
+        );
+      if (goal === "hundred-residents") {
+        const left = w.period - w.minutes;
+        return jobStep(
+          "community",
+          "Maintain full supplies and vault power for " +
+            (left < 60
+              ? String(left) + " minute" + (left === 1 ? "" : "s")
+              : formatDuration(left)) +
+            " more.",
+        );
+      }
+      if (w.good < w.required)
+        return jobStep(
+          "wellbeing",
+          `Need ${w.required - w.good} more residents at 70. ` +
+            (sharedNeeds(crew.residents.filter((p) => !p.visitor))[0] ??
+              "Allow time for scores to recover."),
+        );
+      return jobStep(
+        "community",
+        `Check both clocks. Maintain full supplies and ${goodPercent}% good wellbeing for ${formatDuration(w.period - w.healthy)} more.`,
+      );
+    }
+  }
+}
+
 /** Read the same live facts as the panels, without issuing a Campaign command. */
 export function milestoneStep(s: Snapshot): Step | undefined {
   const condition = catalogue.milestones.find(
     (m) => m.id === s.milestones.currentId,
   )?.condition;
   switch (condition?.kind) {
+    case "community":
+      return communityStep(s, condition.goal);
     case "sustain":
       return livingStep(s, condition.goal);
     case "arrival":

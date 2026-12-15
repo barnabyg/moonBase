@@ -1,3 +1,4 @@
+import { communityMeasures, communityReached } from "./community-milestones";
 import { readJobs } from "./crew-jobs";
 import { readCare } from "./medical-care";
 import { readSustainability } from "./sustainability";
@@ -198,12 +199,18 @@ function measuresOf(
   condition: MilestoneCondition,
 ): MilestoneMeasure[] {
   switch (condition.kind) {
+    case "community":
+      return communityMeasures(state, condition.goal);
     case "sustain": {
       const { goal } = condition;
       const s = readSustainability(state);
       const residents = s.population.current;
       if (goal === "medical-cover") {
-        const workers = new Set(readJobs(state).flatMap((j) => j.workers));
+        const workers = new Set(
+          readJobs(state)
+            .filter((j) => j.clinical)
+            .flatMap((j) => j.workers),
+        );
         return [
           {
             kind: "live-count",
@@ -282,7 +289,8 @@ function measuresOf(
             kind: "arrival-time",
             minutes: state.crew?.arrival?.minutes ?? 0,
             total: arrivalMinutes,
-            residents: state.crew?.residents.length ?? 0,
+            residents:
+              state.crew?.residents.filter((p) => !p.visitor).length ?? 0,
             interruption: state.crew?.arrival?.interruption,
           },
         ];
@@ -377,7 +385,8 @@ function currentActId(state: CampaignState): string {
 export function watchMilestones(
   state: CampaignState,
   events: readonly GameEvent[],
-  working: Set<string>,
+  clinicians: Set<string>,
+  staffed: ReadonlyMap<string, number>,
 ): GameEvent[] {
   const pending = notReached(state);
   const actIdBefore = pending[0]?.actId;
@@ -390,7 +399,7 @@ export function watchMilestones(
       condition.goal !== "prepare-berth"
     )
       continue;
-    if (!holds(state, condition, events, working)) continue;
+    if (!holds(state, condition, events, clinicians, staffed)) continue;
     state.reachedMilestoneIds.push(id);
     reached.push({
       kind: "milestone-reached",
@@ -412,14 +421,17 @@ function holds(
   state: CampaignState,
   condition: MilestoneCondition,
   events: readonly GameEvent[],
-  working: Set<string>,
+  clinicians: Set<string>,
+  staffed: ReadonlyMap<string, number>,
 ): boolean {
   switch (condition.kind) {
+    case "community":
+      return communityReached(state, condition.goal, clinicians, staffed);
     case "sustain":
       return livingReached(
         state,
         condition.goal,
-        working,
+        clinicians,
         condition.goal === "night-reserve" &&
           events.some((e) => e.kind === "daylight-started"),
       );

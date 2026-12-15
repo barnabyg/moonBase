@@ -1,6 +1,10 @@
 import { expect, it, beforeAll } from "vitest";
 import { loadCampaign } from "../src/simulation";
-import { crewLaunchSave, cropSave } from "./try-scenarios/campaign";
+import {
+  crewLaunchSave,
+  cropSave,
+  staffedLabSave,
+} from "./try-scenarios/campaign";
 it("uses one imported pack to start two consecutive staple harvests on Crew meals", () => {
   const doc = JSON.parse(ready) as {
     state: { food: { nutrients: number; recovery?: unknown } };
@@ -194,4 +198,81 @@ it("requires a fitted kit and explicit consent before replacing Science with a s
   saved.advance(9 * 1440 - 480);
   expect(saved.snapshot().food.harvestedKilograms).toBe(32);
   expect(saved.snapshot().science).toEqual(science);
+});
+
+it("trades staple yield for ten days of dietary variety after keeping a fresh harvest", () => {
+  function grow(mode: "staple" | "fresh") {
+    const game = load(ready);
+    const id = greenhouse(game).id;
+    game.fitCropKit(id);
+    game.chooseCrop(id, mode, "confirm");
+    game.setCrewJob("botanist", 1, 1);
+    game.advance(9 * 1440);
+    game.chooseCrop(id, "science", "confirm");
+    return game;
+  }
+  const staple = grow("staple").snapshot();
+  const fresh = load(grow("fresh").save());
+  const harvest = fresh.snapshot();
+  expect(staple.food.kilograms - harvest.food.kilograms).toBeCloseTo(8);
+  expect(staple.food.varietyUntil).toBeUndefined();
+  expect(harvest.food.varietyUntil).toBe(harvest.clock.elapsedMinutes + 14400);
+  const benefits = () => fresh.snapshot().crew.residents[0]?.wellbeing.factors;
+  expect(benefits()).toContainEqual(
+    expect.objectContaining({ label: "Dietary variety", points: 5 }),
+  );
+  fresh.advance(14399);
+  expect(fresh.snapshot().food.varietyUntil).toBeDefined();
+  fresh.advance(1);
+  expect(fresh.snapshot().food.varietyUntil).toBeUndefined();
+  expect(benefits()).not.toContainEqual(
+    expect.objectContaining({ label: "Dietary variety" }),
+  );
+});
+
+it("loses an interrupted trial and spends the next harvest's evidence once in the laboratory", () => {
+  const game = load(staffedLabSave(ready, { x: 25, y: 38 }));
+  const id = greenhouse(game).id;
+  const lab = game.snapshot().crew.labs[0]?.id ?? "";
+  game.fitCropKit(id);
+  game.chooseCrop(id, "experimental", "confirm");
+  game.setCrewJob("botanist", 1, 1);
+  game.advance(60);
+  expect(greenhouse(game).growingMinutes).toBe(60);
+  game.switchPlant(id, "off");
+  game.advance(1);
+  expect(game.snapshot().food).toMatchObject({
+    harvestedKilograms: 0,
+    cropEvidence: 0,
+  });
+  const early = game.startProject("cultivation-trials", lab);
+  expect(early.ok).toBe(false);
+  if (!early.ok) expect(early.message).toContain("Experimental");
+  game.switchPlant(id, "on");
+  game.advance(3 * 1440);
+  const resumed = load(game.save());
+  resumed.advance(7 * 1440);
+  expect(resumed.snapshot().food).toMatchObject({
+    harvestedKilograms: 12,
+    cropEvidence: 1,
+  });
+  // Earlier food histories name retained crops but have no dates or evidence count.
+  const legacy = JSON.parse(resumed.save()) as {
+    state: { food: { cropEvidence?: number; freshHarvestMinute?: number } };
+  };
+  delete legacy.state.food.cropEvidence;
+  const study = load(JSON.stringify(legacy));
+  expect(study.snapshot().food.cropEvidence).toBe(1);
+  legacy.state.food.freshHarvestMinute =
+    study.snapshot().clock.elapsedMinutes + 1;
+  expect(loadCampaign(JSON.stringify(legacy)).ok).toBe(false);
+  const science = study.snapshot().science;
+  expect(study.startProject("cultivation-trials", lab).ok).toBe(true);
+  study.setCrewJob("scientist", 1, 1);
+  study.advance(2 * 1440);
+  expect(study.snapshot().science).toBe(science + 15);
+  expect(study.snapshot().food.cropEvidence).toBe(0);
+  expect(load(study.save()).startProject("cultivation-trials", lab).ok).toBe(
+    false,
+  );
 });

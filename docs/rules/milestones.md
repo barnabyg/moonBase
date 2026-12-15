@@ -23,7 +23,7 @@ Milestones guide a new player through the Campaign. They carry no rewards and ne
 
 ## Acts
 
-Each Milestone belongs to an Act, set in the data catalogue. The first nine above make up Act 1, and the last three Act 2: Independence. Scale, Permanence, Arrival and Living off the Moon follow. Like Milestones, Acts carry no rewards and never end the Campaign.
+Each Milestone belongs to an Act, set in the data catalogue. The first nine above make up Act 1, and the last three Act 2: Independence. Scale, Permanence, Arrival, Living off the Moon and Community follow. Like Milestones, Acts carry no rewards and never end the Campaign.
 
 ## Ready for Crew
 
@@ -56,6 +56,19 @@ Replace routine supply flights. The same evidence counts before this Act opens. 
 6. **A reserve for Night** requires at least 24 residents for every one of the 13,680 minutes of Night without a supply interruption. At dawn, before Daylight generation, each network serving a vault occupied during that Night must retain at least 20% of working storage. No storage fails. Moving the last resident out of a vault leaves its network in the check. **Sustainable population** identifies the weakest network by vault. Add charged storage or switch off optional loads on that network.
 7. **Two full teams** requires at least 48 residents for a whole supplied Lunation. Check berth availability and the next harvest before expansion.
 8. **Between supply flights** requires a full supplied Lunation at 48+ with no food, water or oxygen landed and no reduction in any of the three stocks. Compare each opening and current stock below and replace shortfalls locally.
+
+## Act 7 · Community
+
+1. **A place to gather** requires 48 residents served by both dining and recreation in the same minute. Build both under Life Support. Assign a botanist to the dining hall and an engineer to recreation. Residents on fieldwork cannot use the rooms.
+2. **Two programmes** requires progress on different projects in separate laboratories in the same clock hour. Start Thermal study and Dust profile. Set Scientists to assign to two, with the first lab limited to one.
+3. **Research for Earth** requires payment for a sponsored research brief or a successful university visit. In Research Tasks → Contracts compare the projected finish with the deadline. Deliver Dust profile within two days with 2 kg Regolith and a scientist-day of work.
+4. **Field team home** requires using evidence. Prospect for metals or silicon. In Expeditions → Plan fieldwork send a geologist and a Rover back to the Deposit. After unloading, start Field geology under Staffed projects to spend one unit.
+5. **Made on the Moon** requires commissioning a Solar array with a locally fabricated thin-film panel. Cast Array masts or run a Workshop batch. Finish Materials study, unlock Thin-film solar cells and reserve an engineer at Array works. Use two matching panels and a mast. An imported second panel is fine.
+6. **Care for every Habitat** requires at least 48 residents and one supplied treatment bed per twelve, rounded up. At 100 residents nine beds count. Staff five powered infirmaries and stock medical kits. Occupied beds with a paid kit count.
+7. **A hundred residents** requires 100 or more continuously supplied for one Lunation. Test a fifth vault and check the extra Night load.
+8. **A community in good health** tracks a separate clock. The previous goal’s guidance shows only the supply time left. This goal adds at least 90% in good wellbeing throughout the same period. Round the required headcount up. At 101 residents at least 91 must score 70 or higher every minute.
+
+Open **Crew jobs → Community** for both clocks, time left, resident counts and last interruptions. Both run concurrently for 42,480 minutes, including across saves and before earlier Milestones finish. Visitors do not count. Patients and field teams count. A supply interruption as below or fewer than 100 residents restarts both. Dropping below 90% only restarts the health clock. Open **Wellbeing** and address the most common unmet need first. Clocks restart automatically once conditions recover. They remain live after completion, with earned Milestones kept.
 
 ## Sustainable population
 

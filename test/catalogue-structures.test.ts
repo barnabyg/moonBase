@@ -84,6 +84,13 @@ describe("the data catalogue", () => {
     expect(listed).toHaveLength(defined.length);
   });
 
+  it("keeps the field station on a continuous 1 kW supply outside the optional Night loads", () => {
+    const power = findStructureType("field-station")?.power;
+    expect(power?.drawKilowatts).toBe(1);
+    expect(power?.daylightDrawKilowatts ?? 0).toBe(0);
+    expect(power?.nightDrawKilowatts).toBe(0);
+  });
+
   it("describes Structures that can be constructed", () => {
     const { structureTypes } = catalogue;
     expect(new Set(structureTypes.map((type) => type.id)).size).toBe(

@@ -59,6 +59,7 @@ export const ATTENTION_ORDER: readonly string[] = [
   "broken",
   "constructions-waiting",
   "plants-waiting",
+  "plants-staffing",
   "low-condition",
   "plants-switched-off",
 ];
@@ -303,6 +304,17 @@ export function listAttention(
       : `${idle.length} Plants waiting for an input`,
   );
 
+  const unstaffed = snapshot.structures
+    .filter((s) => s.plant?.stoppedFor?.reason === "no-engineer")
+    .map((s) => ({
+      label: structureLabel(s.structureTypeId),
+      subject: { kind: "structure", id: s.id } as const,
+    }));
+  report(
+    "plants-staffing",
+    unstaffed,
+    ({ label }) => label + " needs an engineer. Reserve one in Crew jobs.",
+  );
   const low = worn
     .filter(
       ({ conditionPercent }) =>

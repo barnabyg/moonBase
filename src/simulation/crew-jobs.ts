@@ -1,3 +1,4 @@
+import { facility } from "../catalogue/community";
 import { medicalRemoval, recordEvent } from "./careers";
 import { crewWorkFactor, incapacitated } from "./crew-supplies";
 import { labProblem } from "./projects";
@@ -28,6 +29,7 @@ export function minutesToday(person: Resident, minute: number) {
   return person.work?.day === dayOf(minute) ? person.work.minutes : 0;
 }
 export function availability(person: Resident, minute: number) {
+  if (person.fieldRoverId) return "on Expedition";
   if (incapacitated(person)) return "incapacitated";
   if (person.arrivedAtMinute > minute) return "arriving";
   if (minutesToday(person, minute) >= catalogue.crew.shiftMinutes)
@@ -38,6 +40,7 @@ export function availability(person: Resident, minute: number) {
 export interface Workplace {
   id: string;
   specialism: Specialism;
+  clinical?: boolean;
   capacity: number;
   ready: boolean;
 }
@@ -45,10 +48,21 @@ export interface Workplace {
 function workplaces(state: CampaignState): Workplace[] {
   const result: Workplace[] = [];
   for (const s of state.structures) {
+    const room = facility(s.structureTypeId);
+    if (room) {
+      result.push({
+        id: s.id,
+        specialism: room.specialism,
+        capacity: 1,
+        ready: s.powered && !s.switchedOff && s.conditionPercent > 0,
+      });
+      continue;
+    }
     if (s.structureTypeId === "infirmary") {
       result.push({
         id: s.id,
         specialism: "medic",
+        clinical: true,
         capacity: catalogue.crew.care.medicsPerInfirmary,
         ready: s.powered && s.conditionPercent > 0,
       });
@@ -83,12 +97,25 @@ function workplaces(state: CampaignState): Workplace[] {
       s.structureTypeId === "carbon-dioxide-processor"
     )
       continue; // Fixed yield from a finite stream.
-    if (!recipe || !outputsOf(state, s, recipe).length) continue;
+    const array = s.structureTypeId === "array-works";
+    if (!recipe || (!array && !outputsOf(state, s, recipe).length)) continue;
     result.push({
       id: s.id,
       specialism: "engineer",
       capacity: 1,
-      ready: s.powered && !plantCantRun(state, s, new Map()),
+      ready:
+        (!array || recipe.id === "thin-film-panels") &&
+        s.powered &&
+        !plantCantRun(state, s, new Map()),
+    });
+  }
+  const field = state.crew?.projects?.find((p) => p.id === "field-geology");
+  if (field && field.workedMinutes < catalogue.crew.shiftMinutes * 2) {
+    result.push({
+      id: field.id,
+      specialism: "geologist",
+      capacity: 1,
+      ready: result.some((j) => j.id === field.labId && j.ready),
     });
   }
   const study = state.crew?.projects?.find(
@@ -280,6 +307,36 @@ function allocate(state: CampaignState, minute: number, previewSite?: string) {
   return { jobs, assignments: other.assignments };
 }
 
+export function scheduledSites(state: CampaignState) {
+  const { assignments } = allocate(state, state.elapsedMinutes - 1);
+  return new Set(
+    [...assignments].filter(([, workers]) => workers.length).map(([id]) => id),
+  );
+}
+export function fieldCover(
+  state: CampaignState,
+  person: Resident,
+  jobs: ReturnType<typeof readJobs>,
+) {
+  if (
+    !jobs.some(
+      (j) => j.id === "field-geology" && j.workers.includes(person.id),
+    ) ||
+    !state.crew
+  )
+    return;
+  const crew = {
+    ...state.crew,
+    residents: state.crew.residents.filter((p) => p !== person),
+  };
+  const cover = allocate(
+    { ...state, crew },
+    state.elapsedMinutes,
+  ).assignments.get("field-geology")?.[0];
+  return cover
+    ? cover.name + " takes over sample analysis."
+    : "Leaves sample analysis uncovered. Field geology continues with scientists alone.";
+}
 function allocateWorkers(
   state: CampaignState,
   minute: number,
@@ -328,6 +385,9 @@ function allocateWorkers(
     remaining.set(job.specialism, needed - workers.length);
     assignments.set(job.id, workers);
   }
+  const field = state.crew?.projects?.find((p) => p.id === "field-geology");
+  if (field?.labId && !assignments.get(field.labId)?.length)
+    assignments.delete(field.id);
   return { jobs, assignments };
 }
 /** Hold Robot speed and supplies constant, allowing for the specialist's remaining shift. */
@@ -374,9 +434,14 @@ export function readJobs(state: CampaignState) {
 export function workCrew(state: CampaignState) {
   const rates = new Map<string, number>();
   const working = new Set<string>();
-  if (!state.crew?.jobs?.length) return { rates, working };
+  const clinicians = new Set<string>();
+  if (!state.crew?.jobs?.length) return { rates, working, clinicians };
   const minute = state.elapsedMinutes - 1;
-  const { assignments } = allocate(state, minute);
+  const { jobs, assignments } = allocate(state, minute);
+  for (const job of jobs)
+    if (job.clinical)
+      for (const person of assignments.get(job.id) ?? [])
+        clinicians.add(person.id);
   for (const [id, workers] of assignments) {
     for (const person of workers) {
       rates.set(id, (rates.get(id) ?? 0) + crewWorkFactor(state, person));
@@ -402,10 +467,87 @@ export function workCrew(state: CampaignState) {
       }
     }
   }
-  return { rates, working };
+  return { rates, working, clinicians };
 }
 
-/** Estimate to the next shift boundary, then repeat a full day at current staffing and rations. */
+/** Price the opportunity cost with the same allocation and shifts as a real acceptance.
+ * No sample or work is spent by inspecting an offer. */
+export function previewContract(
+  state: CampaignState,
+  id: string,
+  labId: string,
+) {
+  const crew = state.crew;
+  const current = crew?.projects ?? [];
+  if (
+    !crew ||
+    current.some((p) => p.labId === labId) ||
+    !catalogue.crew.projects.some((p) => p.id === id && "sponsor" in p)
+  )
+    return [];
+  const work = current.find(
+    (p) => p.id === id && p.deadlineMinute !== undefined,
+  );
+  const projects = [
+    ...current.filter((p) => p.id !== id),
+    { id, labId, workedMinutes: work?.workedMinutes ?? 0 },
+  ];
+  const projected = { ...state, crew: { ...crew, projects } };
+  return readLabs(projected, readJobs(projected));
+}
+
+/** Hold current jobs and supplies fixed, but refill seats when shifts end.
+ * The copy only changes work totals and experience at shift boundaries. */
+function projectedFinish(state: CampaignState, id: string, remaining: number) {
+  if (!state.crew) return;
+  const crew = {
+    ...state.crew,
+    residents: state.crew.residents.map((p) => ({ ...p })),
+  };
+  const draft = { ...state, crew };
+  const day = MINUTES_PER_EARTH_DAY,
+    shift = catalogue.crew.shiftMinutes;
+  const start = state.elapsedMinutes;
+  // At least one full shift every day at the minimum work rate.
+  const limit =
+    start +
+    day *
+      (2 +
+        Math.ceil(
+          remaining /
+            (shift *
+              catalogue.crew.halfRationWorkFactor *
+              catalogue.crew.wellbeing.impairedFactor),
+        ));
+  for (let now = start; now < limit;) {
+    const { assignments } = allocate(draft, now);
+    const working = [...assignments.values()].flat();
+    const interval = Math.min(
+      day - (now % day),
+      ...working.map((p) => shift - minutesToday(p, now)),
+    );
+    const scientists = [...(assignments.get(id) ?? [])];
+    if (crew.projects?.some((p) => p.labId === id && p.id === "field-geology"))
+      scientists.push(...(assignments.get("field-geology") ?? []));
+    for (let m = 0; m < interval && scientists.length; m++) {
+      let rate = 0;
+      for (const p of scientists) rate += crewWorkFactor(draft, p, m);
+      remaining -= rate;
+      if (remaining <= 1e-8) return now - start + m + 1;
+    }
+    for (const p of working) {
+      const past = p.work?.productiveMinutes ?? 0;
+      p.experienceDays += Math.floor(((past % shift) + interval) / shift);
+      p.work = {
+        day: dayOf(now),
+        minutes: minutesToday(p, now) + interval,
+        productiveMinutes: past + interval,
+      };
+    }
+    now += interval;
+  }
+}
+
 export function readLabs(
   state: CampaignState,
   jobs: ReturnType<typeof readJobs>,
@@ -440,60 +582,27 @@ export function readLabs(
                 ? "Resting until next Earth Day."
                 : "Book a scientist or check health, priorities and reservations in Crew jobs."
               : undefined);
-    function finish() {
-      if (!spec || !project || !rate) return undefined;
-      const shift = catalogue.crew.shiftMinutes;
-      let remaining = spec.personDays * shift - project.workedMinutes;
-      const engineer =
-        project.id === "advanced-purification"
-          ? state.crew?.residents.find((p) =>
-              jobs.find((j) => j.id === project.id)?.workers.includes(p.id),
-            )
-          : undefined;
-      const available = engineer
-        ? shift - minutesToday(engineer, start)
-        : shift;
-      for (
-        let m = 0;
-        m < Math.min(available, untilTomorrow) && workers.length;
-        m++
-      ) {
-        let output = 0;
-        for (const person of workers)
-          if (minutesToday(person, start) + m < shift)
-            output += crewWorkFactor(state, person, m);
-        if (!output) break;
-        remaining -= output;
-        if (remaining <= 0) return m + 1;
-      }
-      // A worker may earn a bonus part way through a future shift.
-      for (let m = 0; remaining > 0; m++) {
-        for (const person of tomorrow) {
-          const today = workers.includes(person)
-            ? Math.min(
-                shift - minutesToday(person, start),
-                available,
-                untilTomorrow,
-              )
-            : 0;
-          remaining -= crewWorkFactor(state, person, today + m);
-        }
-        if (remaining <= 0)
-          return (
-            untilTomorrow +
-            Math.floor(m / shift) * MINUTES_PER_EARTH_DAY +
-            (m % shift) +
-            1
-          );
-      }
-      return undefined;
-    }
     return {
       id: s.id,
       problem,
       rate,
-      finishInMinutes: finish(),
+      finishInMinutes:
+        spec && project && rate
+          ? projectedFinish(
+              state,
+              s.id,
+              spec.personDays * catalogue.crew.shiftMinutes -
+                project.workedMinutes,
+            )
+          : undefined,
       workers: workers.length,
     };
   });
+}
+
+export function staffedSites(jobs: ReturnType<typeof readJobs>) {
+  return new Set(jobs.filter((j) => j.workers.length).map((j) => j.id));
+}
+export function clinicalStaff(jobs: ReturnType<typeof readJobs>) {
+  return new Set(jobs.filter((j) => j.clinical).flatMap((j) => j.workers));
 }

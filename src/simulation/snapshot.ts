@@ -1,5 +1,6 @@
+import { localFor } from "./fabrication";
 import { readCrew } from "./crew";
-import { projectHarvest } from "./crops";
+import { cropPreviews, type projectHarvest } from "./crops";
 import { readFood } from "./food";
 import { vaultNetwork } from "./vault";
 import {
@@ -195,6 +196,7 @@ export interface RoverSnapshot {
 }
 
 export interface ConstructionSnapshot {
+  readonly localComponents?: readonly ComponentCount[] | undefined;
   /** The id of the Structure being built, which it keeps once commissioned. */
   readonly id: string;
   readonly structureTypeId: string;
@@ -213,6 +215,7 @@ export interface ConstructionSnapshot {
 
 /** A commissioned Structure. */
 export interface StructureSnapshot {
+  readonly localComponents?: readonly ComponentCount[] | undefined;
   readonly vault?: Readonly<import("./vault-state").VaultState> | undefined;
   readonly id: string;
   readonly structureTypeId: string;
@@ -285,14 +288,18 @@ export interface StructureSnapshot {
    */
   readonly recipeId: string | undefined;
   /**
-   * Whether the player has switched it off, if it is a Plant: it then
-   * starts no new batch. Always false for any other Structure.
+   * Whether the player has switched off a Plant or community facility.
+   * The Plant starts no new batch. The facility releases its worker.
    */
   readonly switchedOff: boolean;
   /**
    * The game-minutes grown on its current round, if it is a Greenhouse, at full
    * performance. Always 0 for any other Structure.
    */
+  readonly cropDates?: {
+    immediate: number | undefined;
+    queued: number | undefined;
+  };
   readonly harvest?: ReturnType<typeof projectHarvest>;
   readonly crop?: Readonly<import("./crops").Crop> | undefined;
   readonly growingMinutes: number;
@@ -580,6 +587,9 @@ export function readSnapshot(state: CampaignState): Snapshot {
       position: { ...construction.position },
       stage: construction.stage,
       stageProgress: stageProgress(construction),
+      ...(state.production
+        ? { localComponents: copy(localFor(state, construction)) }
+        : {}),
       componentsTaken: construction.componentsTaken,
       failedCommissionings: construction.failedCommissionings,
       unusedComponents: unusedComponents(construction),
@@ -593,7 +603,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
       return {
         ...copy(structure),
         ...(structure.crop
-          ? { harvest: projectHarvest(state, structure, food, crew.jobs) }
+          ? cropPreviews(state, structure, food, crew.jobs)
           : {}),
         // The state keeps whether any Night load was on; only a light's
         // is a light.
@@ -648,7 +658,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
         storedKilowattHours: network.storedKilowattHours,
         storageCapacityKilowattHours: network.storageCapacityKilowattHours,
         powered: network.structures
-          .filter((structure) => !isPlant(structure))
+          .filter((structure) => !isPlant(structure) && !structure.switchedOff)
           .every((structure) => structure.powered),
       })),
     },

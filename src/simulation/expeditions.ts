@@ -1,3 +1,4 @@
+import { recallMapMinute } from "./field-station";
 import {
   catalogue,
   inSentence,
@@ -31,6 +32,9 @@ export type ExpeditionStage =
  * many under way at once as it has Rovers and Robots to spare (ADR-0016).
  */
 export interface ExpeditionState {
+  stationFailed?: boolean | undefined;
+  stationId?: string | undefined;
+  recalled?: boolean | undefined;
   robotId: string;
   roverId: string;
   /** Its type, in the data catalogue. */
@@ -54,6 +58,10 @@ export interface ExpeditionState {
 }
 
 export interface ExpeditionSnapshot {
+  readonly recallMapMinute?: number | undefined;
+  readonly stationFailed?: boolean | undefined;
+  readonly stationId?: string | undefined;
+  readonly recalled?: boolean | undefined;
   readonly robotId: string;
   readonly roverId: string;
   readonly stage: ExpeditionStage;
@@ -378,6 +386,16 @@ export function endExpedition(
   state: CampaignState,
   expedition: ExpeditionState,
 ): void {
+  const crew = state.crew;
+  const person = crew?.residents.find(
+    (p) => p.fieldRoverId === expedition.roverId,
+  );
+  if (crew && person) {
+    delete person.fieldRoverId;
+    if (!expedition.recalled && expedition.stage === "unloading")
+      crew.fieldEvidence =
+        (crew.fieldEvidence ?? 0) + (expedition.stationId ? 2 : 1);
+  }
   state.expeditions = state.expeditions.filter((each) => each !== expedition);
 }
 
@@ -480,10 +498,12 @@ export function awayMinutes(
   expedition: ExpeditionState,
   rover: Pick<RoverState, "conditionPercent">,
 ): number {
-  return awayMinutesAt(
-    expeditionTypeOf(expedition),
-    // No lower than its wear stops, so that the time always has an end.
-    Math.max(rover.conditionPercent, WEAR_FLOOR_PERCENT),
+  return (
+    awayMinutesAt(
+      expeditionTypeOf(expedition),
+      // No lower than its wear stops, so that the time always has an end.
+      Math.max(rover.conditionPercent, WEAR_FLOOR_PERCENT),
+    ) + (expedition.stationId ? MINUTES_PER_EARTH_DAY : 0)
   );
 }
 
@@ -679,6 +699,14 @@ function readExpedition(
 ): ExpeditionSnapshot {
   const type = expeditionTypeOf(expedition);
   return {
+    ...(state.crew?.residents.some(
+      (p) => p.fieldRoverId === expedition.roverId,
+    ) && {
+      recallMapMinute: recallMapMinute(expedition, state.elapsedMinutes),
+    }),
+    ...(expedition.stationFailed && { stationFailed: true }),
+    ...(expedition.stationId && { stationId: expedition.stationId }),
+    ...(expedition.recalled && { recalled: true }),
     robotId: expedition.robotId,
     roverId: expedition.roverId,
     stage: expedition.stage,

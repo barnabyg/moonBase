@@ -1,3 +1,4 @@
+import { crewCount } from "./wellbeing";
 import { catalogue } from "../catalogue";
 import {
   medicalRemoval,
@@ -7,11 +8,13 @@ import {
 } from "../simulation";
 import {
   formatMoment,
+  plural,
   formatKilogramAmount,
   formatMillionDollars,
 } from "./format";
 import { resourceLabel, structureLabel } from "./labels";
 import { setText } from "./dom";
+import { visitStatus } from "./visitors";
 import { createCrewForecast } from "./crew-forecast";
 
 export type CrewChoices = Pick<
@@ -26,6 +29,36 @@ export type CrewChoices = Pick<
   | "resilience"
 >;
 const rules = catalogue.crew;
+
+function describePay(snapshot: Snapshot) {
+  const p = snapshot.crew.payroll;
+  const moment = (minutes: number) =>
+    formatMoment(snapshot.clock.elapsedMinutes + minutes);
+  const lines = [];
+  if (p.minutesUntilPay !== undefined)
+    lines.push(
+      "Next pay " +
+        formatMillionDollars(p.nextMillionDollars) +
+        " on " +
+        moment(p.minutesUntilPay) +
+        " · " +
+        formatMillionDollars(p.perLunation) +
+        "/Lunation · Funding covers " +
+        plural(p.coveredLunations ?? 0, "Lunation") +
+        ".",
+    );
+  if (p.projectedLunations !== undefined)
+    lines.push(
+      "With bookings and planned Exports, " +
+        formatMillionDollars(p.projectedRate) +
+        "/Lunation for " +
+        plural(p.projectedLunations, "Lunation") +
+        ".",
+    );
+  if (p.committed && (lines.length || p.arrearsMillionDollars))
+    lines.push("Manifest first · " + formatMillionDollars(p.committed) + ".");
+  return lines.join(" ");
+}
 
 function describeReturn(snapshot: Snapshot) {
   const plan = snapshot.crew.returnPreview;
@@ -91,6 +124,9 @@ export function createCrewManifest(
   const title = document.createElement("h3");
   const guidance = document.createElement("p");
   guidance.className = "launch-manifest__intro";
+  const payroll = document.createElement("p");
+  const arrears = document.createElement("p");
+  arrears.className = "launch-manifest__intro";
   const destination = document.createElement("select");
   destination.className = "panel-button";
   destination.setAttribute("aria-label", "Destination vault");
@@ -143,6 +179,8 @@ export function createCrewManifest(
   element.append(
     title,
     guidance,
+    payroll,
+    arrears,
     destination,
     rescue,
     team,
@@ -183,22 +221,44 @@ export function createCrewManifest(
     const count = crew.residents.length;
     setText(
       title,
-      `Crew · ${crew.bookings.length} of ${rules.seats} seats · ${count} ${count === 1 ? "resident" : "residents"}`,
+      `Crew · ${crew.bookings.length} of ${rules.seats} seats · ${crewCount(crew)}`,
     );
+    const pay = crew.payroll;
+    const paused = pay.arrearsMillionDollars > 0;
+    setText(payroll, describePay(snapshot));
+    payroll.hidden = !payroll.textContent;
+    arrears.hidden = !paused;
+    if (!paused) setText(arrears, "");
+    else {
+      const grace = pay.graceMinutes
+        ? "Grace ends " +
+          formatMoment(snapshot.clock.elapsedMinutes + pay.graceMinutes) +
+          "."
+        : `Wellbeing target reduced by ${rules.wellbeing.arrearsPenalty}.`;
+      setText(
+        arrears,
+        formatMillionDollars(pay.arrearsMillionDollars) +
+          " in arrears · Hiring paused. " +
+          grace +
+          " Sell Exports, earn research income or reduce the manifest. Life support continues.",
+      );
+    }
     const action = locked
       ? "Paid and locked until landing."
       : !vaults.length
         ? "Commission a Crew vault first."
-        : crew.bookings.length === 0
-          ? `Connect the vault to power and book one specialist or the first four with ${rules.starterDays} days of food.`
-          : snapshot.lander.state === "landed-free"
-            ? "Check food under Supplies, then close and Send the Lander."
-            : snapshot.lander.state === "landed-occupied"
-              ? "Move the Mission Director into a Habitat before sending the Lander."
-              : "Edit bookings until the Lander leaves Earth.";
+        : paused
+          ? "Existing bookings stand."
+          : crew.bookings.length === 0
+            ? `Connect the vault to power and book one specialist or the first four with ${rules.starterDays} days of food.`
+            : snapshot.lander.state === "landed-free"
+              ? "Check food under Supplies, then close and Send the Lander."
+              : snapshot.lander.state === "landed-occupied"
+                ? "Move the Mission Director into a Habitat before sending the Lander."
+                : "Edit bookings until the Lander leaves Earth.";
     setText(
       guidance,
-      `${action} Each recruit costs $${rules.recruitmentMillionDollars}M and takes ${rules.inboundKilograms} kg. Projected pay is $${rules.payMillionDollarsPerLunation}M per Lunation per person. No ongoing charge applies.`,
+      `${action} Each recruit costs $${rules.recruitmentMillionDollars}M and takes ${rules.inboundKilograms} kg. Pay is $${rules.payMillionDollarsPerLunation}M per resident per full Lunation.`,
     );
     const failed = new Set(
       vaults
@@ -208,9 +268,15 @@ export function createCrewManifest(
         )
         .map((s) => s.id),
     );
-    team.disabled = locked || !vaults.length;
+    team.disabled = paused || locked || !vaults.length;
     destination.disabled = (locked && !failed.size) || !vaults.length;
-    const next = JSON.stringify([crew.candidates, crew.bookings, locked, key]);
+    const next = JSON.stringify([
+      crew.candidates,
+      crew.bookings,
+      locked,
+      paused,
+      key,
+    ]);
     if (next !== lastPeople) {
       lastPeople = next;
       people.replaceChildren();
@@ -227,6 +293,7 @@ export function createCrewManifest(
           (medicalRemoval(p)
             ? " · Retired after radiation exposure. Choose another specialist."
             : "") +
+          (booked?.visitor ? " · Visiting researcher" : "") +
           (booked
             ? ` · Vault ${vaults.findIndex((s) => s.id === booked.vaultId) + 1}, berth ${booked.berth}`
             : "");
@@ -239,7 +306,7 @@ export function createCrewManifest(
           "aria-label",
           (booked ? "Remove " : "Book ") + p.name,
         );
-        choose.disabled = locked || medicalRemoval(p);
+        choose.disabled = (paused && !booked) || locked || medicalRemoval(p);
         row.append(portrait(p.portrait), text, choose);
         people.append(row);
       }
@@ -296,6 +363,7 @@ export function createCrewManifest(
       status,
       [
         actionReturn,
+        visitStatus(snapshot),
         ...crew.returning.map(
           (p) =>
             p.name +

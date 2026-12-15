@@ -345,3 +345,22 @@ export const efficientLab: StructureType = {
     nightDrawKilowatts: 0.5,
   },
 };
+
+export const fieldStation: StructureType = {
+  ...staffedLab,
+  id: "field-station",
+  label: "Field station",
+  power: {
+    generationKilowatts: 0,
+    storageKilowattHours: 0,
+    drawKilowatts: 1,
+    nightDrawKilowatts: 0,
+  },
+  // The Robot banks local Regolith over a single laboratory module.
+  components: [
+    { componentId: "vault-section", count: 1 },
+    { componentId: "airlock", count: 1 },
+  ],
+  stageHours: { ...staffedLab.stageHours, sitePreparation: 8 },
+  hazardMultipliers: { dustCoating: 0.5, micrometeorites: 0.5, plumeEjecta: 1 },
+};

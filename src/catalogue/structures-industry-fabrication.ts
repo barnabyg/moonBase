@@ -422,6 +422,23 @@ export const arrayWorks: StructureType = {
       outputs: [{ componentId: "array-mast", count: 1 }],
       drawKilowatts: 4,
     },
+    {
+      id: "thin-film-panels",
+      label: "Thin-film solar panels",
+      batchHours: 6,
+      inputs: [
+        {
+          resource: { kind: "bulk-resource", resourceId: "metals" },
+          kilogramsPerHour: 4,
+        },
+        {
+          resource: { kind: "bulk-resource", resourceId: "silicon" },
+          kilogramsPerHour: 2,
+        },
+      ],
+      outputs: [{ componentId: "thin-film-solar-panel", count: 1 }],
+      drawKilowatts: 4,
+    },
   ],
 };
 

@@ -218,11 +218,12 @@ export function flyLander(state: CampaignState): GameEvent[] {
   ) {
     const fromPad = padAt(state, state.lander.position) !== undefined;
     if (!fromPad) takeExportsAboard(state);
-    departCrew(state);
+    const departures = departCrew(state);
     burnPropellant(state);
     const exports = state.lander.exports.map((line) => ({ ...line }));
     return [
       { kind: "lander-took-off", atMinute, exports },
+      ...departures,
       ...(fromPad ? [] : blastPlumeEjecta(state, state.lander.position)),
     ];
   }

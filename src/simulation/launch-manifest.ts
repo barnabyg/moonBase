@@ -422,6 +422,14 @@ function isLocked(state: CampaignState): boolean {
   return state.lander.trip?.leg === "travelling-to-moon";
 }
 
+/** Locked manifests have already been paid at Earth departure. */
+export function committedFunding(state: CampaignState) {
+  return isLocked(state)
+    ? 0
+    : totals(state, state.launchManifest, catalogue.launch.feeMillionDollars)
+        .costMillionDollars;
+}
+
 function totals(
   state: CampaignState,
   items: readonly ManifestLine[],

@@ -134,6 +134,8 @@ So CI sets `E2E_GL`: `mesa` for Chromium on Linux, which starts it with `--use-g
 
 `npm run verify` doesn't play the long game, as it takes about 10 minutes of a full core. CI plays it in a workflow of its own (`.github/workflows/long-game.yml`), on a pull request that changes what the play imports and on `main`, so a change can be handed over without playing it by hand. [`docs/reference-campaign.md`](reference-campaign.md#ci-plays-it) says when it plays and how it reports.
 
+The Long game workflow also runs `npm.cmd run community-route` separately. It checks the 12-person checkpoint through two full payrolls at 100, with a two-hour child process limit and a 135-minute CI job limit for setup and diagnostics. The route and the two shorter expansion suites build into separate directories.
+
 ## Stopping at the first failure in CI
 
 In CI (`CI` set), both test runners stop at the first failure: `vitest.config.ts` with `bail`, and `playwright.config.ts` with `maxFailures`. Their details only print once the run ends: one end-to-end run's failure came 80 seconds in and was reported over 14 minutes later. A run therefore reports only the first failure it meets, so fixing it can reveal another. Vitest runs several files at once, so the files already started when one fails still finish, and their failures are reported too. Local runs don't stop early, and report every failure.

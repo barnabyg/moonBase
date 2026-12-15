@@ -1,3 +1,4 @@
+import { facility } from "../catalogue/community";
 import { isStaffedLab } from "../catalogue";
 import * as THREE from "three";
 import { findStructureType } from "../simulation";
@@ -175,9 +176,16 @@ export function createStructureModel(
     return createRadioTelescopeArrayModel("field");
   }
   if (structureTypeId === "greenhouse") return createGreenhouseModel();
-  if (structureTypeId === "infirmary") {
+  if (structureTypeId === "field-station") {
+    const station = createBuriedHabitatModel(groundMaterial);
+    station.group.scale.setScalar(0.65);
+    station.group.name = "Field station";
+    return station;
+  }
+  const room = facility(structureTypeId);
+  if (room || structureTypeId === "infirmary") {
     const ward = createExperimentsLabModel();
-    ward.group.name = "Infirmary";
+    ward.group.name = room?.label ?? "Infirmary";
     return ward;
   }
   if (isStaffedLab(structureTypeId)) {

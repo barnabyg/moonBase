@@ -10,6 +10,7 @@ export interface Project {
   id: string;
   labId?: string | undefined;
   workedMinutes: number;
+  deadlineMinute?: number | undefined;
 }
 
 const { projects, shiftMinutes } = catalogue.crew;
@@ -45,6 +46,23 @@ export function labProblem(state: CampaignState, s: StructureState) {
 }
 
 function takeSample(state: CampaignState, spec: (typeof projects)[number]) {
+  if ("furnaceBatch" in spec)
+    return state.furnaceBatch
+      ? undefined
+      : "Complete a casting furnace Batch. Power a Workshop with metals, or choose Array masts at the Array works.";
+  if ("cropEvidence" in spec) {
+    if (!state.food?.cropEvidence)
+      return "Choose Experimental in a fitted Greenhouse or growing hall and store some of its harvest first.";
+    state.food.cropEvidence -= spec.cropEvidence;
+    return undefined;
+  }
+  if ("fieldEvidence" in spec) {
+    const crew = state.crew;
+    if (!crew?.fieldEvidence)
+      return "In Expeditions, send a geologist to a known Deposit. Wait for field evidence to be unloaded.";
+    crew.fieldEvidence -= spec.fieldEvidence;
+    return undefined;
+  }
   if ("evidenceKilograms" in spec) {
     if (!purificationPlant(state))
       return "Build or repair a water recovery plant first.";
@@ -94,16 +112,48 @@ export function startProject(state: CampaignState, id: string, labId: string) {
     return refuse("Discovery already recorded.");
   if (crew.projects?.some((p) => p.labId === labId))
     return refuse("Choose an idle laboratory.");
-  if (project && !finished) project.labId = labId;
+  if (
+    project &&
+    !finished &&
+    (!("sponsor" in spec) || project.deadlineMinute !== undefined)
+  )
+    project.labId = labId;
   else {
     const missing = takeSample(state, spec);
     if (missing) return refuse(missing);
-    if (project) {
-      project.labId = labId;
-      project.workedMinutes = 0;
-    } else (crew.projects ??= []).push({ id, labId, workedMinutes: 0 });
+    const round: Project = project ?? { id, workedMinutes: 0 };
+    round.labId = labId;
+    round.workedMinutes = 0;
+    if ("sponsor" in spec)
+      round.deadlineMinute = state.elapsedMinutes + spec.deadlineMinutes;
+    if (!project) (crew.projects ??= []).push(round);
   }
   return { ok: true as const };
+}
+
+/** Use the starting minute, including the last minute of each clock hour.
+ * Keep the first pair so moving a single study cannot earn credit. */
+function recordWork(state: CampaignState, projectId: string, labId: string) {
+  const crew = state.crew;
+  if (!crew || crew.parallelResearch) return;
+  const hour = Math.floor((state.elapsedMinutes - 1) / 60);
+  const mark = crew.researchHour;
+  if (!mark || mark.hour !== hour) {
+    crew.researchHour = {
+      hour,
+      projectId,
+      labId,
+      changedLab: false,
+      changedProject: false,
+    };
+    return;
+  }
+  mark.changedLab ||= labId !== mark.labId;
+  mark.changedProject ||= projectId !== mark.projectId;
+  if (mark.changedLab && mark.changedProject) {
+    crew.parallelResearch = true;
+    crew.researchHour = undefined;
+  }
 }
 
 export function runProjects(
@@ -113,18 +163,29 @@ export function runProjects(
   const events: GameEvent[] = [];
   for (const project of state.crew?.projects ?? []) {
     if (!project.labId) continue;
-    const rate = rates.get(project.labId);
+    const rate =
+      (rates.get(project.labId) ?? 0) +
+      (project.id === "field-geology" ? (rates.get(project.id) ?? 0) : 0);
     if (!rate) continue;
     const spec = projects.find((p) => p.id === project.id);
     if (!spec) continue;
+    recordWork(state, project.id, project.labId);
     const required = spec.personDays * shiftMinutes;
     project.workedMinutes = Math.min(required, project.workedMinutes + rate);
     if (projectComplete(spec, project)) {
       project.labId = undefined;
-      if (project.id === "advanced-purification" && state.crew) {
+      if (
+        (project.id === "advanced-purification" ||
+          project.id === "field-geology") &&
+        state.crew
+      ) {
         for (const person of state.crew.residents)
           if (person.reservation === project.id) person.reservation = undefined;
         state.crew.jobs = state.crew.jobs?.filter((j) => j.id !== project.id);
+      }
+      if ("sponsor" in spec && state.crew) {
+        project.deadlineMinute = undefined;
+        state.crew.contractsPaid = (state.crew.contractsPaid ?? 0) + 1;
       }
       state.science += spec.science;
       state.fundingMillionDollars += spec.grantMillionDollars;
@@ -134,6 +195,26 @@ export function runProjects(
         message: `${spec.label} complete. ${spec.result}${spec.science ? ` · +${spec.science} Science` : ""}.${spec.grantMillionDollars ? ` Funding +$${spec.grantMillionDollars}M.` : ""}`,
       });
     }
+  }
+  // Settle after work so the last minute counts, even if a lab was moved.
+  // Keep the project ID as evidence of any parallel research it earned.
+  for (const project of state.crew?.projects ?? []) {
+    if (
+      project.deadlineMinute === undefined ||
+      project.deadlineMinute > state.elapsedMinutes
+    )
+      continue;
+    project.labId = undefined;
+    project.deadlineMinute = undefined;
+    project.workedMinutes = 0;
+    const spec = projects.find((p) => p.id === project.id);
+    events.push({
+      kind: "crew-warning",
+      atMinute: state.elapsedMinutes,
+      message:
+        (spec?.label ?? "Contract") +
+        " expired without payment. Accept a fresh brief in Research Tasks → Contracts.",
+    });
   }
   return events;
 }

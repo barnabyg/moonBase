@@ -1,3 +1,5 @@
+import { shelterWindow } from "./field-station";
+import { MINUTES_PER_EARTH_DAY as day } from "./clock";
 import { catalogue, type GroundPosition } from "../catalogue";
 import { findObservingSite } from "./observing-sites";
 import { addBulk } from "./bulk-resources";
@@ -18,7 +20,7 @@ import {
 import type { RobotState } from "./robot";
 import { besideDriven, samePlace, walkRobotToDriven } from "./robot-walking";
 import { isRoverBroken, roverPerformance } from "./rovers";
-import { robotPerformance } from "./self-repair";
+import { robotPerformance, wearRobot, wearRobotDown } from "./self-repair";
 import { addToStock } from "./stockpile";
 import { obstaclesFor, stepTowards } from "./walking";
 
@@ -127,7 +129,13 @@ export function goOnExpedition(
       if (atMinute < (expedition.returnsAtMinute ?? atMinute)) {
         robot.activity = { kind: "on-expedition" };
         rover.activity = { kind: "on-expedition" };
-        wearRoverOnExpedition(rover);
+        const window = shelterWindow(expedition);
+        if (
+          !window ||
+          atMinute < window.start ||
+          atMinute >= window.start + day
+        )
+          wearRoverOnExpedition(rover);
         return [];
       }
       expedition.stage = "driving-back";
@@ -141,7 +149,18 @@ export function goOnExpedition(
       const type = expeditionTypeOf(expedition);
       // Over as it is unloaded, so that what it finds follows the order the
       // Expeditions come back in (ADR-0016).
+      const member = state.crew?.residents.find(
+        (p) => p.fieldRoverId === expedition.roverId,
+      );
       endExpedition(state, expedition);
+      if (expedition.recalled)
+        return [
+          {
+            kind: "crew-travel",
+            atMinute,
+            message: "Recalled Rover home without cargo or field evidence.",
+          },
+        ];
       if (type.kind === "landmark") {
         // Surveyed once, finding no observing site and no Deposit.
         const { reward } = type;
@@ -178,7 +197,99 @@ export function goOnExpedition(
           kilograms,
           depositKindId: findDeposit(state, type.id)?.kindId,
         },
+        ...(member
+          ? [
+              {
+                kind: "crew-travel" as const,
+                atMinute,
+                message:
+                  "Field evidence returned by " +
+                  member.name +
+                  ". Start Field geology in Research Tasks → Staffed projects.",
+              },
+            ]
+          : []),
       ];
     }
   }
+}
+
+// Replay local travel on copies at current Condition, assuming the Robot
+// is free to depart. Jump over the scheduled off-map leg and its wear.
+export function fieldReturnDelay(
+  state: CampaignState,
+  roverId: string | undefined,
+) {
+  if (!roverId) return 0;
+  const trip = state.expeditions.find((e) => e.roverId === roverId);
+  const vehicle = state.rovers.find((r) => r.id === roverId);
+  const driver = state.robots.find((r) => r.id === trip?.robotId);
+  if (!trip || !driver || !vehicle) return 0;
+  const e = { ...trip },
+    robot = { ...driver },
+    rover = { ...vehicle };
+  const copy = {
+    ...state,
+    crew: undefined,
+    robots: [robot],
+    rovers: [rover],
+    expeditions: [e],
+  };
+  // Two days' local travel allowance as in the field pack. If the route is
+  // obstructed beyond it, conservatively count base demand immediately.
+  for (let local = 0; local < 2 * day; local++) {
+    if (e.stage === "unloading") {
+      let minutes = 0;
+      while (e.workedMinutes < unloadingMinutes()) {
+        wearRobot(robot);
+        e.workedMinutes += robotPerformance(robot);
+        minutes++;
+      }
+      return copy.elapsedMinutes - state.elapsedMinutes + minutes;
+    }
+    if (e.stage === "away" && e.returnsAtMinute) {
+      const window = shelterWindow(e);
+      const stationary = window
+        ? Math.max(
+            0,
+            window.start +
+              day -
+              Math.max(window.start, copy.elapsedMinutes + 1),
+          )
+        : 0;
+      const drive = Math.max(
+        0,
+        e.returnsAtMinute - 1 - copy.elapsedMinutes - stationary,
+      );
+      rover.conditionPercent = Math.max(
+        Math.min(rover.conditionPercent, 1),
+        rover.conditionPercent -
+          (drive * catalogue.rover.dustWearPercentPerDrivingHour) / 60,
+      );
+      wearRobotDown(
+        robot,
+        (Math.max(0, e.returnsAtMinute - 1 - copy.elapsedMinutes) *
+          catalogue.robot.dustWearPercentPerHour) /
+          60,
+      );
+      copy.elapsedMinutes = Math.max(
+        copy.elapsedMinutes,
+        e.returnsAtMinute - 1,
+      );
+    }
+    copy.elapsedMinutes++;
+    wearRobot(robot);
+    goOnExpedition(copy, robot, e);
+    if (!copy.expeditions.length) return 0;
+  }
+  return 0;
+}
+export function residentMinutes(state: CampaignState, until: number, from = 0) {
+  let total = 0;
+  for (const p of state.crew?.residents ?? [])
+    total += Math.max(
+      0,
+      until - Math.max(from, fieldReturnDelay(state, p.fieldRoverId)),
+    );
+  return total;
 }

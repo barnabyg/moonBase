@@ -1,7 +1,7 @@
 import { projectComplete, catalogue } from "../catalogue";
 import type { Campaign, Snapshot } from "../simulation";
 import { setText } from "./dom";
-import { formatDuration } from "./format";
+import { formatDuration, plural } from "./format";
 
 const { projects, shiftMinutes, laboratoryCapacity } = catalogue.crew;
 
@@ -97,6 +97,18 @@ function sampleInstructions(
   snapshot: Snapshot,
   spec: (typeof projects)[number],
 ) {
+  if ("furnaceBatch" in spec)
+    return snapshot.crew.furnaceBatch
+      ? "Casting furnace Batch recorded."
+      : "Complete a casting furnace Batch. Power a Workshop with metals, or choose Array masts at the Array works.";
+  if ("cropEvidence" in spec)
+    return `Crop evidence in stock: ${snapshot.food.cropEvidence}. Spend one per study. Keep an Experimental harvest from a fitted Greenhouse or growing hall.`;
+  if ("fieldEvidence" in spec)
+    return (
+      "Field evidence in stock: " +
+      String(snapshot.crew.fieldEvidence) +
+      ". Spend one per study. In Expeditions send a geologist to a Deposit found by Prospecting and wait for unloading."
+    );
   if ("evidenceKilograms" in spec)
     return "Return at least 1 kg from a water recovery plant. Spend 10 Science at start. Pair an engineer with the scientists in Crew jobs. Keep the plant in repair.";
   if ("respirationKilograms" in spec)
@@ -107,6 +119,63 @@ function sampleInstructions(
     snapshot.bulkResources.find((b) => b.resourceId === "regolith")
       ?.kilograms ?? 0;
   return `Dig ${spec.regolithKilograms} kg Regolith with the excavator. ${Math.floor(stock)} kg in stock. Taken once at start.`;
+}
+
+function compareLabs() {
+  const section = document.createElement("section");
+  section.setAttribute("aria-label", "Laboratory staffing");
+  section.className = "screen__card";
+  const summary = document.createElement("h4");
+  summary.className = "task-card__name";
+  const hint = document.createElement("p");
+  hint.className = "research-tasks__now-detail";
+  section.append(summary, hint);
+  const rows = projects.map((spec) => {
+    const row = document.createElement("div");
+    const bar = document.createElement("progress");
+    bar.setAttribute("aria-label", spec.label);
+    bar.max = spec.personDays * shiftMinutes;
+    const text = document.createElement("span");
+    row.append(bar, text);
+    section.append(row);
+    return (snapshot: Snapshot) => {
+      const project = snapshot.crew.projects.find((p) => p.id === spec.id);
+      const lab = snapshot.crew.labs.find((l) => l.id === project?.labId);
+      const site = snapshot.structures.find((s) => s.id === project?.labId);
+      row.hidden = !lab;
+      if (!lab || !site || !project) return;
+      bar.value = project.workedMinutes;
+      const eta =
+        lab.finishInMinutes === undefined
+          ? "Paused"
+          : formatDuration(lab.finishInMinutes) + " left";
+      setText(
+        text,
+        `${spec.label} · ${plural(lab.workers, "scientist")} · ${eta} · ${site.position.x}, ${site.position.y} m`,
+      );
+    };
+  });
+  return {
+    section,
+    update(snapshot: Snapshot) {
+      const { crew } = snapshot;
+      section.hidden = crew.labs.length < 2;
+      if (section.hidden) return;
+      const active = crew.labs.filter((l) => l.workers > 0).length;
+      setText(
+        summary,
+        `${active} of ${crew.labs.length} labs working` +
+          (crew.parallelResearch ? " · Two programmes recorded" : ""),
+      );
+      setText(
+        hint,
+        crew.projects.filter((p) => p.labId).length < 2
+          ? "Start a different project in a second laboratory. Moving a project keeps its sample and work."
+          : "Choose Assign scientists → Workplace limits and priorities. With two scientists, set each limit to 1 to advance both projects in the same hour. For an earlier first result, set one to 2 and the other to 0.",
+      );
+      for (const update of rows) update(snapshot);
+    },
+  };
 }
 
 export function createProjects(
@@ -122,8 +191,10 @@ export function createProjects(
   const intro = document.createElement("p");
   intro.className = "research-tasks__now-detail";
   intro.textContent = `Each project needs a staffed laboratory and 1–${laboratoryCapacity} scientists. Supply 1 kW day and night, or 0.5 kW for an insulated laboratory.`;
-  section.append(heading, intro);
-  const cards = projects.map((spec) => {
+  const comparison = compareLabs();
+  section.append(heading, intro, comparison.section);
+  const studies = projects.filter((spec) => !("sponsor" in spec));
+  const cards = studies.map((spec) => {
     const design = catalogue.designs.find(
       (d) => d.requiresProjectId === spec.id,
     );
@@ -215,7 +286,11 @@ export function createProjects(
           ? "Build a staffed laboratory."
           : !crew.residents.length
             ? "Bring a scientist on the next Launch."
-            : "Choose an idle laboratory.";
+            : crew.labs.every((l) =>
+                  crew.projects.some((p) => p.labId === l.id),
+                )
+              ? "Finish a project or build another staffed laboratory."
+              : "Choose an idle laboratory.";
       setText(
         progress,
         `${effort} / ${spec.personDays} person-days. ${done ? "" : where}`,
@@ -279,7 +354,10 @@ export function createProjects(
     },
     update(snapshot: Snapshot) {
       section.hidden = !snapshot.unlockedDesignIds.includes("crew-habitats");
-      if (!section.hidden) for (const update of cards) update(snapshot);
+      if (!section.hidden) {
+        comparison.update(snapshot);
+        for (const update of cards) update(snapshot);
+      }
     },
   };
 }

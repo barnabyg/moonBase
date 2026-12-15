@@ -6,7 +6,30 @@ The **Staffed projects** tab in Research Tasks appears after unlocking Large-sca
 
 **Staffed projects** are independent of the queue and automated experiments labs. Even with every Research Task complete, unlock Large-scale Crew Habitats and build a Staffed laboratory under Science. Its two vault sections and airlock fit in one Launch (1,400 kg, $1,060M before the fee). The lab draws 1 kW even while idle, giving up power at Night to protect the network reserve.
 
-Choose Start Sample analysis at an idle lab. The excavator supplies the 1 kg Regolith taken at the start. In Crew jobs assign one scientist and leave the laboratory limit above zero. One to three scientists share one project in each lab. At full rations a scientist works one person-day in eight hours. Three working together finish this one-person-day study in two hours and forty minutes. Half rations give 75% output. The estimated finish assumes unchanged staffing and supplies and allows for the daily rest. The first analysis records a local mineral profile and pays 10 Science once. Skip stops at completion. This one-off award is separate from the recurring Science forecast.
+Choose Start Sample analysis at an idle lab. The excavator supplies the 1 kg Regolith taken at the start. In Crew jobs assign one scientist and leave the laboratory limit above zero. One to three scientists share one project in each lab. At full rations a scientist works one person-day in eight hours. Three working together finish this one-person-day study in two hours and forty minutes. Half rations give 75% output. The estimated finish holds jobs, supplies and health fixed. At each shift change and midnight it assigns available replacements under the same priorities and reservations. The first analysis records a local mineral profile and pays 10 Science once. Skip stops at completion. This one-off award is separate from the recurring Science forecast.
+
+### Contracts
+
+In Research Tasks → **Contracts**, compare the finish estimate for each idle laboratory at current staffing and supplies. The preview shows any scientists taken from other projects. Change limits or priorities with **Assign scientists**. **Decline** folds the offer without taking a sample or starting the clock. **Review** reopens it.
+
+- **Dust profile** for the Lunar Optics Institute measures dust on lenses. Spend 2 kg Regolith and one scientist-day for $4M.
+- **Grain survey** for the Earth Materials Council measures compaction. Spend 6 kg Regolith and three scientist-days for $15M. With three available scientists and a limit of one, three consecutive shifts can finish in 24 hours.
+
+**Accept** takes the sample and starts a two Earth Day clock. Moving the project keeps the deadline. Losing power or resting costs time. Completing the work even in the final minute delivers the measurements automatically and adds Funding once. Otherwise the brief expires without payment. Either outcome frees the lab and offers another round, even after every discovery. The Task queue runs independently.
+
+### Visiting researcher
+
+In **Contracts**, choose a powered destination and **Host visitor**. One new scientist at a time takes a named berth, one inbound seat and 150 kg on the next Launch. Passage costs $20M plus the shared Launch fee. Remove the booking in Launch manifest before Earth departure to cancel. Review supplies before sending. A visitor consumes oxygen, water and food and uses normal medical care, without counting towards resident goals or wages.
+
+On moving in, the scientist gets a return seat on the next flight. Rescues come first. The seat uses 100 kg, leaving no room for Exports without extra propellant. Choose **Keep** to free it, then **Return** to book again. A stranded visitor needs relocation or rescue in Launch manifest. The visit clock starts only on moving in.
+
+In **Crew jobs**, reserve the visitor at a staffed laboratory. Start a project and check progress under Contracts. Selene University pays $185M once at actual take-off after at least 480 working minutes, within three Earth Days of moving in. The last minute can be used for take-off. Allow time to clear cargo and load Exports. Check the remaining work, medical advice and departing scientist's workplace before sending. Early or late departure earns nothing. A missed window leaves the visitor in their berth until they can fly. Their career continues at Earth and the offer returns.
+
+### Sharing laboratories
+
+**Two programmes** records progress on different staffed projects in two laboratories during the same clock hour. Work before 09:00 and work starting at 09:00 belong to different hours. Moving one project between labs keeps its sample and work and cannot count twice. The Task queue runs independently.
+
+In Staffed projects, start Sample analysis in one lab and Thermal study in another. Choose Assign scientists. Give Scientists two people and open Workplace limits and priorities. With two fresh scientists at full output, limits of 2 and 0 finish Sample analysis in four hours while Thermal study waits. Limits of 1 and 1 finish both in eight working hours. Check reservations if a scientist stays at the wrong laboratory. Compare the progress bars, staff and time left above the project cards. Each estimate assumes current conditions continue.
 
 Sample analysis measures the minerals in that sample. The local mineral profile makes Insulated laboratories available for 10 Science in the Tech Tree under Industry. Buy it, then build an Insulated laboratory under Science with two vault sections and an airlock. Supply 0.5 kW day and night. It has the same three places. The original laboratory still draws 1 kW.
 
@@ -15,6 +38,10 @@ Sample analysis measures the minerals in that sample. The local mineral profile 
 **Water recovery** takes a 1 kg domestic wastewater sample once, when work starts. Up to three scientists share 30 person-days. Spend the 10 Science earned on the Water recovery Design. Research Tasks tracks gross use, wastewater, returns and fresh demand. The water and oxygen panels show the minutes until the collector fills at full supply without processing, rounded down. They flag a full collector or zero Crew demand separately.
 
 **Advanced purification** costs 10 Science once, after a plant returns at least 1 kg to storage. Repeat Thermal study twice if needed. Keep a water recovery plant in repair. Assign one engineer to Advanced purification in Crew jobs alongside one to three scientists at the powered laboratory. Only joint work advances the ten scientist-days. The study releases the engineer's reservation on completion. Under Research Tasks → Staffed projects, upgrade each [plant](plants.md) separately.
+
+In Research Tasks → Staffed projects, **Cultivation trials** takes one unit of crop evidence on starting. Keep some of an Experimental [harvest](plants.md) first. One scientist-day earns 15 Science. Repeat with evidence from another trial.
+
+**Field geology** takes one unit of field evidence on starting. Send a geologist to a known Deposit in [Expeditions](bulk-resources.md) and wait for unloading. Two scientist-days earn 10 Science. In Crew jobs, assign one geologist to **Analyse returned samples** during Field geology. Each minute alongside a working scientist adds the geologist’s own work rate to the project. Without the geologist, scientists proceed alone. Repeat with another return, even from the same Deposit.
 
 **Thermal study** is a repeatable applied study. At an idle laboratory choose Start Thermal study, then Repeat Thermal study after completion. Each round measures cooling in a fresh 2 kg Regolith sample from the excavator, takes one person-day and pays 5 Science and $1M Funding. Repeat even after every Design has been unlocked.
 
@@ -54,50 +81,52 @@ Unlocking a Design is permission, not the thing itself: its items appear on the 
 
 The Designs beyond the starting ones:
 
-| Category     | Design                       | Unlocks                                                                                                                                          |
-| ------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Power        | Large battery banks          | A large battery bank: much more storage, less mass and money for each kWh                                                                        |
-| Power        | Thin-film solar cells        | Thin-film panels on every solar array shipped from now on: more power from a lighter array                                                       |
-| Power        | Tall Light Masts             | A tall Light Mast: lights four times the ground, for more power                                                                                  |
-| Power        | Concentrator towers          | A concentrator tower: as much power as ten solar arrays, with far less to clean and repair, far dearer                                           |
-| Power        | Thermal storage              | A thermal store: as much as a row of large battery banks in one Launch, with less to keep warm, far dearer                                       |
-| Construction | Prefabricated solar arrays   | Solar arrays shipped from now on come as one pack with the best Components: quicker to build and less likely to fail Commissioning               |
-| Construction | Regolith sintering           | A sintered landing pad, printed from Regolith with no Components, but slower to build                                                            |
-| Construction | Microwave sintering          | Sintered Regolith shielding, printed much faster                                                                                                 |
-| Protection   | Dust-sealed solar arrays     | Sealed masts on solar arrays shipped from now on, which wear down more slowly                                                                    |
-| Protection   | Electrodynamic dust screens  | Screened panels on solar arrays shipped from now on, which gather Dust coating more slowly                                                       |
-| Protection   | Whipple shielding            | A Whipple-shielded cabinet for battery banks of either size, which takes less from Micrometeorites                                               |
-| Protection   | Hardened Habitat             | A hardened Habitat, which takes less from Micrometeorites and Plume Ejecta                                                                       |
-| Protection   | Water-wall shielding         | The water wall (see [Radiation](radiation.md))                                                                                                   |
-| Protection   | Buried Habitat               | A Buried Habitat, which cuts the dose rate to under a sixteenth of a water wall's (see [Radiation](radiation.md))                                |
-| Protection   | Vault cistern                | A vault cistern, which cuts a Buried Habitat's dose rate to a fifth (see [Radiation](radiation.md))                                              |
-| Life Support | Water electrolysis           | An electrolysis plant (see [Plants](plants.md))                                                                                                  |
-| Life Support | Bulk supply tanks            | A water tank and an oxygen tank, which raise the storage limits (see [Plants](plants.md))                                                        |
-| Life Support | Cold-trap mining             | A cold-trap ice line, so that no Robot has to go off the map for water ice (see [Plants](plants.md))                                             |
-| Life Support | Lunar greenhouses            | A Greenhouse, which earns Science day and night for water and power (see [Plants](plants.md))                                                    |
-| Life Support | Growing halls                | A growing hall, which earns more Science for its water, far dearer (see [Plants](plants.md))                                                     |
-| Life Support | Large-scale Crew Habitats    | A Large-scale Crew Habitat, whose commissioning opens Crew planning (see [Ready for Crew](milestones.md#ready-for-crew)), and an infirmary       |
-| Life Support | Carbon dioxide processing    | After the staffed project, a carbon dioxide processor built with two oxygen separators (see [Plants](plants.md))                                 |
-| Life Support | Water recovery               | After the staffed project, a water recovery plant built with two water purifiers (see [Plants](plants.md))                                       |
-| Industry     | Molten regolith electrolysis | A large extraction plant                                                                                                                         |
-| Industry     | Integrated fabrication       | An integrated fabrication plant                                                                                                                  |
-| Industry     | Parts machining              | A Workshop, which makes spare Components from metals (see [Plants](plants.md))                                                                   |
-| Industry     | Array fabrication            | An array works, which makes solar panels and array masts at the base (see [Plants](plants.md))                                                   |
-| Industry     | Optical telescopes           | A telescope, which observes at Night for the observing programme (see above)                                                                     |
-| Industry     | Propellant production        | A propellant plant and a propellant tank, which raises what the base can hold (see [Plants](plants.md))                                          |
-| Industry     | Large propellant production  | A large propellant plant, which makes three times as much (see [Plants](plants.md))                                                              |
-| Industry     | Continuous excavation        | A bucket-wheel digger and a Regolith bin (see [Bulk resources](bulk-resources.md))                                                               |
-| Industry     | Automated experiments        | An automated experiments lab, which speeds up the Research Task running for power, water and oxygen (see [Plants](plants.md))                    |
-| Industry     | Infrared astronomy           | An infrared telescope, which observes at Night away from lights, cooled by propellant (see [Plants](plants.md))                                  |
-| Industry     | Radio astronomy              | A radio telescope array, which works through Daylight and Night away from Plants (see [Research and the Tech Tree](#research-and-the-tech-tree)) |
-| Industry     | Insulated laboratories       | An insulated laboratory after Sample analysis, with half the power demand of the first lab                                                       |
-| Mobility     | Robots                       | Extra Robots on the Launch manifest (see [Robots](robots.md))                                                                                    |
-| Mobility     | Landing pad lights           | A lit landing pad, whose lights come on at Night so you can see the Lander land and be unloaded                                                  |
-| Mobility     | Survey Expeditions           | A Survey, an Expedition that earns Science, and the old landing site Landmark                                                                    |
-| Mobility     | Prospecting Expeditions      | Prospecting: Expeditions for metals or silicon                                                                                                   |
-| Mobility     | Sample return                | Sample return: an Expedition for samples to sell as an Export (see [Exports](exports.md)), and the Sample container seal trial                   |
-| Mobility     | Rovers                       | Extra Rovers, each for an Expedition of its own (see [Machines and the Rover](machines-and-the-rover.md)), and the Rover fleet trial             |
+| Category     | Design                       | Unlocks                                                                                                                                                                            |
+| ------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Power        | Large battery banks          | A large battery bank: much more storage, less mass and money for each kWh                                                                                                          |
+| Power        | Thin-film solar cells        | Thin-film panels on every solar array shipped from now on: more power from a lighter array                                                                                         |
+| Power        | Tall Light Masts             | A tall Light Mast: lights four times the ground, for more power                                                                                                                    |
+| Power        | Concentrator towers          | A concentrator tower: as much power as ten solar arrays, with far less to clean and repair, far dearer                                                                             |
+| Power        | Thermal storage              | A thermal store: as much as a row of large battery banks in one Launch, with less to keep warm, far dearer                                                                         |
+| Construction | Prefabricated solar arrays   | Solar arrays shipped from now on come as one pack with the best Components: quicker to build and less likely to fail Commissioning                                                 |
+| Construction | Regolith sintering           | A sintered landing pad, printed from Regolith with no Components, but slower to build                                                                                              |
+| Construction | Microwave sintering          | Sintered Regolith shielding, printed much faster                                                                                                                                   |
+| Protection   | Dust-sealed solar arrays     | Sealed masts on solar arrays shipped from now on, which wear down more slowly                                                                                                      |
+| Protection   | Electrodynamic dust screens  | Screened panels on solar arrays shipped from now on, which gather Dust coating more slowly                                                                                         |
+| Protection   | Whipple shielding            | A Whipple-shielded cabinet for battery banks of either size, which takes less from Micrometeorites                                                                                 |
+| Protection   | Hardened Habitat             | A hardened Habitat, which takes less from Micrometeorites and Plume Ejecta                                                                                                         |
+| Protection   | Water-wall shielding         | The water wall (see [Radiation](radiation.md))                                                                                                                                     |
+| Protection   | Buried Habitat               | A Buried Habitat, which cuts the dose rate to under a sixteenth of a water wall's (see [Radiation](radiation.md))                                                                  |
+| Protection   | Vault cistern                | A vault cistern, which cuts a Buried Habitat's dose rate to a fifth (see [Radiation](radiation.md))                                                                                |
+| Life Support | Water electrolysis           | An electrolysis plant (see [Plants](plants.md))                                                                                                                                    |
+| Life Support | Bulk supply tanks            | A water tank and an oxygen tank, which raise the storage limits (see [Plants](plants.md))                                                                                          |
+| Life Support | Cold-trap mining             | A cold-trap ice line, so that no Robot has to go off the map for water ice (see [Plants](plants.md))                                                                               |
+| Life Support | Lunar greenhouses            | A Greenhouse, which earns Science day and night for water and power (see [Plants](plants.md))                                                                                      |
+| Life Support | Growing halls                | A growing hall, which earns more Science for its water, far dearer (see [Plants](plants.md))                                                                                       |
+| Life Support | Large-scale Crew Habitats    | A [Crew vault](milestones.md#ready-for-crew), an infirmary, four [community facilities](launches.md#community-facilities) and the [Field station](bulk-resources.md) under Science |
+| Life Support | Carbon dioxide processing    | After the staffed project, a carbon dioxide processor built with two oxygen separators (see [Plants](plants.md))                                                                   |
+| Life Support | Water recovery               | After the staffed project, a water recovery plant built with two water purifiers (see [Plants](plants.md))                                                                         |
+| Industry     | Molten regolith electrolysis | A large extraction plant                                                                                                                                                           |
+| Industry     | Integrated fabrication       | An integrated fabrication plant                                                                                                                                                    |
+| Industry     | Parts machining              | A Workshop, which makes spare Components from metals (see [Plants](plants.md))                                                                                                     |
+| Industry     | Array fabrication            | An array works, which makes solar panels and array masts at the base (see [Plants](plants.md))                                                                                     |
+| Industry     | Optical telescopes           | A telescope, which observes at Night for the observing programme (see above)                                                                                                       |
+| Industry     | Propellant production        | A propellant plant and a propellant tank, which raises what the base can hold (see [Plants](plants.md))                                                                            |
+| Industry     | Large propellant production  | A large propellant plant, which makes three times as much (see [Plants](plants.md))                                                                                                |
+| Industry     | Continuous excavation        | A bucket-wheel digger and a Regolith bin (see [Bulk resources](bulk-resources.md))                                                                                                 |
+| Industry     | Automated experiments        | An automated experiments lab, which speeds up the Research Task running for power, water and oxygen (see [Plants](plants.md))                                                      |
+| Industry     | Infrared astronomy           | An infrared telescope, which observes at Night away from lights, cooled by propellant (see [Plants](plants.md))                                                                    |
+| Industry     | Radio astronomy              | A radio telescope array, which works through Daylight and Night away from Plants (see [Research and the Tech Tree](#research-and-the-tech-tree))                                   |
+| Industry     | Insulated laboratories       | An insulated laboratory after Sample analysis, with half the power demand of the first lab                                                                                         |
+| Mobility     | Robots                       | Extra Robots on the Launch manifest (see [Robots](robots.md))                                                                                                                      |
+| Mobility     | Landing pad lights           | A lit landing pad, whose lights come on at Night so you can see the Lander land and be unloaded                                                                                    |
+| Mobility     | Survey Expeditions           | A Survey, an Expedition that earns Science, and the old landing site Landmark                                                                                                      |
+| Mobility     | Prospecting Expeditions      | Prospecting: Expeditions for metals or silicon                                                                                                                                     |
+| Mobility     | Sample return                | Sample return: an Expedition for samples to sell as an Export (see [Exports](exports.md)), and the Sample container seal trial                                                     |
+| Mobility     | Rovers                       | Extra Rovers, each for an Expedition of its own (see [Machines and the Rover](machines-and-the-rover.md)), and the Rover fleet trial                                               |
 
 The Buried Habitat and Cold-trap mining Designs each also offer a Landmark, with Survey Expeditions unlocked as well: the lava tube skylight and the far crater rim (see [Landmarks](bulk-resources.md)).
 
 A hardened Structure does the same job as the one it is based on, on the same footprint, but wears down more slowly, and the Mission Director can move into a hardened Habitat and shield it as usual. Unlocking some Designs also offers new Research Tasks: Survey Expeditions, Prospecting Expeditions, Sample return and Rovers each offer one that pays back at least what the Design cost.
+
+**Materials study** needs evidence from a completed Workshop Batch or an Array masts Batch at the Array works. In Research Tasks → Staffed projects assign an idle laboratory. One scientist-day opens [advanced fabrication](plants.md) at the Array works with the Thin-film solar cells Design. The study awards no Science.

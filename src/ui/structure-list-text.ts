@@ -1,3 +1,4 @@
+import { facility } from "../catalogue/community";
 import { isStaffedLab } from "../catalogue";
 import type { Snapshot, StructureSnapshot } from "../simulation";
 import { maintenanceState } from "./base-panel-text";
@@ -25,6 +26,8 @@ export function stacksInList(structureTypeId: string): boolean {
   const type = findStructureType(structureTypeId);
   return (
     type !== undefined &&
+    !facility(type.id) &&
+    type.id !== "field-station" &&
     type.id !== "infirmary" &&
     !isStaffedLab(type.id) &&
     !type.habitat &&

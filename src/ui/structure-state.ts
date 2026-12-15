@@ -1,3 +1,4 @@
+import { facility } from "../catalogue/community";
 import { isStaffedLab } from "../catalogue";
 import {
   batchHoursOf,
@@ -88,6 +89,8 @@ export function structureStatus(
 ): string {
   if (toBeDismantled) return "to be dismantled";
   if (structure.conditionPercent <= 0) return "Broken";
+  if (structure.switchedOff && facility(structure.structureTypeId))
+    return "switched off";
   if (structure.plant === undefined) {
     const array = radioArrays.find(
       ({ structureId }) => structureId === structure.id,
@@ -272,17 +275,22 @@ export function structureNotes(
     observing: structure.observing ? "observing" : undefined,
     antennaFields: radioArrayNote(snapshot, structure),
     tank: formatTank(structure, snapshot.lunation.part === "night"),
-    light: isStaffedLab(structure.structureTypeId)
-      ? structure.savingPower
-        ? "saving power"
-        : undefined
-      : structure.lit
-        ? "lit"
-        : structure.savingPower
-          ? isTelescope(structure)
-            ? "not observing, to save power"
-            : "light off to save power"
-          : undefined,
+    light:
+      structure.structureTypeId === "field-station"
+        ? structure.powered && structure.conditionPercent > 0
+          ? "field shelter ready"
+          : "shelter unavailable"
+        : isStaffedLab(structure.structureTypeId)
+          ? structure.savingPower
+            ? "saving power"
+            : undefined
+          : structure.lit
+            ? "lit"
+            : structure.savingPower
+              ? isTelescope(structure)
+                ? "not observing, to save power"
+                : "light off to save power"
+              : undefined,
     shielding: isHabitat(structure.structureTypeId)
       ? structure.buried
         ? "buried"
@@ -522,6 +530,11 @@ export function formatPlant(
       return "switched off";
     case "switched-on":
       return "switched on: starts a batch as soon as it can";
+    case "no-engineer":
+      return (
+        "waiting for staff, using no power. Reserve an engineer in Crew jobs or wait for the next shift" +
+        left
+      );
     case "no-research-task":
       return "idle: no Research Task running to speed up";
     case "daylight":

@@ -91,6 +91,14 @@ describe("the Milestones", () => {
       "night-reserve",
       "two-full-teams",
       "between-flights",
+      "place-to-gather",
+      "two-programmes",
+      "research-for-earth",
+      "field-team-home",
+      "made-on-the-moon",
+      "care-for-every-habitat",
+      "hundred-residents",
+      "community-in-good-health",
     ]);
     expect(new Set(milestones.map((milestone) => milestone.id)).size).toBe(
       milestones.length,

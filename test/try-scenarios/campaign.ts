@@ -1,3 +1,5 @@
+import { loadSample } from "../sample-saves";
+import { communityBase } from "../community-trials";
 import { livingBase } from "../living-trials";
 import { catalogue } from "../../src/catalogue";
 import { worn } from "../worn";
@@ -194,6 +196,7 @@ export function crewHabitatSave(): string {
           (m) =>
             m.actId !== "act-5" &&
             m.actId !== "act-6" &&
+            m.actId !== "act-7" &&
             m.id !== "crew-habitat-commissioned",
         )
         .map((m) => m.id);
@@ -379,8 +382,11 @@ export function crewJobsSave(): string {
   throw Error("Need two running extraction plants");
 }
 
-export function staffedLabSave(): string {
-  const residents = loadCampaign(crewResidentSave());
+export function staffedLabSave(
+  base = crewResidentSave(),
+  position = { x: 25, y: 22 },
+): string {
+  const residents = loadCampaign(base);
   if (!residents.ok) throw Error(residents.message);
   const loaded = loadCampaign(
     saveWith(residents.campaign, (s) => {
@@ -397,7 +403,7 @@ export function staffedLabSave(): string {
   const game = loaded.campaign;
   const plan = game.planConstruction({
     structureTypeId: "staffed-lab",
-    position: { x: 25, y: 22 },
+    position,
   });
   if (!plan.ok) throw Error(plan.message);
   for (let i = 0; i < 480; i++) {
@@ -414,6 +420,118 @@ export function staffedLabSave(): string {
   throw Error("Laboratory failed to open.");
 }
 
+export function arrayWorksSave() {
+  const doc = JSON.parse(staffedLabSave()) as {
+    state: import("../../src/simulation/campaign").CampaignState;
+  };
+  const s = doc.state;
+  for (const part of s.stockpile.components) {
+    if (part.componentId === "panel-line") part.count = 2;
+    if (["casting-furnace", "thin-film-solar-panel"].includes(part.componentId))
+      part.count = 1;
+  }
+  // The initial ordinary panel uses 2.4 kg. Exactly one advanced panel can follow.
+  for (const resource of s.bulkResources)
+    if (["metals", "silicon"].includes(resource.resourceId))
+      resource.kilograms = resource.resourceId === "silicon" ? 14.4 : 100;
+  const result = loadCampaign(JSON.stringify(doc));
+  if (!result.ok) throw Error(result.message);
+  const game = result.campaign;
+  const plan = game.planConstruction({
+    structureTypeId: "array-works",
+    position: { x: 52, y: 22 },
+  });
+  if (!plan.ok) throw Error(plan.message);
+  for (let i = 0; i < 720; i++) {
+    game.advance(60);
+    if (
+      game
+        .snapshot()
+        .structures.some(
+          (s) => s.structureTypeId === "array-works" && s.plant?.running,
+        )
+    ) {
+      game.setPlantRecipe(plan.constructionId, "array-masts");
+      return game.save();
+    }
+  }
+  throw Error("No running Array works");
+}
+export function fabricationSave() {
+  const result = loadCampaign(arrayWorksSave());
+  if (!result.ok) throw Error(result.message);
+  const game = result.campaign;
+  const lab = game.snapshot().crew.labs[0]?.id ?? "";
+  const works =
+    game.snapshot().structures.find((s) => s.structureTypeId === "array-works")
+      ?.id ?? "";
+  game.advance(60 * 60);
+  game.switchPlant(works, "off");
+  const project = game.startProject("materials-study", lab);
+  if (!project.ok) throw Error(project.message);
+  game.setCrewJob("scientist", 1, 1);
+  game.advance(1440 * 2);
+  return game.save();
+}
+
+export function fieldworkSave() {
+  const result = loadCampaign(staffedLabSave());
+  if (!result.ok) throw Error(result.message);
+  const geologist = result.campaign
+    .snapshot()
+    .crew.candidates.find((p) => p.specialism === "geologist");
+  const doc = JSON.parse(result.campaign.save()) as {
+    state: import("../../src/simulation/campaign").CampaignState;
+  };
+  const { state: s } = doc;
+  const crew = s.crew;
+  const person = crew?.residents.find((p) => p.specialism === "engineer");
+  if (!person || !crew || !geologist) throw Error("Missing team");
+  Object.assign(person, geologist);
+  crew.generations[catalogue.crew.specialisms.indexOf("geologist")] = 1;
+  s.deposits = [
+    { kindId: "metals", position: { x: 150, y: 0 } },
+    { kindId: "silicon", position: { x: -150, y: 0 } },
+  ];
+  return JSON.stringify(doc);
+}
+export function stationSave() {
+  const loaded = loadCampaign(fieldworkSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  const placed = game.planConstruction({
+    structureTypeId: "field-station",
+    position: { x: 130, y: 0 },
+  });
+  if (!placed.ok) throw Error(placed.message);
+  for (let i = 0; i < 80; i++) {
+    game.advance(180);
+    if (
+      game
+        .snapshot()
+        .structures.some((s) => s.id === placed.constructionId && s.powered)
+    )
+      return game.save();
+  }
+  throw Error("Station unpowered");
+}
+export function stationFailureSave() {
+  const loaded = loadCampaign(stationSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  const trip = game.startFieldwork("prospecting-metals", "geologist-0", true);
+  if (!trip.ok) throw Error(trip.message);
+  game.advance(1440 * 3 + 720);
+  const doc = JSON.parse(game.save()) as {
+    state: import("../../src/simulation/campaign").CampaignState;
+  };
+  const s = doc.state.structures.find(
+    (s) => s.structureTypeId === "field-station",
+  );
+  if (!s) throw Error("Station missing");
+  s.conditionPercent = 0.0001;
+  return JSON.stringify(doc);
+}
 const labScenario: TryScenario = {
   id: "staffed-lab",
   title:
@@ -544,6 +662,16 @@ export function arrivalSave() {
 
 export const campaignScenarios: readonly TryScenario[] = [
   {
+    id: "act-7",
+    title: "Community with 100 residents and two laboratories",
+    steps: [
+      "Pause. Open Milestones → Find Crew jobs. Set Botanists to assign and Engineers to assign to 1. Set Medics to assign to 6, including the exercise room.",
+      "Expand Community. Expect 48 residents served together and nine treatment beds required. Close and Skip to next event to reach Two programmes.",
+      "Open Crew jobs → Community to check both clocks. Choose Half rations in an occupied vault and run a minute. Restore Full rations and watch both clocks restart.",
+    ],
+    save: () => communityBase(6).save(),
+  },
+  {
     id: "act-6",
     title: "Living off the Moon with twelve residents",
     steps: [
@@ -587,6 +715,36 @@ export const campaignScenarios: readonly TryScenario[] = [
   },
   labScenario,
   {
+    id: "fabrication",
+    title: "Materials study complete, one imported thin-film solar panel",
+    steps: [
+      "In Base choose Thin-film solar panels at the Array works. Switch on. Under Crew jobs reserve Esteban Reyes there.",
+      "Run at 20x until a thin-film solar panel is ready. Pause. Select Solar array and check the local share before placing it.",
+      "Expect 115 of 150 kg local with one new panel and the local mast. Place it, resume and check the commissioned array.",
+    ],
+    save: fabricationSave,
+  },
+  {
+    id: "field-station",
+    title: "A geologist under cover as the field station breaks down",
+    steps: [
+      "In Expeditions note the map return and last safe return. Close and skip to the next event.",
+      "Open Expeditions to see the station failure, earlier map return and revised exposure deadline. Skip to events until the team comes home empty.",
+      "Wait for Maintenance, then in Plan fieldwork compare Visit with Extend at Metals Deposit. Extend to bring back two records.",
+    ],
+    save: stationFailureSave,
+  },
+  {
+    id: "fieldwork",
+    title: "Both Deposits found, a resident geologist and an idle laboratory",
+    steps: [
+      "Open Expeditions → Plan fieldwork. Visit the Metals Deposit.",
+      "Skip to events until field evidence returns. In Research Tasks → Staffed projects start Field geology. Assign a scientist in Crew jobs.",
+      "Revisit either Deposit or recall the team while away to see it return empty.",
+    ],
+    save: fieldworkSave,
+  },
+  {
     id: "crops",
     title: "Four Crew, one cultivation kit and three rounds of nutrients",
     steps: [
@@ -604,6 +762,28 @@ export const campaignScenarios: readonly TryScenario[] = [
       "Run for 15 game minutes. During Assisted repair set the technician count to 0. The estimate rises but finished work stays done.",
     ],
     save: technicianSave,
+  },
+  {
+    id: "payroll",
+    title: "The Lander is bringing in enough to pay the Crew",
+    steps: [
+      "Open Launch manifest. Check $3M in arrears and the grace period. A food order protects $154M. New bookings are disabled.",
+      "Close and run four game hours until the Lander reaches Earth. Reopen the manifest. Funding is $751M and you can book a specialist.",
+    ],
+    save: () => loadSample("version-61.moonbase").save(),
+  },
+  {
+    id: "wellbeing",
+    title: "Nia has asked to return to Earth",
+    steps: [
+      "Pause and open Crew jobs → Wellbeing. Check the four people on half rations and Nia’s request.",
+      "Open Nia’s Career and check her reduced work rate. Restore Full rations in the Large-scale Crew Habitat and run for a day. All four stay, Nia recovers and her request clears.",
+    ],
+    save: () => {
+      const game = loadSample("version-59.moonbase");
+      game.advance(2);
+      return game.save();
+    },
   },
   {
     id: "crew-jobs",
@@ -683,8 +863,8 @@ export const campaignScenarios: readonly TryScenario[] = [
     steps: [
       'Look at the status panel\'s Milestones: it says "Act 1" and what the Act asks, then "Now" with Power storage before the first Night and the first two lines of its hint, with no "Next" line as none is left. Press "Show all" under the hint, or Tab to it and press Enter: the whole hint shows, and "Show less" folds it again.',
       "Pick the Battery bank in the build menu, place it on clear ground beside the Lander, and set the game to 20x. In a few real seconds the Robot has built it.",
-      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 6: Living off the Moon begins, the last Act there is.',
-      'The panel now says "Act 6: Living off the Moon" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
+      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 7: Community begins, the last Act there is.',
+      'The panel now says "Act 7: Community" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
       'A "Ready for Crew" message opens over everything, as every Milestone is now reached, with the game paused. Press Carry on: the game runs at 20x again.',
       "Leave the game running: it carries on, and nothing ends.",
       'Click the Milestones title to fold it: beside the title it says "every Milestone reached".',

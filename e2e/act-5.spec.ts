@@ -1,3 +1,4 @@
+import { tryScenarios } from "../test/try-scenarios";
 import { dozenResidents, cropTeams } from "../test/arrival-trials";
 import { expect, test, type Page } from "@playwright/test";
 import { loadCampaign } from "../src/simulation";
@@ -77,6 +78,35 @@ test("finishes a dozen through a Lunation and rehires the same scientist", async
   await expect(card.getByText(/Arrived at berth/)).toHaveCount(2);
 });
 
+test("Export income clears wage arrears and reopens Crew bookings", async ({
+  page,
+}) => {
+  const scenario = tryScenarios.find((s) => s.id === "payroll");
+  if (!scenario) throw Error("Missing payroll scenario");
+  const button = await openTrial(page, scenario.save());
+  await button("Launch manifest").click();
+  const panel = page.getByRole("dialog", { name: "Launch manifest" });
+  const book = panel.getByRole("button", { name: /^Book / }).first();
+  await expect(book).toBeDisabled();
+  await expect(panel).toContainText("$3M in arrears");
+  await expect(panel).toContainText("Grace ends");
+  await expect(panel).toContainText("Next pay $4M");
+  await expect(panel).toContainText("149 Lunations");
+  await page.keyboard.press("Escape");
+  await button("20x").click();
+  await expect(page.getByRole("status", { name: "Funding" })).toHaveText(
+    "$751M",
+  );
+  await button("Pause").click();
+  await button("Launch manifest").click();
+  await expect(book).toBeEnabled();
+  await expect(panel).not.toContainText("in arrears");
+  await book.click();
+  const accept = button("Accept risk");
+  if (await accept.isVisible()) await accept.click();
+  await expect(panel).toContainText("1 of 4 seats");
+});
+
 test("a three-day delay leaves only the four-person crop team short", async ({
   page,
 }) => {
@@ -89,9 +119,7 @@ test("a three-day delay leaves only the four-person crop team short", async ({
     await button("Launch manifest").click();
     await expect(
       page.getByRole("dialog", { name: "Launch manifest" }),
-    ).toContainText(
-      "Projected pay is $1M per Lunation per person. No ongoing charge applies.",
-    );
+    ).toContainText("Pay is $1M per resident per full Lunation.");
     await page.keyboard.press("Escape");
     await button("Crew jobs").click();
     await page

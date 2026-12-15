@@ -219,6 +219,12 @@ const statusPanel = createStatusPanel(
       case "export":
         launchManifest.open(target);
         break;
+      case "contracts":
+        researchTasks.open("contracts");
+        break;
+      case "fieldwork":
+        expeditions.open("fieldwork");
+        break;
       case "expeditions":
         expeditions.open("water-ice");
         break;

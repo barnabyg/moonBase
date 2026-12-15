@@ -1,4 +1,12 @@
+import { previewVisitor } from "./visitors";
+import { runPayroll } from "./payroll";
 import { upgradePurification } from "./water-recovery";
+import { stationPlacement } from "./field-station";
+import {
+  startFieldwork,
+  recallFieldwork,
+  checkFieldStations,
+} from "./fieldwork";
 import { startProject, runProjects } from "./projects";
 import { fitCropKit, chooseCrop, type CropMode, type Timing } from "./crops";
 import {
@@ -8,7 +16,12 @@ import {
   watchCrewForecast,
 } from "./crew-risk";
 import { resilience } from "./resilience";
-import { reserveCrew, setCrewJob, workCrew } from "./crew-jobs";
+import {
+  previewContract,
+  reserveCrew,
+  setCrewJob,
+  workCrew,
+} from "./crew-jobs";
 import { assistMaintenance } from "./technicians";
 import { openSupplyMinute, recordSupplyMinute } from "./sustainability";
 import { useCrewSupplies, settleCrew } from "./crew-supplies";
@@ -17,6 +30,7 @@ import {
   checkTransit,
   relocateCrew,
   bookCrew,
+  hostVisitor,
   cancelCrew,
   suggestCrew,
   type CrewState,
@@ -295,6 +309,7 @@ export interface Campaign {
   connectVault(structureId: string): VaultResult;
   /** Zero stops the trial. */
   upgradePurification(id: string): VaultResult;
+  previewContract(id: string, labId: string): Snapshot["crew"]["labs"];
   startProject(id: string, labId: string): VaultResult;
   reserveCrew(personId: string, id: string | undefined): VaultResult;
   fitCropKit(id: string): VaultResult;
@@ -306,6 +321,8 @@ export interface Campaign {
   /** Read-only comparison from now. Undefined yields let the UI share the clock. */
   resilience(): ReturnType<typeof resilience>;
   suggestCrew(vaultId: string, acceptRisk?: boolean): VaultResult;
+  previewVisitor(vaultId: string): ReturnType<typeof previewVisitor>;
+  hostVisitor(vaultId: string): VaultResult;
   bookCrew(
     candidateId: string,
     vaultId: string,
@@ -359,7 +376,7 @@ export interface Campaign {
    * any it has started is finished, drawing no power and taking no inputs,
    * or back on, from the next game-minute. It is a setting, not a
    * Construction, so no Robot works on it. It is refused for a Structure
-   * that isn't a commissioned Plant, and once the Campaign has ended.
+   * that isn't a commissioned Plant or community facility, and once the Campaign has ended.
    */
   switchPlant(
     structureId: string,
@@ -375,6 +392,12 @@ export interface Campaign {
    * Rover Broken or too worn to come back, while the type's Designs aren't
    * unlocked, and for a Landmark already surveyed or under way.
    */
+  recallFieldwork(roverId: string): VaultResult;
+  startFieldwork(
+    typeId: string,
+    personId: string,
+    extended?: boolean,
+  ): VaultResult;
   startExpedition(typeId?: string): StartExpeditionResult;
   /**
    * Starts a Research Task, which runs by itself for its length and then
@@ -441,6 +464,8 @@ export interface CampaignState {
    */
   spareComponentsWarnedMinutes: number | undefined;
   fundingMillionDollars: number;
+  production?: import("./fabrication").Production[] | undefined;
+  furnaceBatch?: boolean | undefined;
   crew?: CrewState | undefined;
   /** Absent until the first food, growing supplies or store lands, including in older saves. */
   food?:
@@ -451,6 +476,8 @@ export interface CampaignState {
         nutrients?: number | undefined;
         recovery?: import("./nutrient-recovery").NutrientRecovery | undefined;
         harvestedKilograms?: number | undefined;
+        cropEvidence?: number | undefined;
+        freshHarvestMinute?: number | undefined;
         recentVarieties?: Array<Exclude<CropMode, "science">> | undefined;
       }
     | undefined;
@@ -695,6 +722,9 @@ function campaignFrom(state: CampaignState): Campaign {
     upgradePurification(id) {
       return deepFreeze(upgradePurification(state, id));
     },
+    previewContract(id, labId) {
+      return deepFreeze(previewContract(state, id, labId));
+    },
     startProject(id, labId) {
       return deepFreeze(startProject(state, id, labId));
     },
@@ -746,6 +776,14 @@ function campaignFrom(state: CampaignState): Campaign {
     suggestCrew(vaultId, accept) {
       return deepFreeze(
         editPlan(state, (draft) => suggestCrew(draft, vaultId), accept),
+      );
+    },
+    previewVisitor(vaultId) {
+      return deepFreeze(previewVisitor(state, vaultId));
+    },
+    hostVisitor(vaultId) {
+      return deepFreeze(
+        editPlan(state, (draft) => hostVisitor(draft, vaultId)),
       );
     },
     bookCrew(id, vaultId, accept) {
@@ -852,6 +890,12 @@ function campaignFrom(state: CampaignState): Campaign {
         });
       }
       return deepFreeze(switchPlant(state, structureId, setting));
+    },
+    recallFieldwork(roverId) {
+      return deepFreeze(recallFieldwork(state, roverId));
+    },
+    startFieldwork(typeId, personId, extended) {
+      return deepFreeze(startFieldwork(state, typeId, personId, extended));
     },
     startExpedition(typeId) {
       if (state.ended !== undefined) {
@@ -990,6 +1034,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   for (const robot of state.robots) events.push(...workRobot(state, robot));
   planReconnections(state);
   supplyPower(state, partBefore === "daylight");
+  if (state.expeditions.length) checkFieldStations(state, events);
   events.push(
     ...watchLights(state, partBefore === "night", nightLoadsSavingBefore),
     ...watchTanks(
@@ -999,11 +1044,12 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
       partBefore === "night",
     ),
   );
-  const { rates: crewRates, working } = workCrew(state);
+  const { rates: crewRates, working, clinicians } = workCrew(state);
   const technician = crewRates.get("maintenance");
   if (technician) events.push(...assistMaintenance(state, technician));
   if (state.crew?.projects?.length)
     events.push(...runProjects(state, crewRates));
+  runPayroll(state, events);
   runPlants(state, crewRates);
   events.push(...runGreenhouses(state, crewRates));
   events.push(...runInfraredTelescopes(state));
@@ -1017,7 +1063,8 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
       atMinute: state.elapsedMinutes,
     });
   }
-  if (supplies) events.push(...settleCrew(state, supplies, working));
+  if (supplies)
+    events.push(...settleCrew(state, supplies, working, crewRates, clinicians));
   events.push(...watchSolarParticleEvents(state));
   events.push(...watchSpareComponents(state, sparesBefore));
   // Last, so that the Mission Director's death ends the game-minute. It is
@@ -1040,7 +1087,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
     watchCrewForecast(state, events);
     events.push(...watchSelfSufficiency(state, selfSufficiencyBefore));
     if (supplies) recordArrival(state, supplies);
-    events.push(...watchMilestones(state, events, working));
+    events.push(...watchMilestones(state, events, clinicians, crewRates));
   }
   return events;
 }
@@ -1070,7 +1117,10 @@ function checkCampaignPlacement(
       message: `The ${inSentence(type.label)} needs the ${designLabel(locked)} Design unlocked first.`,
     };
   }
-  return checkPlacement(state, plan);
+  const check = checkPlacement(state, plan);
+  return check.ok && plan.structureTypeId === "field-station"
+    ? stationPlacement(state, plan.position)
+    : check;
 }
 
 function deepFreeze<T>(value: T): T {

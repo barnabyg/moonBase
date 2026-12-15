@@ -1219,6 +1219,14 @@ export const migrations: readonly Migration[] = [
       },
     };
   },
+  // 58 to 59: absence of wellbeing starts a new record on the next resident minute.
+  (document) => ({ ...document }),
+  // 59 to 60: earlier laboratories have no contracts or payments.
+  (document) => ({ ...document }),
+  // 60 to 61: earlier residents start earning from their first resumed minute.
+  (document) => ({ ...document }),
+  // 61 to 62: no prior record of continuous community wellbeing.
+  (document) => ({ ...document }),
 ];
 
 /**
