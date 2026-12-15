@@ -106,12 +106,14 @@ export interface Passenger extends Candidate {
   berth: number;
 }
 export interface Resident extends Passenger {
+  fieldRoverId?: string | undefined;
   wellbeing?: Wellbeing | undefined;
   visitor?: boolean | undefined;
   reservation?: string | undefined;
   arrivedAtMinute: number;
 }
 export interface CrewState {
+  fieldEvidence?: number | undefined;
   sustainability?: SupplyHistory | undefined;
   careSeed?: number | undefined;
   arrival?: { minutes: number; interruption?: string | undefined } | undefined;
@@ -199,6 +201,7 @@ export function readCrew(state: CampaignState) {
     labs: readLabs(state, jobs),
     contractsPaid: state.crew?.contractsPaid ?? 0,
     parallelResearch: state.crew?.parallelResearch ?? false,
+    fieldEvidence: state.crew?.fieldEvidence ?? 0,
     projects: (state.crew?.projects ?? []).map((p) => ({ ...p })),
     residents: (state.crew?.residents ?? []).map((p) => ({
       ...copyPerson(p),
@@ -438,6 +441,10 @@ export function setCrewReturn(
   const crew = state.crew;
   if (!crew?.residents.some((p) => p.id === id))
     return refuse("Choose a resident for the return flight.");
+  if (crew.residents.some((p) => p.id === id && p.fieldRoverId))
+    return refuse(
+      "Recall the geologist in Expeditions and wait for the Rover to return.",
+    );
   const ids = (crew.returnIds ?? []).filter((other) => other !== id);
   if (selected) {
     ids.push(id);
@@ -458,6 +465,8 @@ export function relocateCrew(
   const resident = crew?.residents.find((person) => person.id === id);
   const p = resident ?? crew?.stranded.find((person) => person.id === id);
   if (!crew || !p) return refuse("Choose a resident or stranded passenger.");
+  if (resident?.fieldRoverId)
+    return refuse("Wait for the geologist to return from the Expedition.");
   const source = state.structures.find((s) => s.id === resident?.vaultId);
   if (resident && (!source?.vault || source.id === vaultId))
     return refuse("Choose a different powered vault.");

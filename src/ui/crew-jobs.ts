@@ -132,7 +132,8 @@ export function createCrewJobsScreen(
       botanist: "Fit a cultivation kit to a Greenhouse or growing hall.",
       technician: "Waiting for a Robot Maintenance visit.",
       medic: "Build an infirmary under Life Support.",
-      geologist: "Fieldwork is unavailable in this Act.",
+      geologist:
+        "In Expeditions, send a geologist to a Deposit found by Prospecting.",
     };
     const rosters = new Map<string, HTMLElement>();
     for (const group of crew.departments) {

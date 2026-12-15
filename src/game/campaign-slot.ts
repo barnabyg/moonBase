@@ -51,6 +51,8 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
       current.setPlantRecipe(structureId, recipeId),
     switchPlant: (structureId, setting) =>
       current.switchPlant(structureId, setting),
+    recallFieldwork: (id) => current.recallFieldwork(id),
+    startFieldwork: (type, person) => current.startFieldwork(type, person),
     startExpedition: (typeId) => current.startExpedition(typeId),
     queueResearchTask: (researchTaskId) =>
       current.queueResearchTask(researchTaskId),

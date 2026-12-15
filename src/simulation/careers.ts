@@ -36,6 +36,7 @@ export function medicalRemoval(person: Candidate) {
   return (person.doseMillisieverts ?? 0) >= removalDose;
 }
 function homeRate(state: CampaignState, p: Resident) {
+  if (p.fieldRoverId) return rates.shieldedHabitat;
   return state.structures.find((s) => s.id === p.vaultId)?.conditionPercent ===
     0
     ? rates.habitat
@@ -83,11 +84,13 @@ export function forecastCrewDose(
           millisievertsPerEarthDay:
             (working ? rates.shieldedHabitat : home) *
             doseRateMultiplier(state, now),
-          shielding: working
-            ? "Shielded workplace"
-            : home === rates.habitat
-              ? "Broken vault"
-              : "Buried vault",
+          shielding: p.fieldRoverId
+            ? "Rover"
+            : working
+              ? "Shielded workplace"
+              : home === rates.habitat
+                ? "Broken vault"
+                : "Buried vault",
         };
     }
   }

@@ -31,6 +31,7 @@ export type ExpeditionStage =
  * many under way at once as it has Rovers and Robots to spare (ADR-0016).
  */
 export interface ExpeditionState {
+  recalled?: boolean | undefined;
   robotId: string;
   roverId: string;
   /** Its type, in the data catalogue. */
@@ -54,6 +55,7 @@ export interface ExpeditionState {
 }
 
 export interface ExpeditionSnapshot {
+  readonly recalled?: boolean | undefined;
   readonly robotId: string;
   readonly roverId: string;
   readonly stage: ExpeditionStage;
@@ -378,6 +380,15 @@ export function endExpedition(
   state: CampaignState,
   expedition: ExpeditionState,
 ): void {
+  const crew = state.crew;
+  const person = crew?.residents.find(
+    (p) => p.fieldRoverId === expedition.roverId,
+  );
+  if (crew && person) {
+    delete person.fieldRoverId;
+    if (!expedition.recalled && expedition.stage === "unloading")
+      crew.fieldEvidence = (crew.fieldEvidence ?? 0) + 1;
+  }
   state.expeditions = state.expeditions.filter((each) => each !== expedition);
 }
 
@@ -679,6 +690,7 @@ function readExpedition(
 ): ExpeditionSnapshot {
   const type = expeditionTypeOf(expedition);
   return {
+    ...(expedition.recalled && { recalled: true }),
     robotId: expedition.robotId,
     roverId: expedition.roverId,
     stage: expedition.stage,

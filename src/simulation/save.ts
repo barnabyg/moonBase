@@ -876,6 +876,7 @@ const person = {
 };
 const passenger = { ...person, vaultId: text, berth: wholeNumber };
 const resident = {
+  fieldRoverId: optional(text),
   wellbeing: optional(
     object({
       units: wholeNumber,
@@ -1017,6 +1018,7 @@ const simulationFields = object({
         }),
       ),
       contractsPaid: optional(wholeNumber),
+      fieldEvidence: optional(wholeNumber),
       projects: optional(
         list(
           object({
@@ -1250,6 +1252,7 @@ const simulationFields = object({
     object({
       robotId: text,
       roverId: text,
+      recalled: optional(boolean),
       typeId: expeditionTypeId,
       stage: oneOf<ExpeditionStage>({
         boarding: true,
@@ -1318,6 +1321,26 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   }
   if (crew) {
     const field = at(path, "crew");
+    const occupiedRovers = new Set<string>();
+    for (const person of residents) {
+      const rover = person.fieldRoverId;
+      if (rover === undefined) continue;
+      const journey = state.expeditions.find((e) => e.roverId === rover);
+      if (
+        person.specialism !== "geologist" ||
+        crew.returnIds?.includes(person.id) ||
+        occupiedRovers.has(rover) ||
+        !journey ||
+        !state.rovers.some((r) => r.id === rover) ||
+        !catalogue.expeditions.deposits.kinds.some(
+          (k) =>
+            k.expeditionTypeId === journey.typeId &&
+            state.deposits.some((d) => d.kindId === k.id),
+        )
+      )
+        throw refuse(field, "has invalid Expedition staffing");
+      occupiedRovers.add(rover);
+    }
     if (!validSupplyHistory(state))
       throw refuse(field, "has an invalid supply history");
     const elapsed = crew.arrival?.minutes ?? 0;

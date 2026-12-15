@@ -46,6 +46,8 @@ export function describeExpedition(
   elapsedMinutes: number,
 ): string {
   if (expedition === undefined) return "none under way";
+  if (expedition.recalled && expedition.stage !== "away")
+    return "recalled, returning empty to the stockpile";
   const cargo = describeExpeditionReward(expedition.reward);
   switch (expedition.stage) {
     case "boarding":

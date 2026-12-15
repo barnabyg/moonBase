@@ -73,18 +73,39 @@ export function watchSolarParticleEvents(state: CampaignState): GameEvent[] {
   }
   const event = state.solarParticleEvent;
   const { startsAtMinute, endsAtMinute } = event;
-  if (atMinute === event.warnsAtMinute) {
-    return [
-      {
-        kind: "solar-particle-event-warning",
+  if (atMinute === event.warnsAtMinute || atMinute === startsAtMinute) {
+    const reports: GameEvent[] =
+      atMinute === startsAtMinute
+        ? [{ kind: "solar-particle-event-started", atMinute, endsAtMinute }]
+        : [
+            {
+              kind: "solar-particle-event-warning",
+              atMinute,
+              startsAtMinute,
+              endsAtMinute,
+            },
+          ];
+    if (
+      state.crew?.residents.some(
+        (p) =>
+          p.fieldRoverId &&
+          state.expeditions.some(
+            (e) =>
+              e.roverId === p.fieldRoverId &&
+              !e.recalled &&
+              e.stage !== "unloading" &&
+              e.stage !== "driving-back",
+          ),
+      )
+    ) {
+      reports.push({
+        kind: "crew-warning",
         atMinute,
-        startsAtMinute,
-        endsAtMinute,
-      },
-    ];
-  }
-  if (atMinute === startsAtMinute) {
-    return [{ kind: "solar-particle-event-started", atMinute, endsAtMinute }];
+        message:
+          "Solar Particle Event raises Rover exposure. In Expeditions choose Recall geologist. Return travel takes time.",
+      });
+    }
+    return reports;
   }
   if (atMinute === endsAtMinute) {
     return [{ kind: "solar-particle-event-ended", atMinute }];

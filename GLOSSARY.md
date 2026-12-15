@@ -325,6 +325,9 @@ _Avoid_: device, equipment, building
 What a Robot drives, mainly to go on Expeditions, one at a time. The base starts with one; the Rovers Design ships more by Launch, each parked, maintained and sent like the first, and named by its number once there is more than one.
 _Avoid_: buggy, truck, vehicle
 
+**Field evidence**:
+A record brought home by a geologist riding with a Robot on a Prospecting Expedition to a known Deposit. Each completed trip supplies one repeatable Field geology study.
+
 **Expedition**:
 A journey a Robot makes in a Rover beyond the base, returning some time later with resources, Science, or, from a Landmark, spare Components. Each takes a Rover and a Robot of its own, so a base has as many under way at once as it has free Rovers and Robots.
 _Avoid_: sortie, trip, run

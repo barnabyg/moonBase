@@ -36,7 +36,8 @@ export interface CrewSupply {
 /** Account for the elapsed minute before newly landed people or cargo join the base. */
 export function useCrewSupplies(state: CampaignState): Map<string, CrewSupply> {
   const served = new Map<string, CrewSupply>();
-  const count = state.crew?.residents.length ?? 0;
+  const onboard = state.crew?.residents.filter((p) => p.fieldRoverId) ?? [];
+  const count = (state.crew?.residents.length ?? 0) - onboard.length;
   if (!count) return served;
   const foodDemand =
     (count *
@@ -50,17 +51,20 @@ export function useCrewSupplies(state: CampaignState): Map<string, CrewSupply> {
   }
   const homes = state.structures.flatMap(({ id, vault }) => {
     if (!vault?.occupiedBerths) return [];
+    const occupants =
+      vault.occupiedBerths - onboard.filter((p) => p.vaultId === id).length;
+    if (!occupants) return [];
     const supply = { oxygen: 0, water: 0, food };
     served.set(id, supply);
-    return [{ vault, supply }];
+    return [{ vault, supply, occupants }];
   });
   for (const stock of state.lifeSupport) {
     const id = stock.stockId;
     if (id !== "oxygen" && id !== "water") continue;
     const field = id === "oxygen" ? "oxygenKilograms" : "waterKilograms";
     const demandPerPerson = catalogue.crew[id] / MINUTES_PER_EARTH_DAY;
-    const requests = homes.map(({ vault, supply }) => {
-      const need = demandPerPerson * vault.occupiedBerths;
+    const requests = homes.map(({ vault, supply, occupants }) => {
+      const need = demandPerPerson * occupants;
       const missing = Math.max(0, need - vault[field]);
       return { vault, supply, need, missing };
     });
@@ -202,6 +206,17 @@ export function settleCrew(
     }
   }
   for (const p of state.crew?.residents ?? []) {
+    if (p.fieldRoverId) {
+      if (absorbCrewDose(state, p, false))
+        events.push(
+          recordCasualty(
+            state,
+            p,
+            "reaching the Radiation Dose limit in the Rover",
+          ),
+        );
+      continue;
+    }
     const supply = supplies.get(p.vaultId);
     if (!supply || p.arrivedAtMinute === state.elapsedMinutes) continue;
     const e: Exposure = (p.exposure ??= {
