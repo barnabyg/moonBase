@@ -22,6 +22,7 @@ import {
   formatExportPrice,
   formatExportsValue,
   formatItemsShown,
+  formatFoodForecast,
   formatLaunchCost,
   formatLaunchStorage,
   formatLaunchItem,
@@ -84,11 +85,24 @@ export function createLaunchManifestScreen(
   storageWarning.setAttribute("role", "status");
   storageWarning.setAttribute("aria-label", "Storage warning");
   storageWarning.hidden = true;
+  const foodPlan = document.createElement("div");
+  const residents = document.createElement("input");
+  residents.type = "number";
+  residents.min = "0";
+  residents.value = "0";
+  residents.className = "launch-manifest__kilograms";
+  const label = document.createElement("label");
+  label.append("Projected residents ", residents);
+  const forecast = document.createElement("p");
+  forecast.setAttribute("role", "status");
+  forecast.setAttribute("aria-label", "Food forecast");
+  foodPlan.append(label, forecast);
   const find = createItemFinder();
   importsTab.panel.append(
     createSummary(payloadMass.element, cost.element, find.element),
     storageWarning,
     intro,
+    foodPlan,
   );
 
   /** The manifest as of the latest snapshot. */
@@ -181,12 +195,16 @@ export function createLaunchManifestScreen(
 
   /** The Designs unlocked as of the latest snapshot. */
   let unlocked: readonly string[] = [];
+  let foodAvailable = false;
   /**
    * Whether an item has a row: on sale, or no longer made but still on the
    * manifest, so that the player can take it off.
    */
   const isListed = (item: LaunchItem): boolean =>
-    isOnSale(item, unlocked) || countOf(item.id) > 0;
+    (isOnSale(item, unlocked) &&
+      (foodAvailable ||
+        (item.brings.kind !== "food" && item.brings.kind !== "food-store"))) ||
+    countOf(item.id) > 0;
   /**
    * Shows the rows of the items whose Design is unlocked and that match what
    * is typed, in the groups that have any. They keep their order throughout,
@@ -307,6 +325,13 @@ export function createLaunchManifestScreen(
           : "Choose what the next Launch brings from Earth. It is paid for as the Lander leaves Earth.",
       );
       intro.classList.toggle("launch-manifest__intro--locked", locked);
+      foodAvailable = snapshot.food.available;
+      foodPlan.hidden = !foodAvailable;
+      if (foodAvailable)
+        setText(
+          forecast,
+          formatFoodForecast(snapshot.food, residents.valueAsNumber),
+        );
       unlocked = snapshot.unlockedDesignIds;
       showRows();
       for (const {

@@ -24,6 +24,9 @@ describe("the data catalogue", () => {
     expect(new Set(items.map((item) => item.id)).size).toBe(items.length);
     const shipped = items.map(({ brings }) => {
       switch (brings.kind) {
+        case "food":
+        case "food-store":
+          return brings.kind;
         case "component":
           return brings.componentId;
         case "life-support":
@@ -40,6 +43,8 @@ describe("the data catalogue", () => {
     expect(shipped.filter((id) => !stockIds.includes(id)).toSorted()).toEqual(
       [
         ...catalogue.componentTypes.map((type) => type.id),
+        "food",
+        "food-store",
         "a Robot",
         "a Rover",
       ].toSorted(),

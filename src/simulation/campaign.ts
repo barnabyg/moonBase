@@ -384,6 +384,8 @@ export interface CampaignState {
    */
   spareComponentsWarnedMinutes: number | undefined;
   fundingMillionDollars: number;
+  /** Absent until the first food or store lands, including in older saves. */
+  food?: { kilograms: number; stores: number } | undefined;
   /** What the next Launch is to bring, in catalogue order, each item once with a count from 1 up. */
   launchManifest: { itemId: string; count: number }[];
   /**

@@ -113,6 +113,10 @@ export function designBrings(design: Design): string[] {
               return componentLabel(brings.componentId);
             case "life-support":
               return stockLabel(brings.stockId);
+            case "food":
+              return "Packaged food after commissioning";
+            case "food-store":
+              return "Food stores after commissioning";
             case "robot":
               return "Robots";
             case "rover":

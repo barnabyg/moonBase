@@ -1,3 +1,4 @@
+import { readFood } from "./food";
 import { catalogue, type LaunchItem } from "../catalogue";
 import { deliverRobots } from "./arrival";
 import { deliverRovers } from "./rovers";
@@ -84,6 +85,7 @@ export type ExportsCounted =
   "none" | "aboard" | "to-load" | "aboard-and-to-load";
 
 export type ManifestRefusal =
+  | "vault-required"
   | "unknown-item"
   /** A better item has replaced it since its Design was unlocked. */
   | "no-longer-made"
@@ -131,6 +133,15 @@ export function setLaunchManifest(
       return refuse(
         "unknown-item",
         `A Launch can't bring anything called "${itemId}".`,
+      );
+    }
+    if (
+      (item.brings.kind === "food" || item.brings.kind === "food-store") &&
+      !readFood(state).available
+    ) {
+      return refuse(
+        "vault-required",
+        "Commission a Large-scale Crew Habitat before ordering food or extra food stores.",
       );
     }
     if (!isDesignUnlocked(state, item.designId)) {
@@ -215,7 +226,7 @@ export function readLaunchManifest(
 }
 
 function readOverLimits(state: CampaignState): ManifestOverLimit[] {
-  return catalogue.lifeSupportStocks.flatMap((stock) => {
+  const limits = catalogue.lifeSupportStocks.flatMap((stock) => {
     const kilograms = state.launchManifest.reduce((sum, { itemId, count }) => {
       const brings = findLaunchItem(itemId)?.brings;
       return brings?.kind === "life-support" && brings.stockId === stock.id
@@ -230,6 +241,14 @@ function readOverLimits(state: CampaignState): ManifestOverLimit[] {
       ? [{ stockId: stock.id, kilograms, spaceKilograms: space }]
       : [];
   });
+  const food = readFood(state);
+  if (food.overflowKilograms > 0)
+    limits.push({
+      stockId: "food",
+      kilograms: food.incomingKilograms,
+      spaceKilograms: food.incomingKilograms - food.overflowKilograms,
+    });
+  return limits;
 }
 
 /**
@@ -261,6 +280,14 @@ export function deliverLaunch(
 ): { delivered: ManifestLine[]; lost: LostOnLanding[] } {
   const delivered = state.launchManifest;
   const lost = new Map<string, number>();
+  const food = readFood(state);
+  if (food.incomingKilograms > 0 || food.incomingStores > 0) {
+    state.food = {
+      kilograms: food.landingKilograms,
+      stores: food.stores + food.incomingStores,
+    };
+    if (food.overflowKilograms > 0) lost.set("food", food.overflowKilograms);
+  }
   for (const { itemId, count } of delivered) {
     const brings = findLaunchItem(itemId)?.brings;
     if (brings?.kind === "component") {
@@ -412,6 +439,8 @@ export function millionDollars(value: number): string {
 /** Names something a Launch can bring, for example "Solar panel", "Oxygen, 25 kg" or "Robot". */
 export function launchItemLabel(item: LaunchItem): string {
   const { brings } = item;
+  if (brings.kind === "food") return `Packaged food, ${brings.kilograms} kg`;
+  if (brings.kind === "food-store") return "Food store";
   if (brings.kind === "robot") return "Robot";
   if (brings.kind === "rover") return catalogue.rover.label;
   if (brings.kind === "component") {

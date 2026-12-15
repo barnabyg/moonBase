@@ -338,6 +338,10 @@ export function describeUnlocks(design: Design): string[] {
               return inSentence(componentLabel(brings.componentId));
             case "life-support":
               return stockLabel(brings.stockId).toLowerCase();
+            case "food":
+              return "packaged food after commissioning";
+            case "food-store":
+              return "food stores after commissioning";
             case "robot":
               return "Robots";
             case "rover":
@@ -424,6 +428,10 @@ export function describeLaunchItemUse(item: LaunchItem): string {
         ? ""
         : `In a Habitat, the Mission Director uses ${stock.usePerEarthDayKilograms} kg of ${stock.label.toLowerCase()} an Earth Day, so this lasts them about ${Math.floor(brings.kilograms / stock.usePerEarthDayKilograms)} Earth Days.`;
     }
+    case "food":
+      return `Crew use ${catalogue.food.perResidentDayKilograms} kg each per Earth Day. The Mission Director needs none.`;
+    case "food-store":
+      return `Adds room for ${catalogue.food.perStoreKilograms} kg before food on this Launch is unloaded.`;
     case "robot":
       return "Another Robot, which shares the Work Orders with the rest.";
     case "rover":

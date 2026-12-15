@@ -5,6 +5,11 @@
  * pointing east and y pointing north.
  */
 export interface Catalogue {
+  readonly food: {
+    readonly perResidentDayKilograms: number;
+    readonly perVaultKilograms: number;
+    readonly perStoreKilograms: number;
+  };
   /** Bumped whenever the shape or meaning of the catalogue changes. */
   readonly version: number;
   readonly map: MapSize;
@@ -498,6 +503,8 @@ export interface LaunchItem {
    * Component, so neither joins the base's stock.
    */
   readonly brings:
+    | { readonly kind: "food"; readonly kilograms: number }
+    | { readonly kind: "food-store" }
     | { readonly kind: "component"; readonly componentId: string }
     | {
         readonly kind: "life-support";

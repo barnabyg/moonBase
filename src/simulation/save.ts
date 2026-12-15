@@ -770,6 +770,7 @@ const simulationFields = object({
   micrometeorite: object({ strikesAtMinute: wholeNumber }),
   spareComponentsWarnedMinutes: optional(wholeNumber),
   fundingMillionDollars: finiteNumber,
+  food: optional(object({ kilograms: amount, stores: wholeNumber })),
   launchManifest: list(
     object({
       itemId: catalogueId(catalogue.launch.items, "Launch item"),

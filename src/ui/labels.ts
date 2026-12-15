@@ -16,6 +16,7 @@ import { formatKilograms, listInWords } from "./format";
 // them in words, shared by the panels and the notifications.
 
 export function stockLabel(stockId: string): string {
+  if (stockId === "food") return "Food";
   return (
     catalogue.lifeSupportStocks.find((stock) => stock.id === stockId)?.label ??
     stockId

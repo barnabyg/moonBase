@@ -85,7 +85,7 @@ A product manufactured at the base, or brought back by an Expedition as samples 
 _Avoid_: trade good, sale item
 
 **Import**:
-Anything a Launch brings from Earth: the Components, oxygen and water, and Robots on the Launch manifest, listed on its Imports tab. Imports are limited by the Payload Mass and paid for with Funding.
+Anything a Launch brings from Earth: the Components, supplies, Robots and Rovers on the Launch manifest, listed on its Imports tab. Imports are limited by the Payload Mass and paid for with Funding.
 _Avoid_: shipment, delivery, upmass
 
 **Launch item**:
@@ -137,7 +137,7 @@ The mass a Launch can carry, and the main limit on what can be imported from Ear
 _Avoid_: cargo capacity, weight
 
 **Launch manifest**:
-The list of what the next Launch is to bring from Earth: Components, oxygen and water in set amounts, and Robots. Its cost is the Launch fee plus each item's price, or nothing while it is empty, and it must stay within the Payload Mass and the Funding balance, counting what the Exports aboard the Lander and to load will sell for first. It is paid for and locked as the Lander leaves Earth, and joins the base's stock as the Lander lands, except the Robots, which climb down and join the work, and any oxygen or water over the storage limit, which is lost.
+The list of what the next Launch is to bring from Earth: Components, supplies in set amounts, Robots and Rovers. Its cost is the Launch fee plus each item's price, or nothing while it is empty, and it must stay within the Payload Mass and the Funding balance, counting what the Exports aboard the Lander and to load will sell for first. It is paid for and locked as the Lander leaves Earth, and joins the base's stock as the Lander lands, except the Robots, which climb down and join the work, and any oxygen, water or food over the storage limit, which is lost.
 _Avoid_: order, shopping list, cargo list
 
 **Launch fee**:
@@ -283,6 +283,9 @@ _Avoid_: buggy, truck, vehicle
 **Expedition**:
 A journey a Robot makes in a Rover beyond the base, returning some time later with resources, Science, or, from a Landmark, spare Components. Each takes a Rover and a Robot of its own, so a base has as many under way at once as it has free Rovers and Robots.
 _Avoid_: sortie, trip, run
+
+**Food**:
+The shared stock of edible supplies in kilograms. Crew need 0.8 kg each per Earth Day. The Mission Director needs none. A working Large-scale Crew Habitat has room for 600 kg and an imported Food store adds room for 300 kg. Both start empty.
 
 **Crew**:
 Planned: the humans living at the base other than the Mission Director. For now the Mission Director lives there alone.

@@ -374,6 +374,7 @@ export const campaignScenarios: readonly TryScenario[] = [
       "Click it: the pop-up says it is a Large-scale Crew Habitat. The status panel's Oxygen and Water are lower by the 600 kg and 2,500 kg it was stocked with as its Assembly started.",
       'Set the game to 20x. Within a few real seconds it is commissioned (if Commissioning fails, the Robot tries again), and a "Ready for Crew" message opens over everything, saying the base has moved on to its next phase and that the Campaign goes on. The game speed now shows Pause.',
       'Press "Carry on": the message closes and the game runs at 20x again. A notification says "Milestone reached: Large-scale Crew Habitat commissioned", and the Milestones say every Milestone is reached. The Base panel has no "Move here" button beside it.',
+      "Pause, open Launch manifest and check that food is 0 of 600 kg. Enter 4 projected residents and add one pack of food under Supplies. The forecast should show 10 Earth Days after landing. Add a Food store and check for 900 kg capacity and 132 kg Payload Mass.",
       "Save the game and load the save: the message doesn't open again.",
       "Open the Guide: How it works says what the last Milestone builds towards, and the Structures tab has the Large-scale Crew Habitat under Life Support, saying what it is stocked with.",
     ],

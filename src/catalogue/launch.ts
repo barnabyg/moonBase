@@ -530,6 +530,20 @@ export const launch: Catalogue["launch"] = {
       massKilograms: 240,
       priceMillionDollars: 500,
     },
+    {
+      id: "food",
+      designId: "crew-habitats",
+      brings: { kind: "food", kilograms: 32 },
+      massKilograms: 32,
+      priceMillionDollars: 4,
+    },
+    {
+      id: "food-store",
+      designId: "crew-habitats",
+      brings: { kind: "food-store" },
+      massKilograms: 100,
+      priceMillionDollars: 25,
+    },
     // In pressurised tanks, which make up the rest of the mass.
     {
       id: "oxygen",

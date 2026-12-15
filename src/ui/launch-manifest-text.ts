@@ -37,6 +37,8 @@ export function offersItemFilter(itemsListed: number): boolean {
 function isSupply(item: LaunchItem): boolean {
   const { brings } = item;
   return (
+    brings.kind === "food" ||
+    brings.kind === "food-store" ||
     brings.kind === "life-support" ||
     (brings.kind === "component" &&
       brings.componentId === catalogue.maintenance.spareComponentId)
@@ -91,6 +93,41 @@ export function formatItemsShown(shown: number, listed: number): string {
     : `Showing ${shown} of ${listed} items`;
 }
 
+/** Current reserves and the order are kept separate until the Lander lands. */
+export function formatFoodForecast(
+  food: Snapshot["food"],
+  residents: number,
+): string {
+  const kg = formatKilogramAmount;
+  const stock = `Food now: ${kg(food.kilograms)} of ${food.capacityKilograms} kg. ${food.landingCapacityKilograms} kg capacity on landing.`;
+  const nextPack = catalogue.launch.items.find(
+    (item) => item.brings.kind === "food",
+  )?.brings;
+  const warning =
+    food.overflowKilograms > 0
+      ? ` ${kg(food.overflowKilograms)} kg would be lost. Add a Food store or remove food.`
+      : nextPack?.kind === "food" &&
+          food.landingCapacityKilograms - food.landingKilograms <
+            nextPack.kilograms
+        ? " Add a Food store before ordering another pack to avoid overflow."
+        : "";
+  if (!Number.isSafeInteger(residents) || residents < 0)
+    return stock + " Enter a whole number of residents from zero up." + warning;
+  if (residents === 0)
+    return (
+      stock +
+      ` No Crew demand. ${kg(food.landingKilograms)} kg after landing. Enter a team size to plan supplies.` +
+      warning
+    );
+  const daily = residents * catalogue.food.perResidentDayKilograms;
+  const duration = (amount: number) => Math.floor((amount * 10) / daily) / 10;
+  return (
+    stock +
+    ` At ${kg(daily)} kg per Earth Day, stock lasts ${duration(food.kilograms)} Earth Days now. ${kg(food.landingKilograms)} kg after landing lasts ${duration(food.landingKilograms)} Earth Days.` +
+    warning
+  );
+}
+
 /** Says a Launch item's mass and price, for example "60 kg, $4M". */
 export function formatLaunchItem(item: LaunchItem): string {
   return `${item.massKilograms} kg, ${formatMillionDollars(item.priceMillionDollars)}`;
@@ -119,6 +156,7 @@ export function describeItemHeld(
   item: LaunchItem,
   snapshot: Pick<
     Snapshot,
+    | "food"
     | "stockpile"
     | "lifeSupport"
     | "robots"
@@ -132,10 +170,13 @@ export function describeItemHeld(
     ? snapshot.launchManifest.items
     : [];
   const onItsWay = lines.find((line) => line.itemId === item.id)?.count ?? 0;
-  if (brings.kind === "life-support") {
+  if (brings.kind === "life-support" || brings.kind === "food") {
     const kilograms =
-      snapshot.lifeSupport.find((stock) => stock.stockId === brings.stockId)
-        ?.kilograms ?? 0;
+      brings.kind === "food"
+        ? snapshot.food.kilograms
+        : (snapshot.lifeSupport.find(
+            (stock) => stock.stockId === brings.stockId,
+          )?.kilograms ?? 0);
     return {
       held: kilograms > 0 ? `${formatKilogramAmount(kilograms)} kg` : "None",
       none: kilograms <= 0,
@@ -146,13 +187,15 @@ export function describeItemHeld(
     };
   }
   const count =
-    brings.kind === "robot"
-      ? snapshot.robots.length
-      : brings.kind === "rover"
-        ? snapshot.rovers.length
-        : (snapshot.stockpile.components.find(
-            (stock) => stock.componentId === brings.componentId,
-          )?.count ?? 0);
+    brings.kind === "food-store"
+      ? snapshot.food.stores
+      : brings.kind === "robot"
+        ? snapshot.robots.length
+        : brings.kind === "rover"
+          ? snapshot.rovers.length
+          : (snapshot.stockpile.components.find(
+              (stock) => stock.componentId === brings.componentId,
+            )?.count ?? 0);
   const aboard =
     brings.kind === "component"
       ? (snapshot.lander.cargo.find(

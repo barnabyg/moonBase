@@ -67,3 +67,35 @@ test("commissioning a Large-scale Crew Habitat celebrates the last Milestone, pa
     page.getByText("Milestone reached: Large-scale Crew Habitat commissioned"),
   ).toBeVisible();
 });
+
+test("plan food for a team before recruiting anyone", async ({ page }) => {
+  await loadBase(page);
+  await speed(page, "20x");
+  await page.getByRole("button", { name: "Carry on" }).click();
+  await speed(page, "Pause");
+  await page.getByRole("button", { name: "Launch manifest" }).click();
+  const manifest = page.getByRole("dialog", { name: "Launch manifest" });
+  const preview = manifest.getByRole("status", { name: "Food forecast" });
+  await expect(preview).toContainText("0 of 600 kg");
+  await expect(preview).toContainText("No Crew demand");
+  const residents = manifest.getByRole("spinbutton", {
+    name: "Projected residents",
+  });
+  await residents.fill("4");
+  await manifest
+    .getByRole("button", { name: "Add one Packaged food, 32 kg" })
+    .click();
+  await expect(preview).toContainText("3.2 kg per Earth Day");
+  await expect(preview).toContainText(
+    "32 kg after landing lasts 10 Earth Days",
+  );
+  await residents.fill("2");
+  await expect(preview).toContainText(
+    "32 kg after landing lasts 20 Earth Days",
+  );
+  await manifest.getByRole("button", { name: "Add one Food store" }).click();
+  await expect(preview).toContainText("900 kg capacity");
+  await expect(
+    manifest.getByRole("status", { name: "Payload Mass" }),
+  ).toContainText("132 of 2000 kg");
+});

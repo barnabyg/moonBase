@@ -1,3 +1,4 @@
+import { readFood } from "./food";
 import {
   catalogue,
   type ComponentCount,
@@ -362,6 +363,7 @@ export interface PowerNetworkSnapshot {
 
 /** An immutable view of everything the renderer and the interface need. */
 export interface Snapshot {
+  readonly food: Readonly<ReturnType<typeof readFood>>;
   readonly clock: ClockSnapshot;
   readonly lunation: LunationSnapshot;
   readonly map: MapSnapshot;
@@ -514,6 +516,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
     radiationDoseMillisieverts: state.radiationDoseMillisieverts,
     solarParticleEvent: readSolarParticleEvent(state),
     fundingMillionDollars: state.fundingMillionDollars,
+    food: readFood(state),
     launchManifest: readLaunchManifest(state),
     science: state.science,
     researchTask: readResearchTask(state),

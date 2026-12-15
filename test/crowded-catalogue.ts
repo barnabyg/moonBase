@@ -25,9 +25,14 @@ export function crowdCatalogue(catalogue: Catalogue): Catalogue {
   const startingDesignIds = catalogue.designs
     .filter((design) => design.starting)
     .map((design) => design.id);
-  // As many listed with every Design unlocked, when older parts are off sale.
+  // Every Design unlocked, older parts off sale, no Crew vault commissioned.
   const listed = (): number =>
-    items.filter((item) => (item.retiredByDesignIds ?? []).length === 0).length;
+    items.filter(
+      (item) =>
+        item.brings.kind !== "food" &&
+        item.brings.kind !== "food-store" &&
+        (item.retiredByDesignIds ?? []).length === 0,
+    ).length;
   for (let n = 1; listed() < CROWDED_LAUNCH_ITEMS; n++) {
     const id = `made-up-part-${n}`;
     components.push({ id, label: `Made-up part ${n}` });
