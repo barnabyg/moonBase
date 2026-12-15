@@ -50,6 +50,12 @@ function takeSample(state: CampaignState, spec: (typeof projects)[number]) {
     return state.furnaceBatch
       ? undefined
       : "Complete a casting furnace Batch. Power a Workshop with metals, or choose Array masts at the Array works.";
+  if ("cropEvidence" in spec) {
+    if (!state.food?.cropEvidence)
+      return "Choose Experimental in a fitted Greenhouse or growing hall and store some of its harvest first.";
+    state.food.cropEvidence -= spec.cropEvidence;
+    return undefined;
+  }
   if ("fieldEvidence" in spec) {
     const crew = state.crew;
     if (!crew?.fieldEvidence)

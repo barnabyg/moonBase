@@ -20,6 +20,14 @@ export function createCropControls(
 ) {
   const element = document.createElement("div");
   element.className = "vault-controls";
+  const wellbeing = catalogue.crew.wellbeing;
+  const benefits = {
+    staple: "Highest yield. No variety bonus.",
+    fresh: `Store some for +${wellbeing.varietyBonus} wellbeing target for ${wellbeing.varietyDays} Earth Days.`,
+    experimental:
+      "Store some for 1 crop evidence. Spend in Research Tasks → Staffed projects → Cultivation trials. No variety bonus.",
+    science: "No food, nutrients or dietary effect.",
+  };
   const stores = document.createElement("div");
   const details = document.createElement("div");
   const recovery = document.createElement("div");
@@ -80,7 +88,7 @@ export function createCropControls(
       setText(
         stores,
         crop
-          ? `Growing ${crop.mode === "science" ? "Science" : crop.mode}${crop.next ? ", then " + crop.next : ""} · ${plural(food.nutrients, "pack")} of nutrients · Harvested locally ${kg(food.harvestedKilograms)}${food.recentVarieties.length ? " · Recent: " + food.recentVarieties.join(", ") : ""}`
+          ? `Growing ${crop.mode === "science" ? "Science" : crop.mode}${crop.next ? ", then " + crop.next : ""} · ${plural(food.nutrients, "pack")} of nutrients · Harvested locally ${kg(food.harvestedKilograms)}${food.recentVarieties.length ? " · Recent: " + food.recentVarieties.join(", ") : ""} · Crop evidence ${food.cropEvidence}${food.varietyUntil ? " · Dietary variety until " + formatMoment(food.varietyUntil) : ""}`
           : `Science · ${plural(food.kits, "cultivation kit")}. Import a kit and nutrients in Launch manifest under Supplies to grow food.`,
       );
       recovery.hidden = !food.available && !crop;
@@ -101,13 +109,18 @@ export function createCropControls(
       );
       if (!crop) return;
       const mode = selected();
+      const dates = s.cropDates;
+      const preview =
+        mode !== "science" && mode !== crop.mode && dates?.immediate
+          ? ` If changed now, harvest ${formatMoment(dates.immediate)}.${s.growingMinutes && dates.queued ? " Next round harvest " + formatMoment(dates.queued) + "." : ""} Assumes a botanist available at sowing and daily, steady supplies, rations and Condition.`
+          : "";
       const output =
         mode === "science"
           ? `${type.growing.science} Science in ${type.growing.lengthHours} h`
           : `${cropYield(type.id, mode)} kg food in ${catalogue.food.cropDays} days · 1 pack · 1 botanist per day`;
       setText(
         details,
-        `${output} · ${type.recipes?.[0]?.inputs[0]?.kilogramsPerHour} kg water/h · ${type.power.daylightDrawKilowatts}/${type.power.nightDrawKilowatts} kW day/Night. Next round preserves progress.${mode !== "science" && !food.nutrients ? " No pack for the next sowing. Wait for recovery or import Nutrients under Supplies." : ""}`,
+        `${output} · ${type.recipes?.[0]?.inputs[0]?.kilogramsPerHour} kg water/h · ${type.power.daylightDrawKilowatts}/${type.power.nightDrawKilowatts} kW day/Night. ${benefits[mode]}${preview} Next round preserves progress.${mode !== "science" && !food.nutrients ? " No pack for the next sowing. Wait for recovery or import Nutrients under Supplies." : ""}`,
       );
       if (!harvest) {
         setText(plan, "");

@@ -63,7 +63,11 @@ Check **Organic waste** in the building before sowing. With four residents on fu
 
 At full Condition a staffed crop takes nine Earth Days. A Greenhouse yields 32 kg of staples, 24 kg fresh or 12 kg experimental. A growing hall yields three times as much. No edible round earns Science. The pop-up projects the harvest date assuming daily staffing, constant Condition and rations, uninterrupted water and power. It calculates food just before harvest from current stocks and residents alone. Only food that fits enters stock and counts as harvested. Recent varieties record the last three successful rounds.
 
-From the repository root run `npm.cmd run try -- crops`. Fit the kit, confirm a change to staples and assign a botanist. Switch off, confirm and wait for the last water batch to finish. Expect 32 kg lost and a later date. Switch back on. After nine supplied days expect 32 kg harvested.
+Compare **Change now** with **Next round** before choosing. The dates assume a botanist free at sowing and daily after that. All food goes to the same stock. **Staple** gives the most food. Store any part of a **Fresh** harvest to raise the wellbeing target of everyone at the base by 5 for ten Earth Days. Each Fresh harvest renews the time without stacking the bonus. The building shows when dietary variety expires. A later staple crop leaves that date alone.
+
+Store any part of an **Experimental** harvest to earn one unit of crop evidence for [Cultivation trials](research.md). A lost crop or complete overflow grants neither dietary variety nor evidence.
+
+From the repository root run `npm.cmd run try -- crops`. Fit the kit, confirm a change to staples and assign a botanist. Switch off, confirm and wait for the last water batch to finish. Expect 32 kg lost and a later date. Switch back on. After nine supplied days expect 32 kg harvested. For comparison, start the scenario again and choose Fresh. Expect 24 kg and a dietary variety expiry ten Earth Days later.
 
 **An automated experiments lab** (the Automated experiments Design, past Precision optics) is a Plant that makes nothing to store either: while it has its power, water and oxygen, the Research Task running advances faster. It follows a Greenhouse's rules for its supplies, with numbers of its own in the data catalogue.
 

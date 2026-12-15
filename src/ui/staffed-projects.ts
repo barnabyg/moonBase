@@ -101,6 +101,8 @@ function sampleInstructions(
     return snapshot.crew.furnaceBatch
       ? "Casting furnace Batch recorded."
       : "Complete a casting furnace Batch. Power a Workshop with metals, or choose Array masts at the Array works.";
+  if ("cropEvidence" in spec)
+    return `Crop evidence in stock: ${snapshot.food.cropEvidence}. Spend one per study. Keep an Experimental harvest from a fitted Greenhouse or growing hall.`;
   if ("fieldEvidence" in spec)
     return (
       "Field evidence in stock: " +

@@ -1113,6 +1113,8 @@ const simulationFields = object({
         return bin;
       }),
       harvestedKilograms: optional(amount),
+      cropEvidence: optional(wholeNumber),
+      freshHarvestMinute: optional(wholeNumber),
       recentVarieties: optional(
         list(oneOf({ staple: true, fresh: true, experimental: true })),
       ),
@@ -1346,6 +1348,20 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   path,
 ) => {
   const state = simulationFields(value, path);
+  const food = state.food;
+  // Older saves prove retained trial crops, but not when a fresh crop came in.
+  if (food?.recentVarieties)
+    food.cropEvidence ??= food.recentVarieties.filter(
+      (mode) => mode === "experimental",
+    ).length;
+  if (
+    (food?.cropEvidence && !food.harvestedKilograms) ||
+    (food?.recentVarieties?.length ?? 0) > 3 ||
+    (food?.freshHarvestMinute !== undefined &&
+      (food.freshHarvestMinute > state.elapsedMinutes ||
+        !food.harvestedKilograms))
+  )
+    throw refuse(at(path, "food"), "has invalid harvest history");
   const { crew } = state;
   const booked = crew?.bookings ?? [];
   const residents = crew?.residents ?? [];

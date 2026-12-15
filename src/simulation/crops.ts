@@ -90,6 +90,7 @@ export function projectHarvest(
   s: StructureState,
   food: ReturnType<typeof readFood>,
   jobs = readJobs(state),
+  startMinute = state.elapsedMinutes,
 ) {
   const crop = s.crop;
   if (!crop || crop.mode === "science") return undefined;
@@ -113,10 +114,9 @@ export function projectHarvest(
       (structurePerformance(s) || 1) -
       1e-9,
   );
-  let atMinute = state.elapsedMinutes;
+  let atMinute = startMinute;
   let care = crop.careMinutes;
-  let today =
-    shift - (botanist ? minutesToday(botanist, state.elapsedMinutes) : 0);
+  let today = shift - (botanist ? minutesToday(botanist, startMinute) : 0);
   while (remaining > 0) {
     const span = day - (atMinute % day);
     const duration = Math.min(today, span);
@@ -178,6 +178,36 @@ export function projectHarvest(
   };
 }
 
+/** All edible varieties take the same time. Compare an immediate switch with
+ * waiting for the current round, assuming a botanist free at sowing. */
+export function cropPreviews(
+  state: CampaignState,
+  s: StructureState,
+  food: ReturnType<typeof readFood>,
+  jobs: ReturnType<typeof readJobs>,
+) {
+  const harvest = projectHarvest(state, s, food, jobs);
+  const growing = findStructureType(s.structureTypeId)?.growing;
+  if (!growing) return { harvest };
+  const end =
+    harvest?.atMinute ??
+    state.elapsedMinutes +
+      Math.ceil(
+        (growing.lengthHours * 60 - s.growingMinutes) /
+          (structurePerformance(s) || 1),
+      );
+  const newRound: StructureState = {
+    ...s,
+    growingMinutes: 0,
+    crop: { mode: "staple", careMinutes: 0 },
+  };
+  const date = (start: number) =>
+    projectHarvest(state, newRound, food, jobs, start)?.atMinute;
+  const immediate = date(state.elapsedMinutes);
+  const queued = s.growingMinutes ? date(end) : immediate;
+  return { harvest, cropDates: { immediate, queued } };
+}
+
 /** Earliest conditional harvest, gross of any overflow at that time. */
 export function nextHarvest(state: CampaignState) {
   const edible = state.structures.filter(
@@ -211,7 +241,7 @@ export function runCrop(
       {
         kind: "crew-danger",
         atMinute,
-        message: `Lost ${yieldKg} kg crop (${reason}). Check the Greenhouse or growing hall for the new date and supplies.`,
+        message: `Lost ${yieldKg} kg crop (${reason}).${crop.mode === "experimental" ? " No crop evidence." : ""} Check the Greenhouse or growing hall for the new date and supplies.`,
       },
     ];
   }
@@ -231,10 +261,14 @@ export function runCrop(
     loseHarvest ? 0 : yieldKg,
     Math.max(0, readFood(state).capacityKilograms - food.kilograms),
   );
-  if (kept > 0)
+  if (kept > 0) {
+    if (crop.mode === "experimental")
+      food.cropEvidence = (food.cropEvidence ?? 0) + 1;
+    if (crop.mode === "fresh") food.freshHarvestMinute = atMinute;
     food.recentVarieties = [...(food.recentVarieties ?? []), crop.mode].slice(
       -3,
     );
+  }
   food.kilograms += kept;
   food.harvestedKilograms = (food.harvestedKilograms ?? 0) + kept;
   nextRound(s, crop);

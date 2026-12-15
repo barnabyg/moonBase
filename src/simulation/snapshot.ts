@@ -1,6 +1,6 @@
 import { localFor } from "./fabrication";
 import { readCrew } from "./crew";
-import { projectHarvest } from "./crops";
+import { cropPreviews, type projectHarvest } from "./crops";
 import { readFood } from "./food";
 import { vaultNetwork } from "./vault";
 import {
@@ -296,6 +296,10 @@ export interface StructureSnapshot {
    * The game-minutes grown on its current round, if it is a Greenhouse, at full
    * performance. Always 0 for any other Structure.
    */
+  readonly cropDates?: {
+    immediate: number | undefined;
+    queued: number | undefined;
+  };
   readonly harvest?: ReturnType<typeof projectHarvest>;
   readonly crop?: Readonly<import("./crops").Crop> | undefined;
   readonly growingMinutes: number;
@@ -599,7 +603,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
       return {
         ...copy(structure),
         ...(structure.crop
-          ? { harvest: projectHarvest(state, structure, food, crew.jobs) }
+          ? cropPreviews(state, structure, food, crew.jobs)
           : {}),
         // The state keeps whether any Night load was on; only a light's
         // is a light.

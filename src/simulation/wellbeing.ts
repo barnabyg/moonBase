@@ -1,3 +1,4 @@
+import { varietyUntil } from "./food";
 import { roomBenefits } from "./community";
 import { arrivalMinutes as period } from "./arrival-milestones";
 import { catalogue } from "../catalogue";
@@ -36,6 +37,7 @@ export function communityFactors(
 ): (person: Resident) => WellbeingFactor[] {
   if (!state.crew?.residents.length) return () => [];
   const services = roomBenefits(state, staffed);
+  const fresh = varietyUntil(state) !== undefined;
   const overdue = graceMinutes(state) === 0;
   const restricted = state.crew.halfRations;
   const full = new Set<string>();
@@ -43,6 +45,12 @@ export function communityFactors(
     if (s.vault?.occupiedBerths === catalogue.crewVault.berths) full.add(s.id);
   return (p) => {
     const factors: WellbeingFactor[] = services.get(p.id)?.slice() ?? [];
+    if (fresh && !p.fieldRoverId)
+      factors.push({
+        label: "Dietary variety",
+        points: rules.varietyBonus,
+        remedy: "Harvest Fresh again to renew.",
+      });
     if (overdue && !p.visitor)
       factors.push({
         label: "Wage arrears",

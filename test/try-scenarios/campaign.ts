@@ -380,8 +380,11 @@ export function crewJobsSave(): string {
   throw Error("Need two running extraction plants");
 }
 
-export function staffedLabSave(): string {
-  const residents = loadCampaign(crewResidentSave());
+export function staffedLabSave(
+  base = crewResidentSave(),
+  position = { x: 25, y: 22 },
+): string {
+  const residents = loadCampaign(base);
   if (!residents.ok) throw Error(residents.message);
   const loaded = loadCampaign(
     saveWith(residents.campaign, (s) => {
@@ -398,7 +401,7 @@ export function staffedLabSave(): string {
   const game = loaded.campaign;
   const plan = game.planConstruction({
     structureTypeId: "staffed-lab",
-    position: { x: 25, y: 22 },
+    position,
   });
   if (!plan.ok) throw Error(plan.message);
   for (let i = 0; i < 480; i++) {

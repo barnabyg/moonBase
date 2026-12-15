@@ -251,6 +251,14 @@ What a Greenhouse or growing hall grows towards, a set time of having its water 
 **Cultivation kit**:
 An import fitted once to a Greenhouse or growing hall to enable edible rounds. Each sowing also costs one pack of nutrients. A fitted kit processes organic waste.
 
+**Dietary variety**
+
+The temporary increase in the wellbeing target after storing food from a Fresh round.
+
+**Crop evidence**
+
+A record of a retained Experimental harvest. A laboratory spends one per round of Cultivation trials.
+
 **Organic waste**
 
 The quarter of eaten Crew food collected for nutrient recovery. Each 5 kg batch supplies one 4 kg pack.

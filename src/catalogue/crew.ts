@@ -15,6 +15,8 @@ export const crew = {
   visit: { sponsor: "Selene University", days: 3, grantMillionDollars: 185 },
   graceDays: 3,
   wellbeing: {
+    varietyDays: 10,
+    varietyBonus: 5,
     arrearsPenalty: 70,
     initial: 80,
     baseline: 90,
@@ -124,6 +126,18 @@ export const crew = {
       personDays: 2,
       fieldEvidence: 1,
       science: 10,
+      repeatable: true,
+      grantMillionDollars: 0,
+    },
+    {
+      id: "cultivation-trials",
+      label: "Cultivation trials",
+      question:
+        "How do experimental crops respond to lunar growing conditions?",
+      result: "Crop growth measurements",
+      personDays: 1,
+      cropEvidence: 1,
+      science: 15,
       repeatable: true,
       grantMillionDollars: 0,
     },
