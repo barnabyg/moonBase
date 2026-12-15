@@ -586,7 +586,8 @@ describe("the pacing report on today's catalogue", () => {
   });
 
   it("gives how many Launches' profit buys one of every Launch item", () => {
-    expect(report).toContain("$13723M");
+    // $13,723M plus $4M of food and a $25M store, still 92 trips at $150M profit.
+    expect(report).toContain("One of every Launch item comes to $13752M");
     expect(report).toMatch(/Circuit boards.*92 Launches/);
   });
 
