@@ -17,7 +17,14 @@ test("follows Medical cover into sustainable expansion", async ({ page }) => {
   await expect(goal).toHaveText("Now Food for everyone");
   await button("Crew jobs").click();
   await page.getByText("Sustainable population", { exact: true }).click();
-  await expect(page.getByText(/Weakest occupied network/)).toContainText("20%");
-  await expect(page.getByText(/Water returned ·/)).toContainText("/ 80%");
-  await expect(page.getByText(/Oxygen recovered ·/)).toContainText("/ 50%");
+  await expect(page.getByText(/Weakest occupied network/)).toBeVisible();
+  for (const [name, target] of [
+    ["Night reserve", "20%"],
+    ["Water", "80%"],
+    ["Oxygen", "50%"],
+  ] as const) {
+    await expect(page.getByRole("group", { name, exact: true })).toContainText(
+      "target " + target,
+    );
+  }
 });

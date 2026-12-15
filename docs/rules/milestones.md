@@ -59,7 +59,9 @@ Replace routine supply flights. The same evidence counts before this Act opens. 
 
 ## Sustainable population
 
-Open **Crew jobs → Sustainable population** for a live check even after Arrival. The clock shows the elapsed time, minimum residents, remaining time, earliest uninterrupted finish and last interruption. The same interruptions apply as for A dozen through a Lunation. Visitors add to full demand but never to the minimum. Counts include residents off duty. Take-off can lower the minimum immediately. Passengers landing at the end of a minute first count next minute.
+Open **Crew jobs → Sustainable population** for a live check even after Arrival. The top bar tracks time towards a full Lunation. Each supply bar shows the share of full demand met locally, with a white mark at the target. The Night reserve bar shows the weakest occupied network’s charge now against the minimum needed at dawn. **Supply details** shows precise timings, the earliest uninterrupted finish, energy in storage and a table in kilograms. **Short** is the gap to the local production target. **Replace** is the amount needed to restore opening stock.
+
+The same interruptions apply as for A dozen through a Lunation. Visitors add to full demand but never to the minimum. Counts include residents off duty. Take-off can lower the minimum immediately. Passengers landing at the end of a minute first count next minute.
 
 Each minute the last 42,480 qualifying minutes move forward together. At 12 or more residents, compare local edible harvest kept against full food demand, domestic water returned against 80% of gross water demand and oxygen recovered against 50% of oxygen demand. A shortfall shows how much more would cover that elapsed period. Every test needs a whole Lunation with positive demand. Imported supplies, transfers, commissioning and dismantling give no production credit.
 
