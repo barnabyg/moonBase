@@ -614,7 +614,7 @@ function recoveryStudy(
 function livingStep(s: Snapshot, goal: string): Step | undefined {
   const { crew } = s;
   const homes = s.structures.filter((t) => t.vault);
-  const people = crew.residents.filter((p) => !p.visitor).length;
+  const people = crew.sustainability.population.current;
   const home = homes[0];
   if (!home) return build(s, "crew-habitat");
   if (goal === "medical-cover") {

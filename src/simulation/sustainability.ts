@@ -290,6 +290,7 @@ export function readSustainability(state: CampaignState) {
         clean === period && goods.every((id) => totals[id].loss < epsilon),
     },
     population: {
+      current: residents(state),
       ...clock(minutes),
       minimum: minutes ? minimum : 0,
       interruption: h?.interruption,

@@ -51,6 +51,7 @@ it("starts fresh without historical evidence, excludes visitors from the minimum
   expect(game.snapshot().crew.sustainability.population.minutes).toBe(0);
   game.advance(60);
   const s = load(game.save()).snapshot().crew.sustainability;
+  expect(s.population.current).toBe(12);
   expect(s.population.minimum).toBe(12);
   expect(s.water.demand).toBeCloseTo((13 * 3.5) / 24);
 });

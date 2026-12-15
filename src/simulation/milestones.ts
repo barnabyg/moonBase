@@ -200,8 +200,7 @@ function measuresOf(
     case "sustain": {
       const { goal } = condition;
       const s = readSustainability(state);
-      const residents =
-        state.crew?.residents.filter((p) => !p.visitor).length ?? 0;
+      const residents = s.population.current;
       if (goal === "medical-cover") {
         const workers = new Set(readJobs(state).flatMap((j) => j.workers));
         return [

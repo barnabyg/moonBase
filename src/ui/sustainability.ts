@@ -58,7 +58,7 @@ export function supplyPanel() {
                 : "This Night cannot count. Restore full supplies and try next Night.")
           : "Occupy a powered vault to check Night reserves.",
       );
-      const count = crew.residents.filter((person) => !person.visitor).length;
+      const count = p.current;
       const { arrivalResidents, teamsResidents } = catalogue.crew;
       const when = (c: typeof s.teams | typeof p | typeof s.independent) =>
         `${duration(c.minutes)} elapsed · ${duration(c.remaining)} left · ${c.remaining ? "earliest" : "window ends"} ${formatMoment(c.qualifiesAt)}`;
