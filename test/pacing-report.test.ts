@@ -580,6 +580,17 @@ describe("Designs that something cheaper beats outright", () => {
 describe("the pacing report on today's catalogue", () => {
   const report = formatPacingReport(catalogue).join("\n");
 
+  it("separates the Arrival team and project budget from the research timeline", () => {
+    expect(report).toContain("Science and Funding over Arrival");
+    expect(report).toContain(
+      "20 Science in one-off discoveries against 20 Science for project Designs",
+    );
+    expect(report).toContain("Thermal study per run earns 5 Science and $1M");
+    expect(report).toContain(
+      "4 recruits, 3 food packs, 1 crop kit, 1 nutrient pack and 1 food store cost $319M including the Launch fee (900 kg)",
+    );
+    expect(report).toContain("$4M per Lunation");
+  });
   it("gives the Research Tasks' length and the Designs' cost", () => {
     expect(report).toContain("2979 Earth Days");
     expect(report).toContain("22668 Science");

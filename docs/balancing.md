@@ -56,6 +56,8 @@ Each Act's pacing targets, added to the targets above as it is built, and measur
 
 ## Arrival trials
 
+`npm.cmd run pacing-report` lists the separate Arrival budget. It assumes a commissioned vault and one starter team with 30 days of food and growing supplies. Compare one-off Science and project Design costs separately from repeatable grants and the existing automated research timeline.
+
 Catalogue 112, seed `20261025`, [prepared Act 4 checkpoint](reference-campaign.md#the-arrival-playthrough), measured with `test/act-5.test.ts`. The clock below counts elapsed Earth Days from that checkpoint. The base has one connected vault, a staffed laboratory, a Greenhouse, tanks, three large battery banks, two water purifiers in stock, $5,000M, no Science and an exhausted Research Task queue.
 
 | Elapsed days         | Decision and result                                                                                                                                                                                                                                                                                                                                         |

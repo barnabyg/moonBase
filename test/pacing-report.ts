@@ -1124,8 +1124,53 @@ export function labelOf(
 }
 
 /** The report as lines of text, for `npm run pacing-report`. */
+type ArrivalCatalogue = PacedCatalogue & Pick<Catalogue, "crew" | "food">;
+
+function arrivalBudget(catalogue: ArrivalCatalogue) {
+  const { crew, food, launch } = catalogue;
+  const people = crew.starter.length;
+  const pack = launch.items.find((i) => i.brings.kind === "food")?.brings;
+  if (pack?.kind !== "food") throw Error("Missing food packs");
+  const packs = Math.ceil(
+    (people * crew.starterDays * food.perResidentDayKilograms) / pack.kilograms,
+  );
+  let funding =
+    launch.feeMillionDollars + people * crew.recruitmentMillionDollars;
+  let mass = people * crew.inboundKilograms;
+  for (const kind of ["food", "food-store", "nutrients", "crop-kit"]) {
+    const item = launch.items.find((i) => i.brings.kind === kind);
+    if (!item) throw Error("Missing " + kind);
+    const count = kind === "food" ? packs : 1;
+    funding += count * item.priceMillionDollars;
+    mass += count * item.massKilograms;
+  }
+  const earned = crew.projects.reduce(
+    (sum, p) => sum + (p.repeatable ? 0 : p.science),
+    0,
+  );
+  const spent = catalogue.designs.reduce(
+    (sum, d) => sum + (d.requiresProjectId ? d.scienceCost : 0),
+    0,
+  );
+  return [
+    "Science and Funding over Arrival",
+    `  ${earned} Science in one-off discoveries against ${spent} Science for project Designs.`,
+    ...crew.projects.map(
+      (p) =>
+        `  ${p.label}${p.repeatable ? " per run" : ""} earns ${p.science} Science and ${money(p.grantMillionDollars)} for ${p.personDays} person-days.`,
+    ),
+    `  With a commissioned vault, ${people} recruits, ${packs} food packs, 1 crop kit, 1 nutrient pack and 1 food store cost ${money(funding)} including the Launch fee (${mass} kg). Pay is ${money(people * crew.payMillionDollarsPerLunation)} per Lunation.`,
+    ...catalogue.structureTypes
+      .filter((t) => isStaffedLab(t.id) || t.id === "water-recovery-plant")
+      .map((t) => {
+        const cost = importCost(catalogue, t);
+        return `  ${t.label} components before fees cost ${money(cost.millionDollars)} (${cost.kilograms} kg).`;
+      }),
+    "",
+  ];
+}
 export function formatPacingReport(
-  catalogue: PacedCatalogue & Pick<Catalogue, "version">,
+  catalogue: ArrivalCatalogue & Pick<Catalogue, "version">,
 ): string[] {
   const timeline = scienceTimeline(catalogue);
   const economics = exportEconomics(catalogue);
@@ -1141,6 +1186,7 @@ export function formatPacingReport(
   return [
     `Pacing report: data catalogue version ${catalogue.version}. It reads only the catalogue; nothing is played.`,
     "",
+    ...arrivalBudget(catalogue),
     "Science earned and spent over time",
     "  Assumes one Research Task at a time, back to back, the shortest on offer first, and the cheapest Design it can afford unlocked as soon as it can. It leaves out the observing programme.",
     `  The Research Tasks take ${days(timeline.researchEarthDays)} back to back (${atEachSpeed(catalogue, timeline.researchEarthDays)}) and pay ${timeline.scienceEarned} Science. The Designs cost ${timeline.designsCost} Science.`,
