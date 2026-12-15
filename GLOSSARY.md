@@ -298,6 +298,9 @@ _Avoid_: car park, garage, depot
 The first stage of Construction, when the ground is cleared and graded for a Structure, and, for a Structure the regolith printer prints, the Regolith it is printed from is dug on the site, with none of it going into the base's stock.
 _Avoid_: groundwork, levelling
 
+**Advanced fabrication**:
+An engineer making a thin-film solar panel from local metals and silicon at an Array works after Materials study. A locally made panel is an advanced Component. Its mass counts once when the solar array passes Commissioning.
+
 **Component**:
 A part needed to assemble a Structure, either delivered by Launch or fabricated locally.
 _Avoid_: part, kit, material
@@ -349,6 +352,9 @@ The network serving a Crew vault with the lowest fraction of usable energy stora
 
 **Sustainable population**:
 The minimum number of residents supplied continuously at full rations and normal power over a rolling Lunation. Visitors use supplies but do not count towards the minimum.
+
+**Community facility**:
+A dining hall, recreation room, communications room or exercise room. Each serves up to 48 residents at base with one specialist on shift and raises their Wellbeing target while powered.
 
 **Wellbeing**:
 A resident’s score out of 100 for living and working conditions. At least 70 is good. Below 40 work slows, and a Lunation below 25 prompts a request to return to Earth.

@@ -97,6 +97,10 @@ function sampleInstructions(
   snapshot: Snapshot,
   spec: (typeof projects)[number],
 ) {
+  if ("furnaceBatch" in spec)
+    return snapshot.crew.furnaceBatch
+      ? "Casting furnace Batch recorded."
+      : "Complete a casting furnace Batch. Power a Workshop with metals, or choose Array masts at the Array works.";
   if ("fieldEvidence" in spec)
     return (
       "Field evidence in stock: " +

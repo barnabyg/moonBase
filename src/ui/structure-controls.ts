@@ -1,3 +1,4 @@
+import { facility } from "../catalogue/community";
 import { createCropControls } from "./crop-controls";
 import { createVaultControls } from "./vault-controls";
 import type { Campaign, Snapshot, StructureSnapshot } from "../simulation";
@@ -84,7 +85,8 @@ export function createStructureControls(
   let roundAtRisk = false;
   let confirming = false;
   let switcher: HTMLButtonElement | undefined;
-  if (recipes.length > 0) {
+  const room = facility(structure.structureTypeId);
+  if (recipes.length > 0 || room) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "panel-button";
@@ -178,6 +180,10 @@ export function createStructureControls(
           delete switcher.dataset["switchedOff"];
         }
         showSwitch(switcher, current.switchedOff);
+        if (room)
+          switcher.title = current.switchedOff
+            ? "Restore the service once power and staff are available."
+            : "Stop service and release power and staff.";
         // Like Dismantle, there is nothing more to choose for it.
         switcher.hidden = toBeDismantled;
       }

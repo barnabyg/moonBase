@@ -1,3 +1,5 @@
+import { facility } from "../catalogue/community";
+import { fabricationProblem, recordProduction } from "./fabrication";
 import {
   batchHoursOf,
   catalogue,
@@ -55,6 +57,7 @@ export interface PlantBatch {
 
 /** Why a Plant didn't run during the latest game-minute. */
 export type PlantStop =
+  | { readonly reason: "no-engineer" }
   | { readonly reason: "broken" }
   /**
    * It has no batch started and too little of one of its inputs to start
@@ -283,6 +286,10 @@ export function setPlantRecipe(
       `The ${label} has no recipe "${recipeId}". It can run ${can}.`,
     );
   }
+  if (recipeId === "thin-film-panels") {
+    const problem = fabricationProblem(state);
+    if (problem) return refuse("unknown-recipe", problem);
+  }
   structure.recipeId = recipeId;
   // Why it waited may not hold for the new recipe.
   structure.plantStop = undefined;
@@ -294,8 +301,8 @@ export function setPlantRecipe(
  * batch, so it takes no inputs and draws no power once any batch it has
  * started is finished, and its share of its network's spare power goes to
  * the Plants after it. Switched on, it starts its next batch as soon as it
- * can. It is a setting, so no Robot works on it. A Structure that isn't a
- * commissioned Plant is refused with the reason.
+ * can. It is a setting, so no Robot works on it. Community facilities use the same
+ * switch and stop serving at once. Other Structures are refused.
  */
 export function switchPlant(
   state: CampaignState,
@@ -311,7 +318,7 @@ export function switchPlant(
       `There is no commissioned Structure "${structureId}".`,
     );
   }
-  if (!isPlant(structure)) {
+  if (!isPlant(structure) && !facility(structure.structureTypeId)) {
     return refuse(
       "not-a-plant",
       `The ${labelOf(structure.structureTypeId)} isn't a Plant, so it can't be switched off or on.`,
@@ -591,6 +598,12 @@ export function runPlants(
 ): void {
   for (const structure of state.structures) {
     if (!isPlant(structure) || !structure.powered) continue;
+    const rate = crewRates.get(structure.id);
+    const advanced = workingRecipeOf(structure)?.id === "thin-film-panels";
+    if (advanced && !rate) {
+      structure.plantStop = { reason: "no-engineer" };
+      continue;
+    }
     if (structure.batch === undefined) {
       const recipe = recipeOf(structure);
       if (recipe === undefined) continue;
@@ -601,9 +614,9 @@ export function runPlants(
       if (structure.purified) structure.batch.purified = true;
     }
     const working = workingRecipeOf(structure);
-    const minutes = structurePerformance(structure);
-    const rate = crewRates.get(structure.id);
-    if (rate && working) {
+    const minutes =
+      structurePerformance(structure) * (advanced ? (rate ?? 0) : 1);
+    if (!advanced && rate && working) {
       const duration = batchMinutes(working);
       const share =
         Math.min(minutes, duration - structure.batch.minutesWorked) / duration;
@@ -636,6 +649,13 @@ export function runPlants(
         recordLifeSupport(state, flow.resource.stockId, { produced: made });
       }
     }
+    if (
+      structure.structureTypeId === "workshop" ||
+      working.id === "array-masts"
+    )
+      state.furnaceBatch = true;
+    if (structure.structureTypeId === "array-works")
+      recordProduction(state, componentOutputs(working));
     addToStock(state, componentOutputs(working));
     recordSpareComponents(state, {
       made: madeInABatch(working, catalogue.maintenance.spareComponentId),
@@ -799,7 +819,11 @@ export function isComponentMadeByPlants(
  * forecast ahead of the stocks.
  */
 function countsOnPlant(structure: StructureState): boolean {
-  return structure.powered && !structure.switchedOff;
+  return (
+    structure.powered &&
+    structure.plantStop?.reason !== "no-engineer" &&
+    !structure.switchedOff
+  );
 }
 
 function flowPerHour(
@@ -935,7 +959,7 @@ export function readPlant(
       ...more,
     };
   }
-  if (structure.powered) {
+  if (structure.powered && structure.plantStop?.reason !== "no-engineer") {
     return { running: true, stoppedFor: undefined, batch, ...more };
   }
   return {

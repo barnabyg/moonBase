@@ -1,3 +1,5 @@
+import { facility } from "../catalogue/community";
+import { localShare } from "./fabrication";
 import { laboratoryStatus } from "./staffed-projects";
 import { isStaffedLab, catalogue, type StructureType } from "../catalogue";
 import {
@@ -13,7 +15,12 @@ import {
   type StructureSnapshot,
   findStructureType,
 } from "../simulation";
-import { designOf, formatHours, powerRatings } from "./describe";
+import {
+  describeStructure,
+  designOf,
+  formatHours,
+  powerRatings,
+} from "./describe";
 import {
   formatDismantlingStage,
   formatStage,
@@ -220,14 +227,33 @@ export function structureDetails(
     structureId,
     structureTypeId,
     title: structureLabel(structureTypeId),
-    description:
-      type.id === "infirmary"
+    description: facility(type.id)
+      ? describeStructure(type)
+      : type.id === "infirmary"
         ? "Assign one medic in Crew jobs for two beds. Each admission needs one medical kit. Keep 1 kW connected day and night."
         : isStaffedLab(type.id)
           ? `Staff an investigation under Research Tasks. This laboratory draws ${type.power.daylightDrawKilowatts} kW even while idle.`
           : (designOf(type.designId)?.description ?? ""),
     lines: [
       stageLine(phase),
+      ...(type.solarArray &&
+      (snapshot.crew.furnaceBatch || snapshot.crew.availableLocal.length) &&
+      phase.kind !== "dismantling"
+        ? [
+            {
+              label: phase.kind === "construction" ? "Allocated" : "Installed",
+              stat: {
+                value: localShare(
+                  type,
+                  (phase.kind === "construction"
+                    ? phase.construction
+                    : phase.structure
+                  ).localComponents ?? [],
+                ),
+              },
+            },
+          ]
+        : []),
       stateLine(snapshot, phase),
       conditionLine(snapshot, structure),
       {

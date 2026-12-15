@@ -1,3 +1,4 @@
+import { facility } from "../catalogue/community";
 import { survival } from "./crew-supplies";
 import { BERTHS, vaultDrawKilowatts } from "./vault-state";
 import {
@@ -557,8 +558,11 @@ export function supplyPower(state: CampaignState, daylight: boolean): void {
       const drawn = drawKilowatts(structure, daylight, false) / 60;
       structure.powered =
         !isBroken(structure) &&
+        !(structure.switchedOff && facility(structure.structureTypeId)) &&
         (drawn === 0 ||
-          (isHabitat(structure) || structure.vault !== undefined
+          (isHabitat(structure) ||
+          structure.vault !== undefined ||
+          facility(structure.structureTypeId)
             ? left >= drawn - ENERGY_TOLERANCE_KWH
             : left > ENERGY_TOLERANCE_KWH));
       if (structure.powered) {
@@ -1020,6 +1024,7 @@ function isIdle(
     "structureTypeId" | "switchedOff" | "batch" | "plantStop"
   >,
 ): boolean {
+  if (structure.switchedOff && facility(structure.structureTypeId)) return true;
   if (!drawsAsAStructure(structure)) return false;
   const reason = structure.plantStop?.reason;
   if (reason === "too-close") return true;

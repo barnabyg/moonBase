@@ -184,11 +184,12 @@ export function settleCrew(
   state: CampaignState,
   supplies: Map<string, CrewSupply>,
   working: Set<string>,
+  rates: ReadonlyMap<string, number>,
   forecast = false,
 ) {
   const events: GameEvent[] = [];
   const requests: string[] = [];
-  const factors = communityFactors(state);
+  const factors = communityFactors(state, rates);
   const admitted = admitPatients(state, working);
   const warnings = new Map<string, string[]>();
   let breathedKilograms = 0;

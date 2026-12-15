@@ -2,6 +2,8 @@
 
 A `.moonbase` file is JSON: `"format": "moonbase-save"`, the format `version`, the random generator's state (`random`) and the rest of the simulation state (`state`), with anything unset written as `null`. `src/simulation/save.ts` writes it and reads it back, checking every field, and `src/simulation/save-migrations.ts` holds the migrations. Saves are files the player manages: the game never keeps a Campaign itself, at most the folder last used for one (ADR-0006).
 
+Optional `furnaceBatch` records completed casting. The optional `production` list counts local array parts made, installed and discarded in cancelled Assembly. Each Construction keeps `localComponents` from pickup through delivery and Assembly, then transfers them to its Structure at Commissioning. Available local stock is production less these outstanding deliveries, installations, discards and prior claims. Earlier saves have no verified local parts. Recorded Workshop output in the spare Component history still proves a furnace Batch. Repairs and dismantling leave lifetime installations intact.
+
 A resident's optional `fieldRoverId` reserves one seat on a Prospecting Expedition to a known Deposit. Only one geologist can occupy it. The Expedition keeps its optional `recalled` flag and adjusted return time. The optional `crew.fieldEvidence` counts unspent returns. Older files start with no field passengers or evidence.
 
 The optional `visitor` flag follows one new scientist through booking, stranding, residence and return, clearing at Earth. Existing berth, return selection, arrival time and productive minutes preserve the contract. Take-off settles it once, before the passenger enters `crew.returning`. Earlier saves without the flag have no visit.

@@ -54,6 +54,14 @@ The occupied vault pop-up shows food duration for all residents, remaining backu
 
 To try it from the repository root, run `npm.cmd run try -- crew-emergency`. Open the Large-scale Crew Habitat. For four residents with 32 kg, switching to half rations raises food duration from ten days to twenty but stops work after ten days. Restore full rations and import more food before then.
 
+### Community facilities
+
+Unlock **Large-scale Crew Habitats** and open **Life Support** in the build menu. Each room takes two vault sections and one airlock. It draws 1 kW even while unstaffed. Dust costs 0.02 Condition points per hour. Below 70% the Robot schedules Maintenance with one spare Component per 20 points lost, rounded up.
+
+In **Crew jobs**, assign a botanist to the dining hall, an engineer to the recreation room, another engineer to the communications room and a medic to the exercise room. Check **Community** for the number served by both dining and recreation, each service's staffed capacity and the next unmet need. Use workplace limits, priorities or reservations to keep staff available. Switch a room off in **Base** to release power and staff. Switch it on and let a minute pass to reconnect it.
+
+Each intact, powered room with a worker on shift serves up to 48 permanent residents at base in roster order. Additional rooms of the same kind serve the next residents. Each distinct service adds 5 to the Wellbeing target while available. It offsets crowding without adding berths or replacing food. A break, power cut or breakdown removes that benefit until service resumes.
+
 ### Wellbeing
 
 Open **Crew jobs → Wellbeing** for the share in good wellbeing and the most common unmet needs, ranked by number affected. Check each resident’s **Career** for their trend, target, time on half rations, recent full shifts and any return deadline.

@@ -1,3 +1,4 @@
+import { facility, seats, benefit } from "../catalogue/community";
 import {
   batchHoursOf,
   isStaffedLab,
@@ -155,6 +156,9 @@ function dismantledGives(structureTypeId: string): string {
 }
 
 export function describeStructure(type: StructureType): string {
+  const room = facility(type.id);
+  if (room)
+    return `Serves up to ${seats} residents with one ${room.specialism} on shift. Adds +${benefit} to their wellbeing target, offsetting crowding without adding berths. Draws ${type.power.drawKilowatts} kW day and night even without staff. Dust costs ${type.dustWearPercentPerHour} Condition points per hour. Maintenance below ${catalogue.maintenance.thresholdPercent}% needs one spare Component per ${catalogue.maintenance.conditionPercentPerSpareComponent} points lost, rounded up. Assign staff in Crew jobs.`;
   const { power } = type;
   const facts = [
     ...(power.generationKilowatts > 0

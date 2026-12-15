@@ -76,6 +76,7 @@ export type PlacementCheck =
     };
 
 export interface ConstructionState {
+  localComponents?: ComponentCount[] | undefined;
   /** The id of the Structure being built, which it keeps once commissioned. */
   id: string;
   structureTypeId: string;
@@ -98,6 +99,7 @@ export interface ConstructionState {
 }
 
 export interface StructureState {
+  localComponents?: ComponentCount[] | undefined;
   purified?: boolean | undefined;
   vault?: import("./vault-state").VaultState | undefined;
   id: string;
@@ -129,8 +131,8 @@ export interface StructureState {
    */
   plantStop: PlantStop | undefined;
   /**
-   * Whether the player has switched it off, if it is a Plant: it then
-   * starts no new batch. Always false for any other Structure.
+   * Whether the player has switched off a Plant or community facility.
+   * The Plant starts no new batch. The facility releases its worker.
    */
   switchedOff: boolean;
   /**

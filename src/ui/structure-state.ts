@@ -1,3 +1,4 @@
+import { facility } from "../catalogue/community";
 import { isStaffedLab } from "../catalogue";
 import {
   batchHoursOf,
@@ -88,6 +89,8 @@ export function structureStatus(
 ): string {
   if (toBeDismantled) return "to be dismantled";
   if (structure.conditionPercent <= 0) return "Broken";
+  if (structure.switchedOff && facility(structure.structureTypeId))
+    return "switched off";
   if (structure.plant === undefined) {
     const array = radioArrays.find(
       ({ structureId }) => structureId === structure.id,
@@ -522,6 +525,11 @@ export function formatPlant(
       return "switched off";
     case "switched-on":
       return "switched on: starts a batch as soon as it can";
+    case "no-engineer":
+      return (
+        "on standby at 4 kW. Reserve an engineer in Crew jobs or wait for the next shift" +
+        left
+      );
     case "no-research-task":
       return "idle: no Research Task running to speed up";
     case "daylight":

@@ -1,3 +1,4 @@
+import { localFor, install } from "./fabrication";
 import { sealedVault } from "./vault-state";
 import type { ComponentCount, GroundPosition } from "../catalogue";
 import type { CampaignState } from "./campaign";
@@ -316,6 +317,8 @@ export function workRobot(
           robot.activity = { kind: "idle" };
           return [];
         }
+        const local = localFor(state, construction);
+        if (local.length) construction.localComponents = local;
         robot.carrying = needed;
         construction.componentsTaken = true;
       }
@@ -373,7 +376,11 @@ function finishCommissioning(
   state.constructions = state.constructions.filter(
     (other) => other !== construction,
   );
+  install(state, construction);
   state.structures.push({
+    ...(construction.localComponents
+      ? { localComponents: construction.localComponents }
+      : {}),
     ...(construction.structureTypeId === "crew-habitat"
       ? { vault: sealedVault() }
       : {}),
