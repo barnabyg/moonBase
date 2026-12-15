@@ -10,6 +10,25 @@ function load(save = ready) {
   if (!result.ok) throw Error(result.message);
   return result.campaign;
 }
+it("returns a reserved worker with their productive hours and leaves the workplace open", () => {
+  const game = load();
+  const [job] = game.snapshot().crew.jobs;
+  if (!job) throw Error("Expected job");
+  game.setCrewJob("engineer", 1, 1);
+  game.setCrewJob(job.id, 1, 1);
+  expect(game.reserveCrew("engineer-0", job.id).ok).toBe(true);
+  game.advance(30);
+  expect(game.setCrewReturn("engineer-0", true).ok).toBe(true);
+  expect(game.sendLander().ok).toBe(true);
+  game.advance(1);
+  const flight = load(game.save());
+  expect(flight.snapshot().crew.jobs.flatMap((j) => j.workers)).not.toContain(
+    "engineer-0",
+  );
+  const [worker] = flight.snapshot().crew.returning;
+  expect(worker?.work?.productiveMinutes).toBe(30);
+  expect(worker).not.toHaveProperty("reservation");
+});
 it("an engineer tends just the highest priority Plant, then rests after 8 hours", () => {
   const game = load();
   expect(game.setCrewJob("engineer", 1, 1).ok).toBe(true);

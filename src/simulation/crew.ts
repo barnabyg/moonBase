@@ -3,7 +3,8 @@ import type { GameEvent } from "./events";
 import { catalogue } from "../catalogue";
 import type { Specialism } from "../catalogue/crew";
 import type { CampaignState } from "./campaign";
-import { setLaunchManifest } from "./launch-manifest";
+import { returnRefusal, previewReturn } from "./exports";
+import { setLaunchManifest, readLaunchManifest } from "./launch-manifest";
 import { BERTHS, vaultRefusal, type VaultResult } from "./vault";
 
 import {
@@ -82,6 +83,7 @@ export function candidate(specialism: Specialism, generation: number) {
 }
 export type Candidate = ReturnType<typeof candidate> & {
   work?: WorkRecord | undefined;
+  exposure?: Exposure | undefined;
 };
 export interface Passenger extends Candidate {
   vaultId: string;
@@ -89,7 +91,6 @@ export interface Passenger extends Candidate {
 }
 export interface Resident extends Passenger {
   reservation?: string | undefined;
-  exposure?: Exposure | undefined;
   arrivedAtMinute: number;
 }
 export interface CrewState {
@@ -101,19 +102,39 @@ export interface CrewState {
   bookings: Passenger[];
   residents: Resident[];
   stranded: Candidate[];
+  returnIds?: string[] | undefined;
+  returning?: Candidate[] | undefined;
+  alumni?: Candidate[] | undefined;
 }
-function roster(state: CampaignState) {
+function recruits(state: CampaignState) {
   return rules.specialisms.map((role, i) =>
     candidate(role, state.crew?.generations[i] ?? 0),
   );
+}
+function copyPerson<T extends Candidate>(p: T): T {
+  return {
+    ...p,
+    ...(p.work && { work: { ...p.work } }),
+    ...(p.exposure && { exposure: { ...p.exposure } }),
+  };
+}
+function roster(state: CampaignState): Candidate[] {
+  return [...recruits(state), ...(state.crew?.alumni ?? []).map(copyPerson)];
 }
 export function readCrew(state: CampaignState) {
   const booked = state.crew?.bookings ?? [];
   const jobs = readJobs(state);
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
+    returnPreview:
+      !state.lander.trip &&
+      (state.crew?.residents.length ?? 0) > (state.crew?.returnIds?.length ?? 0)
+        ? previewReturn(state, readLaunchManifest(state).costMillionDollars)
+        : undefined,
+    returnIds: [...(state.crew?.returnIds ?? [])],
+    returning: (state.crew?.returning ?? []).map(copyPerson),
     candidates: roster(state).filter((p) => !booked.some((b) => b.id === p.id)),
-    bookings: booked.map((b) => ({ ...b })),
+    bookings: booked.map(copyPerson),
     casualties: (state.crew?.casualties ?? []).map((p) => ({
       ...p,
       work: p.work && { ...p.work },
@@ -132,7 +153,7 @@ export function readCrew(state: CampaignState) {
       ...(p.exposure && { exposure: { ...p.exposure } }),
       workFactor: crewWorkFactor(state, p),
     })),
-    stranded: (state.crew?.stranded ?? []).map((p) => ({ ...p })),
+    stranded: (state.crew?.stranded ?? []).map(copyPerson),
   };
 }
 
@@ -193,7 +214,11 @@ export function bookCrew(
     state.launchManifest,
   );
   if (!check.ok) return check;
-  state.crew = { ...crew, bookings };
+  state.crew = {
+    ...crew,
+    bookings,
+    alumni: crew.alumni?.filter((p) => p.id !== id),
+  };
   vault.bookedBerths++;
   return { ok: true };
 }
@@ -205,6 +230,7 @@ export function cancelCrew(state: CampaignState, id: string): VaultResult {
   const vault = state.structures.find((s) => s.id === booking?.vaultId)?.vault;
   if (!crew || !booking || !vault) return refuse("Choose a booked passenger.");
   crew.bookings = crew.bookings.filter((p) => p.id !== id);
+  restoreCandidate(crew, booking);
   vault.bookedBerths--;
   return { ok: true };
 }
@@ -239,7 +265,7 @@ export function suggestCrew(
     { itemId: pack.id, count },
   ]);
   if (!food.ok) return food;
-  for (const person of roster(state).filter((c) =>
+  for (const person of recruits(state).filter((c) =>
     rules.starter.includes(c.specialism),
   )) {
     const result = bookCrew(draft, person.id, vaultId);
@@ -280,6 +306,7 @@ export function lockCrew(state: CampaignState): GameEvent[] {
       state.launchManifest,
     );
     if (reason || !vault || !check.ok) {
+      restoreCandidate(crew, passenger);
       events.push(
         notice(
           state,
@@ -293,9 +320,77 @@ export function lockCrew(state: CampaignState): GameEvent[] {
     crew.bookings.push(passenger);
     vault.bookedBerths++;
     const i = rules.specialisms.indexOf(specialism);
-    crew.generations[i] = (crew.generations[i] ?? 0) + 1;
+    if (isNew(crew, passenger))
+      crew.generations[i] = (crew.generations[i] ?? 0) + 1;
   }
   return events;
+}
+
+function personRecord(p: Candidate): Candidate {
+  // Carry the career between flights, leaving the berth and any workplace reservation behind.
+  const record: Candidate & Partial<Resident> = { ...p };
+  delete record.berth;
+  delete record.vaultId;
+  delete record.arrivedAtMinute;
+  delete record.reservation;
+  return record;
+}
+function isNew(crew: CrewState, p: Candidate) {
+  return (
+    p.id ===
+    candidate(
+      p.specialism,
+      crew.generations[rules.specialisms.indexOf(p.specialism)] ?? 0,
+    ).id
+  );
+}
+function restoreCandidate(crew: CrewState, p: Candidate) {
+  if (!isNew(crew, p)) (crew.alumni ??= []).push(personRecord(p));
+}
+
+export function setCrewReturn(
+  state: CampaignState,
+  id: string,
+  selected: boolean,
+): VaultResult {
+  if (state.ended) return refuse("The Campaign has ended.");
+  if (state.lander.trip)
+    return refuse("Wait for the Lander to land before changing returns.");
+  const crew = state.crew;
+  if (!crew?.residents.some((p) => p.id === id))
+    return refuse("Choose a resident for the return flight.");
+  const ids = (crew.returnIds ?? []).filter((other) => other !== id);
+  if (selected) {
+    ids.push(id);
+    const reason = returnRefusal(state, ids.length + crew.stranded.length);
+    if (reason) return refuse(reason);
+  }
+  crew.returnIds = ids;
+  return { ok: true };
+}
+
+export function departCrew(state: CampaignState) {
+  const crew = state.crew;
+  if (!crew || (!crew.returnIds?.length && !crew.stranded.length)) return;
+  const aboard = crew.stranded.map(personRecord);
+  crew.stranded = [];
+  crew.residents = crew.residents.filter((p) => {
+    if (!crew.returnIds?.includes(p.id)) return true;
+    const vault = state.structures.find((s) => s.id === p.vaultId)?.vault;
+    if (vault) vault.occupiedBerths--;
+    aboard.push(personRecord(p));
+    return false;
+  });
+  if (!crew.residents.length) crew.halfRations = false;
+  crew.returning = aboard;
+  crew.returnIds = [];
+}
+
+export function reachEarth(state: CampaignState) {
+  const crew = state.crew;
+  if (!crew?.returning?.length) return;
+  (crew.alumni ??= []).push(...crew.returning);
+  crew.returning = [];
 }
 
 /** Preserve working reservations before looking for alternative accommodation. */
@@ -333,12 +428,7 @@ export function landCrew(state: CampaignState): GameEvent[] {
         ),
       );
     else {
-      crew.stranded.push(
-        candidate(
-          p.specialism,
-          (crew.generations[rules.specialisms.indexOf(p.specialism)] ?? 1) - 1,
-        ),
-      );
+      crew.stranded.push(personRecord(p));
       events.push(
         notice(
           state,

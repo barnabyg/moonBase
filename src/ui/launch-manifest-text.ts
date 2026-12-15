@@ -327,7 +327,7 @@ export function formatReturnMass(exports: ExportsSnapshot): string {
     exports.propellantToBurnKilograms > 0
       ? `, burning ${formatKilogramAmount(exports.propellantToBurnKilograms)} kg of propellant`
       : "";
-  return `Return Mass: ${formatKilogramAmount(exports.massKilograms + aboard)} of ${formatKilogramAmount(exports.returnMassKilograms)} kg${burning}`;
+  return `Return Mass: ${formatKilogramAmount(exports.massKilograms + aboard + (exports.passengerKilograms ?? 0))} of ${formatKilogramAmount(exports.returnMassKilograms)} kg${burning}`;
 }
 
 /**

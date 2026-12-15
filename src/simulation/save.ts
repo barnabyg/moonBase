@@ -783,12 +783,6 @@ const person = {
       productiveMinutes: wholeNumber,
     }),
   ),
-};
-const passenger = { ...person, vaultId: text, berth: wholeNumber };
-const resident = {
-  reservation: optional(text),
-  ...passenger,
-  arrivedAtMinute: wholeNumber,
   exposure: optional(
     object({
       foodDebt: amount,
@@ -799,6 +793,12 @@ const resident = {
       waterShort: optional(boolean),
     }),
   ),
+};
+const passenger = { ...person, vaultId: text, berth: wholeNumber };
+const resident = {
+  reservation: optional(text),
+  ...passenger,
+  arrivedAtMinute: wholeNumber,
 };
 const simulationFields = object({
   elapsedMinutes: wholeNumber,
@@ -860,6 +860,9 @@ const simulationFields = object({
         list(object({ ...resident, cause: text, atMinute: wholeNumber })),
       ),
       stranded: list(object(person)),
+      returnIds: optional(list(text)),
+      returning: optional(list(object(person))),
+      alumni: optional(list(object(person))),
     }),
   ),
   food: optional(object({ kilograms: amount, stores: wholeNumber })),
@@ -1118,25 +1121,32 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
     );
     if (reservations.some((id) => !state.structures.some((s) => s.id === id)))
       throw refuse(field, "has an unknown workplace");
-    const locked = state.lander.trip?.leg === "travelling-to-moon";
+    const trip = state.lander.trip;
+    const locked = trip?.leg === "travelling-to-moon";
+    const selected = crew.returnIds ?? [];
+    const aboard = crew.returning?.length ?? 0;
+    const waiting = selected.length + crew.stranded.length;
+    const sent =
+      trip?.leg === "travelling-to-earth" &&
+      state.elapsedMinutes === trip.legStartedAtMinute;
+    if (
+      selected.some((id) => !residents.some((p) => p.id === id)) ||
+      new Set(selected).size !== selected.length ||
+      waiting + aboard > catalogue.crew.seats ||
+      (waiting > 0 && trip !== undefined && !sent) ||
+      (aboard > 0 && (trip?.leg !== "travelling-to-earth" || sent))
+    )
+      throw refuse(field, "has invalid return passengers");
     if (
       crew.generations.length !== roles.length ||
       booked.length > catalogue.crew.seats ||
-      crew.stranded.length > catalogue.crew.seats ||
       crew.casualties?.some(
         (p) =>
           p.atMinute > state.elapsedMinutes ||
           p.arrivedAtMinute > p.atMinute ||
           !p.cause.trim(),
       ) ||
-      residents.some(
-        (p) =>
-          p.arrivedAtMinute > state.elapsedMinutes ||
-          (p.exposure &&
-            (p.exposure.airUsed >= survival.air ||
-              p.exposure.waterDebt >= survival.waterDeath ||
-              p.exposure.foodDebt >= survival.foodDeath)),
-      )
+      residents.some((p) => p.arrivedAtMinute > state.elapsedMinutes)
     )
       throw refuse(field, "has invalid Crew records");
     const ids = new Set<string>();
@@ -1145,7 +1155,18 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       ...residents,
       ...crew.stranded,
       ...(crew.casualties ?? []),
+      ...(crew.returning ?? []),
+      ...(crew.alumni ?? []),
     ]) {
+      const exposure = person.exposure;
+      if (
+        !("cause" in person) &&
+        exposure &&
+        (exposure.airUsed >= survival.air ||
+          exposure.waterDebt >= survival.waterDeath ||
+          exposure.foodDebt >= survival.foodDeath)
+      )
+        throw refuse(field, "has invalid exposure");
       const work = person.work;
       if (
         work &&
@@ -1167,7 +1188,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         profile.id !== person.id ||
         profile.name !== person.name ||
         profile.portrait !== person.portrait ||
-        (pending ? serial !== next - Number(locked) : serial >= next)
+        (pending && !locked ? serial > next : serial >= next)
       )
         throw refuse(field, "has an invalid or duplicate passenger");
       ids.add(person.id);

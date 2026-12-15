@@ -20,7 +20,15 @@ The occupied vault pop-up shows food duration for all residents, remaining backu
 
 To try it from the repository root, run `npm.cmd run try -- crew-emergency`. Open the Large-scale Crew Habitat. For four residents with 32 kg, switching to half rations raises food duration from ten days to twenty but stops work after ten days. Restore full rations and import more food before then.
 
-"Projected residents" defaults to residents plus bookings and previews full rations of 0.8 kg per Crew member per Earth Day. Zero residents means no demand. The Mission Director needs no food. Compare food now with the stock and capacity if the manifest landed now. A warning shows how much would be lost and when another pack would overflow. For example, one pack lasts four residents ten Earth Days.
+### Return to Earth
+
+While the Lander is landed, open Launch manifest and choose **Return** beside a resident or **Keep** to undo. A passenger uses one of four seats and 100 kg of Return Mass. One can go alone on the fuel from Earth. Four require 600 kg of propellant and leave no space for Exports. Anyone waiting aboard for a berth takes priority.
+
+Before selecting another passenger, check which Exports would have to stay behind, lost proceeds, propellant burn and any Launch shortfall. The preview keeps Exports in catalogue order and reserves the propellant needed to lift the combined load. Choose your own reductions under Exports before selecting the passenger. Cargo a Robot has already collected must fly. If the next Launch now costs too much, remove imports or change the return plan.
+
+Close and **Send the Lander** to lock the return. Jobs, occupied berths and local demand end at take-off, one game-minute later. Once the Lander reaches Earth you can book the same people again with their experience intact.
+
+"Projected residents" defaults to residents plus bookings minus planned returns and previews full rations of 0.8 kg per Crew member per Earth Day. Zero residents means no demand. The Mission Director needs no food. Compare food now with the stock and capacity if the manifest landed now. A warning shows how much would be lost and when another pack would overflow. For example, one pack lasts four residents ten Earth Days.
 
 Once the Mission Director has moved into a Habitat, "Send the Lander" sends it on its round trip: it flies to Earth, turns around there and flies back to land on the same spot. You can change the manifest until the Lander leaves Earth; then it locks and its cost comes off the Funding. It can never cost more than the Lander can pay as it leaves (see [Exports](exports.md)). When the Lander lands, its Components join the base's stock and its oxygen and water the life support stocks, up to their [storage limits](plants.md), and a new, empty manifest starts. The base carries on while it is away. Running out of Funding never ends the Campaign by itself.
 

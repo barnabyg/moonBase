@@ -541,6 +541,35 @@ test("a Design unlocked adds its group in its place, with every other row in the
   expect(sealed).toBeLessThan(after.indexOf("habitat-core"));
 });
 
+test("a return flight displaces Exports, frees a berth and brings the same candidate back at Earth", async ({
+  page,
+}, info) => {
+  await page.goto("/?seed=1");
+  const scenario = tryScenarios.find((s) => s.id === "crew-return");
+  if (!scenario) throw Error("Expected crew-return");
+  await loadSave(page, info, scenario.save());
+  const open = page.getByRole("button", { name: "Launch manifest" });
+  await open.click();
+  const screen = page.getByRole("dialog", { name: "Launch manifest" });
+  const button = (name: string) =>
+    screen.getByRole("button", { name, exact: true });
+  await expect(screen).toContainText("100 kg of metals · lose $100M");
+  await screen.getByRole("tab", { name: "Exports" }).click();
+  const metals = screen.getByLabel(/Kilograms of metals to load/i);
+  await metals.fill("0");
+  await metals.press("Tab");
+  await screen.getByRole("tab", { name: "Imports" }).click();
+  await button("Return Nia Okafor").click();
+  await expect(screen.getByLabel("Projected residents")).toHaveValue("3");
+  await expect(screen).toContainText("Make more propellant");
+  await button("Close").click();
+  await page.getByRole("button", { name: "Send the Lander" }).click();
+  await skipUntil(page, "Lander reached Earth");
+  await open.click();
+  await expect(screen).toContainText("3 residents");
+  await button("Book Nia Okafor").click();
+  await expect(button("Remove Nia Okafor")).toBeVisible();
+});
 test("named Crew can be edited before Earth departure and move in after a saved flight", async ({
   page,
 }, info) => {

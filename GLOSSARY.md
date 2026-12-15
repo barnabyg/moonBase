@@ -97,7 +97,7 @@ The Components aboard the Lander after it lands on a landing pad, and on a Robot
 _Avoid_: payload, load
 
 **Return Mass**:
-The mass of Exports the Lander can carry off the Moon when it leaves: 100 kg on what it brings from Earth, and up to 400 kg as it burns propellant made at the base.
+The combined mass of Exports and returning Crew the Lander can lift off the Moon. It can lift 100 kg on what it brings from Earth and up to 400 kg by burning propellant made at the base. Each returning passenger takes 100 kg and one of four seats.
 _Avoid_: downmass, return cargo
 
 **Samples**:

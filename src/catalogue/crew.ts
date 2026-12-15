@@ -22,6 +22,7 @@ export const crew = {
     foodDeath: 15 * 24 * 60,
   },
   inboundKilograms: 150,
+  returnKilograms: 100,
   starterDays: 30,
   reserveDays: 14,
   oxygen: 0.84,

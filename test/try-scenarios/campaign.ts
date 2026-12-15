@@ -357,6 +357,30 @@ export const campaignScenarios: readonly TryScenario[] = [
     },
   },
   {
+    id: "crew-return",
+    title: "Four residents and a Lander with 100 kg of metals to load",
+    steps: [
+      "Open Launch manifest. Under Return to Earth, check that one passenger displaces 100 kg of metals worth $100M.",
+      "Under Exports set metals to 0. Go back to Imports and choose Return for Nia Okafor. A second passenger needs propellant.",
+      "Close and Send the Lander. Skip until the Lander reaches Earth. Open Launch manifest and book Nia again. There should be three residents and berth 1 should be available for Nia.",
+    ],
+    save() {
+      const residents = loadCampaign(crewResidentSave());
+      if (!residents.ok) throw Error(residents.message);
+      const loaded = loadCampaign(
+        saveWith(residents.campaign, (state) => {
+          stockOf(state, "metals", 100);
+        }),
+      );
+      if (!loaded.ok) throw Error(loaded.message);
+      const result = loaded.campaign.loadExports([
+        { resourceId: "metals", kilograms: 100 },
+      ]);
+      if (!result.ok) throw Error(result.message);
+      return loaded.campaign.save();
+    },
+  },
+  {
     id: "crew-launch",
     title: "A powered Crew vault and a free Lander",
     steps: [

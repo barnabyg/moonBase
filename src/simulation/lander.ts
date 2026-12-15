@@ -1,4 +1,4 @@
-import { lockCrew, landCrew } from "./crew";
+import { departCrew, reachEarth, lockCrew, landCrew } from "./crew";
 import {
   catalogue,
   type ComponentCount,
@@ -16,6 +16,7 @@ import { isDueToBeDismantled } from "./dismantling";
 import type { GameEvent } from "./events";
 import {
   burnPropellant,
+  returnRefusal,
   isShortOfExportsToLoad,
   sellExports,
   takeExportsAboard,
@@ -85,6 +86,7 @@ export type SendLanderRefusal =
   | "lander-away"
   | "cargo-aboard"
   | "robot-aboard"
+  | "over-return-mass"
   | "exports-loading"
   /** The Launch manifest costs more than it can be paid with. */
   | "over-funding"
@@ -144,6 +146,8 @@ export function sendLander(state: CampaignState): SendLanderResult {
       "The Exports to load aren't aboard yet. The Robot has to finish loading them onto the Lander first.",
     );
   }
+  const reason = returnRefusal(state);
+  if (reason) return refuse("over-return-mass", reason);
   const { costMillionDollars, funds } = readLaunchManifest(state);
   if (funds?.overFunding === true) {
     // Loading more won't help if the stock is short of those set already.
@@ -183,6 +187,7 @@ export function flyLander(state: CampaignState): GameEvent[] {
     const fromPad = padAt(state, state.lander.position) !== undefined;
     if (!fromPad) takeExportsAboard(state);
     burnPropellant(state);
+    departCrew(state);
     const exports = state.lander.exports.map((line) => ({ ...line }));
     return [
       { kind: "lander-took-off", atMinute, exports },
@@ -192,6 +197,7 @@ export function flyLander(state: CampaignState): GameEvent[] {
   if (atMinute < trip.legEndsAtMinute) return [];
   switch (trip.leg) {
     case "travelling-to-earth":
+      reachEarth(state);
       state.lander.trip = startLeg("turnaround", atMinute);
       return [
         { kind: "lander-reached-earth", atMinute, ...sellExports(state) },

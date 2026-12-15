@@ -1,6 +1,12 @@
 import { reserveCrew, setCrewJob, workCrew } from "./crew-jobs";
 import { useCrewSupplies, settleCrew } from "./crew-supplies";
-import { bookCrew, cancelCrew, suggestCrew, type CrewState } from "./crew";
+import {
+  setCrewReturn,
+  bookCrew,
+  cancelCrew,
+  suggestCrew,
+  type CrewState,
+} from "./crew";
 import {
   refillVault,
   connectVault,
@@ -279,6 +285,7 @@ export interface Campaign {
   setHalfRations(enabled: boolean): VaultResult;
   suggestCrew(vaultId: string): VaultResult;
   bookCrew(candidateId: string, vaultId: string): VaultResult;
+  setCrewReturn(id: string, selected: boolean): VaultResult;
   cancelCrew(candidateId: string): VaultResult;
   testVault(structureId: string, berths: number): VaultResult;
   /**
@@ -680,6 +687,9 @@ function campaignFrom(state: CampaignState): Campaign {
     },
     bookCrew(id, vaultId) {
       return deepFreeze(bookCrew(state, id, vaultId));
+    },
+    setCrewReturn(id, selected) {
+      return deepFreeze(setCrewReturn(state, id, selected));
     },
     cancelCrew(id) {
       return deepFreeze(cancelCrew(state, id));

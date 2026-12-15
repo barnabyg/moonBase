@@ -70,10 +70,12 @@ it.each([
     );
     expect(next.snapshot().crew.residents[0]?.workFactor).toBe(0);
     const end = shortage(need, death - 1);
+    expect(end.setCrewReturn("scientist-0", true).ok).toBe(true);
     const before = end.snapshot();
     end.advance(1);
     const after = load(end.save()).snapshot();
     expect(after.crew.residents).toHaveLength(0);
+    expect(after.crew.returnIds).toHaveLength(0);
     expect(after.crew.casualties).toHaveLength(4);
     expect(after.crew.casualties[0]).toMatchObject({
       name: before.crew.residents[0]?.name,

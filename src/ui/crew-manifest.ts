@@ -4,13 +4,37 @@ import {
   type Snapshot,
   vaultDrawKilowatts,
 } from "../simulation";
+import { formatKilogramAmount, formatMillionDollars } from "./format";
+import { resourceLabel, structureLabel } from "./labels";
 import { setText } from "./dom";
 
 export type CrewChoices = Pick<
   Campaign,
-  "bookCrew" | "cancelCrew" | "suggestCrew"
+  "setCrewReturn" | "bookCrew" | "cancelCrew" | "suggestCrew"
 >;
 const rules = catalogue.crew;
+
+function describeReturn(snapshot: Snapshot) {
+  const plan = snapshot.crew.returnPreview;
+  if (!plan) return "";
+  if (!plan.ok) return plan.reason;
+  const displaced = plan.displaced
+    .map(
+      (line) =>
+        formatKilogramAmount(line.kilograms) +
+        " kg of " +
+        resourceLabel(line.resourceId).toLowerCase(),
+    )
+    .join(", ");
+  const change = displaced
+    ? `First reduce Exports by ${displaced} · lose ${formatMillionDollars(plan.lostMillionDollars)}. `
+    : "No Exports displaced. ";
+  const balance =
+    plan.shortfallMillionDollars > 0
+      ? `Launch short by ${formatMillionDollars(plan.shortfallMillionDollars)}. Remove imports before sending.`
+      : "Launch affordable.";
+  return `With one more passenger · ${change}Proceeds ${formatMillionDollars(plan.proceedsMillionDollars)} · burn ${formatKilogramAmount(plan.burnKilograms)} kg of propellant. ${balance}`;
+}
 
 function portrait(index: number) {
   const skin = [
@@ -58,7 +82,13 @@ export function createCrewManifest(
   destination.className = "panel-button";
   destination.setAttribute("aria-label", "Destination vault");
   const people = document.createElement("div");
-  const residents = document.createElement("p");
+  const returns = document.createElement("section");
+  const heading = document.createElement("h3");
+  const status = document.createElement("p");
+  const forecast = document.createElement("p");
+  const residents = document.createElement("div");
+  returns.append(heading, status, forecast, residents);
+  let lastResidents = "";
   const demand = document.createElement("p");
   function button(
     label: string,
@@ -76,7 +106,7 @@ export function createCrewManifest(
   const team = button("Suggest four with food", () =>
     campaign.suggestCrew(destination.value),
   );
-  element.append(title, guidance, destination, team, people, residents, demand);
+  element.append(title, guidance, destination, team, people, returns, demand);
   let lastVaults = "";
   let lastPeople = "";
   function update(snapshot: Snapshot) {
@@ -133,7 +163,7 @@ export function createCrewManifest(
         const text = document.createElement("span");
         const booked = crew.bookings.find((b) => b.id === p.id);
         text.textContent =
-          `${p.name} · ${p.specialism} · ${p.experienceDays} days worked` +
+          `${p.name} · ${p.specialism} · ${p.experienceDays} days worked${p.work ? ` · ${p.work.productiveMinutes} productive min` : ""}` +
           (booked
             ? ` · Vault ${vaults.findIndex((s) => s.id === booked.vaultId) + 1}, berth ${booked.berth}`
             : "");
@@ -151,12 +181,24 @@ export function createCrewManifest(
         people.append(row);
       }
     }
+    const seats =
+      crew.returnIds.length + crew.stranded.length + crew.returning.length;
+    const landed = snapshot.lander.state === "landed-free";
+    returns.hidden = !seats && !count && !crew.casualties.length;
     setText(
-      residents,
+      heading,
+      `Return to Earth · ${seats} of ${rules.seats} seats · ${seats * rules.returnKilograms} kg`,
+    );
+    const actionReturn = landed
+      ? `Each seat takes ${rules.returnKilograms} kg. At take-off, jobs and berths open up and local demand stops for those leaving. ${seats ? "Close and Send the Lander when ready." : "Choose who leaves."}`
+      : "Wait for landing to change returns.";
+    setText(
+      status,
       [
-        ...crew.residents.map(
-          (p) =>
-            `${p.name} · Vault ${vaults.findIndex((s) => s.id === p.vaultId) + 1}, berth ${p.berth}`,
+        actionReturn,
+        ...crew.stranded.map((p) => p.name + " · aboard, seat reserved"),
+        ...crew.returning.map(
+          (p) => p.name + " · can be booked again at Earth",
         ),
         ...crew.casualties.map(
           (p) =>
@@ -167,14 +209,51 @@ export function createCrewManifest(
             p.cause +
             ". Review staffing.",
         ),
-        ...crew.stranded.map((p) => p.name + " · aboard, restore vault power"),
       ].join(" / "),
     );
+    setText(forecast, describeReturn(snapshot));
+    const workplace = (id: string) =>
+      crew.jobs.find((job) => job.workers.includes(id))?.id;
+    const listKey = JSON.stringify([
+      crew.residents.map((p) => [
+        p.id,
+        p.vaultId,
+        p.berth,
+        p.reservation,
+        workplace(p.id),
+      ]),
+      key,
+      crew.returnIds,
+      landed,
+    ]);
+    if (listKey !== lastResidents) {
+      lastResidents = listKey;
+      residents.replaceChildren();
+      for (const p of crew.residents) {
+        const row = document.createElement("div");
+        row.className = "crew-passenger";
+        const text = document.createElement("span");
+        const selected = crew.returnIds.includes(p.id);
+        text.textContent = `${p.name} · ${p.specialism} · Vault ${vaults.findIndex((s) => s.id === p.vaultId) + 1}, berth ${p.berth}${selected ? " · leaving" : ""}`;
+        const siteId = workplace(p.id) ?? p.reservation;
+        const site = siteId && snapshot.structures.find((s) => s.id === siteId);
+        if (site)
+          text.textContent += ` · releases ${structureLabel(site.structureTypeId)} at ${site.position.x}, ${site.position.y} m`;
+        const label = selected ? "Keep" : "Return";
+        const choose = button(label, () =>
+          campaign.setCrewReturn(p.id, !selected),
+        );
+        choose.setAttribute("aria-label", label + " " + p.name);
+        choose.disabled = !landed;
+        row.append(portrait(p.portrait), text, choose);
+        residents.append(row);
+      }
+    }
     const draw = vaults.reduce(
       (sum, s) => sum + vaultDrawKilowatts(s.vault?.occupiedBerths ?? 0),
       0,
     );
-    const total = count + crew.bookings.length;
+    const total = count + crew.bookings.length - crew.returnIds.length;
     const kg = (amount: number) => Number((total * amount).toFixed(2));
     setText(
       demand,

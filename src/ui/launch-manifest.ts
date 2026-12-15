@@ -382,7 +382,9 @@ export function createLaunchManifestScreen(
       crew.update(snapshot);
       updateJobs(snapshot);
       const population =
-        snapshot.crew.residents.length + snapshot.crew.bookings.length;
+        snapshot.crew.residents.length +
+        snapshot.crew.bookings.length -
+        snapshot.crew.returnIds.length;
       if (population !== projected) {
         projected = population;
         residents.value = String(population);
@@ -471,7 +473,9 @@ export function createLaunchManifestScreen(
       );
       returnMass.show(
         formatReturnMass(snapshot.exports),
-        (snapshot.exports.massKilograms + massAboard) /
+        (snapshot.exports.massKilograms +
+          massAboard +
+          (snapshot.exports.passengerKilograms ?? 0)) /
           snapshot.exports.returnMassKilograms,
       );
       exportsValue.show(formatExportsValue(snapshot.exports), undefined);

@@ -106,6 +106,8 @@ export function recordCasualty(
     throw Error("Missing resident or vault");
   home.occupiedBerths--;
   crew.residents = crew.residents.filter((p) => p !== person);
+  if (crew.returnIds?.includes(person.id))
+    crew.returnIds = crew.returnIds.filter((id) => id !== person.id);
   (crew.casualties ??= []).push({
     ...person,
     cause,

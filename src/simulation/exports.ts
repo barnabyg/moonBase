@@ -20,6 +20,7 @@ export interface ExportsSnapshot {
   readonly toLoad: readonly ExportLine[];
   /** The mass of the Exports to load, against the Lander's Return Mass. */
   readonly massKilograms: number;
+  readonly passengerKilograms?: number;
   /**
    * The Return Mass as things stand: what the Lander carries on what Earth
    * gives it, and more for the propellant in stock that isn't to be sold.
@@ -46,6 +47,95 @@ export interface ExportsSnapshot {
    * sold, in catalogue order, leaving out any of none.
    */
   readonly sold: readonly ExportLine[];
+}
+
+export function returnCount(state: CampaignState) {
+  const crew = state.crew;
+  return (
+    (crew?.returnIds?.length ?? 0) +
+    (crew?.stranded.length ?? 0) +
+    (crew?.returning?.length ?? 0)
+  );
+}
+function passengerMass(state: CampaignState) {
+  return returnCount(state) * catalogue.crew.returnKilograms;
+}
+
+export function returnRefusal(
+  state: CampaignState,
+  count = returnCount(state),
+) {
+  if (!count) return undefined;
+  if (count > catalogue.crew.seats)
+    return "All return seats are taken. Wait for another flight.";
+  const mass =
+    count * catalogue.crew.returnKilograms +
+    massOf(state.lander.exports) +
+    massOf(state.exportsToLoad);
+  if (mass > returnMassWith(state, state.exportsToLoad))
+    return "Over Return Mass. Reduce Exports or make more propellant before booking.";
+  return undefined;
+}
+
+/** One more passenger. Keep exports in catalogue order, setting aside fuel for lift first.
+ * Nothing already collected by a Robot can be removed. The player chooses what to cut. */
+export function previewReturn(
+  state: CampaignState,
+  costMillionDollars: number,
+) {
+  const count = returnCount(state) + 1;
+  const { propellant } = catalogue.lander;
+  const collected = state.exportLoading?.collected === true;
+  let mass =
+    count * catalogue.crew.returnKilograms + massOf(state.lander.exports);
+  const fixed = collected ? state.exportsToLoad : [];
+  if (
+    count > catalogue.crew.seats ||
+    mass + massOf(fixed) > returnMassWith(state, fixed)
+  ) {
+    const reason =
+      count > catalogue.crew.seats
+        ? "All return seats are taken. Wait for another flight."
+        : mass + massOf(fixed) > propellant.mostReturnMassKilograms
+          ? "The cargo already collected leaves too little room. Send the Lander and wait for the next flight."
+          : "Make more propellant or remove a return passenger.";
+    return { ok: false as const, reason };
+  }
+  const displaced: ExportLine[] = [];
+  const kept: ExportLine[] = [];
+  let fuel = bulkInStock(state, propellant.resourceId);
+  for (const line of state.exportsToLoad) {
+    const sellingFuel = !collected && line.resourceId === propellant.resourceId;
+    const perKg = propellant.kilogramsPerReturnKilogram;
+    // A kilogram sold as fuel also costs a kilogram that can't be burned.
+    const room = Math.min(
+      propellant.mostReturnMassKilograms - mass,
+      (fuel + (catalogue.lander.returnMassKilograms - mass) * perKg) /
+        (perKg + Number(sellingFuel)),
+    );
+    const kilograms = Math.max(0, Math.min(line.kilograms, room));
+    if (kilograms < line.kilograms)
+      displaced.push({
+        resourceId: line.resourceId,
+        kilograms: line.kilograms - kilograms,
+      });
+    if (kilograms > 0) kept.push({ resourceId: line.resourceId, kilograms });
+    mass += kilograms;
+    if (sellingFuel) fuel -= kilograms;
+  }
+  const proceedsMillionDollars = valueToSell({ ...state, exportsToLoad: kept });
+  return {
+    ok: true as const,
+    displaced,
+    proceedsMillionDollars,
+    lostMillionDollars: valueToSell(state) - proceedsMillionDollars,
+    shortfallMillionDollars: Math.max(
+      0,
+      costMillionDollars -
+        (state.fundingMillionDollars + proceedsMillionDollars),
+    ),
+    burnKilograms: propellantToLift(mass),
+  };
 }
 
 export type LoadExportsRefusal =
@@ -112,14 +202,17 @@ export function loadExports(
   }
   const toLoad = inCatalogueOrder(lines);
   const aboard = massOf(state.lander.exports);
-  const mass = massOf(toLoad) + aboard;
+  const passengers = passengerMass(state);
+  const mass = massOf(toLoad) + aboard + passengers;
   const limit = returnMassWith(state, toLoad);
   if (mass > limit) {
     const already =
       aboard === 0 ? "" : ` with the ${kilogramsInWords(aboard)} kg aboard`;
     return refuse(
       "over-return-mass",
-      `That would bring the Exports to ${kilogramsInWords(mass)} kg${already}, over the Lander's Return Mass of ${kilogramsInWords(limit)} kg.`,
+      passengers
+        ? `Passengers and Exports would weigh ${kilogramsInWords(mass)} kg, over the Return Mass of ${kilogramsInWords(limit)} kg. Reduce Exports or remove a passenger.`
+        : `That would bring the Exports to ${kilogramsInWords(mass)} kg${already}, over the Lander's Return Mass of ${kilogramsInWords(limit)} kg.`,
     );
   }
   for (const { resourceId, kilograms } of toLoad) {
@@ -223,7 +316,9 @@ export function propellantKeptForTheLander(state: CampaignState): number {
     state.lander.trip !== undefined
       ? 0
       : propellantToLift(
-          massOf(state.exportsToLoad) + massOf(state.lander.exports),
+          massOf(state.exportsToLoad) +
+            massOf(state.lander.exports) +
+            passengerMass(state),
         );
   return toSell + toBurn;
 }
@@ -232,7 +327,7 @@ export function propellantKeptForTheLander(state: CampaignState): number {
 export function burnPropellant(state: CampaignState): void {
   const { resourceId } = catalogue.lander.propellant;
   const burned = Math.min(
-    propellantToLift(massOf(state.lander.exports)),
+    propellantToLift(massOf(state.lander.exports) + passengerMass(state)),
     bulkInStock(state, resourceId),
   );
   if (burned > 0) addBulk(state, resourceId, -burned);
@@ -381,16 +476,21 @@ export function readExports(state: CampaignState): ExportsSnapshot {
   // Once it has left, it has burned what it took to lift what is aboard.
   const flying = state.lander.trip !== undefined;
   return {
+    ...(passengerMass(state)
+      ? { passengerKilograms: passengerMass(state) }
+      : {}),
     toLoad: state.exportsToLoad.map((line) => ({ ...line })),
     massKilograms: massOf(state.exportsToLoad),
     returnMassKilograms: Math.max(
       returnMassWith(state, state.exportsToLoad),
-      flying ? massOf(state.lander.exports) : 0,
+      flying ? massOf(state.lander.exports) + passengerMass(state) : 0,
     ),
     propellantToBurnKilograms: flying
       ? 0
       : propellantToLift(
-          massOf(state.exportsToLoad) + massOf(state.lander.exports),
+          massOf(state.exportsToLoad) +
+            massOf(state.lander.exports) +
+            passengerMass(state),
         ),
     valueMillionDollars: valueToLoad(state),
     aboard: state.lander.exports.map((line) => ({ ...line })),
