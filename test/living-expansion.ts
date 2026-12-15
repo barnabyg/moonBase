@@ -40,6 +40,7 @@ function advance(minutes: number): ReturnType<typeof game.snapshot> {
   const s = game.snapshot();
   minimumFood = Math.min(minimumFood, s.food.kilograms);
   assert(!s.ended);
+  assert.equal(s.crew.payroll.arrearsMillionDollars, 0);
   const dawn = phase.part === "night" && minutes === phase.minutesRemaining;
   checkExpansion(
     s.clock.elapsedMinutes,
@@ -112,7 +113,8 @@ assert.equal(end.crew.casualties.length, 0);
 assert.equal(Object.keys(reached).length, 8);
 assert.equal(end.crew.residents.length, 48);
 assert.equal(mass, 5400);
-assert.equal(end.fundingMillionDollars, 1930);
+// The original twelve earn four rounds. Three teams each earn three, two and one.
+assert.equal(end.fundingMillionDollars, 1810);
 assert(end.radiationDoseMillisieverts < 600);
 assert(stats.independent.complete);
 assert(stats.food.covered && stats.water.covered && stats.oxygen.covered);

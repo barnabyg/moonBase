@@ -90,12 +90,15 @@ _Avoid_: blueprint, recipe, tech
 
 ## Economy and logistics
 
+**Wage arrears**:
+Unpaid Crew wages after the Launch manifest takes priority. New hiring pauses until Funding clears the balance.
+
 **Funding**:
-The money the base programme has to spend, earned by selling Exports.
+The programme’s money for Launches and Crew pay. Exports and paid research add to it.
 _Avoid_: credits, cash, budget
 
 **Programme Grant**:
-The fixed lump of Funding the Mission Director starts the Campaign with, and the only money available until Exports earn more.
+The fixed lump of Funding the Mission Director starts the Campaign with, before income from Exports or paid research.
 _Avoid_: starting money, seed funding, budget
 
 **Export**:

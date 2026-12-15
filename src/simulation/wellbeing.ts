@@ -2,6 +2,7 @@ import { arrivalMinutes as period } from "./arrival-milestones";
 import { catalogue } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import { MINUTES_PER_EARTH_DAY as day } from "./clock";
+import { graceMinutes } from "./payroll";
 import type { Resident } from "./crew";
 
 const rules = catalogue.crew.wellbeing;
@@ -32,12 +33,19 @@ export function communityFactors(
   state: CampaignState,
 ): (person: Resident) => WellbeingFactor[] {
   if (!state.crew?.residents.length) return () => [];
+  const overdue = graceMinutes(state) === 0;
   const restricted = state.crew.halfRations;
   const full = new Set<string>();
   for (const s of state.structures)
     if (s.vault?.occupiedBerths === catalogue.crewVault.berths) full.add(s.id);
   return (p) => {
     const factors: WellbeingFactor[] = [];
+    if (overdue && !p.visitor)
+      factors.push({
+        label: "Wage arrears",
+        points: -rules.arrearsPenalty,
+        remedy: "Sell Exports, finish paid research or reduce the manifest.",
+      });
     if (restricted)
       factors.push({
         label: "Half rations",

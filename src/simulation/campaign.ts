@@ -1,3 +1,4 @@
+import { runPayroll } from "./payroll";
 import { upgradePurification } from "./water-recovery";
 import { startFieldwork, recallFieldwork } from "./fieldwork";
 import { startProject, runProjects } from "./projects";
@@ -1022,6 +1023,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   if (technician) events.push(...assistMaintenance(state, technician));
   if (state.crew?.projects?.length)
     events.push(...runProjects(state, crewRates));
+  runPayroll(state, events);
   runPlants(state, crewRates);
   events.push(...runGreenhouses(state, crewRates));
   events.push(...runInfraredTelescopes(state));

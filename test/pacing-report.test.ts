@@ -592,9 +592,7 @@ describe("the pacing report on today's catalogue", () => {
     expect(report).toContain(
       "4 recruits, 3 food packs, 1 crop kit, 1 nutrient pack and 1 food store cost $319M including the Launch fee (900 kg)",
     );
-    expect(report).toContain(
-      "Projected pay is $4M per Lunation. No ongoing charge",
-    );
+    expect(report).toContain("Pay is $4M per full Lunation after arrival.");
   });
   it("gives the Research Tasks' length and the Designs' cost", () => {
     expect(report).toContain("2979 Earth Days");
