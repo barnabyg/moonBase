@@ -110,3 +110,26 @@ it("previews the 60-hour return from an ordinary work stop", () => {
   expect(game.recallFieldwork(trip.roverId).ok).toBe(true);
   expect(game.snapshot().expedition?.returnsAtMinute).toBe(eta);
 });
+
+it("warns and retraces the drive after medical removal en route", () => {
+  const doc = JSON.parse(ready) as {
+    state: import("../src/simulation/campaign").CampaignState;
+  };
+  const p = doc.state.crew?.residents.find((p) => p.id === person);
+  if (!p) throw Error();
+  p.doseMillisieverts = 539.5;
+  const game = load(JSON.stringify(doc));
+  expect(game.startFieldwork(type, person).ok).toBe(true);
+  const events = game.advance(481);
+  expect(
+    events.some(
+      (e) =>
+        e.kind === "crew-danger" && e.message.includes("removed from duty"),
+    ),
+  ).toBe(true);
+  expect(game.snapshot().expedition?.recalled).toBe(true);
+  const resumed = load(game.save());
+  resumed.advance(1440);
+  expect(resumed.snapshot().expedition).toBeUndefined();
+  expect(resumed.snapshot().crew.fieldEvidence).toBe(0);
+});

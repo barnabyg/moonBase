@@ -1,3 +1,5 @@
+import { fieldWindow } from "./field-station";
+import { recallFieldwork } from "./fieldwork";
 import {
   communityFactors,
   settleWellbeing,
@@ -209,6 +211,7 @@ export function settleCrew(
   }
   for (const p of state.crew?.residents ?? []) {
     if (p.fieldRoverId) {
+      const previouslyRemoved = medicalRemoval(p);
       if (absorbCrewDose(state, p, false))
         events.push(
           recordCasualty(
@@ -217,6 +220,21 @@ export function settleCrew(
             "reaching the Radiation Dose limit in the Rover",
           ),
         );
+      else if (!previouslyRemoved && medicalRemoval(p)) {
+        const trip = state.expeditions.find(
+          (e) => e.roverId === p.fieldRoverId,
+        );
+        const work = trip && fieldWindow(trip);
+        if (!work || state.elapsedMinutes < work.end)
+          recallFieldwork(state, p.fieldRoverId);
+        events.push(
+          alert(
+            state,
+            p.name +
+              " removed from duty for radiation exposure. Check return in Expeditions and send home in Launch manifest.",
+          ),
+        );
+      }
       continue;
     }
     const supply = supplies.get(p.vaultId);
