@@ -1,3 +1,5 @@
+import { communityPanel } from "./community";
+import { facility } from "../catalogue/community";
 import { wellbeingPanel, wellbeingTrend } from "./wellbeing";
 import { crewVaults } from "./crew-vaults";
 import { supplyPanel } from "./sustainability";
@@ -25,12 +27,14 @@ export function createCrewJobsScreen(
   const roster = document.createElement("div");
   const supplies = supplyPanel();
   const medical = medicalPanel();
+  const community = communityPanel();
   const wellbeing = wellbeingPanel();
   const homes = crewVaults(campaign);
   screen.body.append(
     homes.panel,
     supplies.panel,
     wellbeing.panel,
+    community.panel,
     medical.element,
     departments,
     roster,
@@ -270,6 +274,21 @@ export function createCrewJobsScreen(
               ? (formatPlant(s.plant, s.switchedOff) ??
                 "Check power, inputs and storage")
               : "Waiting";
+          if (facility(s.structureTypeId)) {
+            setText(
+              detail,
+              label +
+                " · " +
+                (s.conditionPercent <= 0
+                  ? "Prioritise repair in Base."
+                  : s.switchedOff
+                    ? "Switch on in Base."
+                    : !s.powered
+                      ? "Restore power."
+                      : status),
+            );
+            return;
+          }
           if (s.structureTypeId === "infirmary") {
             setText(
               detail,
@@ -428,6 +447,7 @@ export function createCrewJobsScreen(
       supplies.update(snapshot);
       medical.update(snapshot);
       wellbeing.update(snapshot);
+      community.update(snapshot);
       const { jobs, residents, departments } = snapshot.crew;
       const working = jobs.reduce((n, j) => n + j.workers.length, 0);
       setText(

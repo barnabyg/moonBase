@@ -13,6 +13,7 @@ import type { Specialism } from "../catalogue/crew";
 import type { CampaignState } from "./campaign";
 import { returnRefusal, previewReturn, rescueSeats } from "./exports";
 import { setLaunchManifest, readLaunchManifest } from "./launch-manifest";
+import { communityCoverage } from "./community";
 import { communityFactors, readWellbeing, type Wellbeing } from "./wellbeing";
 import { BERTHS, vaultRefusal, type VaultResult } from "./vault";
 
@@ -175,9 +176,13 @@ export function readCrew(state: CampaignState) {
   const reserved = rescueSeats(state);
   const booked = state.crew?.bookings ?? [];
   const jobs = readJobs(state);
-  const factors = communityFactors(state);
+  const staffed = new Set(
+    jobs.filter((j) => j.workers.length).map((j) => j.id),
+  );
+  const factors = communityFactors(state, staffed);
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
+    community: communityCoverage(state, staffed),
     care: readCare(state, working),
     oxygenRecovery: readOxygenRecovery(state),
     waterRecovery: readWaterRecovery(state),

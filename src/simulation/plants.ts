@@ -1,3 +1,4 @@
+import { facility } from "../catalogue/community";
 import {
   batchHoursOf,
   catalogue,
@@ -294,8 +295,8 @@ export function setPlantRecipe(
  * batch, so it takes no inputs and draws no power once any batch it has
  * started is finished, and its share of its network's spare power goes to
  * the Plants after it. Switched on, it starts its next batch as soon as it
- * can. It is a setting, so no Robot works on it. A Structure that isn't a
- * commissioned Plant is refused with the reason.
+ * can. It is a setting, so no Robot works on it. Community facilities use the same
+ * switch and stop serving at once. Other Structures are refused.
  */
 export function switchPlant(
   state: CampaignState,
@@ -311,7 +312,7 @@ export function switchPlant(
       `There is no commissioned Structure "${structureId}".`,
     );
   }
-  if (!isPlant(structure)) {
+  if (!isPlant(structure) && !facility(structure.structureTypeId)) {
     return refuse(
       "not-a-plant",
       `The ${labelOf(structure.structureTypeId)} isn't a Plant, so it can't be switched off or on.`,

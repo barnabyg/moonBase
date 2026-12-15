@@ -1,3 +1,4 @@
+import { facility } from "../catalogue/community";
 import { medicalRemoval, recordEvent } from "./careers";
 import { crewWorkFactor, incapacitated } from "./crew-supplies";
 import { labProblem } from "./projects";
@@ -46,6 +47,16 @@ export interface Workplace {
 function workplaces(state: CampaignState): Workplace[] {
   const result: Workplace[] = [];
   for (const s of state.structures) {
+    const room = facility(s.structureTypeId);
+    if (room) {
+      result.push({
+        id: s.id,
+        specialism: room.specialism,
+        capacity: 1,
+        ready: s.powered && !s.switchedOff && s.conditionPercent > 0,
+      });
+      continue;
+    }
     if (s.structureTypeId === "infirmary") {
       result.push({
         id: s.id,

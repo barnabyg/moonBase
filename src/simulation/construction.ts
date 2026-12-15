@@ -129,8 +129,8 @@ export interface StructureState {
    */
   plantStop: PlantStop | undefined;
   /**
-   * Whether the player has switched it off, if it is a Plant: it then
-   * starts no new batch. Always false for any other Structure.
+   * Whether the player has switched off a Plant or community facility.
+   * The Plant starts no new batch. The facility releases its worker.
    */
   switchedOff: boolean;
   /**

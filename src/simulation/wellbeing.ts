@@ -1,3 +1,4 @@
+import { roomBenefits } from "./community";
 import { arrivalMinutes as period } from "./arrival-milestones";
 import { catalogue } from "../catalogue";
 import type { CampaignState } from "./campaign";
@@ -30,14 +31,16 @@ export function goodWellbeing(p: Resident) {
 
 export function communityFactors(
   state: CampaignState,
+  staffed: Pick<ReadonlySet<string>, "size" | "has">,
 ): (person: Resident) => WellbeingFactor[] {
   if (!state.crew?.residents.length) return () => [];
+  const services = roomBenefits(state, staffed);
   const restricted = state.crew.halfRations;
   const full = new Set<string>();
   for (const s of state.structures)
     if (s.vault?.occupiedBerths === catalogue.crewVault.berths) full.add(s.id);
   return (p) => {
-    const factors: WellbeingFactor[] = [];
+    const factors: WellbeingFactor[] = services.get(p.id)?.slice() ?? [];
     if (restricted)
       factors.push({
         label: "Half rations",

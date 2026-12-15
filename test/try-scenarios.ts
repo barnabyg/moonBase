@@ -1,3 +1,4 @@
+import { communitySave } from "./try-scenarios/community";
 import { vaults } from "./try-scenarios/vaults";
 import { sustainability } from "./try-scenarios/sustainability";
 import { parallelResearchSave } from "./try-scenarios/parallel-research";
@@ -77,6 +78,15 @@ export const tryScenarios: readonly TryScenario[] = [
     save: parallelResearchSave,
   },
   medicalScenario,
+  {
+    id: "community",
+    title: "Two full vaults and two community rooms",
+    steps: [
+      "In Crew jobs assign one botanist and one engineer. Open Community to see 48/48 served by dining and recreation.",
+      "In Base switch the recreation room off. Run a minute to see 0/48 served by both. Switch it on and run another minute to restore 48/48.",
+    ],
+    save: communitySave,
+  },
   ...baseScenarios,
   ...storesScenarios,
   ...decorationsScenarios,

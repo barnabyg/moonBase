@@ -366,7 +366,7 @@ export interface Campaign {
    * any it has started is finished, drawing no power and taking no inputs,
    * or back on, from the next game-minute. It is a setting, not a
    * Construction, so no Robot works on it. It is refused for a Structure
-   * that isn't a commissioned Plant, and once the Campaign has ended.
+   * that isn't a commissioned Plant or community facility, and once the Campaign has ended.
    */
   switchPlant(
     structureId: string,
@@ -1035,7 +1035,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
       atMinute: state.elapsedMinutes,
     });
   }
-  if (supplies) events.push(...settleCrew(state, supplies, working));
+  if (supplies) events.push(...settleCrew(state, supplies, working, crewRates));
   events.push(...watchSolarParticleEvents(state));
   events.push(...watchSpareComponents(state, sparesBefore));
   // Last, so that the Mission Director's death ends the game-minute. It is

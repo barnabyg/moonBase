@@ -102,7 +102,7 @@ function* project(
     for (const e of events)
       if (e.kind === "food-harvested")
         harvest ??= { id: e.structureId, minutes, kg: e.kept };
-    settleCrew(state, supplies, working, true);
+    settleCrew(state, supplies, working, rates, true);
     const dangers = useLifeSupport(state);
     dangers.push(...watchHabitatPower(state, undefined, undefined));
     sample(minutes);

@@ -1,3 +1,4 @@
+import { facility } from "../catalogue/community";
 import { validWellbeing } from "./wellbeing";
 import { validSupplyHistory } from "./sustainability";
 import { MINUTES_PER_EARTH_DAY } from "./clock";
@@ -545,7 +546,11 @@ const structure: Decoder<StructureState> = (() => {
     if (recipes.length === 0 && decoded.plantStop !== undefined) {
       throw refuse(at(path, "plantStop"), notAPlant);
     }
-    if (recipes.length === 0 && decoded.switchedOff) {
+    if (
+      recipes.length === 0 &&
+      decoded.switchedOff &&
+      !facility(decoded.structureTypeId)
+    ) {
       throw refuse(
         at(path, "switchedOff"),
         "is true, though the Structure isn't a Plant",
@@ -1431,7 +1436,10 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
             j.target > 1) ||
           (j.target > 1 &&
             state.structures.some(
-              (s) => s.id === j.id && s.structureTypeId === "infirmary",
+              (s) =>
+                s.id === j.id &&
+                (s.structureTypeId === "infirmary" ||
+                  facility(s.structureTypeId)),
             )) ||
           (j.id !== "maintenance" &&
             j.id !== "advanced-purification" &&

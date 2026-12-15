@@ -285,8 +285,8 @@ export interface StructureSnapshot {
    */
   readonly recipeId: string | undefined;
   /**
-   * Whether the player has switched it off, if it is a Plant: it then
-   * starts no new batch. Always false for any other Structure.
+   * Whether the player has switched off a Plant or community facility.
+   * The Plant starts no new batch. The facility releases its worker.
    */
   readonly switchedOff: boolean;
   /**
@@ -648,7 +648,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
         storedKilowattHours: network.storedKilowattHours,
         storageCapacityKilowattHours: network.storageCapacityKilowattHours,
         powered: network.structures
-          .filter((structure) => !isPlant(structure))
+          .filter((structure) => !isPlant(structure) && !structure.switchedOff)
           .every((structure) => structure.powered),
       })),
     },
