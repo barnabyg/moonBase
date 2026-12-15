@@ -30,6 +30,7 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
       current.moveMissionDirectorIn(habitatId),
     sendLander: () => current.sendLander(),
     reserveCrew: (personId, id) => current.reserveCrew(personId, id),
+    startProject: (id, labId) => current.startProject(id, labId),
     setCrewJob: (id, target, priority) =>
       current.setCrewJob(id, target, priority),
     suggestCrew: (vaultId) => current.suggestCrew(vaultId),

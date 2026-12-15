@@ -297,3 +297,39 @@ export const antennaField: StructureType = {
   keepClear: { of: "plants", radiusMetres: 120 },
   antennaField: { besideWithinMetres: 10 },
 };
+
+// Bench equipment fits inside two existing vault sections. No automated
+// experiments Design or Crew discovery is needed to open the first lab.
+export const staffedLab: StructureType = {
+  id: "staffed-lab",
+  label: "Staffed laboratory",
+  designId: "crew-habitats",
+  listGroup: "science",
+  footprintRadiusMetres: 6,
+  components: [
+    { componentId: "vault-section", count: 2 },
+    { componentId: "airlock", count: 1 },
+  ],
+  dismantlingSpareComponents: 2,
+  stageHours: {
+    sitePreparation: 4,
+    componentDelivery: 2,
+    assembly: 16,
+    commissioning: 2,
+  },
+  stageMachines: { sitePreparation: "excavator" },
+  commissioningFailureChance: 0.1,
+  dustWearPercentPerHour: 0.02,
+  hazardMultipliers: { dustCoating: 1, micrometeorites: 1, plumeEjecta: 1 },
+  power: {
+    generationKilowatts: 0,
+    storageKilowattHours: 0,
+    drawKilowatts: 0,
+    daylightDrawKilowatts: 1,
+    nightDrawKilowatts: 1,
+  },
+  lightRadiusMetres: 0,
+  habitat: false,
+  shieldsHabitat: false,
+  landingPad: false,
+};

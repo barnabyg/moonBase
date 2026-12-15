@@ -25,6 +25,7 @@ import { lightMast, tallLightMast } from "./structures-lights";
 import {
   telescope,
   experimentsLab,
+  staffedLab,
   infraredTelescope,
   radioTelescopeArray,
   antennaField,
@@ -93,6 +94,7 @@ export const structureTypes: Catalogue["structureTypes"] = [
   tallLightMast,
   telescope,
   experimentsLab,
+  staffedLab,
   infraredTelescope,
   radioTelescopeArray,
   antennaField,

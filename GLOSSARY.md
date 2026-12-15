@@ -50,6 +50,12 @@ _Avoid_: config, game data, database
 A piece of scientific work carried out at the base whose successful completion earns Science.
 _Avoid_: experiment, mission, contract
 
+**Staffed laboratory**:
+A Structure for one staffed project at a time. Up to three scientists share the work independently of the Research queue.
+
+**Staffed project**:
+An investigation that requires a laboratory, scientists and physical evidence. The work is measured in person-days, each equivalent to eight hours at full output. A discovery is the result of a completed project.
+
 **Research queue**:
 The Research Tasks waiting behind the one running, up to three, each starting by itself as the one before it completes.
 _Avoid_: backlog, schedule
@@ -59,7 +65,7 @@ The standing Research Task the base's telescopes carry out at Night, a round at 
 _Avoid_: passive science, science income
 
 **Science**:
-The currency spent to unlock Designs in the Tech Tree, earned through Research Tasks, the observing programme, the rounds of growing of Greenhouses and growing halls, and the rounds of infrared telescopes and radio telescope arrays.
+The currency spent to unlock Designs in the Tech Tree, earned through staffed projects, Research Tasks, the observing programme, the rounds of growing of Greenhouses and growing halls, and the rounds of infrared telescopes and radio telescope arrays.
 _Avoid_: research points, RP, knowledge
 
 **Tech Tree**:

@@ -10,6 +10,18 @@ export type Specialism = (typeof specialisms)[number];
 
 export const crew = {
   shiftMinutes: 480,
+  laboratoryCapacity: 3,
+  projects: [
+    {
+      id: "sample-analysis",
+      label: "Sample analysis",
+      question: "What is in the local Regolith?",
+      result: "Local mineral profile",
+      personDays: 1,
+      regolithKilograms: 1,
+      science: 10,
+    },
+  ],
   engineeringBonus: 0.2,
   seats: 4,
   halfRationWorkFactor: 0.75,

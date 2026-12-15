@@ -174,6 +174,11 @@ export function createStructureModel(
     return createRadioTelescopeArrayModel("field");
   }
   if (structureTypeId === "greenhouse") return createGreenhouseModel();
+  if (structureTypeId === "staffed-lab") {
+    const lab = createExperimentsLabModel();
+    lab.group.name = "Staffed laboratory";
+    return lab;
+  }
   if (structureTypeId === "experiments-lab") {
     return createExperimentsLabModel();
   }

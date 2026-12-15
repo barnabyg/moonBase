@@ -24,6 +24,7 @@ export function stacksInList(structureTypeId: string): boolean {
   const type = findStructureType(structureTypeId);
   return (
     type !== undefined &&
+    type.id !== "staffed-lab" &&
     !type.habitat &&
     !type.shieldsHabitat &&
     type.waterWall === undefined &&

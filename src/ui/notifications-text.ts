@@ -114,6 +114,7 @@ export function formatEvent(
         ? "Lander reached Earth for turnaround"
         : `Lander reached Earth for turnaround, and sold ${formatExportLines(event.sold)} for ${formatMillionDollars(event.earnedMillionDollars)}`;
     case "crew-danger":
+    case "project-completed":
     case "crew-travel":
       return event.message;
     case "lander-left-earth":

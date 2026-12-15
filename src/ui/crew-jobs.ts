@@ -1,3 +1,4 @@
+import { laboratoryStatus } from "./staffed-projects";
 import { catalogue } from "../catalogue";
 import type { Campaign, Snapshot } from "../simulation";
 import { setText } from "./dom";
@@ -142,6 +143,16 @@ export function createCrewJobs(
               ? (formatPlant(s.plant, s.switchedOff) ??
                 "Check power, inputs and storage")
               : "Waiting";
+          if (s.structureTypeId === "staffed-lab") {
+            setText(
+              detail,
+              label +
+                " · " +
+                laboratoryStatus(snap, s.id) +
+                (names ? " " + names : ""),
+            );
+            return;
+          }
           const output = current.outputs
             .map((flow) => {
               const rate = flow.kilogramsPerHour * s.performance;
@@ -196,7 +207,7 @@ export function createCrewJobs(
       !residents.length
         ? "Book Crew under Imports and bring them to a powered vault."
         : !jobs.length
-          ? "Build a Plant that makes resources, such as an extraction plant."
+          ? "Build a staffed laboratory or a Plant that makes resources, such as an extraction plant."
           : "Set a department target, then adjust workplace targets. Priority 3 goes first. Reserve a specialist to keep them here even when work stops. Compare hourly yield while running, unattended → staffed. Inputs stay the same. Each person rests after 8 hours per Earth Day.",
     );
     const key = JSON.stringify([

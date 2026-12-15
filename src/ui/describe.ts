@@ -50,16 +50,19 @@ const generates = (kilowatts: number) =>
 const stores = (kilowattHours: number) => `stores ${kilowattHours} kWh`;
 /** What a Night load draws: a light while it is on, or a telescope while it observes. */
 const drawsAtNight = ({
+  id,
   power,
   telescope,
   speedsResearch,
   observingRounds,
 }: StructureType) =>
-  telescope === true || observingRounds !== undefined
-    ? `draws ${power.nightDrawKilowatts} kW at Night while it observes, and nothing in Daylight`
-    : speedsResearch !== undefined
-      ? `draws ${power.nightDrawKilowatts} kW at Night while it runs`
-      : `draws ${power.nightDrawKilowatts} kW while its light is on`;
+  id === "staffed-lab"
+    ? "draws 1 kW at Night while reserves allow"
+    : telescope === true || observingRounds !== undefined
+      ? `draws ${power.nightDrawKilowatts} kW at Night while it observes, and nothing in Daylight`
+      : speedsResearch !== undefined
+        ? `draws ${power.nightDrawKilowatts} kW at Night while it runs`
+        : `draws ${power.nightDrawKilowatts} kW while its light is on`;
 const drawsThroughNight = (kilowatts: number) =>
   `draws ${kilowatts} kW all through the Night, and nothing in Daylight`;
 const drawsWhileRunning = (kilowatts: number) =>
@@ -197,6 +200,11 @@ export function describeStructure(type: StructureType): string {
       : [
           `is stocked all at once as it is assembled with ${listInWords(type.stockedWith.map(({ kilograms, stockId }) => `${kilograms} kg of ${stockLabel(stockId).toLowerCase()}`))} from the base's tanks, leaving the Mission Director their reserve and protecting these supplies in the vault`,
         ]),
+    ...(type.id === "staffed-lab"
+      ? [
+          "runs one investigation for 1–3 scientists. Choose a project under Research Tasks and staff it in Launch manifest → Crew jobs",
+        ]
+      : []),
     ...(type.landingPad
       ? ["the Lander lands on it without blasting Plume Ejecta"]
       : []),

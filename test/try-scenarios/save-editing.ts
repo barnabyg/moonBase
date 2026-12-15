@@ -12,6 +12,7 @@ import { toGameMinutes } from "../scenario";
 export interface EditableSaveState {
   unlockedDesignIds: string[];
   science: number;
+  completedResearchTaskIds: string[];
   fundingMillionDollars: number;
   bulkResources: { resourceId: string; kilograms: number }[];
   reachedMilestoneIds: string[];

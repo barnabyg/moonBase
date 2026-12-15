@@ -23,6 +23,8 @@ Crew survival records are optional. Older saves start with full rations, charged
 
 Optional Crew return selections refer to resident IDs until lift-off. The flight then carries each person's record until Earth arrival, when it joins the available candidates. Older saves without return selections, returning passengers and former residents start with those lists empty.
 
+Optional `crew.projects` records each paid sample by project id, with minutes worked and an assigned laboratory while active. A completed record at the required effort prevents a second payout. An unfinished record can stand unassigned after dismantling. Earlier saves start without projects. Loading refuses duplicate projects, double-booked or unknown laboratories and work outside the project's bounds.
+
 Optional Crew job targets, priorities, individual reservations and working minutes carry over between sessions. An unfinished Plant Batch keeps any extra yield earned. Older saves have no staffing or earned bonuses.
 
 The migrations themselves, with their comments, are the history of what each version added. Those before version 40 add a count for each new Component or bulk resource; that was how it had to be done then, and they stay as released.

@@ -330,7 +330,51 @@ export function crewJobsSave(): string {
   throw Error("Need two running extraction plants");
 }
 
+export function staffedLabSave(): string {
+  const residents = loadCampaign(crewResidentSave());
+  if (!residents.ok) throw Error(residents.message);
+  const loaded = loadCampaign(
+    saveWith(residents.campaign, (s) => {
+      s.completedResearchTaskIds = catalogue.researchTasks.map((t) => t.id);
+      addComponents(s, [
+        { componentId: "vault-section", count: 2 },
+        { componentId: "airlock", count: 1 },
+      ]);
+      stockOf(s, "regolith", 100);
+    }),
+  );
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  const plan = game.planConstruction({
+    structureTypeId: "staffed-lab",
+    position: { x: 25, y: 22 },
+  });
+  if (!plan.ok) throw Error(plan.message);
+  for (let i = 0; i < 480; i++) {
+    game.advance(60);
+    if (
+      game
+        .snapshot()
+        .structures.some(
+          (s) => s.structureTypeId === "staffed-lab" && s.powered,
+        )
+    )
+      return game.save();
+  }
+  throw Error("Laboratory failed to open.");
+}
+
 export const campaignScenarios: readonly TryScenario[] = [
+  {
+    id: "staffed-lab",
+    title:
+      "Four residents, a staffed laboratory and every Research Task complete",
+    steps: [
+      "In Research Tasks, start Sample analysis. It needs a scientist.",
+      "Open Launch manifest → Crew jobs and set Scientist target to 1. Return to Research Tasks and run at 20x until the mineral profile earns 10 Science.",
+    ],
+    save: staffedLabSave,
+  },
   {
     id: "crew-jobs",
     title: "Two working extraction plants and one engineer",

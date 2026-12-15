@@ -851,6 +851,11 @@ const simulationFields = object({
     object({
       generations: list(wholeNumber),
       bookings: list(object(passenger)),
+      projects: optional(
+        list(
+          object({ id: text, labId: optional(text), workedMinutes: amount }),
+        ),
+      ),
       jobs: optional(
         list(object({ id: text, target: wholeNumber, priority: wholeNumber })),
       ),
@@ -1103,6 +1108,24 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   if (crew) {
     const field = at(path, "crew");
     const roles = catalogue.crew.specialisms;
+    const projects = crew.projects ?? [];
+    const labs = new Set<string>();
+    if (
+      new Set(projects.map((p) => p.id)).size !== projects.length ||
+      projects.some((p) => {
+        const spec = catalogue.crew.projects.find((t) => t.id === p.id);
+        if (!spec) return true;
+        const required = spec.personDays * catalogue.crew.shiftMinutes;
+        if (p.workedMinutes > required) return true;
+        if (p.labId === undefined) return false;
+        if (p.workedMinutes === required || labs.has(p.labId)) return true;
+        labs.add(p.labId);
+        return !state.structures.some(
+          (s) => s.id === p.labId && s.structureTypeId === "staffed-lab",
+        );
+      })
+    )
+      throw refuse(field, "has invalid staffed projects");
     const jobs = crew.jobs ?? [];
     if (
       new Set(jobs.map((j) => j.id)).size !== jobs.length ||
@@ -1110,7 +1133,13 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         (j) =>
           j.priority < 1 ||
           j.priority > 3 ||
-          j.target > state.nextStructureNumber ||
+          j.target >
+            state.nextStructureNumber *
+              (j.id === "scientist" ? catalogue.crew.laboratoryCapacity : 1) ||
+          (j.target > catalogue.crew.laboratoryCapacity &&
+            state.structures.some(
+              (s) => s.id === j.id && s.structureTypeId === "staffed-lab",
+            )) ||
           (!roles.some((r) => r === j.id) &&
             !state.structures.some((s) => s.id === j.id)),
       )

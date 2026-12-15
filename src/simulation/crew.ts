@@ -12,6 +12,7 @@ import {
   availability,
   minutesToday,
   readJobs,
+  readLabs,
   type CrewJob,
   type WorkRecord,
 } from "./crew-jobs";
@@ -94,6 +95,7 @@ export interface Resident extends Passenger {
   arrivedAtMinute: number;
 }
 export interface CrewState {
+  projects?: import("./projects").Project[] | undefined;
   jobs?: CrewJob[] | undefined;
   casualties?: (Resident & { cause: string; atMinute: number })[] | undefined;
   halfRations?: boolean | undefined;
@@ -143,6 +145,8 @@ export function readCrew(state: CampaignState) {
     halfRations: state.crew?.halfRations ?? false,
     departments: state.crew?.residents.length ? departments(state) : [],
     jobs,
+    labs: readLabs(state, jobs),
+    projects: (state.crew?.projects ?? []).map((p) => ({ ...p })),
     residents: (state.crew?.residents ?? []).map((p) => ({
       ...p,
       availability: working.has(p.id)

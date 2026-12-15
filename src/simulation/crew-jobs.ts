@@ -1,4 +1,5 @@
 import { crewWorkFactor, incapacitated } from "./crew-supplies";
+import { labProblem } from "./projects";
 import { catalogue } from "../catalogue";
 import type { Specialism } from "../catalogue/crew";
 import type { CampaignState } from "./campaign";
@@ -42,6 +43,17 @@ export interface Workplace {
 function workplaces(state: CampaignState): Workplace[] {
   const result: Workplace[] = [];
   for (const s of state.structures) {
+    if (s.structureTypeId === "staffed-lab") {
+      result.push({
+        id: s.id,
+        specialism: "scientist",
+        capacity: catalogue.crew.laboratoryCapacity,
+        ready:
+          !!state.crew?.projects?.some((p) => p.labId === s.id) &&
+          !labProblem(state, s),
+      });
+      continue;
+    }
     const recipe = workingRecipeOf(s);
     if (!recipe || !outputsOf(state, s, recipe).length) continue;
     result.push({
@@ -222,4 +234,69 @@ export function workCrew(state: CampaignState) {
     }
   }
   return rates;
+}
+
+/** Estimate to the next shift boundary, then repeat a full day at current staffing and rations. */
+export function readLabs(
+  state: CampaignState,
+  jobs: ReturnType<typeof readJobs>,
+) {
+  const labs = state.structures.filter(
+    (s) => s.structureTypeId === "staffed-lab",
+  );
+  if (!labs.length) return [];
+  const start = state.elapsedMinutes;
+  const untilTomorrow = MINUTES_PER_EARTH_DAY - (start % MINUTES_PER_EARTH_DAY);
+  const next = allocate(state, start + untilTomorrow);
+  return labs.map((s) => {
+    const job = jobs.find((j) => j.id === s.id);
+    const project = state.crew?.projects?.find((p) => p.labId === s.id);
+    const spec = catalogue.crew.projects.find((p) => p.id === project?.id);
+    const workers =
+      state.crew?.residents.filter((p) => job?.workers.includes(p.id)) ?? [];
+    const tomorrow = next.assignments.get(s.id) ?? [];
+    const rate = tomorrow.reduce((sum, p) => sum + crewWorkFactor(state, p), 0);
+    const problem =
+      labProblem(state, s) ??
+      (!project
+        ? "Choose a project in Research Tasks."
+        : !job?.target ||
+            !state.crew?.jobs?.find((j) => j.id === "scientist")?.target
+          ? "Set Scientist and laboratory targets above zero in Launch manifest → Crew jobs."
+          : !workers.length
+            ? rate
+              ? "Resting until next Earth Day."
+              : "Book a scientist or check health, priorities and reservations in Crew jobs."
+            : undefined);
+    function finish() {
+      if (!spec || !project || !rate) return undefined;
+      const shift = catalogue.crew.shiftMinutes;
+      let remaining = spec.personDays * shift - project.workedMinutes;
+      for (
+        let m = 0;
+        m < Math.min(shift, untilTomorrow) && workers.length;
+        m++
+      ) {
+        let output = 0;
+        for (const person of workers)
+          if (minutesToday(person, start) + m < shift)
+            output += crewWorkFactor(state, person);
+        if (!output) break;
+        remaining -= output;
+        if (remaining <= 0) return m + 1;
+      }
+      const minutes = Math.ceil(remaining / rate);
+      const days = Math.floor((minutes - 1) / shift);
+      return (
+        untilTomorrow + days * MINUTES_PER_EARTH_DAY + (minutes - days * shift)
+      );
+    }
+    return {
+      id: s.id,
+      problem,
+      rate,
+      finishInMinutes: finish(),
+      workers: workers.length,
+    };
+  });
 }
