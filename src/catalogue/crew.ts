@@ -12,7 +12,9 @@ export const crew = {
   respirationCapacityKilograms: 50,
   wastewaterCapacityKilograms: 200,
   shiftMinutes: 480,
+  graceDays: 3,
   wellbeing: {
+    arrearsPenalty: 70,
     initial: 80,
     baseline: 90,
     crowdedPenalty: 15,

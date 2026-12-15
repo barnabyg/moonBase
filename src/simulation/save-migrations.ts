@@ -1223,6 +1223,8 @@ export const migrations: readonly Migration[] = [
   (document) => ({ ...document }),
   // 59 to 60: earlier laboratories have no contracts or payments.
   (document) => ({ ...document }),
+  // 60 to 61: earlier residents start earning from their first resumed minute.
+  (document) => ({ ...document }),
 ];
 
 /**

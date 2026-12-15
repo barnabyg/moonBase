@@ -98,7 +98,7 @@ describe("a save document", () => {
 
     expect(document).toMatchObject({
       format: "moonbase-save",
-      version: 60,
+      version: 61,
       random: {
         a: expect.any(Number) as number,
         b: expect.any(Number) as number,
@@ -225,14 +225,14 @@ describe("loading a file", () => {
 
   it("is refused when it comes from a newer format version", () => {
     const text = edited(validSave(), (document) => {
-      document.version = 61;
+      document.version = 62;
     });
 
     expect(loadCampaign(text)).toEqual({
       ok: false,
       reason: "newer-version",
       message:
-        "It was saved by a newer version of Moon Base, in save format version 61. This version can load up to version 60.",
+        "It was saved by a newer version of Moon Base, in save format version 62. This version can load up to version 61.",
     });
   });
 

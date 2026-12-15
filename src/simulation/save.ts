@@ -944,6 +944,14 @@ const simulationFields = object({
   fundingMillionDollars: finiteNumber,
   crew: optional(
     object({
+      payroll: optional(
+        object({
+          startedAtMinute: wholeNumber,
+          arrears: optional(
+            object({ since: wholeNumber, millionDollars: amount }),
+          ),
+        }),
+      ),
       arrival: optional(
         object({ minutes: wholeNumber, interruption: optional(text) }),
       ),
@@ -1346,6 +1354,16 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         throw refuse(field, "has invalid Expedition staffing");
       occupiedRovers.add(rover);
     }
+    const pay = crew.payroll;
+    if (
+      pay &&
+      (pay.startedAtMinute > state.elapsedMinutes ||
+        (pay.arrears &&
+          (pay.arrears.since < pay.startedAtMinute + arrivalMinutes ||
+            pay.arrears.since > state.elapsedMinutes ||
+            !pay.arrears.millionDollars)))
+    )
+      throw refuse(field, "has invalid payroll dates or arrears");
     if (!validSupplyHistory(state))
       throw refuse(field, "has an invalid supply history");
     const elapsed = crew.arrival?.minutes ?? 0;

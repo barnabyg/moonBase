@@ -638,6 +638,15 @@ export const campaignScenarios: readonly TryScenario[] = [
     save: technicianSave,
   },
   {
+    id: "payroll",
+    title: "The Lander is bringing in enough to pay the Crew",
+    steps: [
+      "Open Launch manifest. Check $3M in arrears and the grace period. A food order protects $154M. New bookings are disabled.",
+      "Close and run four game hours until the Lander reaches Earth. Reopen the manifest. Funding is $751M and you can book a specialist.",
+    ],
+    save: () => loadSample("version-61.moonbase").save(),
+  },
+  {
     id: "wellbeing",
     title: "Nia has asked to return to Earth",
     steps: [

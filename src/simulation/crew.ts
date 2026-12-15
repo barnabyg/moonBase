@@ -1,3 +1,4 @@
+import { hiringRefusal, readPayroll, type Payroll } from "./payroll";
 import { nightWatch } from "./living-milestones";
 import { readSustainability, type SupplyHistory } from "./sustainability";
 import { readCare, type Treatment } from "./medical-care";
@@ -115,6 +116,7 @@ export interface Resident extends Passenger {
 }
 export interface CrewState {
   fieldEvidence?: number | undefined;
+  payroll?: Payroll | undefined;
   sustainability?: SupplyHistory | undefined;
   careSeed?: number | undefined;
   arrival?: { minutes: number; interruption?: string | undefined } | undefined;
@@ -183,6 +185,7 @@ export function readCrew(state: CampaignState) {
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
     community: communityCoverage(state, staffed),
+    payroll: readPayroll(state),
     care: readCare(state, working),
     oxygenRecovery: readOxygenRecovery(state),
     waterRecovery: readWaterRecovery(state),
@@ -264,6 +267,7 @@ export function bookCrew(
 ): VaultResult {
   const message = unavailable(state);
   if (message) return refuse(message);
+  if (state.crew?.payroll?.arrears) return refuse(hiringRefusal);
   const crew = state.crew ?? {
     generations: rules.specialisms.map(() => 0),
     bookings: [],
@@ -325,6 +329,7 @@ export function suggestCrew(
   state: CampaignState,
   vaultId: string,
 ): VaultResult {
+  if (state.crew?.payroll?.arrears) return refuse(hiringRefusal);
   if (state.crew?.bookings.length)
     return refuse(
       "Remove the booked passengers before adding the suggested team.",

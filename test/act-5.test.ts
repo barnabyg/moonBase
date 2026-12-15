@@ -90,7 +90,8 @@ it("takes three teams through Arrival, an interrupted Lunation and a career rota
   expect(end.radiationDoseMillisieverts).toBeLessThan(1.5);
   expect(end.food.kilograms).toBeCloseTo(187.2);
   expect(end.crew.waterRecovery.returnedKilograms).toBeGreaterThan(1000);
-  expect(end.fundingMillionDollars).toBe(4182);
+  expect(end.crew.payroll.arrearsMillionDollars).toBe(0);
+  expect(end.fundingMillionDollars).toBe(4170);
   expect(end.crew.forecast?.warning).toContain("oxygen");
   const p = resumed
     .snapshot()
