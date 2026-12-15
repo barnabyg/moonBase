@@ -415,6 +415,60 @@ export function staffedLabSave(): string {
   throw Error("Laboratory failed to open.");
 }
 
+export function arrayWorksSave() {
+  const doc = JSON.parse(staffedLabSave()) as {
+    state: import("../../src/simulation/campaign").CampaignState;
+  };
+  const s = doc.state;
+  for (const part of s.stockpile.components) {
+    if (part.componentId === "panel-line") part.count = 2;
+    if (["casting-furnace", "thin-film-solar-panel"].includes(part.componentId))
+      part.count = 1;
+  }
+  // The initial ordinary panel uses 2.4 kg. Exactly one advanced panel can follow.
+  for (const resource of s.bulkResources)
+    if (["metals", "silicon"].includes(resource.resourceId))
+      resource.kilograms = resource.resourceId === "silicon" ? 14.4 : 100;
+  const result = loadCampaign(JSON.stringify(doc));
+  if (!result.ok) throw Error(result.message);
+  const game = result.campaign;
+  const plan = game.planConstruction({
+    structureTypeId: "array-works",
+    position: { x: 52, y: 22 },
+  });
+  if (!plan.ok) throw Error(plan.message);
+  for (let i = 0; i < 720; i++) {
+    game.advance(60);
+    if (
+      game
+        .snapshot()
+        .structures.some(
+          (s) => s.structureTypeId === "array-works" && s.plant?.running,
+        )
+    ) {
+      game.setPlantRecipe(plan.constructionId, "array-masts");
+      return game.save();
+    }
+  }
+  throw Error("No running Array works");
+}
+export function fabricationSave() {
+  const result = loadCampaign(arrayWorksSave());
+  if (!result.ok) throw Error(result.message);
+  const game = result.campaign;
+  const lab = game.snapshot().crew.labs[0]?.id ?? "";
+  const works =
+    game.snapshot().structures.find((s) => s.structureTypeId === "array-works")
+      ?.id ?? "";
+  game.advance(60 * 60);
+  game.switchPlant(works, "off");
+  const project = game.startProject("materials-study", lab);
+  if (!project.ok) throw Error(project.message);
+  game.setCrewJob("scientist", 1, 1);
+  game.advance(1440 * 2);
+  return game.save();
+}
+
 export function fieldworkSave() {
   const result = loadCampaign(staffedLabSave());
   if (!result.ok) throw Error(result.message);
@@ -608,6 +662,16 @@ export const campaignScenarios: readonly TryScenario[] = [
     save: waterRecoverySave,
   },
   labScenario,
+  {
+    id: "fabrication",
+    title: "Materials study complete, one imported thin-film solar panel",
+    steps: [
+      "In Base choose Thin-film solar panels at the Array works. Switch on. Under Crew jobs reserve Esteban Reyes there.",
+      "Run at 20x until a thin-film solar panel is ready. Pause. Select Solar array and check the local share before placing it.",
+      "Expect 115 of 150 kg local with one new panel and the local mast. Place it, resume and check the commissioned array.",
+    ],
+    save: fabricationSave,
+  },
   {
     id: "fieldwork",
     title: "Both Deposits found, a resident geologist and an idle laboratory",

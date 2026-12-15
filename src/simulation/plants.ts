@@ -1,3 +1,4 @@
+import { fabricationProblem, recordProduction } from "./fabrication";
 import {
   batchHoursOf,
   catalogue,
@@ -55,6 +56,7 @@ export interface PlantBatch {
 
 /** Why a Plant didn't run during the latest game-minute. */
 export type PlantStop =
+  | { readonly reason: "no-engineer" }
   | { readonly reason: "broken" }
   /**
    * It has no batch started and too little of one of its inputs to start
@@ -282,6 +284,10 @@ export function setPlantRecipe(
       "unknown-recipe",
       `The ${label} has no recipe "${recipeId}". It can run ${can}.`,
     );
+  }
+  if (recipeId === "thin-film-panels") {
+    const problem = fabricationProblem(state);
+    if (problem) return refuse("unknown-recipe", problem);
   }
   structure.recipeId = recipeId;
   // Why it waited may not hold for the new recipe.
@@ -591,6 +597,12 @@ export function runPlants(
 ): void {
   for (const structure of state.structures) {
     if (!isPlant(structure) || !structure.powered) continue;
+    const rate = crewRates.get(structure.id);
+    const advanced = workingRecipeOf(structure)?.id === "thin-film-panels";
+    if (advanced && !rate) {
+      structure.plantStop = { reason: "no-engineer" };
+      continue;
+    }
     if (structure.batch === undefined) {
       const recipe = recipeOf(structure);
       if (recipe === undefined) continue;
@@ -601,9 +613,9 @@ export function runPlants(
       if (structure.purified) structure.batch.purified = true;
     }
     const working = workingRecipeOf(structure);
-    const minutes = structurePerformance(structure);
-    const rate = crewRates.get(structure.id);
-    if (rate && working) {
+    const minutes =
+      structurePerformance(structure) * (advanced ? (rate ?? 0) : 1);
+    if (!advanced && rate && working) {
       const duration = batchMinutes(working);
       const share =
         Math.min(minutes, duration - structure.batch.minutesWorked) / duration;
@@ -636,6 +648,13 @@ export function runPlants(
         recordLifeSupport(state, flow.resource.stockId, { produced: made });
       }
     }
+    if (
+      structure.structureTypeId === "workshop" ||
+      working.id === "array-masts"
+    )
+      state.furnaceBatch = true;
+    if (structure.structureTypeId === "array-works")
+      recordProduction(state, componentOutputs(working));
     addToStock(state, componentOutputs(working));
     recordSpareComponents(state, {
       made: madeInABatch(working, catalogue.maintenance.spareComponentId),
@@ -799,7 +818,11 @@ export function isComponentMadeByPlants(
  * forecast ahead of the stocks.
  */
 function countsOnPlant(structure: StructureState): boolean {
-  return structure.powered && !structure.switchedOff;
+  return (
+    structure.powered &&
+    structure.plantStop?.reason !== "no-engineer" &&
+    !structure.switchedOff
+  );
 }
 
 function flowPerHour(
@@ -935,7 +958,7 @@ export function readPlant(
       ...more,
     };
   }
-  if (structure.powered) {
+  if (structure.powered && structure.plantStop?.reason !== "no-engineer") {
     return { running: true, stoppedFor: undefined, batch, ...more };
   }
   return {

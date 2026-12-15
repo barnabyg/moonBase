@@ -1,3 +1,4 @@
+import { fabricationStatus } from "./fabrication";
 import { wellbeingPanel, wellbeingTrend } from "./wellbeing";
 import { crewVaults } from "./crew-vaults";
 import { supplyPanel } from "./sustainability";
@@ -264,6 +265,10 @@ export function createCrewJobsScreen(
             return;
           }
           if (!s) return;
+          if (s.structureTypeId === "array-works") {
+            setText(detail, label + " · " + fabricationStatus(snap, s, names));
+            return;
+          }
           const status = current.ready
             ? names || "Unstaffed"
             : s.plant

@@ -451,6 +451,8 @@ export interface CampaignState {
    */
   spareComponentsWarnedMinutes: number | undefined;
   fundingMillionDollars: number;
+  production?: import("./fabrication").Production[] | undefined;
+  furnaceBatch?: boolean | undefined;
   crew?: CrewState | undefined;
   /** Absent until the first food, growing supplies or store lands, including in older saves. */
   food?:

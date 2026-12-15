@@ -1,3 +1,4 @@
+import { validProduction } from "./fabrication";
 import { validWellbeing } from "./wellbeing";
 import { validSupplyHistory } from "./sustainability";
 import { MINUTES_PER_EARTH_DAY } from "./clock";
@@ -130,6 +131,15 @@ export function readSaveDocument(
   try {
     const { random, state } = saveDocument(document, "");
     const campaign = { random, ...state };
+    // Only Workshops produce recorded spares. Salvage and imports never enter this history.
+    const history = campaign.spareComponentSufficiency;
+    if (
+      !campaign.furnaceBatch &&
+      (history.current.made > 0 || history.records.some((r) => r.made > 0))
+    )
+      campaign.furnaceBatch = true;
+    if (!validProduction(campaign))
+      return damaged("inconsistent local Component production");
     if (!validReservations(campaign))
       return damaged(
         "invalid Crew reservation, qualification or workplace capacity",
@@ -418,6 +428,7 @@ const plantStop: Decoder<PlantStop> = tagged("reason", {
   "no-power": object({ reason: exactly("no-power") }),
   "switched-off": object({ reason: exactly("switched-off") }),
   "switched-on": object({ reason: exactly("switched-on") }),
+  "no-engineer": object({ reason: exactly("no-engineer") }),
   "no-research-task": object({ reason: exactly("no-research-task") }),
   daylight: object({ reason: exactly("daylight") }),
   "too-close": object({ reason: exactly("too-close") }),
@@ -456,6 +467,7 @@ const structure: Decoder<StructureState> = (() => {
     storedKilowattHours: finiteNumber,
     conditionPercent: finiteNumber,
     dustCoatingPercent: finiteNumber,
+    localComponents: optional(list(componentCount)),
     purified: optional(boolean),
     recipeId: optional(text),
     batch: optional(
@@ -937,6 +949,17 @@ const simulationFields = object({
   micrometeorite: object({ strikesAtMinute: wholeNumber }),
   spareComponentsWarnedMinutes: optional(wholeNumber),
   fundingMillionDollars: finiteNumber,
+  production: optional(
+    list(
+      object({
+        componentId: text,
+        made: wholeNumber,
+        installed: wholeNumber,
+        discarded: wholeNumber,
+      }),
+    ),
+  ),
+  furnaceBatch: optional(boolean),
   crew: optional(
     object({
       payroll: optional(
@@ -1179,6 +1202,7 @@ const simulationFields = object({
         commissioning: true,
       }),
       workedMinutes: amount,
+      localComponents: optional(list(componentCount)),
       componentsTaken: boolean,
       failedCommissionings: wholeNumber,
       arrayId: optional(text),
