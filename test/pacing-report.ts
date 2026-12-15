@@ -1123,7 +1123,6 @@ export function labelOf(
   return entries.find((entry) => entry.id === id)?.label ?? id;
 }
 
-/** The report as lines of text, for `npm run pacing-report`. */
 type ArrivalCatalogue = PacedCatalogue & Pick<Catalogue, "crew" | "food">;
 
 function arrivalBudget(catalogue: ArrivalCatalogue) {
@@ -1159,7 +1158,7 @@ function arrivalBudget(catalogue: ArrivalCatalogue) {
       (p) =>
         `  ${p.label}${p.repeatable ? " per run" : ""} earns ${p.science} Science and ${money(p.grantMillionDollars)} for ${p.personDays} person-days.`,
     ),
-    `  With a commissioned vault, ${people} recruits, ${packs} food packs, 1 crop kit, 1 nutrient pack and 1 food store cost ${money(funding)} including the Launch fee (${mass} kg). Pay is ${money(people * crew.payMillionDollarsPerLunation)} per Lunation.`,
+    `  With a commissioned vault, ${people} recruits, ${packs} food packs, 1 crop kit, 1 nutrient pack and 1 food store cost ${money(funding)} including the Launch fee (${mass} kg). Projected pay is ${money(people * crew.payMillionDollarsPerLunation)} per Lunation. No ongoing charge applies.`,
     ...catalogue.structureTypes
       .filter((t) => isStaffedLab(t.id) || t.id === "water-recovery-plant")
       .map((t) => {
@@ -1169,6 +1168,7 @@ function arrivalBudget(catalogue: ArrivalCatalogue) {
     "",
   ];
 }
+/** The report as lines of text, for `npm run pacing-report`. */
 export function formatPacingReport(
   catalogue: ArrivalCatalogue & Pick<Catalogue, "version">,
 ): string[] {

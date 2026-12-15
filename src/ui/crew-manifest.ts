@@ -197,7 +197,7 @@ export function createCrewManifest(
               : "Edit bookings until the Lander leaves Earth.";
     setText(
       guidance,
-      `${action} Each recruit costs $${rules.recruitmentMillionDollars}M and takes ${rules.inboundKilograms} kg. Pay rate $${rules.payMillionDollarsPerLunation}M per Lunation.`,
+      `${action} Each recruit costs $${rules.recruitmentMillionDollars}M and takes ${rules.inboundKilograms} kg. Projected pay is $${rules.payMillionDollarsPerLunation}M per Lunation per person. No ongoing charge applies.`,
     );
     const failed = new Set(
       vaults
