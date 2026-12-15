@@ -29,6 +29,7 @@ import {
   readLaunchManifest,
 } from "./launch-manifest";
 import { blastPlumeEjecta } from "./plume-ejecta";
+import { vaultRefusal } from "./vault";
 
 /** The legs of the Lander's round trip, in the order it flies them. */
 export type LanderLeg =
@@ -82,6 +83,8 @@ export interface LanderSnapshot {
 }
 
 export type SendLanderRefusal =
+  | "crew-risk"
+  | "invalid-berth"
   | "mission-director-aboard"
   | "lander-away"
   | "cargo-aboard"
@@ -158,6 +161,23 @@ export function sendLander(state: CampaignState): SendLanderResult {
       "over-funding",
       `The Lander can't leave with a Launch manifest that costs ${millionDollars(costMillionDollars)}, more than ${fundsInWords(funds)}${advice}`,
     );
+  }
+  for (const { name, vaultId } of state.crew?.bookings ?? []) {
+    const home = state.structures.find((s) => s.id === vaultId)?.vault;
+    const message = vaultRefusal(
+      state,
+      vaultId,
+      home ? home.occupiedBerths + home.bookedBerths : 0,
+      true,
+    );
+    if (message)
+      return refuse(
+        "invalid-berth",
+        name +
+          " cannot board. " +
+          message +
+          " Or remove the booking in Launch manifest.",
+      );
   }
   state.lander.trip = startLeg("travelling-to-earth", state.elapsedMinutes);
   return { ok: true };

@@ -28,7 +28,8 @@ export type GameEvent =
       readonly lost: number;
     }
   | {
-      readonly kind: "crew-travel" | "crew-danger" | "project-completed";
+      readonly kind:
+        "crew-travel" | "crew-danger" | "crew-warning" | "project-completed";
       readonly atMinute: number;
       readonly message: string;
     }

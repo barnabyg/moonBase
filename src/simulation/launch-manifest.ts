@@ -85,6 +85,7 @@ export type ExportsCounted =
   "none" | "aboard" | "to-load" | "aboard-and-to-load";
 
 export type ManifestRefusal =
+  | "crew-risk"
   | "vault-required"
   | "unknown-item"
   /** A better item has replaced it since its Design was unlocked. */

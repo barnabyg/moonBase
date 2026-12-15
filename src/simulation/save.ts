@@ -881,6 +881,8 @@ const simulationFields = object({
         list(object({ id: text, target: wholeNumber, priority: wholeNumber })),
       ),
       halfRations: optional(boolean),
+      acceptedRisk: optional(text),
+      forecastWarning: optional(text),
       residents: list(object(resident)),
       casualties: optional(
         list(object({ ...resident, cause: text, atMinute: wholeNumber })),

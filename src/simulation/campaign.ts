@@ -1,5 +1,11 @@
 import { startProject, runProjects } from "./projects";
 import { fitCropKit, chooseCrop, type CropMode, type Timing } from "./crops";
+import {
+  acceptCrewRisk,
+  editPlan,
+  riskRefusal,
+  watchCrewForecast,
+} from "./crew-risk";
 import { reserveCrew, setCrewJob, workCrew } from "./crew-jobs";
 import { useCrewSupplies, settleCrew } from "./crew-supplies";
 import {
@@ -288,8 +294,13 @@ export interface Campaign {
   setCrewJob(id: string, target: number, priority: number): VaultResult;
   prioritiseRepair(structureId: string): VaultResult;
   setHalfRations(enabled: boolean): VaultResult;
-  suggestCrew(vaultId: string): VaultResult;
-  bookCrew(candidateId: string, vaultId: string): VaultResult;
+  acceptCrewRisk(): VaultResult;
+  suggestCrew(vaultId: string, acceptRisk?: boolean): VaultResult;
+  bookCrew(
+    candidateId: string,
+    vaultId: string,
+    acceptRisk?: boolean,
+  ): VaultResult;
   setCrewReturn(id: string, selected: boolean): VaultResult;
   cancelCrew(candidateId: string): VaultResult;
   testVault(structureId: string, berths: number): VaultResult;
@@ -312,7 +323,10 @@ export interface Campaign {
    * one with an item whose Design isn't unlocked is refused, naming the
    * Design.
    */
-  setLaunchManifest(manifest: readonly ManifestLine[]): ManifestResult;
+  setLaunchManifest(
+    manifest: readonly ManifestLine[],
+    acceptRisk?: boolean,
+  ): ManifestResult;
   /**
    * Sets the kilograms of each Export the Lander is to carry when it next
    * takes off, in place of those set before, to be sold when it reaches
@@ -703,19 +717,31 @@ function campaignFrom(state: CampaignState): Campaign {
       if (!state.crew?.residents.length)
         return { ok: false, message: "Land Crew before changing rations." };
       state.crew.halfRations = enabled;
+      state.crew.acceptedRisk = undefined;
       return { ok: true };
     },
-    suggestCrew(vaultId) {
-      return deepFreeze(suggestCrew(state, vaultId));
+    acceptCrewRisk() {
+      return deepFreeze(acceptCrewRisk(state));
     },
-    bookCrew(id, vaultId) {
-      return deepFreeze(bookCrew(state, id, vaultId));
+    suggestCrew(vaultId, accept) {
+      return deepFreeze(
+        editPlan(state, (draft) => suggestCrew(draft, vaultId), accept),
+      );
+    },
+    bookCrew(id, vaultId, accept) {
+      return deepFreeze(
+        editPlan(state, (draft) => bookCrew(draft, id, vaultId), accept),
+      );
     },
     setCrewReturn(id, selected) {
-      return deepFreeze(setCrewReturn(state, id, selected));
+      const result = setCrewReturn(state, id, selected);
+      if (result.ok && state.crew) state.crew.acceptedRisk = undefined;
+      return deepFreeze(result);
     },
     cancelCrew(id) {
-      return deepFreeze(cancelCrew(state, id));
+      const result = cancelCrew(state, id);
+      if (result.ok && state.crew) state.crew.acceptedRisk = undefined;
+      return deepFreeze(result);
     },
     testVault(id, berths) {
       if (state.ended !== undefined)
@@ -746,9 +772,15 @@ function campaignFrom(state: CampaignState): Campaign {
           message: CAMPAIGN_OVER,
         });
       }
-      return deepFreeze(sendLander(state));
+      const draft = { ...state, lander: { ...state.lander } };
+      const result = sendLander(draft);
+      if (!result.ok) return deepFreeze(result);
+      const risk = riskRefusal(state);
+      if (risk) return deepFreeze(risk);
+      state.lander.trip = draft.lander.trip;
+      return deepFreeze(result);
     },
-    setLaunchManifest(manifest) {
+    setLaunchManifest(manifest, accept) {
       if (state.ended !== undefined) {
         return deepFreeze({
           ok: false,
@@ -756,7 +788,15 @@ function campaignFrom(state: CampaignState): Campaign {
           message: CAMPAIGN_OVER,
         });
       }
-      return deepFreeze(setLaunchManifest(state, manifest));
+      return deepFreeze(
+        state.crew?.bookings.length
+          ? editPlan(
+              state,
+              (draft) => setLaunchManifest(draft, manifest),
+              accept,
+            )
+          : setLaunchManifest(state, manifest),
+      );
     },
     loadExports(exports) {
       if (state.ended !== undefined) {
@@ -968,6 +1008,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   const death = dangers.find((event) => event.kind === "mission-director-died");
   events.push(...(death === undefined ? dangers : [death]));
   if (death === undefined) {
+    watchCrewForecast(state, events);
     events.push(...watchSelfSufficiency(state, selfSufficiencyBefore));
     events.push(...watchMilestones(state, events));
   }

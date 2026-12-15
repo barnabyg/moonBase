@@ -1,3 +1,4 @@
+import { expansionForecast } from "./crew-forecast";
 import { crewWorkFactor, type Exposure } from "./crew-supplies";
 import type { GameEvent } from "./events";
 import { catalogue } from "../catalogue";
@@ -96,6 +97,8 @@ export interface Resident extends Passenger {
 }
 export interface CrewState {
   projects?: import("./projects").Project[] | undefined;
+  acceptedRisk?: string | undefined;
+  forecastWarning?: string | undefined;
   jobs?: CrewJob[] | undefined;
   casualties?: (Resident & { cause: string; atMinute: number })[] | undefined;
   halfRations?: boolean | undefined;
@@ -128,6 +131,7 @@ export function readCrew(state: CampaignState) {
   const jobs = readJobs(state);
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
+    forecast: expansionForecast(state, jobs),
     returnPreview:
       !state.lander.trip &&
       (state.crew?.residents.length ?? 0) > (state.crew?.returnIds?.length ?? 0)

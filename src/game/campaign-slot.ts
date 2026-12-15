@@ -35,11 +35,13 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
     chooseCrop: (id, mode, timing) => current.chooseCrop(id, mode, timing),
     setCrewJob: (id, target, priority) =>
       current.setCrewJob(id, target, priority),
-    suggestCrew: (vaultId) => current.suggestCrew(vaultId),
-    bookCrew: (id, vaultId) => current.bookCrew(id, vaultId),
+    acceptCrewRisk: () => current.acceptCrewRisk(),
+    suggestCrew: (vaultId, accept) => current.suggestCrew(vaultId, accept),
+    bookCrew: (id, vaultId, accept) => current.bookCrew(id, vaultId, accept),
     setCrewReturn: (id, selected) => current.setCrewReturn(id, selected),
     cancelCrew: (id) => current.cancelCrew(id),
-    setLaunchManifest: (manifest) => current.setLaunchManifest(manifest),
+    setLaunchManifest: (manifest, accept) =>
+      current.setLaunchManifest(manifest, accept),
     loadExports: (exports) => current.loadExports(exports),
     setPlantRecipe: (structureId, recipeId) =>
       current.setPlantRecipe(structureId, recipeId),

@@ -775,7 +775,7 @@ export function watchLights(
  * Director lives in first, occupied vaults, other Habitats, other Structures and finally trials,
  * each in the order they were commissioned.
  */
-function supplyOrder(
+export function supplyOrder(
   state: CampaignState,
   structures: readonly StructureState[],
 ): StructureState[] {
@@ -868,7 +868,7 @@ export function minutesUntilPowerLost(
  * take no more than that, so that the energy stored never runs out during
  * the part on their account.
  */
-function partConsumptionKilowatts(
+export function partConsumptionKilowatts(
   network: PowerNetwork,
   part: { daylight: boolean; minutes: number },
   storedKilowattHours: number,
@@ -978,7 +978,7 @@ function isHabitat(structure: StructureState): boolean {
  * What a Structure draws in the given part of the Lunation, with or without any
  * Night load, which may be off.
  */
-function drawKilowatts(
+export function drawKilowatts(
   structure: StructureState,
   daylight: boolean,
   nightLoad: boolean,

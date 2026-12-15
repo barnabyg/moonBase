@@ -100,6 +100,7 @@ export function createLaunchManifestScreen(
   const crew = createCrewManifest(campaign, (message) => {
     screen.refuse(message);
   });
+  screen.dialog.addEventListener("close", crew.comparison.clear);
   let projected: number | undefined;
   const foodPlan = document.createElement("div");
   const residents = document.createElement("input");
@@ -132,7 +133,14 @@ export function createLaunchManifestScreen(
       ...manifest.filter((line) => line.itemId !== itemId),
       { itemId, count: Math.max(countOf(itemId) + by, 0) },
     ];
+    crew.comparison.clear();
     const result = campaign.setLaunchManifest(asked);
+    if (!result.ok && result.reason === "crew-risk")
+      crew.comparison.pending(result.message, () => {
+        const next = campaign.setLaunchManifest(asked, true);
+        if (next.ok) manifest = asked;
+        screen.refuse(next.ok ? undefined : next.message);
+      });
     // At once, in case the player clicks again before the next snapshot.
     if (result.ok) manifest = asked;
     screen.refuse(result.ok ? undefined : result.message);

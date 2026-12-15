@@ -316,6 +316,9 @@ The people living at the base besides the Mission Director. Each resident needs 
 **Booking**:
 A named passenger on the Launch manifest with a seat and a reserved berth. Editable until the Lander leaves Earth.
 
+**Expansion forecast**:
+The Launch manifest's comparison of the current population with the proposed passenger list. It shows the lowest stocks and stored power through dawn, who faces the first shortfall and when to intervene.
+
 **Specialism**:
 A recruit's qualification as a scientist, engineer, botanist, technician, geologist or medic.
 _Avoid_: colonists, astronauts, settlers

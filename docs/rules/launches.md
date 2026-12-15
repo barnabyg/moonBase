@@ -10,6 +10,16 @@ Under **Crew**, choose a commissioned vault connected to enough power for the oc
 
 Each of four seats reserves a particular berth, preventing dismantling. At Earth departure, recheck the vaults in booking order. Release invalid bookings with a reason, charge once for what remains and offer new candidates for the locked seats. On landing, unload supplies first, then move each passenger into their reservation. If a berth is unavailable, try another powered berth or keep the passenger aboard.
 
+In **Expansion forecast**, compare Current (residents and any locked supplies) with With manifest (departures, cargo and the new arrivals). Times run from now. Food days for incoming passengers start at landing. The lows include consumption before delivery, the amount that fits at landing, the local stores accessible to each vault and power on each occupied network through Night and dawn. The estimate holds Condition and existing loads steady. It excludes future damage, repairs, unbuilt equipment and unbooked supplies. Plant output, staffing and the next batch are conditional. Compare output with the largest producer offline.
+
+If an edible crop is growing, compare the stock-only case with the next harvest if its power, supplies and staffing last. Half rations stretch food but slow tending. Look for a later date and check the botanist's work deadline.
+
+The first projected shortfall names the person at risk. The earliest extra delivery allows for the current flight leg, remaining Payload Mass, Funding and a further round trip when locked. Robot handling times are a lower bound. An occupied Lander or unfinished loading can prevent dispatch. Skip stops on warnings, including when a day remains to intervene, then at seven, three and one days for stocks or 24, six and one hours for power. New threats in flight give warnings without cancelling a valid booking.
+
+Before sending a risky passenger manifest, change the order or choose **Accept risk**. Editing passengers, cargo or rations clears acceptance. A risky addition or cargo change while away needs **Accept risk and apply edit**. Acceptance cannot override an unavailable berth, broken connection, seat, mass or Funding limit.
+
+From the repository root, run `npm.cmd run try -- crew-launch`. At 20x add one 32 kg food pack and book Nia. Expect 40 days after landing. Book Esteban, Yuki and Ada too and expect 10 days. Remove the pack to see the first shortfall. Accept risk and remove Ada to see the warning require a new decision.
+
 Each occupied vault draws 1 kW plus 0.25 kW per resident. Every Earth Day each resident uses 0.84 kg oxygen and 3.5 kg water, first from common stock above the Director's reserve, then from their own vault. Protect 14 days of resident demand from industry, counting local stores only towards the needs of their occupants.
 
 The occupied vault pop-up shows food duration for all residents, remaining backup, names and the earliest active deadline for those affected. "Half rations" halves food use to 0.4 kg per person per Earth Day and reduces work output by 25%. Each day of half rations adds half a day of food deficit. "Full rations" restores normal consumption. Each day of full supply clears one day of the corresponding deficit. The resident keeps their deficits and remaining emergency air across moves and reloads.

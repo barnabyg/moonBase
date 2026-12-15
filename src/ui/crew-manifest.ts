@@ -7,10 +7,11 @@ import {
 import { formatKilogramAmount, formatMillionDollars } from "./format";
 import { resourceLabel, structureLabel } from "./labels";
 import { setText } from "./dom";
+import { createCrewForecast } from "./crew-forecast";
 
 export type CrewChoices = Pick<
   Campaign,
-  "setCrewReturn" | "bookCrew" | "cancelCrew" | "suggestCrew"
+  "setCrewReturn" | "bookCrew" | "cancelCrew" | "suggestCrew" | "acceptCrewRisk"
 >;
 const rules = catalogue.crew;
 
@@ -90,23 +91,41 @@ export function createCrewManifest(
   returns.append(heading, status, forecast, residents);
   let lastResidents = "";
   const demand = document.createElement("p");
+  const comparison = createCrewForecast(campaign, refuse);
+  destination.addEventListener("change", comparison.clear);
   function button(
     label: string,
-    choose: () => ReturnType<Campaign["bookCrew"]>,
+    choose: (accept?: boolean) => ReturnType<Campaign["bookCrew"]>,
   ) {
     const control = document.createElement("button");
     control.className = "screen__button";
     control.textContent = label;
     control.addEventListener("click", () => {
+      comparison.clear();
       const result = choose();
+      if (!result.ok && "reason" in result && result.reason === "crew-risk") {
+        comparison.pending(result.message, () => {
+          const next = choose(true);
+          refuse(next.ok ? undefined : next.message);
+        });
+      }
       refuse(result.ok ? undefined : result.message);
     });
     return control;
   }
-  const team = button("Suggest four with food", () =>
-    campaign.suggestCrew(destination.value),
+  const team = button("Suggest four with food", (accept) =>
+    campaign.suggestCrew(destination.value, accept),
   );
-  element.append(title, guidance, destination, team, people, returns, demand);
+  element.append(
+    title,
+    guidance,
+    destination,
+    team,
+    comparison.element,
+    people,
+    returns,
+    demand,
+  );
   let lastVaults = "";
   let lastPeople = "";
   function update(snapshot: Snapshot) {
@@ -116,6 +135,7 @@ export function createCrewManifest(
     } = snapshot;
     element.hidden = !snapshot.food.available;
     if (element.hidden) return;
+    comparison.update(snapshot);
     const vaults = snapshot.structures.filter((s) => s.vault);
     const key = vaults.map((s) => s.id).join(",");
     if (key !== lastVaults) {
@@ -167,10 +187,10 @@ export function createCrewManifest(
           (booked
             ? ` · Vault ${vaults.findIndex((s) => s.id === booked.vaultId) + 1}, berth ${booked.berth}`
             : "");
-        const choose = button(booked ? "Remove" : "Book", () =>
+        const choose = button(booked ? "Remove" : "Book", (accept) =>
           booked
             ? campaign.cancelCrew(p.id)
-            : campaign.bookCrew(p.id, destination.value),
+            : campaign.bookCrew(p.id, destination.value, accept),
         );
         choose.setAttribute(
           "aria-label",
@@ -260,5 +280,5 @@ export function createCrewManifest(
       `Occupied vaults draw ${draw} kW. Each person needs ${rules.oxygen} kg oxygen, ${rules.water} kg water and ${catalogue.food.perResidentDayKilograms} kg food per Earth Day. After landing, allow ${kg(rules.oxygen)} kg oxygen, ${kg(rules.water)} kg water and ${kg(catalogue.food.perResidentDayKilograms)} kg food daily.`,
     );
   }
-  return { element, update };
+  return { element, update, comparison };
 }
