@@ -200,6 +200,16 @@ export function createStatusPanel(
   goals.setAttribute("aria-label", "Act Milestones");
   checklist.append(title, goals);
   controls.append(shortcut, checklist);
+  // Keep the room the first step and shortcut took after the last goal.
+  // Only the player opening or closing the checklist releases that height.
+  const guidance = document.createElement("div");
+  guidance.className = "milestone-guidance";
+  guidance.append(firstStep, controls);
+  const holdGuidance = (): void => {
+    holdHeight(guidance, checklist.open ? "open" : "closed");
+  };
+  checklist.addEventListener("toggle", holdGuidance);
+  holdGuidance();
   let shownAct: string | undefined;
   let entries: { id: string; label: string; line: HTMLElement }[] = [];
   // A command may have changed the Campaign since the last animation frame.
@@ -230,8 +240,7 @@ export function createStatusPanel(
     currentMilestone.element,
     milestoneMeasures.element,
     milestoneHintLine.element,
-    firstStep,
-    controls,
+    guidance,
     nextMilestone.element,
   );
 

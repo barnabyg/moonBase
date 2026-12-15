@@ -275,6 +275,10 @@
   color: var(--text-muted);
 }
 
+.milestone-guidance {
+  display: flow-root;
+}
+
 .milestone-step,
 .milestone-actions {
   margin: 3px 0;
