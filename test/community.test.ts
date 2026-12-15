@@ -2,7 +2,10 @@ import { candidate } from "../src/simulation/crew";
 import type { CampaignState } from "../src/simulation/campaign";
 import { beforeAll, expect, it } from "vitest";
 import { load, site } from "./arrival-trials";
-import { communitySave } from "./try-scenarios/community";
+import {
+  communitySave,
+  beforeCommunityDesign,
+} from "./try-scenarios/community";
 import { loadSample } from "./sample-saves";
 
 let ready: string;
@@ -79,3 +82,43 @@ it("counts 48 seats once per service, leaving further residents unserved", () =>
   expect(snapshot.residents[47]?.wellbeing.target).toBe(95);
   expect(snapshot.residents[48]?.wellbeing.target).toBe(90);
 });
+
+it("unlocks each room and station before planning and commissioning it", () => {
+  const save = beforeCommunityDesign();
+  for (const structureTypeId of [
+    "dining-hall",
+    "recreation-room",
+    "communications-room",
+    "exercise-room",
+    "field-station",
+  ]) {
+    const game = load(save);
+    const site = { structureTypeId, position: { x: 23, y: 12 } };
+    expect(game.planConstruction(site).ok).toBe(false);
+    expect(game.unlockDesign("crew-habitats").ok).toBe(true);
+    const result = game.planConstruction(site);
+    if (!result.ok) throw Error(result.message);
+    game.advance(7 * 1440);
+    expect(
+      game.snapshot().structures.find((s) => s.id === result.constructionId)
+        ?.powered,
+    ).toBe(true);
+    if (structureTypeId === "field-station") {
+      expect(
+        game.startFieldwork("prospecting-metals", "geologist-0", true).ok,
+      ).toBe(true);
+    } else {
+      const service = game
+        .snapshot()
+        .crew.community.services.find((c) => c.id === structureTypeId);
+      if (!service) throw Error();
+      expect(game.setCrewJob(service.specialism, 1, 1).ok).toBe(true);
+      expect(
+        game
+          .snapshot()
+          .crew.community.services.find((c) => c.id === structureTypeId)
+          ?.served,
+      ).toBe(4);
+    }
+  }
+}, 180000);
