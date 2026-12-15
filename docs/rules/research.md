@@ -20,6 +20,8 @@ Sample analysis measures the minerals in that sample. The local mineral profile 
 
 **Advanced purification** costs 10 Science once, after a plant returns at least 1 kg to storage. Repeat Thermal study twice if needed. Keep a water recovery plant in repair. Assign one engineer to Advanced purification in Crew jobs alongside one to three scientists at the powered laboratory. Only joint work advances the ten scientist-days. The study releases the engineer's reservation on completion. Under Research Tasks → Staffed projects, upgrade each [plant](plants.md) separately.
 
+**Field geology** takes one unit of field evidence on starting. Send a geologist to a known Deposit in [Expeditions](bulk-resources.md) and wait for unloading. Two scientist-days earn 10 Science. Repeat with another return, even from the same Deposit.
+
 **Thermal study** is a repeatable applied study. At an idle laboratory choose Start Thermal study, then Repeat Thermal study after completion. Each round measures cooling in a fresh 2 kg Regolith sample from the excavator, takes one person-day and pays 5 Science and $1M Funding. Repeat even after every Design has been unlocked.
 
 Staff shortages, a Broken lab or a power cut pause work. Restore the supply, repair the lab or adjust staffing. Move the project to another idle lab even after dismantling the first. The sample and all work carry over.

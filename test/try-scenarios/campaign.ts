@@ -414,6 +414,27 @@ export function staffedLabSave(): string {
   throw Error("Laboratory failed to open.");
 }
 
+export function fieldworkSave() {
+  const result = loadCampaign(staffedLabSave());
+  if (!result.ok) throw Error(result.message);
+  const geologist = result.campaign
+    .snapshot()
+    .crew.candidates.find((p) => p.specialism === "geologist");
+  const doc = JSON.parse(result.campaign.save()) as {
+    state: import("../../src/simulation/campaign").CampaignState;
+  };
+  const { state: s } = doc;
+  const crew = s.crew;
+  const person = crew?.residents.find((p) => p.specialism === "engineer");
+  if (!person || !crew || !geologist) throw Error("Missing team");
+  Object.assign(person, geologist);
+  crew.generations[catalogue.crew.specialisms.indexOf("geologist")] = 1;
+  s.deposits = [
+    { kindId: "metals", position: { x: 150, y: 0 } },
+    { kindId: "silicon", position: { x: -150, y: 0 } },
+  ];
+  return JSON.stringify(doc);
+}
 const labScenario: TryScenario = {
   id: "staffed-lab",
   title:
@@ -586,6 +607,16 @@ export const campaignScenarios: readonly TryScenario[] = [
     save: waterRecoverySave,
   },
   labScenario,
+  {
+    id: "fieldwork",
+    title: "Both Deposits found, a resident geologist and an idle laboratory",
+    steps: [
+      "Open Expeditions → Plan fieldwork. Visit the Metals Deposit.",
+      "Skip to events until field evidence returns. In Research Tasks → Staffed projects start Field geology. Assign a scientist in Crew jobs.",
+      "Revisit either Deposit or recall the team while away to see it return empty.",
+    ],
+    save: fieldworkSave,
+  },
   {
     id: "crops",
     title: "Four Crew, one cultivation kit and three rounds of nutrients",

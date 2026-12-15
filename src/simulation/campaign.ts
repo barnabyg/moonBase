@@ -1,4 +1,5 @@
 import { upgradePurification } from "./water-recovery";
+import { startFieldwork, recallFieldwork } from "./fieldwork";
 import { startProject, runProjects } from "./projects";
 import { fitCropKit, chooseCrop, type CropMode, type Timing } from "./crops";
 import {
@@ -375,6 +376,8 @@ export interface Campaign {
    * Rover Broken or too worn to come back, while the type's Designs aren't
    * unlocked, and for a Landmark already surveyed or under way.
    */
+  recallFieldwork(roverId: string): VaultResult;
+  startFieldwork(typeId: string, personId: string): VaultResult;
   startExpedition(typeId?: string): StartExpeditionResult;
   /**
    * Starts a Research Task, which runs by itself for its length and then
@@ -852,6 +855,12 @@ function campaignFrom(state: CampaignState): Campaign {
         });
       }
       return deepFreeze(switchPlant(state, structureId, setting));
+    },
+    recallFieldwork(roverId) {
+      return deepFreeze(recallFieldwork(state, roverId));
+    },
+    startFieldwork(typeId, personId) {
+      return deepFreeze(startFieldwork(state, typeId, personId));
     },
     startExpedition(typeId) {
       if (state.ended !== undefined) {

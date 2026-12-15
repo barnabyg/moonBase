@@ -1,3 +1,4 @@
+export { fieldPack } from "./fieldwork";
 export { cropYield, type CropMode } from "./crops";
 export {
   isOnSale,

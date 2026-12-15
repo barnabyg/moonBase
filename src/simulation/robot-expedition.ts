@@ -141,7 +141,18 @@ export function goOnExpedition(
       const type = expeditionTypeOf(expedition);
       // Over as it is unloaded, so that what it finds follows the order the
       // Expeditions come back in (ADR-0016).
+      const member = state.crew?.residents.find(
+        (p) => p.fieldRoverId === expedition.roverId,
+      );
       endExpedition(state, expedition);
+      if (expedition.recalled)
+        return [
+          {
+            kind: "crew-travel",
+            atMinute,
+            message: "Recalled Rover home without cargo or field evidence.",
+          },
+        ];
       if (type.kind === "landmark") {
         // Surveyed once, finding no observing site and no Deposit.
         const { reward } = type;
@@ -178,6 +189,18 @@ export function goOnExpedition(
           kilograms,
           depositKindId: findDeposit(state, type.id)?.kindId,
         },
+        ...(member
+          ? [
+              {
+                kind: "crew-travel" as const,
+                atMinute,
+                message:
+                  "Field evidence returned by " +
+                  member.name +
+                  ". Start Field geology in Research Tasks → Staffed projects.",
+              },
+            ]
+          : []),
       ];
     }
   }

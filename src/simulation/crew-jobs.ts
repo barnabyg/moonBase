@@ -28,6 +28,7 @@ export function minutesToday(person: Resident, minute: number) {
   return person.work?.day === dayOf(minute) ? person.work.minutes : 0;
 }
 export function availability(person: Resident, minute: number) {
+  if (person.fieldRoverId) return "on Expedition";
   if (incapacitated(person)) return "incapacitated";
   if (person.arrivedAtMinute > minute) return "arriving";
   if (minutesToday(person, minute) >= catalogue.crew.shiftMinutes)

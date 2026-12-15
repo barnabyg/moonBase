@@ -45,6 +45,13 @@ export function labProblem(state: CampaignState, s: StructureState) {
 }
 
 function takeSample(state: CampaignState, spec: (typeof projects)[number]) {
+  if ("fieldEvidence" in spec) {
+    const crew = state.crew;
+    if (!crew?.fieldEvidence)
+      return "In Expeditions, send a geologist to a known Deposit. Wait for field evidence to be unloaded.";
+    crew.fieldEvidence -= spec.fieldEvidence;
+    return undefined;
+  }
   if ("evidenceKilograms" in spec) {
     if (!purificationPlant(state))
       return "Build or repair a water recovery plant first.";
