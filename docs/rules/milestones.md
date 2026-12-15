@@ -23,26 +23,51 @@ Milestones guide a new player through the Campaign. They carry no rewards and ne
 
 ## Acts
 
-Each Milestone belongs to an Act, set in the data catalogue. The first nine above make up Act 1, and the last three Act 2: Independence. Scale, Permanence and Arrival follow. Like Milestones, Acts carry no rewards and never end the Campaign.
+Each Milestone belongs to an Act, set in the data catalogue. The first nine above make up Act 1, and the last three Act 2: Independence. Scale, Permanence, Arrival and Living off the Moon follow. Like Milestones, Acts carry no rewards and never end the Campaign.
 
 ## Ready for Crew
 
-Act 4 closes with **Large-scale Crew Habitat commissioned** when all earlier goals are complete. Its Design, Large-scale Crew Habitats, needs a Buried Habitat and Growing halls, and costs little Science; what it takes is Funding and the base's oxygen and water. Its 24 vault sections, four deep life support cores and two airlocks come by Launch, about nine Launches' worth. As its Assembly starts it is stocked all at once with 600 kg of oxygen and 2,500 kg of water from the base's stocks, by a water wall's rule: it waits, and the Work panel says how much more of which it needs, until taking both leaves the Mission Director a fortnight's reserve of each, and says to build another tank if the base can't hold that much. The vault has 24 berths and keeps both stocks locally, safe from industry. The Mission Director cannot move in. Select the vault in Base to [test the load](power.md#crew-vaults).
+Act 4 closes with **Large-scale Crew Habitat commissioned** when all earlier Milestones are complete. Its Design, Large-scale Crew Habitats, needs a Buried Habitat and Growing halls, and costs little Science; what it takes is Funding and the base's oxygen and water. Its 24 vault sections, four deep life support cores and two airlocks come by Launch, about nine Launches' worth. As its Assembly starts it is stocked all at once with 600 kg of oxygen and 2,500 kg of water from the base's stocks, by a water wall's rule: it waits, and the Work panel says how much more of which it needs, until taking both leaves the Mission Director a fortnight's reserve of each, and says to build another tank if the base can't hold that much. The vault has 24 berths and keeps both stocks locally, safe from industry. The Mission Director cannot move in. Select the vault in Base to [test the load](power.md#crew-vaults).
 
-The moment all 18 Milestones of Acts 1–4 have been reached, **Ready for Crew** pauses the game. This happens even if the vault came early and a different Milestone completes the set. **Carry on** restores the previous speed. **Plan first arrival** also finds the vault when nobody has been booked or arrived. Loading the completed set and reaching later goals never replay this celebration.
+The moment all 18 Milestones of Acts 1–4 have been reached, **Ready for Crew** pauses the game. This happens even if the vault came early and a different Milestone completes the set. **Carry on** restores the previous speed. **Plan first arrival** also finds the vault when nobody has been booked or arrived. Loading the completed set and reaching later Milestones never replay this celebration.
 
 ## Act 5 · Arrival
 
-The first team can arrive as soon as the equipment allows, even during earlier Acts. A shortage warning above Milestones opens the Crew forecast and stays visible with the section folded, including after the last goal. Forecasts distinguish stock from conditional harvests.
+The first team can arrive as soon as the equipment allows, even during earlier Acts. A shortage warning above Milestones opens the Crew forecast and stays visible with the section folded, including after the last Milestone. Forecasts distinguish stock from conditional harvests.
 
 1. **Prepare a berth** when a vault draws power for at least one berth for a minute. An actual arrival can pass the check just like **Test load**.
 2. **First Crew on the Moon** when a passenger settles into a berth. A stranded passenger still needs a home.
 3. **First shift** when one person has worked 480 productive minutes, including work across days or jobs.
 4. **Staff a laboratory** on the first work recorded on a staffed project. Starting the project alone earns no credit.
 5. **First food harvest** when a crop adds food to stock. A completely lost or overflowing harvest adds none.
-6. **First discovery** on completing Sample analysis or Water recovery. Repeatable Thermal study earns Science but has no discovery.
+6. **First discovery** on completing a one-off staffed project, including Sample analysis, Water recovery or Carbon dioxide processing. Repeatable Thermal study earns Science but has no discovery.
 7. **Recover water** when at least 1 kg of domestic wastewater has been returned as usable water. Complete Water recovery, unlock its Design and build the plant with room in storage.
-8. **A dozen through a Lunation** after 42,480 consecutive game-minutes with at least 12 residents, starting after the twelfth settles. During this goal the panel shows resident count, elapsed and remaining time and the last interruption. Losing a Crew member, falling below 12, using vault backup, losing power, rationing or failing to meet food, oxygen or water demand resets the clock. It resumes on the next eligible minute. The residents may change while the count stays high enough. An earned Milestone stays earned.
+8. **A dozen through a Lunation** after 42,480 consecutive game-minutes with at least 12 residents, starting after the twelfth settles. During this Milestone the panel shows resident count, elapsed and remaining time and the last interruption. Losing a Crew member, falling below 12, using vault backup, losing power, rationing or failing to meet food, oxygen or water demand resets the clock. It resumes on the next eligible minute. The residents may change while the count stays high enough. An earned Milestone stays earned.
+
+## Act 6 · Living off the Moon
+
+Replace routine supply flights. The same evidence counts before this Act opens. Reaching a Milestone gives no reward and never removes an earlier one.
+
+1. **Medical cover** requires a medic working in a powered infirmary with a free bed and a kit available for the next admission. Assign a medic under Crew jobs and import medical kits.
+2. **Food for everyone** requires local food added to storage equal to full demand or more over a Lunation at 12+ residents. Check harvest gaps, food storage, nutrients and botanists.
+3. **Recover four fifths** requires returning at least 80% of gross Crew water over a Lunation at 12+ residents. Research Advanced purification and fit a purifier to each recovery plant.
+4. **Breathe again** requires recovering at least 50% of Crew oxygen over a Lunation at 12+ residents. Complete Carbon dioxide processing and power the processors.
+5. **A second home** requires two working powered vaults occupied at once. Test a second vault and use **Crew jobs → Crew vaults** to move a resident.
+6. **A reserve for Night** requires at least 24 residents for every one of the 13,680 minutes of Night without a supply interruption. At dawn, before Daylight generation, each network serving a vault occupied during that Night must retain at least 20% of working storage. No storage fails. Moving the last resident out of a vault leaves its network in the check. **Sustainable population** identifies the weakest network by vault. Add charged storage or switch off optional loads on that network.
+7. **Two full teams** requires at least 48 residents for a whole supplied Lunation. Check berth availability and the next harvest before expansion.
+8. **Between supply flights** requires a full supplied Lunation at 48+ with no food, water or oxygen landed and no reduction in any of the three stocks. Compare each opening and current stock below and replace shortfalls locally.
+
+## Sustainable population
+
+Open **Crew jobs → Sustainable population** for a live check even after Arrival. The top bar tracks time towards a full Lunation. Each supply bar shows the share of full demand met locally, with a white mark at the target. The Night reserve bar shows the weakest occupied network’s charge now against the minimum needed at dawn. **Supply details** shows precise timings, the earliest uninterrupted finish, energy in storage and a table in kilograms. **Short** is the gap to the local production target. **Replace** is the amount needed to restore opening stock.
+
+The same interruptions apply as for A dozen through a Lunation. Visitors add to full demand but never to the minimum. Counts include residents off duty. Take-off can lower the minimum immediately. Passengers landing at the end of a minute first count next minute.
+
+Each minute the last 42,480 qualifying minutes move forward together. At 12 or more residents, compare local edible harvest kept against full food demand, domestic water returned against 80% of gross water demand and oxygen recovered against 50% of oxygen demand. A shortfall shows how much more would cover that elapsed period. Every test needs a whole Lunation with positive demand. Imported supplies, transfers, commissioning and dismantling give no production credit.
+
+At 48 or more, another clock checks the same standard for two full teams. A supply landing restarts only the import-free clock. The display totals food, water and oxygen landed during the population window, including starter packs and overflow. Transit supplies stay aboard. Compare each stock at the opening of the import-free period with its current level, adding common stores and intact vaults once. Every stock must finish at or above its own opening level. A dip within the period may recover.
+
+Save keeps the window. Loading an earlier Campaign without these measurements starts them at zero, preserving earned Milestones.
 
 The current Act is the Act of the current Milestone, or the last Act once every Milestone is reached. It isn't saved: it comes from the Milestones reached, so a save, however old, loads in the Act they imply: one with Act 1's Milestones all reached loads straight into Act 2, and says nothing of it beyond the panel. The Milestones section of the status panel shows its name and what it asks, above the current Milestone. The line for the next Milestone also names that Milestone's Act if it is a later one. Once every Milestone is reached, the section says so, and that the Campaign carries on, with one Act or several.
 

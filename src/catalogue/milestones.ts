@@ -28,6 +28,11 @@ export const acts: Catalogue["acts"] = [
     label: "Act 5: Arrival",
     asks: "Bring the first team and keep it alive. Grow food, recover water and sustain a dozen Crew through a Lunation.",
   },
+  {
+    id: "act-6",
+    label: "Act 6: Living off the Moon",
+    asks: "Replace routine supply flights. Grow to 48 residents and keep food, water and oxygen stocks steady.",
+  },
 ];
 
 export const milestones: Catalogue["milestones"] = [
@@ -222,5 +227,61 @@ export const milestones: Catalogue["milestones"] = [
     label: "A dozen through a Lunation",
     hint: "Keep at least 12 residents for a full Lunation without deaths, shortages, backup power or rationing. Compare reserves, the next harvest and power on each occupied network before expanding.",
     condition: { kind: "arrival", goal: "dozen-lunation" },
+  },
+  {
+    id: "medical-cover",
+    actId: "act-6",
+    label: "Medical cover",
+    hint: "Power an infirmary, supply a medical kit and assign a medic to keep a bed available.",
+    condition: { kind: "sustain", goal: "medical-cover" },
+  },
+  {
+    id: "food-for-everyone",
+    actId: "act-6",
+    label: "Food for everyone",
+    hint: "At 12+ residents, harvest a full Lunation of food at full rations. Check harvest totals in Crew.",
+    condition: { kind: "sustain", goal: "food-for-everyone" },
+  },
+  {
+    id: "recover-four-fifths",
+    actId: "act-6",
+    label: "Recover four fifths",
+    hint: "Return 80% of Crew water over a Lunation at 12+ residents. Upgrade purification and check throughput.",
+    condition: { kind: "sustain", goal: "recover-four-fifths" },
+  },
+  {
+    id: "breathe-again",
+    actId: "act-6",
+    label: "Breathe again",
+    hint: "Recover half the oxygen Crew breathe over a Lunation at 12+ residents. Power carbon dioxide processors.",
+    condition: { kind: "sustain", goal: "breathe-again" },
+  },
+  {
+    id: "second-home",
+    actId: "act-6",
+    label: "A second home",
+    hint: "Stock a second vault, test its power and move residents so both working vaults are occupied.",
+    condition: { kind: "sustain", goal: "second-home" },
+  },
+  {
+    id: "night-reserve",
+    actId: "act-6",
+    label: "A reserve for Night",
+    hint: "Keep 24+ residents supplied all Night with at least 20% storage on every occupied network at dawn. Add storage or shed optional loads.",
+    condition: { kind: "sustain", goal: "night-reserve" },
+  },
+  {
+    id: "two-full-teams",
+    actId: "act-6",
+    label: "Two full teams",
+    hint: "Sustain 48 residents for a Lunation. Check the weakest supply and add berths as needed.",
+    condition: { kind: "sustain", goal: "two-full-teams" },
+  },
+  {
+    id: "between-flights",
+    actId: "act-6",
+    label: "Between supply flights",
+    hint: "Sustain 48+ for a Lunation without importing food, water or oxygen. Match or exceed each opening stock.",
+    condition: { kind: "sustain", goal: "between-flights" },
   },
 ];

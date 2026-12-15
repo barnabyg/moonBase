@@ -1,3 +1,4 @@
+import { validSupplyHistory } from "./sustainability";
 import { MINUTES_PER_EARTH_DAY } from "./clock";
 import { arrivalMinutes, requiredResidents } from "./arrival-milestones";
 import { validReservations } from "./crew-jobs";
@@ -367,6 +368,14 @@ const bulkStock: Decoder<{ resourceId: string; kilograms: number }[]> = (
       path,
       "has more domestic wastewater than the collection tank holds",
     );
+  if (
+    saved.some(
+      (s) =>
+        s.resourceId === "respiration" &&
+        s.kilograms > catalogue.crew.respirationCapacityKilograms,
+    )
+  )
+    throw refuse(path, "has more exhaled gas than the collector holds");
   return catalogue.bulkResources.map(
     ({ id }) =>
       saved.find((stock) => stock.resourceId === id) ?? {
@@ -446,11 +455,13 @@ const structure: Decoder<StructureState> = (() => {
     storedKilowattHours: finiteNumber,
     conditionPercent: finiteNumber,
     dustCoatingPercent: finiteNumber,
+    purified: optional(boolean),
     recipeId: optional(text),
     batch: optional(
       object({
         recipeId: text,
         minutesWorked: amount,
+        purified: optional(boolean),
         bonus: optional(amount),
       }),
     ),
@@ -512,6 +523,12 @@ const structure: Decoder<StructureState> = (() => {
         );
       }
     };
+    if (
+      (decoded.purified &&
+        decoded.structureTypeId !== "water-recovery-plant") ||
+      (decoded.batch?.purified && !decoded.purified)
+    )
+      throw refuse(at(path, "purified"), "has invalid filtration equipment");
     refuseUnknownRecipe(decoded.recipeId, at(path, "recipeId"));
     if (decoded.batch !== undefined) {
       if (
@@ -833,6 +850,18 @@ const person = {
       productiveMinutes: wholeNumber,
     }),
   ),
+  treatment: optional(
+    object({
+      cause: oneOf<import("./medical-care").Treatment["cause"]>({
+        dehydration: true,
+        hunger: true,
+        "oxygen loss": true,
+        "work injury": true,
+      }),
+      remaining: wholeNumber,
+      supplied: boolean,
+    }),
+  ),
   exposure: optional(
     object({
       foodDebt: amount,
@@ -846,6 +875,7 @@ const person = {
 };
 const passenger = { ...person, vaultId: text, berth: wholeNumber };
 const resident = {
+  visitor: optional(boolean),
   reservation: optional(text),
   ...passenger,
   arrivedAtMinute: wholeNumber,
@@ -902,8 +932,64 @@ const simulationFields = object({
       arrival: optional(
         object({ minutes: wholeNumber, interruption: optional(text) }),
       ),
+      sustainability: optional(
+        object({
+          minutes: wholeNumber,
+          totals: object({
+            minimum: wholeNumber,
+            consumerMinutes: wholeNumber,
+            food: amount,
+            water: amount,
+            oxygen: amount,
+          }),
+          belowTeamsAt: optional(wholeNumber),
+          nightVaults: optional(list(text)),
+          imports: list(
+            object({
+              atMinute: wholeNumber,
+              food: amount,
+              water: amount,
+              oxygen: amount,
+            }),
+          ),
+          balances: list(
+            object({
+              minutes: wholeNumber,
+              food: amount,
+              water: amount,
+              oxygen: amount,
+              change: object({
+                food: finiteNumber,
+                water: finiteNumber,
+                oxygen: finiteNumber,
+              }),
+            }),
+          ),
+          runs: list(
+            object({
+              minutes: wholeNumber,
+              residents: wholeNumber,
+              consumers: wholeNumber,
+              food: amount,
+              water: amount,
+              oxygen: amount,
+            }),
+          ),
+          interruption: optional(text),
+          interruptedAt: optional(wholeNumber),
+        }),
+      ),
+      careSeed: optional(randomWord),
       generations: list(wholeNumber),
       bookings: list(object(passenger)),
+      oxygenRecovery: optional(
+        object({
+          grossKilograms: amount,
+          overflowKilograms: amount,
+          returnedKilograms: amount,
+          processedKilograms: amount,
+        }),
+      ),
       waterRecovery: optional(
         object({
           grossKilograms: amount,
@@ -947,6 +1033,22 @@ const simulationFields = object({
       stores: wholeNumber,
       kits: optional(wholeNumber),
       nutrients: optional(wholeNumber),
+      recovery: optional((value, path) => {
+        const bin = object({
+          wasteKg: amount,
+          overflowKg: amount,
+          minutes: wholeNumber,
+          packsMade: wholeNumber,
+        })(value, path);
+        const rules = catalogue.food.recovery;
+        if (
+          bin.wasteKg > rules.wasteCapacityKg ||
+          bin.minutes >= rules.batchMinutes ||
+          (bin.minutes && bin.wasteKg + 1e-9 < rules.batchKg)
+        )
+          throw refuse(path, "has invalid organic waste or batch progress");
+        return bin;
+      }),
       harvestedKilograms: optional(amount),
       recentVarieties: optional(
         list(oneOf({ staple: true, fresh: true, experimental: true })),
@@ -1191,6 +1293,8 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   }
   if (crew) {
     const field = at(path, "crew");
+    if (!validSupplyHistory(state))
+      throw refuse(field, "has an invalid supply history");
     const elapsed = crew.arrival?.minutes ?? 0;
     if (
       elapsed > Math.min(state.elapsedMinutes, arrivalMinutes) ||
@@ -1247,8 +1351,16 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
             state.structures.some(
               (s) => s.id === j.id && isStaffedLab(s.structureTypeId),
             )) ||
-          ((j.id === "maintenance" || j.id === "technician") && j.target > 1) ||
+          ((j.id === "maintenance" ||
+            j.id === "technician" ||
+            j.id === "advanced-purification") &&
+            j.target > 1) ||
+          (j.target > 1 &&
+            state.structures.some(
+              (s) => s.id === j.id && s.structureTypeId === "infirmary",
+            )) ||
           (j.id !== "maintenance" &&
+            j.id !== "advanced-purification" &&
             !roles.some((r) => r === j.id) &&
             !state.structures.some((s) => s.id === j.id)),
       )
@@ -1322,6 +1434,12 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
               catalogue.crew.medicalRemovalFraction)
       )
         throw refuse(field, "has invalid Radiation Dose");
+      if (
+        person.treatment &&
+        (person.treatment.remaining < 1 ||
+          person.treatment.remaining > catalogue.crew.care.vaultRecoveryMinutes)
+      )
+        throw refuse(field, "has invalid treatment time");
       const exposure = person.exposure;
       if (
         !("cause" in person) &&

@@ -355,9 +355,8 @@ describe("the data catalogue", () => {
       (design) => design.category === "life-support" && !design.starting,
     );
 
-    it("has two to seven beyond the starting ones, some needing another that isn't a starting one first", () => {
-      expect(lifeSupport.length).toBeGreaterThanOrEqual(2);
-      expect(lifeSupport.length).toBeLessThanOrEqual(7);
+    it("has eight beyond the starting ones, some needing another that isn't a starting one first", () => {
+      expect(lifeSupport).toHaveLength(8);
       expect(
         lifeSupport.some((design) =>
           design.prerequisiteDesignIds.some((id) => !designOf(id).starting),

@@ -10,6 +10,13 @@ export interface Catalogue {
     readonly perResidentDayKilograms: number;
     readonly perVaultKilograms: number;
     readonly cropDays: number;
+    readonly recovery: {
+      readonly wasteFraction: number;
+      readonly wasteCapacityKg: number;
+      readonly batchKg: number;
+      readonly batchMinutes: number;
+      readonly packLimit: number;
+    };
     readonly hallMultiplier: number;
     readonly yields: Readonly<
       Record<"staple" | "fresh" | "experimental", number>
@@ -350,6 +357,10 @@ export type MilestoneCondition =
         | "first-discovery"
         | "recover-water"
         | "dozen-lunation";
+    }
+  | {
+      readonly kind: "sustain";
+      readonly goal: SustainGoal;
     }
   /** A Structure that stores power, such as a battery bank, is commissioned. */
   | { readonly kind: "power-storage-commissioned" }
@@ -1521,3 +1532,13 @@ export interface GameSpeed {
   readonly label: string;
   readonly gameMinutesPerRealSecond: number;
 }
+
+export type SustainGoal =
+  | "medical-cover"
+  | "food-for-everyone"
+  | "recover-four-fifths"
+  | "breathe-again"
+  | "second-home"
+  | "night-reserve"
+  | "two-full-teams"
+  | "between-flights";

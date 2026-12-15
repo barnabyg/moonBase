@@ -23,6 +23,7 @@ export type CrewChoices = Pick<
   | "cancelCrew"
   | "suggestCrew"
   | "acceptCrewRisk"
+  | "resilience"
 >;
 const rules = catalogue.crew;
 
@@ -220,6 +221,9 @@ export function createCrewManifest(
         const booked = crew.bookings.find((b) => b.id === p.id);
         text.textContent =
           `${p.name} · ${p.specialism} · ${p.experienceDays} completed shifts${p.work ? ` · ${p.work.productiveMinutes} productive min` : ""}` +
+          (p.specialism === "engineer" || p.specialism === "technician"
+            ? ` · Injury risk ${100 * catalogue.crew.care.injuryChancePerHour}% per working hour`
+            : "") +
           (medicalRemoval(p)
             ? " · Retired after radiation exposure. Choose another specialist."
             : "") +

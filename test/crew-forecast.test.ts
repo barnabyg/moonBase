@@ -1,4 +1,5 @@
 import { expect, it, beforeAll } from "vitest";
+import { livingBase } from "./living-trials";
 import { loadCampaign } from "../src/simulation";
 import type { CampaignState } from "../src/simulation/campaign";
 import {
@@ -225,3 +226,20 @@ it("shows a crop separately and revises the estimate when half rations delay it"
   game.switchPlant(id, "off");
   expect(game.snapshot().crew.forecast?.harvest).toBeUndefined();
 }, 60000);
+
+it("looks through a full Night after a locked flight lands just before dawn", () => {
+  const doc = JSON.parse(livingBase(6, false).save()) as {
+    state: CampaignState;
+  };
+  doc.state.elapsedMinutes = 17 * day;
+  doc.state.lander.trip = {
+    leg: "travelling-to-moon",
+    legStartedAtMinute: 14.5 * day - 1,
+    legEndsAtMinute: 17.5 * day - 1,
+  };
+  doc.state.launchFeePaidMillionDollars = 150;
+  doc.state.launchManifest = [{ itemId: "food", count: 1 }];
+  const forecast = load(JSON.stringify(doc)).snapshot().crew.forecast;
+  expect(forecast?.relief.minutes).toBe(10.5 * day - 1);
+  expect(forecast?.horizon).toBe(30 * day);
+});

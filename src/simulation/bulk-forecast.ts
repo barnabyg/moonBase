@@ -74,12 +74,17 @@ export function forecastBulkResources(
             )
         : 0;
     const collected =
-      stock.resourceId === "wastewater"
-        ? ((state.crew?.residents.filter((p) => !p.exposure?.waterShort)
-            .length ?? 0) *
-            catalogue.crew.water) /
+      stock.resourceId === "respiration"
+        ? ((state.crew?.residents.filter((p) => !p.exposure?.airShort).length ??
+            0) *
+            catalogue.crew.oxygen) /
           24
-        : 0;
+        : stock.resourceId === "wastewater"
+          ? ((state.crew?.residents.filter((p) => !p.exposure?.waterShort)
+              .length ?? 0) *
+              catalogue.crew.water) /
+            24
+          : 0;
     const perHour =
       collected +
       productionPerHour(state, resource) +
@@ -87,7 +92,10 @@ export function forecastBulkResources(
       consumptionPerHour(state, resource);
     const collectorFull =
       collected > 0 &&
-      stock.kilograms === catalogue.crew.wastewaterCapacityKilograms &&
+      stock.kilograms ===
+        (stock.resourceId === "respiration"
+          ? catalogue.crew.respirationCapacityKilograms
+          : catalogue.crew.wastewaterCapacityKilograms) &&
       perHour >= 0;
     const kilograms = kilogramsToCountOn(state, resource);
     return {

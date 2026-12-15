@@ -41,7 +41,10 @@ export function createResearchTasksScreen(
   container: HTMLElement,
   campaign: Pick<
     Campaign,
-    "startProject" | "queueResearchTask" | "removeQueuedResearchTask"
+    | "upgradePurification"
+    | "startProject"
+    | "queueResearchTask"
+    | "removeQueuedResearchTask"
   >,
   openScientistJobs: () => void,
 ): ResearchTasksScreen {

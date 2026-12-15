@@ -10,7 +10,11 @@ Choose Start Sample analysis at an idle lab. The excavator supplies the 1 kg Reg
 
 Sample analysis measures the minerals in that sample. The local mineral profile makes Insulated laboratories available for 10 Science in the Tech Tree under Industry. Buy it, then build an Insulated laboratory under Science with two vault sections and an airlock. Supply 0.5 kW day and night. It has the same three places. The original laboratory still draws 1 kW.
 
-**Water recovery** takes a 1 kg domestic wastewater sample once, when work starts. Up to three scientists share 30 person-days. Spend the 10 Science earned on the Water recovery Design. Research Tasks tracks gross use, wastewater, returns and fresh demand.
+**Carbon dioxide processing** takes 1 kg of oxygen equivalent from Crew breath on starting. Assign one to three scientists in Crew jobs for ten person-days. Spend the 10 Science earned on the Design. See Oxygen balance and recovery capacity in Staffed projects for actual returns and fresh demand.
+
+**Water recovery** takes a 1 kg domestic wastewater sample once, when work starts. Up to three scientists share 30 person-days. Spend the 10 Science earned on the Water recovery Design. Research Tasks tracks gross use, wastewater, returns and fresh demand. The water and oxygen panels show the minutes until the collector fills at full supply without processing, rounded down. They flag a full collector or zero Crew demand separately.
+
+**Advanced purification** costs 10 Science once, after a plant returns at least 1 kg to storage. Repeat Thermal study twice if needed. Keep a water recovery plant in repair. Assign one engineer to Advanced purification in Crew jobs alongside one to three scientists at the powered laboratory. Only joint work advances the ten scientist-days. The study releases the engineer's reservation on completion. Under Research Tasks → Staffed projects, upgrade each [plant](plants.md) separately.
 
 **Thermal study** is a repeatable applied study. At an idle laboratory choose Start Thermal study, then Repeat Thermal study after completion. Each round measures cooling in a fresh 2 kg Regolith sample from the excavator, takes one person-day and pays 5 Science and $1M Funding. Repeat even after every Design has been unlocked.
 
@@ -72,7 +76,8 @@ The Designs beyond the starting ones:
 | Life Support | Cold-trap mining             | A cold-trap ice line, so that no Robot has to go off the map for water ice (see [Plants](plants.md))                                             |
 | Life Support | Lunar greenhouses            | A Greenhouse, which earns Science day and night for water and power (see [Plants](plants.md))                                                    |
 | Life Support | Growing halls                | A growing hall, which earns more Science for its water, far dearer (see [Plants](plants.md))                                                     |
-| Life Support | Large-scale Crew Habitats    | A Large-scale Crew Habitat, whose commissioning opens Crew planning (see [Ready for Crew](milestones.md#ready-for-crew))                         |
+| Life Support | Large-scale Crew Habitats    | A Large-scale Crew Habitat, whose commissioning opens Crew planning (see [Ready for Crew](milestones.md#ready-for-crew)), and an infirmary       |
+| Life Support | Carbon dioxide processing    | After the staffed project, a carbon dioxide processor built with two oxygen separators (see [Plants](plants.md))                                 |
 | Life Support | Water recovery               | After the staffed project, a water recovery plant built with two water purifiers (see [Plants](plants.md))                                       |
 | Industry     | Molten regolith electrolysis | A large extraction plant                                                                                                                         |
 | Industry     | Integrated fabrication       | An integrated fabrication plant                                                                                                                  |

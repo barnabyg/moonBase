@@ -202,6 +202,11 @@ export function describeStructure(type: StructureType): string {
       : [
           `is stocked all at once as it is assembled with ${listInWords(type.stockedWith.map(({ kilograms, stockId }) => `${kilograms} kg of ${stockLabel(stockId).toLowerCase()}`))} from the base's tanks, leaving the Mission Director their reserve and protecting these supplies in the vault`,
         ]),
+    ...(type.id === "infirmary"
+      ? [
+          "offers two beds with one medic on shift. Import one more medical kit per patient and assign the medic in Crew jobs",
+        ]
+      : []),
     ...(isStaffedLab(type.id)
       ? [
           "runs one investigation for 1–3 scientists. Choose a project under Research Tasks → Staffed projects and staff it in Crew jobs",
@@ -448,7 +453,7 @@ export function describeLaunchItemUse(item: LaunchItem): string {
     case "food":
       return `Crew use ${catalogue.food.perResidentDayKilograms} kg each per Earth Day. The Mission Director needs none.`;
     case "crop-kit":
-      return "Fit to a Greenhouse or growing hall for edible crops. Bring a botanist and nutrients.";
+      return "Fit to a Greenhouse or growing hall for edible crops and waste processing. Bring a botanist and a first pack of nutrients.";
     case "nutrients":
       return "Feeds one edible round in a fitted Greenhouse or growing hall.";
     case "food-store":

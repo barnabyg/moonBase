@@ -1128,6 +1128,15 @@ type ArrivalCatalogue = PacedCatalogue & Pick<Catalogue, "crew" | "food">;
 function arrivalBudget(catalogue: ArrivalCatalogue) {
   const { crew, food, launch } = catalogue;
   const people = crew.starter.length;
+  const recruits = crew.teamsResidents - crew.arrivalResidents;
+  const flights = Math.ceil(recruits / crew.seats);
+  const expansion =
+    recruits * crew.recruitmentMillionDollars +
+    flights * launch.feeMillionDollars;
+  const experiments = crew.projects.reduce(
+    (sum, p) => sum + ("scienceCost" in p ? p.scienceCost : 0),
+    0,
+  );
   const pack = launch.items.find((i) => i.brings.kind === "food")?.brings;
   if (pack?.kind !== "food") throw Error("Missing food packs");
   const packs = Math.ceil(
@@ -1159,8 +1168,15 @@ function arrivalBudget(catalogue: ArrivalCatalogue) {
         `  ${p.label}${p.repeatable ? " per run" : ""} earns ${p.science} Science and ${money(p.grantMillionDollars)} for ${p.personDays} person-days.`,
     ),
     `  With a commissioned vault, ${people} recruits, ${packs} food packs, 1 crop kit, 1 nutrient pack and 1 food store cost ${money(funding)} including the Launch fee (${mass} kg). Projected pay is ${money(people * crew.payMillionDollarsPerLunation)} per Lunation. No ongoing charge applies.`,
+    "Science and Funding over Living off the Moon",
+    `  From ${crew.arrivalResidents} residents, ${recruits} recruits over ${flights} Launches cost ${money(expansion)} (${recruits * crew.inboundKilograms} kg) before supplies or building. Staffed experiments spend another ${experiments} Science beyond project Designs.`,
     ...catalogue.structureTypes
-      .filter((t) => isStaffedLab(t.id) || t.id === "water-recovery-plant")
+      .filter(
+        (t) =>
+          isStaffedLab(t.id) ||
+          t.id === "water-recovery-plant" ||
+          t.id === "carbon-dioxide-processor",
+      )
       .map((t) => {
         const cost = importCost(catalogue, t);
         return `  ${t.label} components before fees cost ${money(cost.millionDollars)} (${cost.kilograms} kg).`;

@@ -1,0 +1,147 @@
+.crew-jobs .supplies {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+  background: var(--panel-raised);
+  border-color: var(--panel-border);
+}
+.supplies strong,
+.supplies b,
+.supply-details td {
+  color: var(--text);
+}
+.supply-population,
+.supply-clock {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 0 10px;
+}
+.supply-population {
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  margin: 10px 0 16px;
+}
+.supply-population b,
+.supply-value b {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+.supply-clock {
+  grid-template-columns: 1fr auto;
+}
+.supply-population .supply-clock {
+  margin-left: 18px;
+}
+.supply-clock .meter {
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
+}
+.supply-clock .meter__fill {
+  background: var(--science);
+}
+.supply-warning {
+  margin-bottom: 14px;
+  color: var(--accent);
+}
+.supply-gauges,
+.supply-night,
+.supply-teams:not([hidden]) {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 8px 0 12px;
+}
+.supply-gauge {
+  border-radius: 6px;
+  background: rgb(0 0 0 / 22%);
+  padding: 10px 12px;
+}
+.supply-value {
+  margin-top: 4px;
+}
+.supply-gauge .meter {
+  position: relative;
+  margin: 7px 0 9px;
+  height: 7px;
+}
+.supply-gauge .meter::after {
+  content: "";
+  position: absolute;
+  inset: 0 max(0px, 100% - var(--target)) 0 auto;
+  width: 2px;
+  background: var(--text);
+}
+.supply-gauge.below-target .meter__fill {
+  background: var(--accent);
+}
+.supply-gauge.below-target div:last-child {
+  color: var(--accent);
+}
+.supply-night {
+  align-items: center;
+}
+.supply-night > div:last-child {
+  grid-column: span 2;
+  padding-left: 8px;
+  line-height: 1.6;
+}
+.supply-teams:not([hidden]) {
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.supply-details {
+  border-top: 1px solid var(--panel-border);
+  padding-top: 5px;
+  margin-top: 12px;
+  line-height: 1.6;
+}
+.supply-scroll {
+  overflow-x: auto;
+}
+.supply-details table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+  margin: 8px 0;
+}
+.supply-details caption,
+.supply-details th:first-child {
+  text-align: left;
+  color: var(--text);
+}
+.supply-details th,
+.supply-details td {
+  border-bottom: 1px solid var(--panel-border);
+  padding: 4px;
+}
+@container (width < 32rem) {
+  .supply-population {
+    grid-template-columns: auto 1fr;
+  }
+  .supply-population .supply-clock {
+    grid-column: 1/-1;
+    margin: 8px 0 0;
+  }
+  .supply-gauges,
+  .supply-night,
+  .supply-teams:not([hidden]) {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .supply-night > div:last-child {
+    grid-column: auto;
+  }
+  .supply-gauge {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 6px 10px;
+  }
+  .supply-value {
+    text-align: right;
+    margin: 0;
+  }
+  .supply-gauge .meter {
+    margin-right: 12px;
+  }
+}

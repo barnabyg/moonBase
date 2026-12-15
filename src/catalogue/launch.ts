@@ -531,6 +531,13 @@ export const launch: Catalogue["launch"] = {
       priceMillionDollars: 500,
     },
     {
+      id: "medical-kit",
+      designId: "crew-habitats",
+      brings: { kind: "component", componentId: "medical-kit" },
+      massKilograms: 10,
+      priceMillionDollars: 5,
+    },
+    {
       id: "food",
       designId: "crew-habitats",
       brings: { kind: "food", kilograms: 32 },

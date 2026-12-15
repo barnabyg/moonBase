@@ -21,7 +21,7 @@ A named achievement that marks progress through the Campaign, such as the Lander
 _Avoid_: goal, objective, achievement
 
 **Act**:
-A stretch of the Campaign with its own bottleneck, Mechanic, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. The first Act is followed by Independence, Scale, Permanence and Arrival.
+A stretch of the Campaign with its own bottleneck, Mechanic, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. The first Act is followed by Independence, Scale, Permanence, Arrival and Living off the Moon.
 _Avoid_: chapter, level, stage, era
 
 **Mechanic**:
@@ -180,8 +180,17 @@ _Avoid_: factory, fabricator, printer
 **Domestic wastewater**:
 Water the Crew actually use from the common supply and vault stores. Up to 200 kg waits for sampling or recovery. Industrial water and the Mission Director's share never enter this store.
 
+**Advanced purification**:
+A staffed project in which an engineer and scientists test a second filter using measured water recovery. Fitting one extra water purifier to a plant raises its return from 70% to 90% for future Batches.
+
+**Carbon dioxide processor**:
+A Plant that converts exhaled gas into breathable oxygen after the Carbon dioxide processing discovery and Design. Each 1 kg of oxygen equivalent yields 0.6 kg at 3 kW in one hour at full Condition.
+
+**Oxygen equivalent**:
+The mass of oxygen the Crew breathed from the vault supply, used to measure the gas collected from their breath.
+
 **Water recovery plant**:
-A Plant that cleans 4 kg of domestic wastewater in one powered hour at full Condition and returns 2.8 kg to common water storage. Water recovery is the staffed project and Design that enable it.
+A Plant that cleans 4 kg of domestic wastewater in one powered hour at full Condition and returns 2.8 kg (3.6 kg with Advanced purification fitted) to common water storage. Water recovery is the staffed project and Design that enable it.
 
 **Propellant plant**:
 A Plant that makes propellant from Regolith. A large one makes three times as much, and holds no more of it: each holds a set amount, which is what the base's storage limit for propellant is made of, with any propellant tanks.
@@ -231,7 +240,11 @@ _Avoid_: radio-quiet zone, exclusion zone
 What a Greenhouse or growing hall grows towards, a set time of having its water and power, which earns Science by default or yields food in a fitted Structure. Each grows its own.
 
 **Cultivation kit**:
-An import fitted once to a Greenhouse or growing hall to enable edible rounds. Each sowing also costs one pack of nutrients.
+An import fitted once to a Greenhouse or growing hall to enable edible rounds. Each sowing also costs one pack of nutrients. A fitted kit processes organic waste.
+
+**Organic waste**
+
+The quarter of eaten Crew food collected for nutrient recovery. Each 5 kg batch supplies one 4 kg pack.
 
 **Harvest**:
 The food from a completed edible round. Only what fits in storage counts towards the first food harvest.
@@ -319,8 +332,20 @@ Workplaces for the same Crew specialism. A staffing target limits how many peopl
 **Productive shift**:
 Eight hours of actual work by one resident, accumulated across interruptions and jobs. The daily limit resets at midnight.
 
+**Weakest occupied network**:
+The network serving a Crew vault with the lowest fraction of usable energy storage left. A network without storage counts as empty. During Night the comparison includes vaults vacated since dusk.
+
+**Sustainable population**:
+The minimum number of residents supplied continuously at full rations and normal power over a rolling Lunation. Visitors use supplies but do not count towards the minimum.
+
 **Half rations**:
 An order for all resident Crew to eat 0.4 kg of food each per Earth Day and work at 75% output. Each day adds half a day of food deficit.
+
+**Infirmary**:
+A Life Support Structure where one medic on duty can treat two residents at a time. A treatment bed does not replace a resident's berth.
+
+**Medical kit**:
+A Component imported by Launch. Assembly of an infirmary uses one kit. Each course of treatment in a staffed bed uses one more, even if interrupted.
 
 **Emergency air**:
 Six hours of personal oxygen for a Crew member whose vault cannot supply breathable air. Each person carries what is left when they move. Refilled from real oxygen stocks.
@@ -333,6 +358,9 @@ A named passenger on the Launch manifest with a seat and a reserved berth. Edita
 
 **Expansion forecast**:
 The Launch manifest's comparison of the current population with the proposed passenger list. It shows the lowest stocks and stored power through dawn, who faces the first shortfall and when to intervene.
+
+**Resilience comparison**:
+A read-only replay of Crew supplies through Night and dawn. It compares ordinary operation, a lost harvest and loss of the largest active recycler of each kind, including whether an extra delivery prevents harm.
 
 **Specialism**:
 A recruit's qualification as a scientist, engineer, botanist, technician, geologist or medic.
@@ -349,6 +377,9 @@ _Avoid_: bunker, underground base, deep Habitat
 **Large-scale Crew Habitat**:
 A pressure vault for two dozen Crew, three Buried Habitats' worth of vault sections, stocked with a Lunation of their oxygen and water before it is sealed. Its 24 berths and protected stores are separate from the Mission Director's Habitat. An empty vault draws power only during a load test.
 _Avoid_: colony, settlement, crew quarters
+
+**Usable spare berths**:
+How many extra residents a Crew vault can power for the next minute after reserving berths and power for booked passengers on the same network.
 
 **Berth check**:
 A Crew vault passes when its own network supplies a full game-minute of power for at least one berth, on trial or occupied.

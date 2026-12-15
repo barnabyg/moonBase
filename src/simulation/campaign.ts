@@ -1,3 +1,4 @@
+import { upgradePurification } from "./water-recovery";
 import { startProject, runProjects } from "./projects";
 import { fitCropKit, chooseCrop, type CropMode, type Timing } from "./crops";
 import {
@@ -6,8 +7,10 @@ import {
   riskRefusal,
   watchCrewForecast,
 } from "./crew-risk";
+import { resilience } from "./resilience";
 import { reserveCrew, setCrewJob, workCrew } from "./crew-jobs";
 import { assistMaintenance } from "./technicians";
+import { openSupplyMinute, recordSupplyMinute } from "./sustainability";
 import { useCrewSupplies, settleCrew } from "./crew-supplies";
 import {
   setCrewReturn,
@@ -291,6 +294,7 @@ export interface Campaign {
   refillVault(structureId: string): VaultResult;
   connectVault(structureId: string): VaultResult;
   /** Zero stops the trial. */
+  upgradePurification(id: string): VaultResult;
   startProject(id: string, labId: string): VaultResult;
   reserveCrew(personId: string, id: string | undefined): VaultResult;
   fitCropKit(id: string): VaultResult;
@@ -299,6 +303,8 @@ export interface Campaign {
   prioritiseRepair(structureId: string): VaultResult;
   setHalfRations(enabled: boolean): VaultResult;
   acceptCrewRisk(): VaultResult;
+  /** Read-only comparison from now. Undefined yields let the UI share the clock. */
+  resilience(): ReturnType<typeof resilience>;
   suggestCrew(vaultId: string, acceptRisk?: boolean): VaultResult;
   bookCrew(
     candidateId: string,
@@ -443,6 +449,7 @@ export interface CampaignState {
         stores: number;
         kits?: number | undefined;
         nutrients?: number | undefined;
+        recovery?: import("./nutrient-recovery").NutrientRecovery | undefined;
         harvestedKilograms?: number | undefined;
         recentVarieties?: Array<Exclude<CropMode, "science">> | undefined;
       }
@@ -685,6 +692,9 @@ function campaignFrom(state: CampaignState): Campaign {
         return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
       return deepFreeze(connectVault(state, id));
     },
+    upgradePurification(id) {
+      return deepFreeze(upgradePurification(state, id));
+    },
     startProject(id, labId) {
       return deepFreeze(startProject(state, id, labId));
     },
@@ -729,6 +739,9 @@ function campaignFrom(state: CampaignState): Campaign {
     },
     acceptCrewRisk() {
       return deepFreeze(acceptCrewRisk(state));
+    },
+    resilience() {
+      return resilience(state);
     },
     suggestCrew(vaultId, accept) {
       return deepFreeze(
@@ -953,6 +966,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
     ...readSelfSufficiency(state),
     readSpareComponentSufficiency(state),
   ];
+  const opening = openSupplyMinute(state);
   state.elapsedMinutes += 1;
   // First, before anything changes whether they operate.
   events.push(...wearStructures(state));
@@ -1020,11 +1034,13 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   ];
   const death = dangers.find((event) => event.kind === "mission-director-died");
   events.push(...(death === undefined ? dangers : [death]));
+  if (opening && supplies)
+    recordSupplyMinute(state, opening, supplies, partBefore === "night");
   if (death === undefined) {
     watchCrewForecast(state, events);
     events.push(...watchSelfSufficiency(state, selfSufficiencyBefore));
     if (supplies) recordArrival(state, supplies);
-    events.push(...watchMilestones(state, events));
+    events.push(...watchMilestones(state, events, working));
   }
   return events;
 }

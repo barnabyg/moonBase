@@ -41,6 +41,7 @@ describe("the Tech Tree's shape", () => {
     ]);
     expect(designsLeadingFrom("crew-habitats")).toEqual([
       "water-recovery",
+      "oxygen-recovery",
       "efficient-labs",
     ]);
   });

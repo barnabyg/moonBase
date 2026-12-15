@@ -9,9 +9,52 @@ import { BERTHS, sealedVault, vaultDrawKilowatts } from "./vault-state";
 export { BERTHS, vaultDrawKilowatts } from "./vault-state";
 
 /** Live network including any current vault load, with discretionary Plants and Night loads off. */
-export function vaultNetwork(network: PowerNetwork) {
+export function vaultNetwork(state: CampaignState, network: PowerNetwork) {
   return {
     connected: hasPowerSource(network),
+    destinations: network.structures.flatMap((s) => {
+      const v = s.vault;
+      if (!v) return [];
+      const committed = v.occupiedBerths + v.bookedBerths;
+      const supply = powerForVault(state, network, s.id, true);
+      const reason = isDueToBeDismantled(state, s.id)
+        ? unavailable
+        : isBroken(s)
+          ? broken
+          : !hasPowerSource(network)
+            ? disconnected
+            : committed === BERTHS
+              ? "This vault is full. Choose another vault."
+              : undefined;
+      let usable = 0;
+      while (
+        !reason &&
+        committed + usable < BERTHS &&
+        vaultDrawKilowatts(committed + usable + 1) <= supply + 1e-9
+      )
+        usable++;
+      // A move on this circuit can still fit if vacating the source frees enough power.
+      const transfers =
+        !reason && !usable
+          ? network.structures
+              .filter(
+                (source) =>
+                  source.id !== s.id &&
+                  source.vault?.occupiedBerths &&
+                  powerForVault(state, network, s.id, true, source.id) + 1e-9 >=
+                    vaultDrawKilowatts(committed + 1),
+              )
+              .map((source) => source.id)
+          : [];
+      return [
+        {
+          id: s.id,
+          usable,
+          transfers,
+          refusal: reason ?? (usable ? undefined : shortfall),
+        },
+      ];
+    }),
     daylightSurplus:
       network.daylightGenerationKilowatts -
       network.daylightConsumptionKilowatts,
@@ -29,6 +72,11 @@ function findVault(state: CampaignState, id: string) {
     : structure;
 }
 
+const broken = "Repair the Broken Crew vault first.";
+const disconnected =
+  "Connect the vault to power first. A Robot needs a working array or battery network.";
+const shortfall =
+  "Not enough power on this network. Choose fewer berths or add generation or charged batteries.";
 const unavailable =
   "Choose a commissioned Crew vault that isn't being dismantled.";
 
@@ -75,17 +123,34 @@ export function vaultRefusal(
   structureId: string,
   totalBerths: number,
   includeBookings = false,
+  sourceId?: string,
 ): string | undefined {
   const structure = findVault(state, structureId);
   if (!structure?.vault) return unavailable;
   if (!Number.isInteger(totalBerths) || totalBerths < 1 || totalBerths > BERTHS)
     return `Choose 1 to ${BERTHS} berths.`;
-  if (isBroken(structure)) return "Repair the Broken Crew vault first.";
+  if (isBroken(structure)) return broken;
   const network = powerNetworks(state).find((n) =>
     n.structures.includes(structure),
   );
-  if (!network || !hasPowerSource(network))
-    return "Connect the vault to power first. A Robot needs a working array or battery network.";
+  if (!network || !hasPowerSource(network)) return disconnected;
+  if (
+    powerForVault(state, network, structureId, includeBookings, sourceId) +
+      1e-9 <
+    vaultDrawKilowatts(totalBerths)
+  )
+    return shortfall;
+  return undefined;
+}
+
+/** Replace the destination load. On a shared circuit also release the departing resident's load, keeping reserved berths. */
+function powerForVault(
+  state: CampaignState,
+  network: PowerNetwork,
+  structureId: string,
+  includeBookings: boolean,
+  sourceId?: string,
+) {
   const daylight =
     readLunation(state.elapsedMinutes, catalogue.lunation).part === "daylight";
   const supplied =
@@ -94,27 +159,19 @@ export function vaultRefusal(
   const demand = daylight
     ? network.daylightConsumptionKilowatts
     : network.nightConsumptionKilowatts - network.nightLoadKilowatts;
-  const existing = vaultDrawKilowatts(
-    structure.vault.occupiedBerths || structure.vault.trialBerths,
-  );
-  // Several reservations on a shared network must fit at the same time.
-  const otherBookings = includeBookings
-    ? network.structures.reduce((sum, other) => {
-        const v = other.vault;
-        if (other.id === structureId || !v?.bookedBerths) return sum;
-        return (
-          sum +
-          vaultDrawKilowatts(v.occupiedBerths + v.bookedBerths) -
-          vaultDrawKilowatts(v.occupiedBerths || v.trialBerths)
-        );
-      }, 0)
-    : 0;
-  if (
-    supplied + 1e-9 <
-    demand - existing + vaultDrawKilowatts(totalBerths) + otherBookings
-  )
-    return "Not enough power on this network. Choose fewer berths or add generation or charged batteries.";
-  return undefined;
+  let available = supplied - demand;
+  for (const other of network.structures) {
+    const v = other.vault;
+    if (!v || isBroken(other)) continue;
+    const existing = vaultDrawKilowatts(v.occupiedBerths || v.trialBerths);
+    if (other.id === structureId) available += existing;
+    else if (includeBookings && (v.bookedBerths || other.id === sourceId)) {
+      const remaining =
+        v.occupiedBerths + v.bookedBerths - Number(other.id === sourceId);
+      available += existing - vaultDrawKilowatts(remaining);
+    }
+  }
+  return available;
 }
 
 export function testVault(

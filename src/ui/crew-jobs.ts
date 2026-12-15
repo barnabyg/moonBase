@@ -1,3 +1,6 @@
+import { crewVaults } from "./crew-vaults";
+import { supplyPanel } from "./sustainability";
+import { medicalPanel } from "./medical-care";
 import { createScreen } from "./screen";
 import { careerCard } from "./careers";
 import { laboratoryStatus } from "./staffed-projects";
@@ -10,7 +13,7 @@ import { formatPlant } from "./structure-state";
 
 export function createCrewJobsScreen(
   container: HTMLElement,
-  campaign: Pick<Campaign, "setCrewJob" | "reserveCrew">,
+  campaign: Pick<Campaign, "setCrewJob" | "reserveCrew" | "relocateCrew">,
 ) {
   const screen = createScreen(container, {
     className: "crew-jobs",
@@ -19,7 +22,16 @@ export function createCrewJobsScreen(
   const hint = screen.lead;
   const departments = document.createElement("div");
   const roster = document.createElement("div");
-  screen.body.append(departments, roster);
+  const supplies = supplyPanel();
+  const medical = medicalPanel();
+  const homes = crewVaults(campaign);
+  screen.body.append(
+    homes.panel,
+    supplies.panel,
+    medical.element,
+    departments,
+    roster,
+  );
   const targets = new Map<string, HTMLSelectElement>();
   let previous = "";
   let updates: ((snap: Snapshot) => void)[] = [];
@@ -104,6 +116,7 @@ export function createCrewJobsScreen(
     roster.replaceChildren();
     const { crew } = snapshot;
     const place = (id: string) => {
+      if (id === "advanced-purification") return "Advanced purification";
       if (id === "maintenance") return "Maintenance";
       const s = snapshot.structures.find((s) => s.id === id);
       return s
@@ -115,7 +128,7 @@ export function createCrewJobsScreen(
       engineer: "Build a Plant that produces resources.",
       botanist: "Fit a cultivation kit to a Greenhouse or growing hall.",
       technician: "Waiting for a Robot Maintenance visit.",
-      medic: "Medical work is unavailable in this Act.",
+      medic: "Build an infirmary under Life Support.",
       geologist: "Fieldwork is unavailable in this Act.",
     };
     const rosters = new Map<string, HTMLElement>();
@@ -201,6 +214,16 @@ export function createCrewJobsScreen(
           const names = current.workers
             .map((id) => snap.crew.residents.find((p) => p.id === id)?.name)
             .join(", ");
+          if (current.id === "advanced-purification") {
+            setText(
+              detail,
+              label +
+                " · " +
+                (names ||
+                  "Pair one engineer with a scientist at a powered laboratory."),
+            );
+            return;
+          }
           if (current.id === "maintenance") {
             const task = snap.crew.technician;
             const hint =
@@ -243,6 +266,17 @@ export function createCrewJobsScreen(
               ? (formatPlant(s.plant, s.switchedOff) ??
                 "Check power, inputs and storage")
               : "Waiting";
+          if (s.structureTypeId === "infirmary") {
+            setText(
+              detail,
+              label +
+                " · " +
+                (current.ready
+                  ? status
+                  : "Restore power or repair the infirmary."),
+            );
+            return;
+          }
           if (s.crop) {
             const h = s.harvest;
             setText(
@@ -372,6 +406,13 @@ export function createCrewJobsScreen(
   return {
     open(specialism?: string) {
       screen.open();
+      if (specialism === "supplies" || specialism === "vaults") {
+        const panel = specialism === "supplies" ? supplies.panel : homes.panel;
+        panel.open = true;
+        panel.querySelector("summary")?.focus();
+        panel.scrollIntoView({ block: "start" });
+        return;
+      }
       const field = specialism ? targets.get(specialism) : undefined;
       if (field) {
         field.focus();
@@ -379,6 +420,9 @@ export function createCrewJobsScreen(
       } else screen.body.scrollTop = 0;
     },
     update(snapshot: Snapshot) {
+      homes.update(snapshot);
+      supplies.update(snapshot);
+      medical.update(snapshot);
       const { jobs, residents, departments } = snapshot.crew;
       const working = jobs.reduce((n, j) => n + j.workers.length, 0);
       setText(

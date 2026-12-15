@@ -635,7 +635,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
     power: {
       networks: powerNetworks(state).map((network) => ({
         ...(network.structures.some((s) => s.vault)
-          ? { vaultNetwork: vaultNetwork(network) }
+          ? { vaultNetwork: vaultNetwork(state, network) }
           : {}),
         structureIds: network.structures.map((structure) => structure.id),
         generationKilowatts:

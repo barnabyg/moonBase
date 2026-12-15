@@ -971,6 +971,17 @@ export const designs: Catalogue["designs"] = [
     requiresProjectId: "water-recovery",
   },
   {
+    id: "oxygen-recovery",
+    label: "Carbon dioxide processing",
+    description:
+      "Build a carbon dioxide processor under Life Support with two oxygen separators. At 3 kW each powered hour returns 0.6 kg of breathable oxygen from 1 kg of oxygen equivalent in Crew breath.",
+    category: "life-support",
+    starting: false,
+    scienceCost: 10,
+    prerequisiteDesignIds: ["crew-habitats"],
+    requiresProjectId: "oxygen-recovery",
+  },
+  {
     id: "efficient-labs",
     label: "Insulated laboratories",
     description:

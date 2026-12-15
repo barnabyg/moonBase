@@ -15,6 +15,7 @@ export const bulkResources: Catalogue["bulkResources"] = [
   { id: "precision-optics", label: "Precision optics" },
   { id: "samples", label: "Samples" },
   { id: "wastewater", label: "Domestic wastewater" },
+  { id: "respiration", label: "Exhaled CO₂ (oxygen equivalent)" },
 ];
 
 // About as long as an Expedition takes to bring more water ice. Regolith
@@ -137,6 +138,7 @@ export const componentTypes: Catalogue["componentTypes"] = [
   // Labelled a pad light because the Glossary avoids "floodlight", but
   // saves from version 32 on name it by this id, so the id stays.
   { id: "landing-floodlight", label: "Pad light" },
+  { id: "medical-kit", label: "Medical kit" },
   { id: "vault-section", label: "Vault section" },
   { id: "deep-life-support-core", label: "Deep life support core" },
   { id: "heliostat-panel", label: "Heliostat panel" },

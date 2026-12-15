@@ -10,7 +10,7 @@ import { readFood } from "./food";
 import { nextHarvest } from "./crops";
 import { reserveKilograms } from "./life-support-reserve";
 import { readLifeSupport } from "./life-support";
-import { readLunation } from "./lunation";
+import { lunationMinutes, readLunation } from "./lunation";
 import { occupiedNetworks } from "./crew-power";
 import { readLaunchManifest } from "./launch-manifest";
 import { readLander, sendLander } from "./lander";
@@ -23,7 +23,7 @@ const home = Math.round(legs.toMoon * day);
 const turnaround = Math.round(legs.turnaround * day);
 const roundTrip = Math.round(legs.toEarth * day) + turnaround + home;
 
-function flight(state: CampaignState) {
+export function flight(state: CampaignState) {
   const trip = state.lander.trip;
   const remaining = trip ? trip.legEndsAtMinute - state.elapsedMinutes : 0;
   const landing = !trip
@@ -35,12 +35,12 @@ function flight(state: CampaignState) {
           ? home
           : 0);
   const then = readLunation(state.elapsedMinutes + landing, catalogue.lunation);
+  const { daylight, lunation } = lunationMinutes(catalogue.lunation);
+  // A night-time arrival still needs a complete Night after the next dusk.
   const dawn =
     landing +
     then.minutesRemaining +
-    (then.part === "night"
-      ? 0
-      : Math.round(catalogue.lunation.nightEarthDays * day));
+    (then.part === "night" ? lunation : lunation - daylight);
   return { landing, horizon: Math.max(dawn, landing + roundTrip + day) };
 }
 
@@ -244,7 +244,7 @@ function duration(minutes: number) {
   );
 }
 
-function reliefPlan(
+export function reliefPlan(
   state: CampaignState,
   landing: number,
   threat: Threat | undefined,
@@ -356,11 +356,14 @@ function conditionalOutput(
   state: CampaignState,
   jobs: ReturnType<typeof readJobs>,
   id: "oxygen" | "water",
+  recoveryOnly = false,
 ) {
   const producers = state.structures.flatMap((site) => {
     if (!site.powered) return [];
     const recipe = workingRecipeOf(site);
     if (!recipe) return [];
+    if (recoveryOnly && (site.switchedOff || recipe.id !== "recover-" + id))
+      return [];
     const flow = outputsOf(state, site, recipe).find(
       (f) => f.resource.kind === "life-support" && f.resource.stockId === id,
     );
@@ -406,6 +409,14 @@ function conditionalOutput(
     withoutLargest: perHour - (largest?.perHour ?? 0),
     next: producers.sort((a, b) => a.minutes - b.minutes)[0],
   };
+}
+
+export function largestRecovery(state: CampaignState) {
+  const jobs = readJobs(state);
+  return (["water", "oxygen"] as const).flatMap((scenario) => {
+    const unit = conditionalOutput(state, jobs, scenario, true).largest;
+    return unit ? [{ scenario, unit }] : [];
+  });
 }
 
 function conditionalHarvest(

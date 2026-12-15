@@ -1,3 +1,7 @@
+import { nightWatch } from "./living-milestones";
+import { readSustainability, type SupplyHistory } from "./sustainability";
+import { readCare, type Treatment } from "./medical-care";
+import { readOxygenRecovery, type OxygenRecovery } from "./oxygen-recovery";
 import { readWaterRecovery, type WaterRecovery } from "./water-recovery";
 import { expansionForecast } from "./crew-forecast";
 import { forecastCrewDose, medicalRemoval, recordEvent } from "./careers";
@@ -93,6 +97,7 @@ export type Candidate = ReturnType<typeof candidate> & {
   doseWarningDays?: number | undefined;
   history?: { atMinute: number; event: string }[] | undefined;
   work?: WorkRecord | undefined;
+  treatment?: Treatment | undefined;
   exposure?: Exposure | undefined;
 };
 export interface Passenger extends Candidate {
@@ -100,11 +105,15 @@ export interface Passenger extends Candidate {
   berth: number;
 }
 export interface Resident extends Passenger {
+  visitor?: boolean | undefined;
   reservation?: string | undefined;
   arrivedAtMinute: number;
 }
 export interface CrewState {
+  sustainability?: SupplyHistory | undefined;
+  careSeed?: number | undefined;
   arrival?: { minutes: number; interruption?: string | undefined } | undefined;
+  oxygenRecovery?: OxygenRecovery | undefined;
   waterRecovery?: WaterRecovery | undefined;
   projects?: import("./projects").Project[] | undefined;
   acceptedRisk?: string | undefined;
@@ -140,6 +149,7 @@ function copyPerson<T extends Candidate>(p: T): T {
     ...p,
     ...(p.history && { history: p.history.map((e) => ({ ...e })) }),
     ...(p.work && { work: { ...p.work } }),
+    ...(p.treatment && { treatment: { ...p.treatment } }),
     ...(p.exposure && { exposure: { ...p.exposure } }),
   };
 }
@@ -152,7 +162,11 @@ export function readCrew(state: CampaignState) {
   const jobs = readJobs(state);
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
+    care: readCare(state, working),
+    oxygenRecovery: readOxygenRecovery(state),
     waterRecovery: readWaterRecovery(state),
+    sustainability: readSustainability(state),
+    night: nightWatch(state),
     forecast: expansionForecast(state, jobs),
     returnPreview:
       !state.lander.trip &&
@@ -262,6 +276,7 @@ export function bookCrew(
   state.crew = {
     ...crew,
     bookings,
+    careSeed: state.crew?.careSeed ?? state.random.a,
     alumni: crew.alumni?.filter((p) => p.id !== id),
   };
   vault.bookedBerths++;
@@ -378,6 +393,7 @@ function personRecord(p: Candidate): Candidate {
   delete record.vaultId;
   delete record.arrivedAtMinute;
   delete record.reservation;
+  delete record.visitor;
   return record;
 }
 function isNew(crew: CrewState, p: Candidate) {
@@ -423,18 +439,10 @@ export function relocateCrew(
   const crew = state.crew;
   const resident = crew?.residents.find((person) => person.id === id);
   const p = resident ?? crew?.stranded.find((person) => person.id === id);
-  if (!crew || !p)
-    return refuse("Choose a stranded passenger or someone in a failed vault.");
+  if (!crew || !p) return refuse("Choose a resident or stranded passenger.");
   const source = state.structures.find((s) => s.id === resident?.vaultId);
-  if (
-    resident &&
-    (!source?.vault ||
-      source.id === vaultId ||
-      (source.powered && source.conditionPercent > 0))
-  )
-    return refuse(
-      "Only residents in a Broken or unpowered vault can move. Choose a different powered vault.",
-    );
+  if (resident && (!source?.vault || source.id === vaultId))
+    return refuse("Choose a different powered vault.");
   if (
     state.lander.trip &&
     state.elapsedMinutes === state.lander.trip.legStartedAtMinute
@@ -449,6 +457,7 @@ export function relocateCrew(
     vaultId,
     home.occupiedBerths + home.bookedBerths + 1,
     true,
+    source?.id,
   );
   if (reason) return refuse(reason);
   home.occupiedBerths++;
@@ -460,7 +469,7 @@ export function relocateCrew(
     recordEvent(
       resident,
       state.elapsedMinutes,
-      "Emergency move to " + vaultId + ", berth " + String(berth),
+      "Moved to " + vaultId + ", berth " + String(berth),
     );
     crew.acceptedRisk = undefined;
     crew.forecastWarning = undefined;

@@ -69,6 +69,7 @@ export function crowdedSave(): SaveFile {
       "precision-optics": 20,
       samples: 40,
       wastewater: 100,
+      respiration: 25,
     };
     const known = catalogue.bulkResources.map(({ id }) => id);
     const madeUp = Array.from(

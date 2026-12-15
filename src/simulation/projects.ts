@@ -14,9 +14,25 @@ export interface Project {
 
 const { projects, shiftMinutes } = catalogue.crew;
 
+function purificationPlant(state: CampaignState) {
+  return state.structures.find(
+    (s) =>
+      s.structureTypeId === "water-recovery-plant" &&
+      !isBroken(s) &&
+      !isDueToBeDismantled(state, s.id),
+  );
+}
+
 export function labProblem(state: CampaignState, s: StructureState) {
   if (isDueToBeDismantled(state, s.id))
     return "Dismantling. Move this project to another laboratory.";
+  if (
+    state.crew?.projects?.some(
+      (p) => p.id === "advanced-purification" && p.labId === s.id,
+    ) &&
+    !purificationPlant(state)
+  )
+    return "Build or repair a water recovery plant to resume testing.";
   if (isBroken(s)) return "Broken. Repair the laboratory.";
   if (
     !s.powered ||
@@ -29,6 +45,25 @@ export function labProblem(state: CampaignState, s: StructureState) {
 }
 
 function takeSample(state: CampaignState, spec: (typeof projects)[number]) {
+  if ("evidenceKilograms" in spec) {
+    if (!purificationPlant(state))
+      return "Build or repair a water recovery plant first.";
+    if (
+      (state.crew?.waterRecovery?.returnedKilograms ?? 0) <
+      spec.evidenceKilograms
+    )
+      return "Let the plant return at least 1 kg to shared water tanks first.";
+    if (state.science < spec.scienceCost)
+      return "Earn 10 Science first. Repeat Thermal study with Regolith.";
+    state.science -= spec.scienceCost;
+    return undefined;
+  }
+  if ("respirationKilograms" in spec) {
+    if (bulkInStock(state, "respiration") < spec.respirationKilograms)
+      return "Supply the vault with oxygen and power until exhaled gas holds 1 kg of oxygen equivalent.";
+    addBulk(state, "respiration", -spec.respirationKilograms);
+    return undefined;
+  }
   if ("wastewaterKilograms" in spec) {
     if (bulkInStock(state, "wastewater") < spec.wastewaterKilograms)
       return "Supply Crew with water until they produce 1 kg of domestic wastewater.";
@@ -86,12 +121,17 @@ export function runProjects(
     project.workedMinutes = Math.min(required, project.workedMinutes + rate);
     if (projectComplete(spec, project)) {
       project.labId = undefined;
+      if (project.id === "advanced-purification" && state.crew) {
+        for (const person of state.crew.residents)
+          if (person.reservation === project.id) person.reservation = undefined;
+        state.crew.jobs = state.crew.jobs?.filter((j) => j.id !== project.id);
+      }
       state.science += spec.science;
       state.fundingMillionDollars += spec.grantMillionDollars;
       events.push({
         kind: "project-completed",
         atMinute: state.elapsedMinutes,
-        message: `${spec.label} complete. ${spec.result} · +${spec.science} Science.${spec.grantMillionDollars ? ` Funding +$${spec.grantMillionDollars}M.` : ""}`,
+        message: `${spec.label} complete. ${spec.result}${spec.science ? ` · +${spec.science} Science` : ""}.${spec.grantMillionDollars ? ` Funding +$${spec.grantMillionDollars}M.` : ""}`,
       });
     }
   }

@@ -303,6 +303,15 @@ const GRINDING_LINE: PlantShape = {
 export const PLANT_SHAPES: Readonly<Record<string, PlantShape>> = {
   "extraction-plant": EXTRACTION_PLANT,
   "large-extraction-plant": LARGE_EXTRACTION_PLANT,
+  "carbon-dioxide-processor": {
+    ...ELECTROLYSIS_PLANT,
+    name: "Carbon dioxide processor",
+    vessels: [
+      { kind: "tank", at: [-0.7, 0], scale: 0.85 },
+      { kind: "tank", at: [0.7, 0], scale: 0.85 },
+      { kind: "radiator", at: [0, -1.35], scale: 0.6 },
+    ],
+  },
   "water-recovery-plant": {
     ...WATER_PROCESSING_PLANT,
     name: "Water recovery plant",

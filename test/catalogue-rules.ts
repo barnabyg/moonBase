@@ -75,12 +75,6 @@ export const exemptions: readonly Exemption[] = [
   },
   {
     rule: "design-has-a-purpose",
-    item: "water-electrolysis",
-    reason:
-      "Makes oxygen from water rather than from Regolith, a real choice the rule can't see, as the extraction plant also makes metals and silicon, so the two don't count as the same job. The long game runs the extraction plant instead.",
-  },
-  {
-    rule: "design-has-a-purpose",
     item: "optical-telescopes",
     reason:
       "Earns a little Science at Night, on top of the Research Tasks, for a player who keeps power in hand. The long game gets through the Tech Tree without one; docs/balancing.md explains why it adds to research rather than replacing it.",

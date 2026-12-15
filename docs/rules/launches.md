@@ -14,17 +14,27 @@ Each of four seats reserves a particular berth, preventing dismantling. At Earth
 
 Stranded passengers have first claim on return seats in booking order, at 100 kg each. Add 200 kg of propellant per extra seat after the first. **Send the Lander** refuses to leave anyone behind. **Confirm partial evacuation** sends only those who fit. Those left at the landing site have the same deadline to move into a vault, even while the Lander is away. At the deadline anyone still waiting dies. Those taking off that minute have flight life support.
 
+Open **Crew jobs → Crew vaults** to compare occupancy, bookings, protected stores, backup and load by power network. Usable spare berths show how many additional residents a vault can take for the next minute with all bookings honoured. Vaults on one circuit share the same power margin, so check again after each move. A transfer within a network can use power released at the source.
+
+Choose **Resident to move** and **Move to**. Check the destination’s daily oxygen and water needs, its new load and its load with bookings. Choose **Move resident** once for each person to move, including for a partial evacuation. A full, Broken, disconnected or underpowered destination explains what to change. Network demand and occupancy change immediately. Protected supplies and remaining backup stay in their own vault. Residents keep their emergency air, deficits and careers.
+
 A resident in a Broken or unpowered vault can move to a spare berth. In Launch manifest choose a different powered Destination vault and select Relocate beside the resident. The move transfers the load and keeps their emergency air, deficits and career.
 
 From the repository root, run `npm.cmd run try -- crew-rescue`. Open Launch manifest and try moving Nia while the vault is Broken. Confirm partial evacuation. After one Earth Day, relocate the three remaining passengers to the repaired vault. Expect three occupants and Nia on her way to Earth.
 
-In **Expansion forecast**, compare Current (residents and any locked supplies) with With manifest (departures, cargo and the new arrivals). Times run from now. Food days for incoming passengers start at landing. The lows include consumption before delivery, the amount that fits at landing, the local stores accessible to each vault and power on each occupied network through Night and dawn. The estimate holds Condition and existing loads steady. It excludes future damage, repairs, unbuilt equipment and unbooked supplies. Plant output, staffing and the next batch are conditional. Compare output with the largest producer offline.
+In **Expansion forecast**, compare Current (residents and any locked supplies) with With manifest (departures, cargo and the new arrivals). Times run from now. Food days for incoming passengers start at landing. The lows include consumption before delivery, the amount that fits at landing, the local stores accessible to each vault and power on each occupied network through the first full Night starting after landing and its dawn. The comparison also allows time for another round trip when cargo is locked. The estimate holds Condition and existing loads steady. It excludes future damage, repairs, unbuilt equipment and unbooked supplies. Plant output, staffing and the next batch are conditional. Compare output with the largest producer offline.
 
 If an edible crop is growing, compare the stock-only case with the next harvest if its power, supplies and staffing last. The shortfall includes food missed before landing even if a delivery covers every meal afterwards. Half rations stretch food but slow tending. Look for a later date and check the botanist's work deadline.
 
 The first projected shortfall names the person at risk. The earliest extra delivery allows for the current flight leg, remaining Payload Mass, Funding and a further round trip when locked. Robot handling times are a lower bound. An occupied Lander or unfinished loading can prevent dispatch. Skip stops on warnings, including when a day remains to intervene, then at seven, three and one days for stocks or 24, six and one hours for power. New threats in flight give warnings without cancelling a valid booking.
 
 Before sending a risky passenger manifest, change the order or choose **Accept risk**. Editing passengers, cargo or rations clears acceptance. A risky addition or cargo change while away needs **Accept risk and apply edit**. Acceptance cannot override an unavailable berth, broken connection, seat, mass or Funding limit.
+
+With residents on the Moon, choose **Compare resilience** in Expansion forecast. Each run starts at the displayed time. Ordinary operation includes flights in progress and minute-by-minute power allocation through Night, shifts, inputs, Batch completion and storage limits. Existing equipment wears and solar arrays collect Dust in Daylight before power is allocated. Future repairs, construction and random events are excluded. Compare the minimum accessible stocks and occupied vault backup, when they occur, the first residents short and the first new treatment or death. Backup use marks the start of a power shortfall.
+
+The failure runs discard the next completed harvest or switch off the largest active water recycler or carbon dioxide processor for the whole period. Each extra delivery tests adding one matching pack to the manifest and sending the Lander immediately if home. Check the refusal if the order or departure is impossible. The comparison spends nothing and makes no edits. Recheck after changes.
+
+From the repository root, run `npm.cmd run try -- purification`. Pause, open Launch manifest and choose Compare resilience. Expect a lower water minimum with the plant offline. Check Extra water for the delivery or refusal. Close and verify that the Lander is still home.
 
 From the repository root, run `npm.cmd run try -- crew-launch`. At 20x add one 32 kg food pack and book Nia. Expect 40 days after landing. Book Esteban, Yuki and Ada too and expect 10 days. Remove the pack to see the first shortfall. Accept risk and remove Ada to see the warning require a new decision.
 
@@ -37,6 +47,14 @@ The occupied vault pop-up shows food duration for all residents, remaining backu
 - Each minute consumes supplies before delivery. Exactly enough to reach landing suffices. Skip stops at new dangers. Death releases the berth and the assignment. Launch manifest records the name, time and cause. Even after the last Crew death, recruitment remains possible. Only the Mission Director's death ends play.
 
 To try it from the repository root, run `npm.cmd run try -- crew-emergency`. Open the Large-scale Crew Habitat. For four residents with 32 kg, switching to half rations raises food duration from ten days to twenty but stops work after ten days. Restore full rations and import more food before then.
+
+### Medical care
+
+In **Crew jobs**, check **Medical care** before assigning engineers or technicians. Each completed hour of their productive work carries a 0.5% chance of injury. Partial hours carry over. Residents fall ill after using an hour of emergency air, a day of water deficit or five days of food deficit. Skip stops at the warning. Those affected leave work and keep their berth. Check their name, cause, recovery estimate and Career.
+
+With Large-scale Crew Habitats unlocked, build an infirmary under Life Support with two vault sections, one airlock and a medical kit. Import extra kits at 10 kg and $5M each. Keep 1 kW connected, book a medic and set **Medics to assign** to 1. One medic on shift covers two beds. Patients with a kit already in use go first, then others in roster order. One kit is spent at admission. Only beds with a kit count towards cover, including patients already supplied. Allow one per twelve residents, rounded up.
+
+Restore full food, oxygen and water. Each supplied minute counts for one minute of recovery in the vault or six in a staffed bed. A full course takes 24 hours in the vault or four in the infirmary. Losing power or the medic returns patients to vault recovery without losing their progress or kit. The estimate assumes current staffing and full supplies. The estimate includes time to bring every deficit below its illness threshold. Treatment never lowers [Radiation Dose](radiation.md) or reverses medical removal.
 
 ### Return to Earth
 

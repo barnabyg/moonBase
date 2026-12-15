@@ -1,5 +1,5 @@
 import { laboratoryStatus } from "./staffed-projects";
-import { catalogue } from "../catalogue";
+import { catalogue, projectComplete, type SustainGoal } from "../catalogue";
 import {
   findStructureType,
   missingDiscovery,
@@ -564,12 +564,237 @@ function arrivalStep(s: Snapshot, goal: string): Step | undefined {
   }
 }
 
+function recoveryStudy(
+  s: Snapshot,
+  id: "advanced-purification" | "oxygen-recovery",
+): Step | undefined {
+  const spec = catalogue.crew.projects.find((p) => p.id === id);
+  const project = s.crew.projects.find((p) => p.id === id);
+  if (!spec || projectComplete(spec, project)) return;
+  if (!s.crew.labs.length) return build(s, "staffed-lab");
+  if (!s.crew.residents.some((p) => p.specialism === "scientist"))
+    return recruit(s, "a scientist");
+  const water = id === "advanced-purification";
+  if (water && !s.crew.residents.some((p) => p.specialism === "engineer"))
+    return recruit(s, "an engineer");
+  if (project?.labId) {
+    const lab = s.crew.labs.find((l) => l.id === project.labId);
+    const problem = lab?.problem;
+    if (lab?.finishInMinutes !== undefined)
+      return wait(laboratoryStatus(s, lab.id));
+    const site = s.structures.find((t) => t.id === project.labId);
+    if (site && (!site.powered || !site.conditionPercent))
+      return locate(site, problem ?? "Restore power.");
+    return jobStep(
+      problem?.toLowerCase().includes("engineer") ? "engineer" : "scientist",
+      problem ?? "Assign scientists to the laboratory.",
+    );
+  }
+  if (!project && water && s.science < 10)
+    return {
+      text: "Repeat Thermal study with 2 kg Regolith until you have 10 Science.",
+      action: "Find project",
+      target: { kind: "project", id: "thermal-study" },
+    };
+  if (!project && !water && s.crew.oxygenRecovery.storedKilograms < 1)
+    return wait(
+      "Supply Crew until their breath provides 1 kg oxygen equivalent.",
+    );
+  return {
+    text:
+      "Start " +
+      spec.label +
+      " in an idle laboratory. " +
+      (water ? "Assign scientists and an engineer." : "Assign scientists."),
+    action: "Find project",
+    target: { kind: "project", id },
+  };
+}
+
+function livingStep(s: Snapshot, goal: SustainGoal): Step | undefined {
+  const { crew } = s;
+  const homes = s.structures.filter((t) => t.vault);
+  const people = crew.sustainability.population.current;
+  const home = homes[0];
+  if (!home) return build(s, "crew-habitat");
+  if (goal === "medical-cover") {
+    const site = find(s, "infirmary");
+    if (!site) return build(s, "infirmary");
+    if (!site.powered || !site.conditionPercent)
+      return locate(site, "Repair the infirmary and supply 1 kW.");
+    if (!crew.residents.some((p) => p.specialism === "medic"))
+      return recruit(s, "a medic");
+    if (!crew.care.supplies)
+      return order(
+        s,
+        "medical-kit",
+        "Import medical kits. Each admission uses one.",
+      );
+    if (crew.care.availableBeds)
+      return wait("Keep a medic on duty with a free bed for a minute.");
+    if (crew.care.capacity)
+      return wait(
+        "Both beds are in use. Keep the infirmary powered through treatment.",
+      );
+    return jobStep(
+      "medic",
+      "Assign a medic to the powered infirmary. Resting staff return next Earth Day.",
+    );
+  }
+  if (crew.halfRations)
+    return locate(home, "Restore Full rations to restart the supply clock.");
+  const minimum =
+    goal === "night-reserve"
+      ? catalogue.crew.nightResidents
+      : goal === "second-home"
+        ? 2
+        : goal === "two-full-teams" || goal === "between-flights"
+          ? catalogue.crew.teamsResidents
+          : catalogue.crew.arrivalResidents;
+  if (goal === "second-home" || people < minimum) {
+    if (
+      homes.length <
+      (goal === "second-home"
+        ? 2
+        : Math.ceil(minimum / catalogue.crewVault.berths))
+    )
+      return build(s, "crew-habitat");
+    const spare = homes.find((t) => !t.vault?.occupiedBerths);
+    if (spare && !spare.vault?.passed)
+      return locate(
+        spare,
+        "Connect power and Test load before moving residents.",
+      );
+    if (people < minimum)
+      return recruit(s, `${minimum - people} more residents`);
+    const offline = homes.find(
+      (t) => t.vault?.occupiedBerths && (!t.powered || !t.conditionPercent),
+    );
+    if (offline)
+      return locate(offline, "Restore power and repair this occupied vault.");
+    return jobStep(
+      "vaults",
+      "Check protected stores in Crew vaults. Move a resident into the second powered vault.",
+    );
+  }
+  const stats = crew.sustainability;
+  switch (goal) {
+    case "food-for-everyone": {
+      const first = harvestStep(s);
+      if (first?.target.kind !== "skip" || !stats.population.complete)
+        return first;
+      return jobStep(
+        "supplies",
+        "Compare the harvest gap with full rations. Add staffed growing halls and leave room in storage.",
+      );
+    }
+    case "recover-four-fifths": {
+      const plant = find(s, "water-recovery-plant");
+      if (!plant) return arrivalStep(s, "recover-water");
+      if (crew.waterRecovery.returnedKilograms < 1)
+        return operate(s, "water-recovery-plant");
+      const upgrade = s.structures.find(
+        (t) =>
+          t.structureTypeId === "water-recovery-plant" && !t.plant?.purified,
+      );
+      if (upgrade) {
+        const study = recoveryStudy(s, "advanced-purification");
+        if (study) return study;
+        if (
+          !s.stockpile.components.some(
+            (c) => c.componentId === "water-purifier" && c.count,
+          )
+        )
+          return order(
+            s,
+            "water-purifier",
+            "Import a water purifier for the upgrade.",
+          );
+        return locate(
+          upgrade,
+          "Upgrade purification to return 90% of domestic water.",
+        );
+      }
+      if (stats.water.gap > 0)
+        return jobStep(
+          "supplies",
+          "Check recovery throughput and tank room. Each upgraded plant takes up to 96 kg per day.",
+        );
+      break;
+    }
+    case "breathe-again": {
+      const plant = find(s, "carbon-dioxide-processor");
+      if (!plant)
+        return (
+          (!s.unlockedDesignIds.includes("oxygen-recovery")
+            ? recoveryStudy(s, "oxygen-recovery")
+            : undefined) ?? build(s, "carbon-dioxide-processor")
+        );
+      if (!plant.plant?.running) return operate(s, plant.structureTypeId);
+      if (stats.oxygen.gap > 0)
+        return jobStep(
+          "supplies",
+          "Check power and storage. Each processor needs 3 kW and takes up to 24 kg per day.",
+        );
+      break;
+    }
+    case "night-reserve": {
+      const grid = crew.night.weakest;
+      const site = homes.find((h) => h.id === grid?.vaultId);
+      if (grid && site && grid.share < catalogue.crew.dawnReserve)
+        return locate(
+          site,
+          `Below ${100 * catalogue.crew.dawnReserve}% on this network. Add charged storage or switch off optional loads before Night.`,
+        );
+      return jobStep(
+        "supplies",
+        "Check the weakest network. " +
+          (crew.night.unbroken
+            ? `Keep ${catalogue.crew.nightResidents} residents supplied all Night.`
+            : "This Night cannot count. Try again next Night."),
+      );
+    }
+    case "two-full-teams":
+      return jobStep(
+        "supplies",
+        "Compare the weakest supply and the next harvest. Maintain full supplies for " +
+          formatDuration(stats.teams.remaining) +
+          ".",
+      );
+    case "between-flights": {
+      const missing = (["food", "water", "oxygen"] as const).find(
+        (id) => stats.stocks[id].loss > 1e-8,
+      );
+      if (missing && stats.independent.remaining === 0) {
+        const { opening, closing } = stats.stocks[missing];
+        return jobStep(
+          "supplies",
+          `Restore ${missing} from ${closing.toFixed(2)} to ${opening.toFixed(2)} kg with local production. The opening stock changes every minute.`,
+        );
+      }
+      return jobStep(
+        "supplies",
+        "Compare each opening stock with current reserves. Replace deficits locally and avoid landing food, water or oxygen for " +
+          formatDuration(stats.independent.remaining) +
+          ".",
+      );
+    }
+  }
+  return wait(
+    "Maintain full supplies and local production for " +
+      formatDuration(stats.population.remaining) +
+      " to complete the window.",
+  );
+}
+
 /** Read the same live facts as the panels, without issuing a Campaign command. */
 export function milestoneStep(s: Snapshot): Step | undefined {
   const condition = catalogue.milestones.find(
     (m) => m.id === s.milestones.currentId,
   )?.condition;
   switch (condition?.kind) {
+    case "sustain":
+      return livingStep(s, condition.goal);
     case "arrival":
       return arrivalStep(s, condition.goal);
     case "power-storage-commissioned":

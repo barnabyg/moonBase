@@ -1,3 +1,5 @@
+import { collectOrganics } from "./nutrient-recovery";
+import { settleCare, admitPatients } from "./medical-care";
 import {
   medicalRemoval,
   forecastCrewDose,
@@ -5,6 +7,7 @@ import {
   bonusPercent,
   recordEvent,
 } from "./careers";
+import { collectBreath } from "./oxygen-recovery";
 import { collectWastewater } from "./water-recovery";
 import type { GameEvent } from "./events";
 import { catalogue } from "../catalogue";
@@ -36,8 +39,10 @@ export function useCrewSupplies(state: CampaignState): Map<string, CrewSupply> {
       catalogue.food.perResidentDayKilograms) /
     MINUTES_PER_EARTH_DAY;
   const food = Math.min(1, (state.food?.kilograms ?? 0) / foodDemand);
-  if (state.food)
+  if (state.food) {
+    collectOrganics(state.food, Math.min(foodDemand, state.food.kilograms));
     state.food.kilograms = Math.max(0, state.food.kilograms - foodDemand);
+  }
   const homes = state.structures.flatMap(({ id, vault }) => {
     if (!vault?.occupiedBerths) return [];
     const supply = { oxygen: 0, water: 0, food };
@@ -90,6 +95,7 @@ export interface Exposure {
 
 export function incapacitated(person: Resident) {
   return (
+    !!person.treatment ||
     medicalRemoval(person) ||
     !!(
       person.exposure &&
@@ -167,9 +173,12 @@ export function settleCrew(
   state: CampaignState,
   supplies: Map<string, CrewSupply>,
   working: Set<string>,
+  forecast = false,
 ) {
   const events: GameEvent[] = [];
+  const admitted = admitPatients(state, working);
   const warnings = new Map<string, string[]>();
+  let breathedKilograms = 0;
   for (const { id, vault, powered, conditionPercent } of state.structures) {
     const supply = supplies.get(id);
     if (!supply || !vault || powered) continue;
@@ -191,7 +200,7 @@ export function settleCrew(
       waterDebt: 0,
       airUsed: 0,
     });
-    const unfit = incapacitated(p);
+    breathedKilograms += (supply.oxygen * catalogue.crew.oxygen) / day;
     const food = supply.food * (state.crew?.halfRations ? 0.5 : 1);
     e.foodDebt = deficit(e.foodDebt, food);
     e.waterDebt = deficit(e.waterDebt, supply.water);
@@ -201,14 +210,6 @@ export function settleCrew(
         : e.airUsed + 1 - supply.oxygen;
     e.airShort = supply.oxygen < 1 - 1e-8;
     e.waterShort = supply.water < 1 - 1e-8;
-    if (unfit !== incapacitated(p))
-      recordEvent(
-        p,
-        state.elapsedMinutes,
-        unfit
-          ? "Recovered for duty"
-          : "Off duty from insufficient food or water",
-      );
     const wasRemoved = medicalRemoval(p);
     const cause = absorbCrewDose(state, p, working.has(p.id))
       ? "reaching the Radiation Dose limit"
@@ -227,6 +228,13 @@ export function settleCrew(
       events.push(recordCasualty(state, p, cause));
       continue;
     }
+    settleCare(
+      state,
+      p,
+      admitted.has(p.id),
+      food,
+      !forecast && working.has(p.id),
+    );
     const issues = [];
     if (supply.power === "backup")
       issues.push(
@@ -267,7 +275,11 @@ export function settleCrew(
         names.push(p.name);
         warnings.set(message, names);
       }
-    } else if (!crewWorkFactor(state, p))
+    } else if (p.treatment)
+      issues.push(
+        "off duty from " + p.treatment.cause + ". Check treatment in Crew jobs",
+      );
+    else if (!crewWorkFactor(state, p))
       issues.push("unable to work. Restore full supplies");
     const danger = issues.join(". ");
     if (danger && danger !== e.danger) {
@@ -284,5 +296,6 @@ export function settleCrew(
         names.join(", ") + " - " + issue + ". Check the Crew vault.",
       ),
     );
+  if (breathedKilograms) collectBreath(state, breathedKilograms);
   return events;
 }

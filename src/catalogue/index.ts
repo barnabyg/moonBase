@@ -42,6 +42,7 @@ export type {
   AntennaField,
   Milestone,
   MilestoneCondition,
+  SustainGoal,
   ObservingProgramme,
   ParkingBays,
   PerformanceCurve,

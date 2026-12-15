@@ -2,7 +2,7 @@ import { medicalRemoval, recordEvent } from "./careers";
 import { crewWorkFactor, incapacitated } from "./crew-supplies";
 import { labProblem } from "./projects";
 import { technicianTask, technicianPreview } from "./technicians";
-import { isStaffedLab, catalogue } from "../catalogue";
+import { projectComplete, isStaffedLab, catalogue } from "../catalogue";
 import type { Specialism } from "../catalogue/crew";
 import type { CampaignState } from "./campaign";
 import type { Resident } from "./crew";
@@ -45,6 +45,15 @@ export interface Workplace {
 function workplaces(state: CampaignState): Workplace[] {
   const result: Workplace[] = [];
   for (const s of state.structures) {
+    if (s.structureTypeId === "infirmary") {
+      result.push({
+        id: s.id,
+        specialism: "medic",
+        capacity: catalogue.crew.care.medicsPerInfirmary,
+        ready: s.powered && s.conditionPercent > 0,
+      });
+      continue;
+    }
     if (isStaffedLab(s.structureTypeId)) {
       result.push({
         id: s.id,
@@ -69,7 +78,11 @@ function workplaces(state: CampaignState): Workplace[] {
       continue;
     }
     const recipe = workingRecipeOf(s);
-    if (s.structureTypeId === "water-recovery-plant") continue; // Fixed yield from a finite stream.
+    if (
+      s.structureTypeId === "water-recovery-plant" ||
+      s.structureTypeId === "carbon-dioxide-processor"
+    )
+      continue; // Fixed yield from a finite stream.
     if (!recipe || !outputsOf(state, s, recipe).length) continue;
     result.push({
       id: s.id,
@@ -77,6 +90,19 @@ function workplaces(state: CampaignState): Workplace[] {
       capacity: 1,
       ready: s.powered && !plantCantRun(state, s, new Map()),
     });
+  }
+  const study = state.crew?.projects?.find(
+    (p) => p.id === "advanced-purification",
+  );
+  if (study) {
+    const spec = catalogue.crew.projects.find((p) => p.id === study.id);
+    if (spec && !projectComplete(spec, study))
+      result.push({
+        id: study.id,
+        specialism: "engineer",
+        capacity: 1,
+        ready: result.some((j) => j.id === study.labId && j.ready),
+      });
   }
   if (
     state.maintenance.length ||
@@ -236,6 +262,30 @@ export function reserveCrew(
 
 function allocate(state: CampaignState, minute: number, previewSite?: string) {
   const jobs = plan(state);
+  const first = allocateWorkers(state, minute, jobs, previewSite);
+  // If only one specialism is available, release those workers for other sites.
+  const study = state.crew?.projects?.find(
+    (p) => p.id === "advanced-purification",
+  );
+  if (!study?.labId) return first;
+  const engineer = !!first.assignments.get(study.id)?.length;
+  const scientists = !!first.assignments.get(study.labId)?.length;
+  if (engineer === scientists) return first;
+  const other = allocateWorkers(
+    state,
+    minute,
+    jobs.filter((j) => j.id !== study.labId && j.id !== study.id),
+    previewSite,
+  );
+  return { jobs, assignments: other.assignments };
+}
+
+function allocateWorkers(
+  state: CampaignState,
+  minute: number,
+  jobs: ReturnType<typeof plan>,
+  previewSite?: string,
+) {
   const people = (state.crew?.residents ?? [])
     .filter((p) => availability(p, minute) === "available")
     .sort(
@@ -375,23 +425,37 @@ export function readLabs(
     const rate = tomorrow.reduce((sum, p) => sum + crewWorkFactor(state, p), 0);
     const problem =
       labProblem(state, s) ??
-      (!project
-        ? "Choose a project in Research Tasks → Staffed projects."
-        : !job?.target ||
-            !state.crew?.jobs?.find((j) => j.id === "scientist")?.target
-          ? "Assign a scientist in Crew jobs and check the laboratory limit."
-          : !workers.length
-            ? rate
-              ? "Resting until next Earth Day."
-              : "Book a scientist or check health, priorities and reservations in Crew jobs."
-            : undefined);
+      (project?.id === "advanced-purification" &&
+      job?.target &&
+      state.crew?.jobs?.find((j) => j.id === "scientist")?.target &&
+      !next.assignments.get(project.id)?.length
+        ? "Assign an engineer to Advanced purification in Crew jobs. Check both specialists’ health and reservations."
+        : !project
+          ? "Choose a project in Research Tasks → Staffed projects."
+          : !job?.target ||
+              !state.crew?.jobs?.find((j) => j.id === "scientist")?.target
+            ? "Assign a scientist in Crew jobs and check the laboratory limit."
+            : !workers.length
+              ? rate
+                ? "Resting until next Earth Day."
+                : "Book a scientist or check health, priorities and reservations in Crew jobs."
+              : undefined);
     function finish() {
       if (!spec || !project || !rate) return undefined;
       const shift = catalogue.crew.shiftMinutes;
       let remaining = spec.personDays * shift - project.workedMinutes;
+      const engineer =
+        project.id === "advanced-purification"
+          ? state.crew?.residents.find((p) =>
+              jobs.find((j) => j.id === project.id)?.workers.includes(p.id),
+            )
+          : undefined;
+      const available = engineer
+        ? shift - minutesToday(engineer, start)
+        : shift;
       for (
         let m = 0;
-        m < Math.min(shift, untilTomorrow) && workers.length;
+        m < Math.min(available, untilTomorrow) && workers.length;
         m++
       ) {
         let output = 0;
@@ -406,7 +470,11 @@ export function readLabs(
       for (let m = 0; remaining > 0; m++) {
         for (const person of tomorrow) {
           const today = workers.includes(person)
-            ? Math.min(shift - minutesToday(person, start), untilTomorrow)
+            ? Math.min(
+                shift - minutesToday(person, start),
+                available,
+                untilTomorrow,
+              )
             : 0;
           remaining -= crewWorkFactor(state, person, today + m);
         }

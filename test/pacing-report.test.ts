@@ -583,7 +583,10 @@ describe("the pacing report on today's catalogue", () => {
   it("separates the Arrival team and project budget from the research timeline", () => {
     expect(report).toContain("Science and Funding over Arrival");
     expect(report).toContain(
-      "20 Science in one-off discoveries against 20 Science for project Designs",
+      "36 recruits over 9 Launches cost $2070M (5400 kg)",
+    );
+    expect(report).toContain(
+      "30 Science in one-off discoveries against 30 Science for project Designs",
     );
     expect(report).toContain("Thermal study per run earns 5 Science and $1M");
     expect(report).toContain(
@@ -595,12 +598,12 @@ describe("the pacing report on today's catalogue", () => {
   });
   it("gives the Research Tasks' length and the Designs' cost", () => {
     expect(report).toContain("2979 Earth Days");
-    expect(report).toContain("22668 Science");
+    expect(report).toContain("22678 Science");
   });
 
   it("gives how many Launches' profit buys one of every Launch item", () => {
-    // $13,752M plus a $50M cultivation kit and $2M of nutrients, 93 trips at $150M profit.
-    expect(report).toContain("One of every Launch item comes to $13804M");
+    // $13,752M plus a $50M cultivation kit and $2M of nutrients and a $5M medical kit, 93 trips at $150M profit.
+    expect(report).toContain("One of every Launch item comes to $13809M");
     expect(report).toMatch(/Circuit boards.*93 Launches/);
   });
 

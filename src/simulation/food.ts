@@ -1,3 +1,4 @@
+import { readRecovery } from "./nutrient-recovery";
 import { catalogue } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import { isBroken } from "./construction";
@@ -30,6 +31,7 @@ export function readFood(state: CampaignState) {
   const overflowKilograms = Math.max(0, incomingKilograms - room);
   return {
     available,
+    recovery: readRecovery(state),
     kits: state.food?.kits ?? 0,
     nutrients: state.food?.nutrients ?? 0,
     harvestedKilograms: state.food?.harvestedKilograms ?? 0,

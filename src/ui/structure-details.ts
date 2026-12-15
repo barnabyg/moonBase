@@ -220,9 +220,12 @@ export function structureDetails(
     structureId,
     structureTypeId,
     title: structureLabel(structureTypeId),
-    description: isStaffedLab(type.id)
-      ? `Staff an investigation under Research Tasks. This laboratory draws ${type.power.daylightDrawKilowatts} kW even while idle.`
-      : (designOf(type.designId)?.description ?? ""),
+    description:
+      type.id === "infirmary"
+        ? "Assign one medic in Crew jobs for two beds. Each admission needs one medical kit. Keep 1 kW connected day and night."
+        : isStaffedLab(type.id)
+          ? `Staff an investigation under Research Tasks. This laboratory draws ${type.power.daylightDrawKilowatts} kW even while idle.`
+          : (designOf(type.designId)?.description ?? ""),
     lines: [
       stageLine(phase),
       stateLine(snapshot, phase),

@@ -28,6 +28,8 @@ test("fit a kit, confirm a change of round and restart a staffed crop after a lo
     panel.getByRole("button", { name, exact: true }).click();
   await expect(panel.getByRole("button", { name: "Fit kit" })).toBeVisible();
   await click("Fit kit");
+  await expect(panel).toContainText("Organic waste");
+  await expect(panel).toContainText("5 kg waste yields 1 pack");
   await expect(panel.getByRole("button", { name: "Change now" })).toBeVisible();
   await click("Change now");
   await expect(panel).toContainText("Science");
@@ -63,4 +65,5 @@ test("fit a kit, confirm a change of round and restart a staffed crop after a lo
     );
   }
   await expect(harvested).toBeVisible();
+  await expect(panel).toContainText("Recovered 1 pack");
 });
