@@ -641,7 +641,13 @@ test("Crew jobs previews yield, assigns a shift and honours reservations", async
   const dossier = jobs
     .locator("details")
     .filter({ hasText: "Career · Esteban Reyes" });
+  await expect(dossier.locator("summary")).toHaveText(
+    /^Career · Esteban Reyes · (<1|\d+) mSv$/,
+  );
   await dossier.locator("summary").click();
+  await expect(dossier).toContainText(
+    /Radiation Dose (<0\.1|\d+\.\d) \/ 600 mSv/,
+  );
   await expect(dossier).toContainText("Buried vault");
   await expect(dossier).toContainText("Arrived at berth");
   await expect(dossier).toContainText("Last safe return");
