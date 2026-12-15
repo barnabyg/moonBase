@@ -101,3 +101,31 @@ it("automatically recalls on breakdown and updates the return and dose forecast 
   expect(again.snapshot().expedition).toBeUndefined();
   expect(again.snapshot().crew.fieldEvidence).toBe(0);
 });
+
+it("requires the actual nearby station until the geologist leaves it", () => {
+  const game = load(stationSave());
+  expect(game.startFieldwork(route, passenger, true).ok).toBe(true);
+  game.advance(1440);
+  const doc = JSON.parse(game.save()) as {
+    state: import("../src/simulation/campaign").CampaignState;
+  };
+  const trip = doc.state.expeditions[0];
+  if (!trip) throw Error();
+  const station = doc.state.structures.find((s) => s.id === trip.stationId);
+  const lab = doc.state.structures.find(
+    (s) => s.structureTypeId === "staffed-lab",
+  );
+  const deposit = doc.state.deposits[0];
+  if (!station || !lab || !deposit) throw Error();
+  trip.stationId = lab.id;
+  expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
+  trip.stationId = station.id;
+  deposit.position = { x: 250, y: 0 };
+  expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
+  game.advance(1440 * 4);
+  const home = JSON.parse(game.save()) as typeof doc;
+  const inbound = home.state.expeditions[0];
+  if (!inbound) throw Error();
+  inbound.stationId = "dismantled";
+  expect(loadCampaign(JSON.stringify(home)).ok).toBe(true);
+});

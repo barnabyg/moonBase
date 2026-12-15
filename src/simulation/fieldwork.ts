@@ -1,5 +1,5 @@
 import type { GameEvent } from "./events";
-import { stationFor, shelterWindow } from "./field-station";
+import { stationFor, needsStation, shelterWindow } from "./field-station";
 import { spares } from "./maintenance";
 import { takeFromStock } from "./stockpile";
 import { recordSpareComponents } from "./self-sufficiency";
@@ -125,15 +125,7 @@ export function recallFieldwork(state: CampaignState, roverId: string) {
 
 export function checkFieldStations(state: CampaignState, events: GameEvent[]) {
   for (const e of state.expeditions) {
-    if (
-      !e.stationId ||
-      e.recalled ||
-      e.stage === "driving-back" ||
-      e.stage === "unloading"
-    )
-      continue;
-    const window = shelterWindow(e);
-    if (window && state.elapsedMinutes >= window.end) continue;
+    if (!needsStation(e, state.elapsedMinutes)) continue;
     const station = state.structures.find((s) => s.id === e.stationId);
     if (
       station?.powered &&

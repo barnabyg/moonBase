@@ -43,14 +43,31 @@ export function stationPlacement(
   };
 }
 
-export function stationFor(state: CampaignState, kindId: string) {
+export function needsStation(e: ExpeditionState, minute: number) {
+  return (
+    !!e.stationId &&
+    !e.recalled &&
+    e.stage !== "driving-back" &&
+    e.stage !== "unloading" &&
+    minute < (shelterWindow(e)?.end ?? Infinity)
+  );
+}
+
+export function nearbyStations(
+  state: Pick<CampaignState, "deposits" | "structures">,
+  kindId: string,
+) {
   const deposit = state.deposits.find((d) => d.kindId === kindId);
-  const stations = state.structures.filter(
+  return state.structures.filter(
     (s) =>
       s.structureTypeId === "field-station" &&
       deposit &&
       distance(s.position, deposit.position) <= reach,
   );
+}
+
+export function stationFor(state: CampaignState, kindId: string) {
+  const stations = nearbyStations(state, kindId);
   const station = stations.find(
     (s) =>
       s.powered &&

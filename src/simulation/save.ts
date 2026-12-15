@@ -1,3 +1,4 @@
+import { needsStation, nearbyStations } from "./field-station";
 import { facility } from "../catalogue/community";
 import { validProduction } from "./fabrication";
 import { validWellbeing } from "./wellbeing";
@@ -1735,7 +1736,11 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         !catalogue.expeditions.deposits.kinds.some(
           (k) =>
             k.expeditionTypeId === expedition.typeId &&
-            deposits.some((d) => d.kindId === k.id),
+            deposits.some((d) => d.kindId === k.id) &&
+            (!needsStation(expedition, state.elapsedMinutes) ||
+              nearbyStations(state, k.id).some(
+                (site) => site.id === expedition.stationId,
+              )),
         ) ||
         (!expedition.recalled &&
           expedition.stage === "away" &&
