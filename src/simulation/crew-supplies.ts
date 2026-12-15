@@ -1,13 +1,20 @@
+import type { GameEvent } from "./events";
 import { catalogue } from "../catalogue";
+import type { Resident } from "./crew";
 import type { CampaignState } from "./campaign";
 import { MINUTES_PER_EARTH_DAY } from "./clock";
 import { reserveKilograms } from "./life-support-reserve";
+
+const day = MINUTES_PER_EARTH_DAY;
+/** All deadlines and deficits use game-minutes. */
+export const survival = { day, ...catalogue.crew.survivalMinutes };
 
 export interface CrewSupply {
   /** Fractions of one minute's needs met, per resident of this vault. */
   oxygen: number;
   water: number;
   food: number;
+  power?: "backup" | "failed" | "broken";
 }
 
 /** Account for the elapsed minute before newly landed people or cargo join the base. */
@@ -16,7 +23,10 @@ export function useCrewSupplies(state: CampaignState): Map<string, CrewSupply> {
   const count = state.crew?.residents.length ?? 0;
   if (!count) return served;
   const foodDemand =
-    (count * catalogue.food.perResidentDayKilograms) / MINUTES_PER_EARTH_DAY;
+    (count *
+      (state.crew?.halfRations ? 0.5 : 1) *
+      catalogue.food.perResidentDayKilograms) /
+    MINUTES_PER_EARTH_DAY;
   const food = Math.min(1, (state.food?.kilograms ?? 0) / foodDemand);
   if (state.food)
     state.food.kilograms = Math.max(0, state.food.kilograms - foodDemand);
@@ -58,4 +68,164 @@ export function useCrewSupplies(state: CampaignState): Map<string, CrewSupply> {
     }
   }
   return served;
+}
+
+export interface Exposure {
+  foodDebt: number;
+  waterDebt: number;
+  airUsed: number;
+  danger?: string | undefined;
+  airShort?: boolean | undefined;
+  waterShort?: boolean | undefined;
+}
+
+export function incapacitated(person: Resident) {
+  return !!(
+    person.exposure &&
+    (person.exposure.foodDebt >= survival.foodIncapacity ||
+      person.exposure.waterDebt >= survival.waterIncapacity)
+  );
+}
+export function crewWorkFactor(state: CampaignState, person: Resident) {
+  if (incapacitated(person)) return 0;
+  return state.crew?.halfRations ? catalogue.crew.halfRationWorkFactor : 1;
+}
+
+function alert(state: CampaignState, message: string): GameEvent {
+  return { kind: "crew-danger", atMinute: state.elapsedMinutes, message };
+}
+
+export function recordCasualty(
+  state: CampaignState,
+  person: Resident,
+  cause: string,
+): GameEvent {
+  const crew = state.crew;
+  const home = state.structures.find((s) => s.id === person.vaultId)?.vault;
+  if (!crew || !home || !crew.residents.includes(person))
+    throw Error("Missing resident or vault");
+  home.occupiedBerths--;
+  crew.residents = crew.residents.filter((p) => p !== person);
+  (crew.casualties ??= []).push({
+    ...person,
+    cause,
+    atMinute: state.elapsedMinutes,
+  });
+  if (!crew.residents.length) crew.halfRations = false;
+  return alert(
+    state,
+    person.name +
+      " died from " +
+      cause +
+      ". Berth released. Review staffing and supplies.",
+  );
+}
+
+function restoreAir(state: CampaignState, person: Resident, airUsed: number) {
+  const home = state.structures.find((s) => s.id === person.vaultId)?.vault;
+  const oxygen = state.lifeSupport.find((s) => s.stockId === "oxygen");
+  if (!home || !oxygen || !airUsed) return airUsed;
+  const rate = catalogue.crew.oxygen / day;
+  const need = Math.min(1, airUsed) * rate;
+  const shared = Math.min(
+    need,
+    Math.max(0, oxygen.kilograms - reserveKilograms("oxygen")),
+  );
+  oxygen.kilograms -= shared;
+  const local = Math.min(need - shared, home.oxygenKilograms);
+  home.oxygenKilograms -= local;
+  return Math.max(0, airUsed - (shared + local) / rate);
+}
+
+function deficit(debt: number, served: number) {
+  return Math.max(0, debt + (served >= 1 - 1e-8 ? -1 : 1 - served));
+}
+
+export function settleCrew(
+  state: CampaignState,
+  supplies: Map<string, CrewSupply>,
+) {
+  const events: GameEvent[] = [];
+  const warnings = new Map<string, string[]>();
+  for (const { id, vault, powered, conditionPercent } of state.structures) {
+    const supply = supplies.get(id);
+    if (!supply || !vault || powered) continue;
+    const available = vault.backupMinutes ?? survival.backup;
+    if (conditionPercent <= 0) {
+      supply.power = "broken";
+      supply.oxygen = 0;
+    } else {
+      vault.backupMinutes = Math.max(0, available - 1);
+      supply.power = available >= 1 ? "backup" : "failed";
+      supply.oxygen *= Math.min(1, available);
+    }
+  }
+  for (const p of state.crew?.residents ?? []) {
+    const supply = supplies.get(p.vaultId);
+    if (!supply || p.arrivedAtMinute === state.elapsedMinutes) continue;
+    const e: Exposure = (p.exposure ??= {
+      foodDebt: 0,
+      waterDebt: 0,
+      airUsed: 0,
+    });
+    const food = supply.food * (state.crew?.halfRations ? 0.5 : 1);
+    e.foodDebt = deficit(e.foodDebt, food);
+    e.waterDebt = deficit(e.waterDebt, supply.water);
+    e.airUsed =
+      supply.oxygen >= 1 - 1e-8
+        ? restoreAir(state, p, e.airUsed)
+        : e.airUsed + 1 - supply.oxygen;
+    e.airShort = supply.oxygen < 1 - 1e-8;
+    e.waterShort = supply.water < 1 - 1e-8;
+    const cause =
+      e.airUsed >= survival.air - 1e-8
+        ? supply.power === "broken"
+          ? "air loss in a Broken vault"
+          : supply.power === "failed"
+            ? "air loss after backup power failed"
+            : "oxygen loss after emergency air ran out"
+        : e.waterDebt >= survival.waterDeath - 1e-8
+          ? "dehydration after water ran out"
+          : e.foodDebt >= survival.foodDeath - 1e-8
+            ? "starvation after insufficient food"
+            : undefined;
+    if (cause) {
+      events.push(recordCasualty(state, p, cause));
+      continue;
+    }
+    const issues = [];
+    if (supply.power === "backup")
+      issues.push(
+        "on backup power. Switch off optional Plants on this network to conserve power",
+      );
+    if (supply.power === "broken")
+      issues.push("Broken vault. Prioritise repair and check spare Components");
+    if (supply.power === "failed")
+      issues.push("power exhausted. Restore power");
+    if (e.airUsed > 0 && supply.oxygen < 1 - 1e-8)
+      issues.push(
+        supply.power === "failed" || supply.power === "broken"
+          ? "emergency air in use"
+          : "emergency air in use. Restore oxygen",
+      );
+    if (supply.water < 1 - 1e-8) issues.push("no water. Refill stores");
+    if (supply.food < 1 - 1e-8) issues.push("food shortfall. Import food");
+    if (!crewWorkFactor(state, p))
+      issues.push("unable to work. Restore full supplies");
+    const danger = issues.join(". ");
+    if (danger && danger !== e.danger) {
+      const people = warnings.get(danger) ?? [];
+      people.push(p.name);
+      warnings.set(danger, people);
+    }
+    e.danger = danger || undefined;
+  }
+  for (const [issue, names] of warnings)
+    events.push(
+      alert(
+        state,
+        names.join(", ") + " - " + issue + ". Check the Crew vault.",
+      ),
+    );
+  return events;
 }

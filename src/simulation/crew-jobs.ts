@@ -1,3 +1,4 @@
+import { crewWorkFactor, incapacitated } from "./crew-supplies";
 import { catalogue } from "../catalogue";
 import type { Specialism } from "../catalogue/crew";
 import type { CampaignState } from "./campaign";
@@ -24,6 +25,7 @@ export function minutesToday(person: Resident, minute: number) {
   return person.work?.day === dayOf(minute) ? person.work.minutes : 0;
 }
 export function availability(person: Resident, minute: number) {
+  if (incapacitated(person)) return "incapacitated";
   if (person.arrivedAtMinute > minute) return "arriving";
   if (minutesToday(person, minute) >= catalogue.crew.shiftMinutes)
     return "resting";
@@ -216,7 +218,7 @@ export function workCrew(state: CampaignState) {
         minutes: minutesToday(person, minute) + 1,
         productiveMinutes: (person.work?.productiveMinutes ?? 0) + 1,
       };
-      rates.set(id, (rates.get(id) ?? 0) + 1);
+      rates.set(id, (rates.get(id) ?? 0) + crewWorkFactor(state, person));
     }
   }
   return rates;

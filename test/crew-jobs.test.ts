@@ -114,3 +114,20 @@ it("provides automatic cover without counting someone as both available and work
   game.advance(60);
   expect(game.snapshot().crew.residents).toEqual(before);
 });
+
+it("half rations reduce only the engineer bonus to 75% of its full value", () => {
+  const gain = (ration: boolean, staffed: boolean) => {
+    const game = load();
+    game.setHalfRations(ration);
+    if (staffed) game.setCrewJob("engineer", 1, 1);
+    game.advance(120);
+    return (
+      game.snapshot().bulkResources.find((r) => r.resourceId === "metals")
+        ?.kilograms ?? 0
+    );
+  };
+  const automated = gain(false, false);
+  const bonus = gain(false, true) - automated;
+  expect(bonus).toBeGreaterThan(0);
+  expect(gain(true, true) - automated).toBeCloseTo(0.75 * bonus, 6);
+});

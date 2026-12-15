@@ -1,3 +1,4 @@
+import { crewWorkFactor, type Exposure } from "./crew-supplies";
 import type { GameEvent } from "./events";
 import { catalogue } from "../catalogue";
 import type { Specialism } from "../catalogue/crew";
@@ -88,10 +89,14 @@ export interface Passenger extends Candidate {
 }
 export interface Resident extends Passenger {
   reservation?: string | undefined;
+  exposure?: Exposure | undefined;
   arrivedAtMinute: number;
 }
 export interface CrewState {
   jobs?: CrewJob[] | undefined;
+  casualties?: (Resident & { cause: string; atMinute: number })[] | undefined;
+  halfRations?: boolean | undefined;
+
   generations: number[];
   bookings: Passenger[];
   residents: Resident[];
@@ -109,6 +114,12 @@ export function readCrew(state: CampaignState) {
   return {
     candidates: roster(state).filter((p) => !booked.some((b) => b.id === p.id)),
     bookings: booked.map((b) => ({ ...b })),
+    casualties: (state.crew?.casualties ?? []).map((p) => ({
+      ...p,
+      work: p.work && { ...p.work },
+      ...(p.exposure && { exposure: { ...p.exposure } }),
+    })),
+    halfRations: state.crew?.halfRations ?? false,
     departments: state.crew?.residents.length ? departments(state) : [],
     jobs,
     residents: (state.crew?.residents ?? []).map((p) => ({
@@ -118,6 +129,8 @@ export function readCrew(state: CampaignState) {
         : availability(p, state.elapsedMinutes),
       minutesToday: minutesToday(p, state.elapsedMinutes),
       work: p.work && { ...p.work },
+      ...(p.exposure && { exposure: { ...p.exposure } }),
+      workFactor: crewWorkFactor(state, p),
     })),
     stranded: (state.crew?.stranded ?? []).map((p) => ({ ...p })),
   };

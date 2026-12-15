@@ -1,6 +1,7 @@
 import { catalogue } from "../catalogue";
 
 export interface VaultState {
+  backupMinutes?: number | undefined;
   oxygenKilograms: number;
   waterKilograms: number;
   connectedRequested: boolean;

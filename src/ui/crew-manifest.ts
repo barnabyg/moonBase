@@ -158,6 +158,15 @@ export function createCrewManifest(
           (p) =>
             `${p.name} · Vault ${vaults.findIndex((s) => s.id === p.vaultId) + 1}, berth ${p.berth}`,
         ),
+        ...crew.casualties.map(
+          (p) =>
+            p.name +
+            " died at minute " +
+            String(p.atMinute) +
+            " from " +
+            p.cause +
+            ". Review staffing.",
+        ),
         ...crew.stranded.map((p) => p.name + " · aboard, restore vault power"),
       ].join(" / "),
     );

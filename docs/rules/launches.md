@@ -12,6 +12,14 @@ Each of four seats reserves a particular berth, preventing dismantling. At Earth
 
 Each occupied vault draws 1 kW plus 0.25 kW per resident. Every Earth Day each resident uses 0.84 kg oxygen and 3.5 kg water, first from common stock above the Director's reserve, then from their own vault. Protect 14 days of resident demand from industry, counting local stores only towards the needs of their occupants.
 
+The occupied vault pop-up shows food duration for all residents, remaining backup, names and the earliest active deadline for those affected. "Half rations" halves food use to 0.4 kg per person per Earth Day and reduces work output by 25%. Each day of half rations adds half a day of food deficit. "Full rations" restores normal consumption. Each day of full supply clears one day of the corresponding deficit. The resident keeps their deficits and remaining emergency air across moves and reloads.
+
+- Water deficit stops work at one day and kills at three. Food deficit stops work at five and kills at fifteen.
+- After oxygen or [power](power.md) fails, personal emergency air lasts six hours. Restored breathing supplies can refill it at up to one minute per minute, using extra oxygen from shared stocks above the Director's reserve, then local stores.
+- Each minute consumes supplies before delivery. Exactly enough to reach landing suffices. Skip stops at new dangers. Death releases the berth and the assignment. Launch manifest records the name, time and cause. Even after the last Crew death, recruitment remains possible. Only the Mission Director's death ends play.
+
+To try it from the repository root, run `npm.cmd run try -- crew-emergency`. Open the Large-scale Crew Habitat. For four residents with 32 kg, switching to half rations raises food duration from ten days to twenty but stops work after ten days. Restore full rations and import more food before then.
+
 "Projected residents" defaults to residents plus bookings and previews full rations of 0.8 kg per Crew member per Earth Day. Zero residents means no demand. The Mission Director needs no food. Compare food now with the stock and capacity if the manifest landed now. A warning shows how much would be lost and when another pack would overflow. For example, one pack lasts four residents ten Earth Days.
 
 Once the Mission Director has moved into a Habitat, "Send the Lander" sends it on its round trip: it flies to Earth, turns around there and flies back to land on the same spot. You can change the manifest until the Lander leaves Earth; then it locks and its cost comes off the Funding. It can never cost more than the Lander can pay as it leaves (see [Exports](exports.md)). When the Lander lands, its Components join the base's stock and its oxygen and water the life support stocks, up to their [storage limits](plants.md), and a new, empty manifest starts. The base carries on while it is away. Running out of Funding never ends the Campaign by itself.

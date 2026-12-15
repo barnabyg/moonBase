@@ -293,6 +293,12 @@ Workplaces for the same Crew specialism. A staffing target limits how many peopl
 **Productive shift**:
 Eight hours of actual work by one resident, accumulated across interruptions and jobs. The daily limit resets at midnight.
 
+**Half rations**:
+An order for all resident Crew to eat 0.4 kg of food each per Earth Day and work at 75% output. Each day adds half a day of food deficit.
+
+**Emergency air**:
+Six hours of personal oxygen for a Crew member whose vault cannot supply breathable air. Each person carries what is left when they move. Refilled from real oxygen stocks.
+
 **Crew**:
 The people living at the base besides the Mission Director. Each resident needs a powered berth, oxygen, water and food.
 

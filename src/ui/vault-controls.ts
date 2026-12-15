@@ -1,5 +1,6 @@
 import { catalogue } from "../catalogue";
 import {
+  survival,
   BERTHS,
   vaultDrawKilowatts,
   type Snapshot,
@@ -9,6 +10,99 @@ import { setText } from "./dom";
 import type { ChoiceResult } from "./refusal";
 import type { StructureChoices } from "./structure-controls";
 import { isHome } from "./structure-state";
+
+function duration(minutes: number) {
+  const n = Math.max(0, Math.floor(minutes));
+  return [
+    n >= 1440 ? String(Math.floor(n / 1440)) + "d" : "",
+    n % 1440 >= 60 ? String(Math.floor((n % 1440) / 60)) + "h" : "",
+    n % 60 || !n ? String(n % 60) + "m" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function emergencyReport(snapshot: Snapshot, structure: StructureSnapshot) {
+  const { crew, food } = snapshot;
+  const half = crew.halfRations;
+  const days =
+    (food.kilograms /
+      (catalogue.food.perResidentDayKilograms * crew.residents.length)) *
+    (half ? 2 : 1);
+  const backup = structure.vault?.backupMinutes ?? survival.backup;
+  const groups = new Map<string, string[]>();
+  for (const person of crew.residents) {
+    if (person.vaultId !== structure.id) continue;
+    const e = person.exposure;
+    const water = e?.waterDebt ?? 0;
+    const hunger = e?.foodDebt ?? 0;
+    const air = survival.air - (e?.airUsed ?? 0);
+    const threats = [];
+    if (!structure.powered || e?.airShort)
+      threats.push({
+        minutes:
+          air + (structure.conditionPercent > 0 && !e?.airShort ? backup : 0),
+        cause: "air",
+        fatal: true,
+      });
+    if (e?.waterShort)
+      threats.push({
+        minutes:
+          (water >= survival.waterIncapacity
+            ? survival.waterDeath
+            : survival.waterIncapacity) - water,
+        cause: "water",
+        fatal: water >= survival.waterIncapacity,
+      });
+    if (half || !food.kilograms) {
+      const remaining =
+        (hunger >= survival.foodIncapacity
+          ? survival.foodDeath
+          : survival.foodIncapacity) - hunger;
+      threats.push({
+        minutes: remaining + Math.min(remaining, (days * survival.day) / 2),
+        cause: "food",
+        fatal: hunger >= survival.foodIncapacity,
+      });
+    }
+    const first = threats.sort((a, b) => a.minutes - b.minutes)[0];
+    const line = [
+      person.workFactor === 0 ? "Unable to work" : "",
+      first
+        ? (first.fatal ? "death" : "unable to work") +
+          " in " +
+          duration(first.minutes) +
+          " (" +
+          first.cause +
+          ")"
+        : "",
+      air < survival.air ? "air left " + duration(air) : "",
+      hunger ? "food deficit " + duration(hunger) : "",
+      water ? "water deficit " + duration(water) : "",
+      e?.danger ?? "",
+    ]
+      .filter(Boolean)
+      .join(" / ");
+    if (line) {
+      const names = groups.get(line) ?? [];
+      names.push(person.name);
+      groups.set(line, names);
+    }
+  }
+  return [
+    "Backup " +
+      duration(backup) +
+      " / " +
+      String(Number(food.kilograms.toFixed(2))) +
+      " kg / " +
+      String(Number(days.toFixed(2))) +
+      " days of food",
+    half
+      ? "All Crew at 75% work. Full rations heal the deficit one day per day."
+      : "Half rations for all Crew double food time at 75% work. Each day adds half a day of deficit.",
+    ...Array.from(groups, ([issue, names]) => names.join(", ") + " - " + issue),
+  ].join("\n");
+}
 
 export function createVaultControls(
   id: string,
@@ -46,8 +140,14 @@ export function createVaultControls(
     campaign.testVault(id, Number(selector.value)),
   );
   const stop = button("Stop test", () => campaign.testVault(id, 0));
+  const report = document.createElement("div");
+  report.className = "vault-emergency";
+  let half = false;
+  const ration = button("Half rations", () => campaign.setHalfRations(!half));
   element.append(
     status,
+    report,
+    ration,
     stores,
     preview,
     connect,
@@ -67,6 +167,12 @@ export function createVaultControls(
     };
     const { vault } = structure;
     if (!vault) return;
+    half = snapshot.crew.halfRations;
+    report.hidden = ration.hidden = !vault.occupiedBerths;
+    if (vault.occupiedBerths) {
+      setText(ration, half ? "Full rations" : "Half rations");
+      setText(report, emergencyReport(snapshot, structure));
+    }
     const network = snapshot.power.networks.find((n) =>
       n.structureIds.includes(id),
     );

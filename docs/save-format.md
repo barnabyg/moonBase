@@ -19,6 +19,8 @@ Each released format version is a compatibility contract:
 
 Format version 57 adds a commissioned Crew vault’s protected oxygen and water, trial, connection request, booked and occupied berths and passed check. Older commissioned vaults receive the stores already paid at Assembly. Older Constructions retain their stage and work done, so those past the start of Assembly owe nothing and others still pay once. The sample in `test/saves/version-57.moonbase` has a four-berth test running.
 
+Crew survival records are optional. Older saves start with full rations, charged backup and no exposure or casualties. Each vault keeps its remaining backup minutes. Each resident keeps personal air use, food and water deficits in minutes and the most recent danger for Skip. Death records preserve the resident's identity, time, cause and productive work.
+
 Optional Crew job targets, priorities, individual reservations and working minutes carry over between sessions. An unfinished Plant Batch keeps any extra yield earned. Older saves have no staffing or earned bonuses.
 
 The migrations themselves, with their comments, are the history of what each version added. Those before version 40 add a count for each new Component or bulk resource; that was how it had to be done then, and they stay as released.

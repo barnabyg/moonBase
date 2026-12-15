@@ -1,5 +1,5 @@
 import { reserveCrew, setCrewJob, workCrew } from "./crew-jobs";
-import { useCrewSupplies } from "./crew-supplies";
+import { useCrewSupplies, settleCrew } from "./crew-supplies";
 import { bookCrew, cancelCrew, suggestCrew, type CrewState } from "./crew";
 import {
   refillVault,
@@ -275,6 +275,8 @@ export interface Campaign {
   /** Zero stops the trial. */
   reserveCrew(personId: string, id: string | undefined): VaultResult;
   setCrewJob(id: string, target: number, priority: number): VaultResult;
+  prioritiseRepair(structureId: string): VaultResult;
+  setHalfRations(enabled: boolean): VaultResult;
   suggestCrew(vaultId: string): VaultResult;
   bookCrew(candidateId: string, vaultId: string): VaultResult;
   cancelCrew(candidateId: string): VaultResult;
@@ -462,7 +464,7 @@ export interface CampaignState {
   cables: CableState[];
   /** Planned cables to Structures cut off from power. */
   reconnections: ReconnectionState[];
-  /** Maintenance Work Orders, in the order they were raised. */
+  /** Maintenance Work Orders, in priority order. */
   maintenance: MaintenanceState[];
   /** "Park" Work Orders, for Machines and Rovers, in the order they were raised. */
   parking: ParkingState[];
@@ -648,6 +650,30 @@ function campaignFrom(state: CampaignState): Campaign {
     },
     setCrewJob(id, target, priority) {
       return deepFreeze(setCrewJob(state, id, target, priority));
+    },
+    prioritiseRepair(id) {
+      if (state.ended) return { ok: false, message: "The Campaign has ended." };
+      const order = state.maintenance.find(
+        ({ target }) =>
+          target.kind === "structure" && target.structureId === id,
+      );
+      if (!order)
+        return {
+          ok: false,
+          message: "Wait for a Maintenance order before changing priority.",
+        };
+      state.maintenance = [
+        order,
+        ...state.maintenance.filter((m) => m !== order),
+      ];
+      return { ok: true };
+    },
+    setHalfRations(enabled) {
+      if (state.ended) return { ok: false, message: "The Campaign has ended." };
+      if (!state.crew?.residents.length)
+        return { ok: false, message: "Land Crew before changing rations." };
+      state.crew.halfRations = enabled;
+      return { ok: true };
     },
     suggestCrew(vaultId) {
       return deepFreeze(suggestCrew(state, vaultId));
@@ -850,7 +876,9 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   events.push(...chillDriven(state, partSupplied === "night"));
 
   coatSolarArrays(state, partBefore === "daylight");
-  if (state.crew?.residents.length) useCrewSupplies(state);
+  const supplies = state.crew?.residents.length
+    ? useCrewSupplies(state)
+    : undefined;
   events.push(...flyLander(state));
   events.push(...watchMicrometeorites(state));
   planUnloading(state);
@@ -887,6 +915,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
       atMinute: state.elapsedMinutes,
     });
   }
+  if (supplies) events.push(...settleCrew(state, supplies));
   events.push(...watchSolarParticleEvents(state));
   events.push(...watchSpareComponents(state, sparesBefore));
   // Last, so that the Mission Director's death ends the game-minute. It is

@@ -6,6 +6,8 @@ Select a commissioned Large-scale Crew Habitat in Base. Its 24 berths are dorman
 
 An active vault draws 1 kW plus 0.25 kW per berth. Four berths draw 2 kW, or 456 kWh over a full Night. Testing uses real power until “Stop test”. A full minute supplied to a working vault passes the berth check. A Broken vault needs repair. Stopping leaves the result intact.
 
+An occupied vault has 24 hours of backup power. An outage costs one minute of backup per minute. A Broken vault bypasses backup. Once other loads and battery banks have taken their share, surplus generation on this network charges the backup at up to one minute per minute, at the 24-berth draw. Moving people never resets it. Choose "Switch off" on individual Plants to save power. A batch in progress still finishes. With resident Crew, confirm "Switch off and lose this round" before interrupting growing or observations. Prioritise repairs to Broken vaults and power sources in their pop-ups.
+
 Assembly moves 600 kg of oxygen and 2,500 kg of water into protected local stores. “Refill stores” takes only what is missing and available above the reserve. Dismantling loses these stores and is refused for booked or occupied vaults.
 
 ## Network supply

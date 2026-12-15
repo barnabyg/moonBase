@@ -341,6 +341,22 @@ export const campaignScenarios: readonly TryScenario[] = [
     save: crewJobsSave,
   },
   {
+    id: "crew-emergency",
+    title: "Four Crew and ten days of food",
+    steps: [
+      "Open the Large-scale Crew Habitat from Base. Check the 32 kg supply and 10 days of food.",
+      "Select Half rations. Food lasts 20 days but work drops to 75% and stops after 10 days if you keep this up.",
+      "Restore Full rations before that deadline. Import food from Supplies in Launch manifest before stores run out.",
+    ],
+    save() {
+      const doc = JSON.parse(crewResidentSave()) as {
+        state: { food: { kilograms: number } };
+      };
+      doc.state.food.kilograms = 32;
+      return JSON.stringify(doc);
+    },
+  },
+  {
     id: "crew-launch",
     title: "A powered Crew vault and a free Lander",
     steps: [

@@ -3,7 +3,7 @@
 Robots carry out Work Orders by themselves, in this order:
 
 1. Repairing themselves.
-2. Maintenance, in the order it was raised.
+2. Maintenance, in the order it was raised unless the player moves a repair to the front.
 3. Parking Machines and Rovers before and during Night.
 4. Everything else (Constructions, dismantling, unloading and loading the Lander) in the order you planned it.
 5. Taking Machines and Rovers with nothing else to do to a parking area's bays, in the rest of Daylight.

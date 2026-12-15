@@ -1,4 +1,5 @@
-import { vaultDrawKilowatts } from "./vault-state";
+import { survival } from "./crew-supplies";
+import { BERTHS, vaultDrawKilowatts } from "./vault-state";
 import {
   catalogue,
   type GroundPosition,
@@ -620,6 +621,21 @@ export function supplyPower(state: CampaignState, daylight: boolean): void {
           });
     }
     const stored = Math.min(left, network.storageCapacityKilowattHours);
+    // Charge only from energy that would otherwise spill on this network.
+    let excess = left - stored;
+    if (excess > ENERGY_TOLERANCE_KWH) {
+      const unit = vaultDrawKilowatts(BERTHS) / 60;
+      for (const { vault, powered } of network.structures) {
+        if (!powered || vault?.backupMinutes === undefined) continue;
+        const minutes = Math.min(
+          survival.backup - vault.backupMinutes,
+          1,
+          excess / unit,
+        );
+        vault.backupMinutes += minutes;
+        excess = Math.max(0, excess - minutes * unit);
+      }
+    }
 
     for (const structure of network.structures) {
       // Each battery bank holds its share, in proportion to its capacity.

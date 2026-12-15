@@ -9,6 +9,8 @@ import { findStructureType } from "../simulation";
 /** The choices the player can make about a commissioned Structure, which the Campaign decides on. */
 export type StructureChoices = Pick<
   Campaign,
+  | "prioritiseRepair"
+  | "setHalfRations"
   | "refillVault"
   | "connectVault"
   | "testVault"
@@ -72,6 +74,8 @@ export function createStructureControls(
   }
   // Every Plant can be switched off and on again; the button says which
   // it will do, and the update keeps it in step with the Campaign.
+  let roundAtRisk = false;
+  let confirming = false;
   let switcher: HTMLButtonElement | undefined;
   if (recipes.length > 0) {
     const button = document.createElement("button");
@@ -79,6 +83,17 @@ export function createStructureControls(
     button.className = "panel-button";
     showSwitch(button, structure.switchedOff);
     button.addEventListener("click", () => {
+      if (roundAtRisk && !confirming) {
+        confirming = true;
+        button.textContent = "Switch off and lose this round";
+        showResult({
+          ok: false,
+          message:
+            "Switching off saves power but loses the current round. Select again to confirm.",
+        });
+        return;
+      }
+      confirming = false;
       showResult(
         campaign.switchPlant(
           structureId,
@@ -88,6 +103,15 @@ export function createStructureControls(
     });
     switcher = button;
   }
+  const repair = document.createElement("button");
+  repair.type = "button";
+  repair.className = "panel-button";
+  repair.textContent = "Prioritise repair";
+  repair.title =
+    "Give this job first call on spare parts and the next free Robot. Work under way continues.";
+  repair.addEventListener("click", () => {
+    showResult(campaign.prioritiseRepair(structureId));
+  });
   const moveIn = document.createElement("button");
   moveIn.type = "button";
   moveIn.className = "panel-button panel-button--primary";
@@ -114,6 +138,7 @@ export function createStructureControls(
       ...(recipe === undefined ? [] : [recipe]),
       ...(switcher === undefined ? [] : [switcher]),
       ...(vault ? [vault.element] : []),
+      ...(withDismantle ? [repair] : []),
       moveIn,
       ...(withDismantle ? [dismantle] : []),
     ],
@@ -132,9 +157,30 @@ export function createStructureControls(
         recipe.value = current.recipeId;
       }
       if (switcher !== undefined) {
+        roundAtRisk =
+          !!snapshot.crew.residents.length &&
+          !current.switchedOff &&
+          (current.growingMinutes > 0 || current.observedMinutes > 0);
+        if (!roundAtRisk && confirming) {
+          confirming = false;
+          delete switcher.dataset["switchedOff"];
+        }
         showSwitch(switcher, current.switchedOff);
         // Like Dismantle, there is nothing more to choose for it.
         switcher.hidden = toBeDismantled;
+      }
+      if (withDismantle) {
+        const position = snapshot.crew.residents.length
+          ? snapshot.maintenance.findIndex(
+              ({ target }) =>
+                target.kind === "structure" &&
+                target.structureId === current.id,
+            )
+          : -1;
+        repair.hidden = position < 0;
+        repair.disabled = position === 0;
+        repair.textContent =
+          position === 0 ? "First in Maintenance" : "Prioritise repair";
       }
       dismantle.hidden = toBeDismantled;
       moveIn.hidden =

@@ -1,4 +1,5 @@
 import { MINUTES_PER_EARTH_DAY } from "./clock";
+import { survival } from "./crew-supplies";
 import { candidate } from "./crew";
 import type { Specialism } from "../catalogue/crew";
 import { BERTHS, sealedVault } from "./vault-state";
@@ -400,6 +401,7 @@ const structure: Decoder<StructureState> = (() => {
       object({
         oxygenKilograms: amount,
         waterKilograms: amount,
+        backupMinutes: optional(amount),
         trialBerths: wholeNumber,
         occupiedBerths: wholeNumber,
         bookedBerths: wholeNumber,
@@ -441,6 +443,7 @@ const structure: Decoder<StructureState> = (() => {
         vault.waterKilograms > capacity.waterKilograms ||
         vault.occupiedBerths + vault.bookedBerths > BERTHS ||
         vault.trialBerths > BERTHS ||
+        (vault.backupMinutes ?? 0) > survival.backup ||
         (vault.trialBerths > 0 && vault.occupiedBerths > 0)
       )
         throw refuse(at(path, "vault"), "has invalid stores or berths");
@@ -782,6 +785,21 @@ const person = {
   ),
 };
 const passenger = { ...person, vaultId: text, berth: wholeNumber };
+const resident = {
+  reservation: optional(text),
+  ...passenger,
+  arrivedAtMinute: wholeNumber,
+  exposure: optional(
+    object({
+      foodDebt: amount,
+      waterDebt: amount,
+      airUsed: amount,
+      danger: optional(text),
+      airShort: optional(boolean),
+      waterShort: optional(boolean),
+    }),
+  ),
+};
 const simulationFields = object({
   elapsedMinutes: wholeNumber,
   nextStructureNumber: wholeNumber,
@@ -836,12 +854,10 @@ const simulationFields = object({
       jobs: optional(
         list(object({ id: text, target: wholeNumber, priority: wholeNumber })),
       ),
-      residents: list(
-        object({
-          ...passenger,
-          arrivedAtMinute: wholeNumber,
-          reservation: optional(text),
-        }),
+      halfRations: optional(boolean),
+      residents: list(object(resident)),
+      casualties: optional(
+        list(object({ ...resident, cause: text, atMinute: wholeNumber })),
       ),
       stranded: list(object(person)),
     }),
@@ -1107,11 +1123,29 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       crew.generations.length !== roles.length ||
       booked.length > catalogue.crew.seats ||
       crew.stranded.length > catalogue.crew.seats ||
-      residents.some((p) => p.arrivedAtMinute > state.elapsedMinutes)
+      crew.casualties?.some(
+        (p) =>
+          p.atMinute > state.elapsedMinutes ||
+          p.arrivedAtMinute > p.atMinute ||
+          !p.cause.trim(),
+      ) ||
+      residents.some(
+        (p) =>
+          p.arrivedAtMinute > state.elapsedMinutes ||
+          (p.exposure &&
+            (p.exposure.airUsed >= survival.air ||
+              p.exposure.waterDebt >= survival.waterDeath ||
+              p.exposure.foodDebt >= survival.foodDeath)),
+      )
     )
       throw refuse(field, "has invalid Crew records");
     const ids = new Set<string>();
-    for (const person of [...booked, ...residents, ...crew.stranded]) {
+    for (const person of [
+      ...booked,
+      ...residents,
+      ...crew.stranded,
+      ...(crew.casualties ?? []),
+    ]) {
       const work = person.work;
       if (
         work &&

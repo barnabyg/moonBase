@@ -115,7 +115,7 @@ export function createCrewJobs(
         const reason =
           open < target
             ? "Supply and enable more workplaces."
-            : "Check reservations, wait for rest to end or book another " +
+            : "Check health and reservations, wait for rest to end or book another " +
               group.id +
               ".";
         setText(
@@ -146,7 +146,7 @@ export function createCrewJobs(
             .map((flow) => {
               const rate = flow.kilogramsPerHour * s.performance;
               const kg = (n: number) => Number(n.toFixed(4));
-              return `${resourceRefLabel(flow.resource)} ${kg(rate)} → ${kg(rate * (1 + catalogue.crew.engineeringBonus))} kg`;
+              return `${resourceRefLabel(flow.resource)} ${kg(rate)} → ${kg(rate * (1 + catalogue.crew.engineeringBonus * (snap.crew.halfRations ? catalogue.crew.halfRationWorkFactor : 1)))} kg`;
             })
             .join(", ");
           setText(detail, `${label} · ${status}. ${output}`);

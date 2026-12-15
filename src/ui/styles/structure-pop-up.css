@@ -126,3 +126,14 @@
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
+
+.vault-emergency {
+  white-space: pre-line;
+  max-height: 10rem;
+  overflow-y: auto;
+}
+
+.structure-pop-up:has(.vault-controls) {
+  max-height: 85vh;
+  overflow-y: auto;
+}
