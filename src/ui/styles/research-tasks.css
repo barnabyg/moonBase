@@ -154,6 +154,11 @@
   margin-block: 12px;
   font-size: 0.9rem;
 }
+.staffed-projects progress {
+  accent-color: var(--science);
+  width: min(22%, 10rem);
+  margin-right: 0.6rem;
+}
 .staffed-projects summary {
   cursor: pointer;
   color: var(--science);

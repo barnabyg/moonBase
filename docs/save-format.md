@@ -47,6 +47,8 @@ Stranded passengers share one landing time, `strandedAtMinute`. Their supplies e
 
 Two optional Crew fields remember the accepted passenger risk and the last forecast warning. Missing fields mean no acceptance and no prior warning. The forecast itself is computed afresh without drawing random numbers.
 
+Optional `crew.researchHour` remembers the first project and laboratory to make progress in a clock hour and whether each has varied since. It is replaced on the next hour with work. Once both differ within an hour, `crew.parallelResearch` records that achievement permanently and the hourly record clears. Earlier saves start without either record and retain paid samples and progress.
+
 Optional `crew.projects` records each paid sample by project id, with minutes worked and an assigned laboratory while active. A completed record at the required effort prevents a second payout. Sample analysis already complete in a save counts for Insulated laboratories. Starting a new Thermal study replaces its completed record only after taking a fresh sample. Both lab types use the existing project and staffing fields. An unfinished record can stand unassigned after dismantling. Earlier saves start without projects. Loading refuses duplicate projects, double-booked or unknown laboratories and work outside the project's bounds.
 
 Optional Crew job targets, priorities, individual reservations and working minutes carry over between sessions. An unfinished Plant Batch keeps any extra yield earned. Older saves have no staffing or earned bonuses.

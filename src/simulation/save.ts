@@ -997,6 +997,16 @@ const simulationFields = object({
           returnedKilograms: amount,
         }),
       ),
+      parallelResearch: optional(boolean),
+      researchHour: optional(
+        object({
+          hour: wholeNumber,
+          projectId: text,
+          labId: text,
+          changedLab: boolean,
+          changedProject: boolean,
+        }),
+      ),
       projects: optional(
         list(
           object({ id: text, labId: optional(text), workedMinutes: amount }),
@@ -1320,6 +1330,16 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       throw refuse(at(path, "maintenance"), "has invalid diagnosis progress");
     const roles = catalogue.crew.specialisms;
     const projects = crew.projects ?? [];
+    const mark = crew.researchHour;
+    if (
+      mark &&
+      (mark.hour * 60 >= state.elapsedMinutes ||
+        !projects.some((p) => p.id === mark.projectId) ||
+        (mark.changedLab && mark.changedProject))
+    )
+      throw refuse(field, "has invalid research hour");
+    if (crew.parallelResearch && projects.length < 2)
+      throw refuse(field, "needs two staffed projects");
     const labs = new Set<string>();
     if (
       new Set(projects.map((p) => p.id)).size !== projects.length ||

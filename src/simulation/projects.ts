@@ -106,6 +106,31 @@ export function startProject(state: CampaignState, id: string, labId: string) {
   return { ok: true as const };
 }
 
+/** Use the starting minute, including the last minute of each clock hour.
+ * Keep the first pair so moving a single study cannot earn credit. */
+function recordWork(state: CampaignState, projectId: string, labId: string) {
+  const crew = state.crew;
+  if (!crew || crew.parallelResearch) return;
+  const hour = Math.floor((state.elapsedMinutes - 1) / 60);
+  const mark = crew.researchHour;
+  if (!mark || mark.hour !== hour) {
+    crew.researchHour = {
+      hour,
+      projectId,
+      labId,
+      changedLab: false,
+      changedProject: false,
+    };
+    return;
+  }
+  mark.changedLab ||= labId !== mark.labId;
+  mark.changedProject ||= projectId !== mark.projectId;
+  if (mark.changedLab && mark.changedProject) {
+    crew.parallelResearch = true;
+    crew.researchHour = undefined;
+  }
+}
+
 export function runProjects(
   state: CampaignState,
   rates: ReadonlyMap<string, number>,
@@ -117,6 +142,7 @@ export function runProjects(
     if (!rate) continue;
     const spec = projects.find((p) => p.id === project.id);
     if (!spec) continue;
+    recordWork(state, project.id, project.labId);
     const required = spec.personDays * shiftMinutes;
     project.workedMinutes = Math.min(required, project.workedMinutes + rate);
     if (projectComplete(spec, project)) {

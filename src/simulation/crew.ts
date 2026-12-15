@@ -115,6 +115,16 @@ export interface CrewState {
   arrival?: { minutes: number; interruption?: string | undefined } | undefined;
   oxygenRecovery?: OxygenRecovery | undefined;
   waterRecovery?: WaterRecovery | undefined;
+  parallelResearch?: boolean | undefined;
+  researchHour?:
+    | {
+        hour: number;
+        projectId: string;
+        labId: string;
+        changedLab: boolean;
+        changedProject: boolean;
+      }
+    | undefined;
   projects?: import("./projects").Project[] | undefined;
   acceptedRisk?: string | undefined;
   forecastWarning?: string | undefined;
@@ -183,6 +193,7 @@ export function readCrew(state: CampaignState) {
     jobs,
     technician: readTechnician(state, jobs),
     labs: readLabs(state, jobs),
+    parallelResearch: state.crew?.parallelResearch ?? false,
     projects: (state.crew?.projects ?? []).map((p) => ({ ...p })),
     residents: (state.crew?.residents ?? []).map((p) => ({
       ...copyPerson(p),

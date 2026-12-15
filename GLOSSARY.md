@@ -59,6 +59,9 @@ An investigation that requires a laboratory, scientists and physical evidence. T
 **Applied study**:
 A repeatable staffed project. Each round takes a fresh sample, measures it and earns Science and Funding.
 
+**Two programmes**:
+Two different staffed projects advance in separate laboratories within the same clock hour. Moving one study between sites preserves its sample and work and still counts as one project.
+
 **Insulated laboratory**:
 A staffed laboratory that draws 0.5 kW. Sample analysis makes its Design available.
 
