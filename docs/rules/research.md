@@ -6,14 +6,14 @@ The **Staffed projects** tab in Research Tasks appears after unlocking Large-sca
 
 **Staffed projects** are independent of the queue and automated experiments labs. Even with every Research Task complete, unlock Large-scale Crew Habitats and build a Staffed laboratory under Science. Its two vault sections and airlock fit in one Launch (1,400 kg, $1,060M before the fee). The lab draws 1 kW even while idle, giving up power at Night to protect the network reserve.
 
-Choose Start Sample analysis at an idle lab. The excavator supplies the 1 kg Regolith taken at the start. In Crew jobs assign one scientist and leave the laboratory limit above zero. One to three scientists share one project in each lab. At full rations a scientist works one person-day in eight hours. Three working together finish this one-person-day study in two hours and forty minutes. Half rations give 75% output. The estimated finish assumes unchanged staffing and supplies and allows for the daily rest. The first analysis records a local mineral profile and pays 10 Science once. Skip stops at completion. This one-off award is separate from the recurring Science forecast.
+Choose Start Sample analysis at an idle lab. The excavator supplies the 1 kg Regolith taken at the start. In Crew jobs assign one scientist and leave the laboratory limit above zero. One to three scientists share one project in each lab. At full rations a scientist works one person-day in eight hours. Three working together finish this one-person-day study in two hours and forty minutes. Half rations give 75% output. The estimated finish holds jobs, supplies and health fixed. At each shift change and midnight it assigns available replacements under the same priorities and reservations. The first analysis records a local mineral profile and pays 10 Science once. Skip stops at completion. This one-off award is separate from the recurring Science forecast.
 
 ### Contracts
 
 In Research Tasks → **Contracts**, compare the finish estimate for each idle laboratory at current staffing and supplies. The preview shows any scientists taken from other projects. Change limits or priorities with **Assign scientists**. **Decline** folds the offer without taking a sample or starting the clock. **Review** reopens it.
 
 - **Dust profile** for the Lunar Optics Institute measures dust on lenses. Spend 2 kg Regolith and one scientist-day for $4M.
-- **Grain survey** for the Earth Materials Council measures compaction. Spend 6 kg Regolith and three scientist-days for $15M. Use two or three scientists to meet the deadline at full output.
+- **Grain survey** for the Earth Materials Council measures compaction. Spend 6 kg Regolith and three scientist-days for $15M. With three available scientists and a limit of one, three consecutive shifts can finish in 24 hours.
 
 **Accept** takes the sample and starts a two Earth Day clock. Moving the project keeps the deadline. Losing power or resting costs time. Completing the work even in the final minute delivers the measurements automatically and adds Funding once. Otherwise the brief expires without payment. Either outcome frees the lab and offers another round, even after every discovery. The Task queue runs independently.
 

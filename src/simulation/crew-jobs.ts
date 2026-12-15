@@ -454,7 +454,56 @@ export function previewContract(
   return readLabs(projected, readJobs(projected));
 }
 
-/** Estimate to the next shift boundary, then repeat a full day at current staffing and rations. */
+/** Hold current jobs and supplies fixed, but refill seats when shifts end.
+ * The copy only changes work totals and experience at shift boundaries. */
+function projectedFinish(state: CampaignState, id: string, remaining: number) {
+  if (!state.crew) return;
+  const crew = {
+    ...state.crew,
+    residents: state.crew.residents.map((p) => ({ ...p })),
+  };
+  const draft = { ...state, crew };
+  const day = MINUTES_PER_EARTH_DAY,
+    shift = catalogue.crew.shiftMinutes;
+  const start = state.elapsedMinutes;
+  // At least one full shift every day at the minimum work rate.
+  const limit =
+    start +
+    day *
+      (2 +
+        Math.ceil(
+          remaining /
+            (shift *
+              catalogue.crew.halfRationWorkFactor *
+              catalogue.crew.wellbeing.impairedFactor),
+        ));
+  for (let now = start; now < limit;) {
+    const { assignments } = allocate(draft, now);
+    const working = [...assignments.values()].flat();
+    const interval = Math.min(
+      day - (now % day),
+      ...working.map((p) => shift - minutesToday(p, now)),
+    );
+    const scientists = assignments.get(id) ?? [];
+    for (let m = 0; m < interval && scientists.length; m++) {
+      let rate = 0;
+      for (const p of scientists) rate += crewWorkFactor(draft, p, m);
+      remaining -= rate;
+      if (remaining <= 1e-8) return now - start + m + 1;
+    }
+    for (const p of working) {
+      const past = p.work?.productiveMinutes ?? 0;
+      p.experienceDays += Math.floor(((past % shift) + interval) / shift);
+      p.work = {
+        day: dayOf(now),
+        minutes: minutesToday(p, now) + interval,
+        productiveMinutes: past + interval,
+      };
+    }
+    now += interval;
+  }
+}
+
 export function readLabs(
   state: CampaignState,
   jobs: ReturnType<typeof readJobs>,
@@ -489,59 +538,19 @@ export function readLabs(
                 ? "Resting until next Earth Day."
                 : "Book a scientist or check health, priorities and reservations in Crew jobs."
               : undefined);
-    function finish() {
-      if (!spec || !project || !rate) return undefined;
-      const shift = catalogue.crew.shiftMinutes;
-      let remaining = spec.personDays * shift - project.workedMinutes;
-      const engineer =
-        project.id === "advanced-purification"
-          ? state.crew?.residents.find((p) =>
-              jobs.find((j) => j.id === project.id)?.workers.includes(p.id),
-            )
-          : undefined;
-      const available = engineer
-        ? shift - minutesToday(engineer, start)
-        : shift;
-      for (
-        let m = 0;
-        m < Math.min(available, untilTomorrow) && workers.length;
-        m++
-      ) {
-        let output = 0;
-        for (const person of workers)
-          if (minutesToday(person, start) + m < shift)
-            output += crewWorkFactor(state, person, m);
-        if (!output) break;
-        remaining -= output;
-        if (remaining <= 0) return m + 1;
-      }
-      // A worker may earn a bonus part way through a future shift.
-      for (let m = 0; remaining > 0; m++) {
-        for (const person of tomorrow) {
-          const today = workers.includes(person)
-            ? Math.min(
-                shift - minutesToday(person, start),
-                available,
-                untilTomorrow,
-              )
-            : 0;
-          remaining -= crewWorkFactor(state, person, today + m);
-        }
-        if (remaining <= 0)
-          return (
-            untilTomorrow +
-            Math.floor(m / shift) * MINUTES_PER_EARTH_DAY +
-            (m % shift) +
-            1
-          );
-      }
-      return undefined;
-    }
     return {
       id: s.id,
       problem,
       rate,
-      finishInMinutes: finish(),
+      finishInMinutes:
+        spec && project && rate
+          ? projectedFinish(
+              state,
+              s.id,
+              spec.personDays * catalogue.crew.shiftMinutes -
+                project.workedMinutes,
+            )
+          : undefined,
       workers: workers.length,
     };
   });
