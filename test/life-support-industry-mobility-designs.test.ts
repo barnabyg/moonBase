@@ -13,7 +13,7 @@ function isUnlockable({ designId }: { readonly designId: string }): boolean {
 
 /** The Structures of the Life Support, Industry and Mobility Designs beyond the starting ones. */
 const structures = catalogue.structureTypes.filter(isUnlockable);
-/** Their Launch items: the Components of those Structures, and Robots. */
+/** Their Launch items: Components, vehicles and Crew supplies. */
 const items = catalogue.launch.items.filter(isUnlockable);
 const site = { x: 30, y: 25 };
 
@@ -61,7 +61,7 @@ describe.each(structures)("the $label", (type) => {
 describe.each(items)("the Launch item $id", (item) => {
   const design = findDesign(item.designId);
 
-  it("is refused on the Launch manifest until its Design is unlocked, naming the Design, and accepted after", () => {
+  it("names its locked Design first and checks commissioning for Crew supplies after unlock", () => {
     const { campaign } = scenarioWithScience();
 
     const refused = campaign.setLaunchManifest([{ itemId: item.id, count: 1 }]);
@@ -72,6 +72,18 @@ describe.each(items)("the Launch item $id", (item) => {
 
     unlock(campaign, design.id);
 
+    if (item.brings.kind === "food" || item.brings.kind === "food-store") {
+      expect(
+        campaign.setLaunchManifest([{ itemId: item.id, count: 1 }]),
+      ).toMatchObject({
+        ok: false,
+        reason: "vault-required",
+        message:
+          "Commission a Large-scale Crew Habitat before ordering food or extra food stores.",
+      });
+      expect(campaign.snapshot().launchManifest.items).toEqual([]);
+      return;
+    }
     expect(campaign.setLaunchManifest([{ itemId: item.id, count: 1 }])).toEqual(
       { ok: true },
     );

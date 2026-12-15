@@ -92,6 +92,16 @@ test("commissioning a Large-scale Crew Habitat celebrates the last Milestone, pa
 
 test("plan food for a team before recruiting anyone", async ({ page }) => {
   await loadBase(page);
+  await page.getByRole("button", { name: "Launch manifest" }).click();
+  const imports = page.getByRole("dialog", { name: "Launch manifest" });
+  await expect(imports).toBeVisible();
+  await expect(
+    imports.getByRole("button", { name: "Add one Packaged food, 32 kg" }),
+  ).toBeHidden();
+  await expect(
+    imports.getByRole("button", { name: "Add one Food store" }),
+  ).toBeHidden();
+  await imports.getByRole("button", { name: "Close", exact: true }).click();
   await speed(page, "20x");
   await page.getByRole("button", { name: "Carry on" }).click();
   await speed(page, "Pause");

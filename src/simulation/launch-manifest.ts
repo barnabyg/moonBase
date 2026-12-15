@@ -135,15 +135,6 @@ export function setLaunchManifest(
         `A Launch can't bring anything called "${itemId}".`,
       );
     }
-    if (
-      (item.brings.kind === "food" || item.brings.kind === "food-store") &&
-      !readFood(state).available
-    ) {
-      return refuse(
-        "vault-required",
-        "Commission a Large-scale Crew Habitat before ordering food or extra food stores.",
-      );
-    }
     if (!isDesignUnlocked(state, item.designId)) {
       return refuse(
         "design-locked",
@@ -163,6 +154,15 @@ export function setLaunchManifest(
       return refuse(
         "design-locked",
         `${launchItemLabel(item)} needs the ${designLabel(missing)} Design unlocked first.`,
+      );
+    }
+    if (
+      (item.brings.kind === "food" || item.brings.kind === "food-store") &&
+      !readFood(state).available
+    ) {
+      return refuse(
+        "vault-required",
+        "Commission a Large-scale Crew Habitat before ordering food or extra food stores.",
       );
     }
     // What is on it already leaves in the next game-minute (see dropRetiredItems).
