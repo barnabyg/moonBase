@@ -833,6 +833,18 @@ const person = {
       productiveMinutes: wholeNumber,
     }),
   ),
+  treatment: optional(
+    object({
+      cause: oneOf<import("./medical-care").Treatment["cause"]>({
+        dehydration: true,
+        hunger: true,
+        "oxygen loss": true,
+        "work injury": true,
+      }),
+      remaining: wholeNumber,
+      supplied: boolean,
+    }),
+  ),
   exposure: optional(
     object({
       foodDebt: amount,
@@ -902,6 +914,7 @@ const simulationFields = object({
       arrival: optional(
         object({ minutes: wholeNumber, interruption: optional(text) }),
       ),
+      careSeed: optional(randomWord),
       generations: list(wholeNumber),
       bookings: list(object(passenger)),
       waterRecovery: optional(
@@ -1247,6 +1260,10 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
             state.structures.some(
               (s) => s.id === j.id && isStaffedLab(s.structureTypeId),
             )) ||
+          (j.target > 1 &&
+            state.structures.some(
+              (s) => s.id === j.id && s.structureTypeId === "infirmary",
+            )) ||
           ((j.id === "maintenance" || j.id === "technician") && j.target > 1) ||
           (j.id !== "maintenance" &&
             !roles.some((r) => r === j.id) &&
@@ -1322,6 +1339,12 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
               catalogue.crew.medicalRemovalFraction)
       )
         throw refuse(field, "has invalid Radiation Dose");
+      if (
+        person.treatment &&
+        (person.treatment.remaining < 1 ||
+          person.treatment.remaining > MINUTES_PER_EARTH_DAY)
+      )
+        throw refuse(field, "has invalid treatment time");
       const exposure = person.exposure;
       if (
         !("cause" in person) &&

@@ -1,3 +1,4 @@
+import { settleCare, admitPatients } from "./medical-care";
 import {
   medicalRemoval,
   forecastCrewDose,
@@ -90,6 +91,7 @@ export interface Exposure {
 
 export function incapacitated(person: Resident) {
   return (
+    !!person.treatment ||
     medicalRemoval(person) ||
     !!(
       person.exposure &&
@@ -169,6 +171,7 @@ export function settleCrew(
   working: Set<string>,
 ) {
   const events: GameEvent[] = [];
+  const admitted = admitPatients(state, working);
   const warnings = new Map<string, string[]>();
   for (const { id, vault, powered, conditionPercent } of state.structures) {
     const supply = supplies.get(id);
@@ -191,7 +194,6 @@ export function settleCrew(
       waterDebt: 0,
       airUsed: 0,
     });
-    const unfit = incapacitated(p);
     const food = supply.food * (state.crew?.halfRations ? 0.5 : 1);
     e.foodDebt = deficit(e.foodDebt, food);
     e.waterDebt = deficit(e.waterDebt, supply.water);
@@ -201,14 +203,6 @@ export function settleCrew(
         : e.airUsed + 1 - supply.oxygen;
     e.airShort = supply.oxygen < 1 - 1e-8;
     e.waterShort = supply.water < 1 - 1e-8;
-    if (unfit !== incapacitated(p))
-      recordEvent(
-        p,
-        state.elapsedMinutes,
-        unfit
-          ? "Recovered for duty"
-          : "Off duty from insufficient food or water",
-      );
     const wasRemoved = medicalRemoval(p);
     const cause = absorbCrewDose(state, p, working.has(p.id))
       ? "reaching the Radiation Dose limit"
@@ -227,6 +221,7 @@ export function settleCrew(
       events.push(recordCasualty(state, p, cause));
       continue;
     }
+    settleCare(state, p, admitted.has(p.id), food, working.has(p.id));
     const issues = [];
     if (supply.power === "backup")
       issues.push(
@@ -267,7 +262,11 @@ export function settleCrew(
         names.push(p.name);
         warnings.set(message, names);
       }
-    } else if (!crewWorkFactor(state, p))
+    } else if (p.treatment)
+      issues.push(
+        "off duty from " + p.treatment.cause + ". Check treatment in Crew jobs",
+      );
+    else if (!crewWorkFactor(state, p))
       issues.push("unable to work. Restore full supplies");
     const danger = issues.join(". ");
     if (danger && danger !== e.danger) {

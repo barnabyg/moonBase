@@ -322,6 +322,12 @@ Eight hours of actual work by one resident, accumulated across interruptions and
 **Half rations**:
 An order for all resident Crew to eat 0.4 kg of food each per Earth Day and work at 75% output. Each day adds half a day of food deficit.
 
+**Infirmary**:
+A Life Support Structure where one medic on duty can treat two residents at a time. A treatment bed does not replace a resident's berth.
+
+**Medical kit**:
+A Component imported by Launch. Assembly of an infirmary uses one kit. Each course of treatment in a staffed bed uses one more, even if interrupted.
+
 **Emergency air**:
 Six hours of personal oxygen for a Crew member whose vault cannot supply breathable air. Each person carries what is left when they move. Refilled from real oxygen stocks.
 

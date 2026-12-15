@@ -45,6 +45,15 @@ export interface Workplace {
 function workplaces(state: CampaignState): Workplace[] {
   const result: Workplace[] = [];
   for (const s of state.structures) {
+    if (s.structureTypeId === "infirmary") {
+      result.push({
+        id: s.id,
+        specialism: "medic",
+        capacity: 1,
+        ready: s.powered && s.conditionPercent > 0,
+      });
+      continue;
+    }
     if (isStaffedLab(s.structureTypeId)) {
       result.push({
         id: s.id,

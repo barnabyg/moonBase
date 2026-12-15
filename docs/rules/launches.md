@@ -38,6 +38,14 @@ The occupied vault pop-up shows food duration for all residents, remaining backu
 
 To try it from the repository root, run `npm.cmd run try -- crew-emergency`. Open the Large-scale Crew Habitat. For four residents with 32 kg, switching to half rations raises food duration from ten days to twenty but stops work after ten days. Restore full rations and import more food before then.
 
+### Medical care
+
+In **Crew jobs**, check **Medical care** before assigning engineers or technicians. Each completed hour of their productive work carries a 0.5% chance of injury. Partial hours carry over. Residents fall ill after using an hour of emergency air, a day of water deficit or five days of food deficit. Skip stops at the warning. Those affected leave work and keep their berth. Check their name, cause, recovery estimate and Career.
+
+With Large-scale Crew Habitats unlocked, build an infirmary under Life Support with two vault sections, one airlock and a medical kit. Import extra kits at 10 kg and $5M each. Keep 1 kW connected, book a medic and set **Medics to assign** to 1. One medic on shift covers two beds. Patients with a kit already in use go first, then others in roster order. One kit is spent at admission. Only beds with a kit count towards cover, including patients already supplied. Allow one per twelve residents, rounded up.
+
+Restore full food, oxygen and water. Each supplied minute counts for one minute of recovery in the vault or six in a staffed bed. A full course takes 24 hours in the vault or four in the infirmary. Losing power or the medic returns patients to vault recovery without losing their progress or kit. The estimate assumes current staffing and full supplies. The estimate includes time to bring every deficit below its illness threshold. Treatment never lowers [Radiation Dose](radiation.md) or reverses medical removal.
+
 ### Return to Earth
 
 While the Lander is landed, open Launch manifest and choose **Return** beside a resident or **Keep** to undo. A passenger uses one of four seats and 100 kg of Return Mass. One can go alone on the fuel from Earth. Four require 600 kg of propellant and leave no space for Exports. Anyone waiting aboard for a berth takes priority.

@@ -220,6 +220,9 @@ export function createCrewManifest(
         const booked = crew.bookings.find((b) => b.id === p.id);
         text.textContent =
           `${p.name} · ${p.specialism} · ${p.experienceDays} completed shifts${p.work ? ` · ${p.work.productiveMinutes} productive min` : ""}` +
+          (p.specialism === "engineer" || p.specialism === "technician"
+            ? " · Injury risk 0.5% per working hour"
+            : "") +
           (medicalRemoval(p)
             ? " · Retired after radiation exposure. Choose another specialist."
             : "") +

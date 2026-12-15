@@ -318,3 +318,37 @@ export const coldTrapIceLine: StructureType = {
     },
   ],
 };
+
+export const infirmary: StructureType = {
+  id: "infirmary",
+  label: "Infirmary",
+  designId: "crew-habitats",
+  listGroup: "life-support",
+  footprintRadiusMetres: 6,
+  components: [
+    { componentId: "vault-section", count: 2 },
+    { componentId: "airlock", count: 1 },
+    { componentId: "medical-kit", count: 1 },
+  ],
+  dismantlingSpareComponents: 2,
+  stageHours: {
+    sitePreparation: 4,
+    componentDelivery: 2,
+    assembly: 16,
+    commissioning: 2,
+  },
+  stageMachines: { sitePreparation: "excavator" },
+  commissioningFailureChance: 0.1,
+  dustWearPercentPerHour: 0.02,
+  hazardMultipliers: { dustCoating: 1, micrometeorites: 1, plumeEjecta: 1 },
+  power: {
+    generationKilowatts: 0,
+    storageKilowattHours: 0,
+    drawKilowatts: 1,
+    nightDrawKilowatts: 0,
+  },
+  lightRadiusMetres: 0,
+  habitat: false,
+  shieldsHabitat: false,
+  landingPad: false,
+};
