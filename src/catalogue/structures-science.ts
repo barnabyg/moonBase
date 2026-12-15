@@ -350,6 +350,12 @@ export const fieldStation: StructureType = {
   ...staffedLab,
   id: "field-station",
   label: "Field station",
+  power: {
+    generationKilowatts: 0,
+    storageKilowattHours: 0,
+    drawKilowatts: 1,
+    nightDrawKilowatts: 0,
+  },
   // The Robot banks local Regolith over a single laboratory module.
   components: [
     { componentId: "vault-section", count: 1 },
