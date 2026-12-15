@@ -1,3 +1,4 @@
+import { validWellbeing } from "./wellbeing";
 import { validSupplyHistory } from "./sustainability";
 import { MINUTES_PER_EARTH_DAY } from "./clock";
 import { arrivalMinutes, requiredResidents } from "./arrival-milestones";
@@ -875,6 +876,14 @@ const person = {
 };
 const passenger = { ...person, vaultId: text, berth: wholeNumber };
 const resident = {
+  wellbeing: optional(
+    object({
+      units: wholeNumber,
+      lowMinutes: wholeNumber,
+      fullShifts: optional(wholeNumber),
+      restrictedMinutes: optional(wholeNumber),
+    }),
+  ),
   visitor: optional(boolean),
   reservation: optional(text),
   ...passenger,
@@ -1418,6 +1427,11 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
     )
       throw refuse(field, "has invalid Crew records");
     for (const p of [...residents, ...(crew.casualties ?? [])]) {
+      if (
+        p.wellbeing &&
+        !validWellbeing(p.wellbeing, state.elapsedMinutes - p.arrivedAtMinute)
+      )
+        throw refuse(field, "has invalid wellbeing");
       p.history ??= [
         {
           atMinute: p.arrivedAtMinute,

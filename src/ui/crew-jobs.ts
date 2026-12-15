@@ -1,3 +1,4 @@
+import { wellbeingPanel, wellbeingTrend } from "./wellbeing";
 import { crewVaults } from "./crew-vaults";
 import { supplyPanel } from "./sustainability";
 import { medicalPanel } from "./medical-care";
@@ -24,10 +25,12 @@ export function createCrewJobsScreen(
   const roster = document.createElement("div");
   const supplies = supplyPanel();
   const medical = medicalPanel();
+  const wellbeing = wellbeingPanel();
   const homes = crewVaults(campaign);
   screen.body.append(
     homes.panel,
     supplies.panel,
+    wellbeing.panel,
     medical.element,
     departments,
     roster,
@@ -398,7 +401,7 @@ export function createCrewJobsScreen(
             .findIndex((s) => s.id === p.vaultId) + 1;
         setText(
           text,
-          `${p.name} · ${p.specialism} · Vault ${vault} · ${task} · ${p.minutesToday}/${catalogue.crew.shiftMinutes} min today`,
+          `${p.name} · ${p.specialism} · Vault ${vault} · ${task} · ${p.minutesToday}/${catalogue.crew.shiftMinutes} min today · ${wellbeingTrend(p.wellbeing)}`,
         );
       });
     }
@@ -423,6 +426,7 @@ export function createCrewJobsScreen(
       homes.update(snapshot);
       supplies.update(snapshot);
       medical.update(snapshot);
+      wellbeing.update(snapshot);
       const { jobs, residents, departments } = snapshot.crew;
       const working = jobs.reduce((n, j) => n + j.workers.length, 0);
       setText(
