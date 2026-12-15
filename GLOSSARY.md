@@ -372,6 +372,9 @@ _Avoid_: bunker, underground base, deep Habitat
 A pressure vault for two dozen Crew, three Buried Habitats' worth of vault sections, stocked with a Lunation of their oxygen and water before it is sealed. Its 24 berths and protected stores are separate from the Mission Director's Habitat. An empty vault draws power only during a load test.
 _Avoid_: colony, settlement, crew quarters
 
+**Usable spare berths**:
+How many extra residents a Crew vault can power for the next minute after reserving berths and power for booked passengers on the same network.
+
 **Berth check**:
 A Crew vault passes when its own network supplies a full game-minute of power for at least one berth, on trial or occupied.
 

@@ -14,6 +14,10 @@ Each of four seats reserves a particular berth, preventing dismantling. At Earth
 
 Stranded passengers have first claim on return seats in booking order, at 100 kg each. Add 200 kg of propellant per extra seat after the first. **Send the Lander** refuses to leave anyone behind. **Confirm partial evacuation** sends only those who fit. Those left at the landing site have the same deadline to move into a vault, even while the Lander is away. At the deadline anyone still waiting dies. Those taking off that minute have flight life support.
 
+Open **Crew jobs → Crew vaults** to compare occupancy, bookings, protected stores, backup and load by power network. Usable spare berths show how many additional residents a vault can take for the next minute with all bookings honoured. Vaults on one circuit share the same power margin, so check again after each move. A transfer within a network can use power released at the source.
+
+Choose **Resident to move** and **Move to**. Check the destination’s daily oxygen and water needs, its new load and its load with bookings. Choose **Move resident** once for each person to move, including for a partial evacuation. A full, Broken, disconnected or underpowered destination explains what to change. Network demand and occupancy change immediately. Protected supplies and remaining backup stay in their own vault. Residents keep their emergency air, deficits and careers.
+
 A resident in a Broken or unpowered vault can move to a spare berth. In Launch manifest choose a different powered Destination vault and select Relocate beside the resident. The move transfers the load and keeps their emergency air, deficits and career.
 
 From the repository root, run `npm.cmd run try -- crew-rescue`. Open Launch manifest and try moving Nia while the vault is Broken. Confirm partial evacuation. After one Earth Day, relocate the three remaining passengers to the repaired vault. Expect three occupants and Nia on her way to Earth.

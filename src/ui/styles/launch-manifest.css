@@ -260,6 +260,10 @@
   font-size: 0.85rem;
   color: var(--text-muted);
 }
+.crew-jobs .vault-networks {
+  white-space: pre-line;
+  line-height: 1.55;
+}
 .crew-jobs summary {
   cursor: pointer;
   color: var(--science);

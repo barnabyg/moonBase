@@ -1,3 +1,4 @@
+import { crewVaults } from "./crew-vaults";
 import { supplyPanel } from "./sustainability";
 import { medicalPanel } from "./medical-care";
 import { createScreen } from "./screen";
@@ -12,7 +13,7 @@ import { formatPlant } from "./structure-state";
 
 export function createCrewJobsScreen(
   container: HTMLElement,
-  campaign: Pick<Campaign, "setCrewJob" | "reserveCrew">,
+  campaign: Pick<Campaign, "setCrewJob" | "reserveCrew" | "relocateCrew">,
 ) {
   const screen = createScreen(container, {
     className: "crew-jobs",
@@ -23,7 +24,14 @@ export function createCrewJobsScreen(
   const roster = document.createElement("div");
   const supplies = supplyPanel();
   const medical = medicalPanel();
-  screen.body.append(supplies.panel, medical.element, departments, roster);
+  const homes = crewVaults(campaign);
+  screen.body.append(
+    homes.panel,
+    supplies.panel,
+    medical.element,
+    departments,
+    roster,
+  );
   const targets = new Map<string, HTMLSelectElement>();
   let previous = "";
   let updates: ((snap: Snapshot) => void)[] = [];
@@ -405,6 +413,7 @@ export function createCrewJobsScreen(
       } else screen.body.scrollTop = 0;
     },
     update(snapshot: Snapshot) {
+      homes.update(snapshot);
       supplies.update(snapshot);
       medical.update(snapshot);
       const { jobs, residents, departments } = snapshot.crew;
