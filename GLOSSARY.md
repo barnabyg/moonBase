@@ -287,6 +287,12 @@ _Avoid_: sortie, trip, run
 **Food**:
 The shared stock of edible supplies in kilograms. Crew need 0.8 kg each per Earth Day. The Mission Director needs none. A working Large-scale Crew Habitat has room for 600 kg and an imported Food store adds room for 300 kg. Both start empty.
 
+**Department**:
+Workplaces for the same Crew specialism. A staffing target limits how many people work at once. A reservation keeps someone for a particular workplace until released.
+
+**Productive shift**:
+Eight hours of actual work by one resident, accumulated across interruptions and jobs. The daily limit resets at midnight.
+
 **Crew**:
 The people living at the base besides the Mission Director. Each resident needs a powered berth, oxygen, water and food.
 

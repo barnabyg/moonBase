@@ -578,3 +578,21 @@ test("named Crew can be edited before Earth departure and move in after a saved 
   await expect(screen).toContainText("4 residents");
   await expect(screen).toContainText("Nia Okafor");
 });
+test("Crew jobs previews yield, assigns a shift and honours reservations", async ({
+  page,
+}, info) => {
+  await page.goto("/?seed=1");
+  const scenario = tryScenarios.find((s) => s.id === "crew-jobs");
+  if (!scenario) throw Error("Expected crew-jobs");
+  await loadSave(page, info, scenario.save());
+  await page.getByRole("button", { name: "Launch manifest" }).click();
+  await page.getByRole("tab", { name: "Crew jobs" }).click();
+  const jobs = page.getByRole("tabpanel", { name: "Crew jobs" });
+  await expect(jobs).toContainText("0.15 → 0.18 kg");
+  await jobs.getByLabel("Engineer target").selectOption("1");
+  await expect(jobs).toContainText("Working at Extraction plant · 23, 22 m");
+  await jobs.getByLabel("Reserve Esteban Reyes").selectOption({ index: 2 });
+  await expect(jobs).toContainText("Working at Extraction plant · 30, 22 m");
+  await jobs.getByLabel("Engineer target").selectOption("0");
+  await expect(jobs).toContainText("0 working");
+});

@@ -1,3 +1,4 @@
+import { MINUTES_PER_EARTH_DAY } from "./clock";
 import { candidate } from "./crew";
 import type { Specialism } from "../catalogue/crew";
 import { BERTHS, sealedVault } from "./vault-state";
@@ -415,7 +416,13 @@ const structure: Decoder<StructureState> = (() => {
     conditionPercent: finiteNumber,
     dustCoatingPercent: finiteNumber,
     recipeId: optional(text),
-    batch: optional(object({ recipeId: text, minutesWorked: amount })),
+    batch: optional(
+      object({
+        recipeId: text,
+        minutesWorked: amount,
+        bonus: optional(amount),
+      }),
+    ),
     plantStop: optional(plantStop),
     switchedOff: boolean,
     growingMinutes: amount,
@@ -460,6 +467,8 @@ const structure: Decoder<StructureState> = (() => {
     };
     refuseUnknownRecipe(decoded.recipeId, at(path, "recipeId"));
     if (decoded.batch !== undefined) {
+      if ((decoded.batch.bonus ?? 0) > 1)
+        throw refuse(at(path, "batch"), "has excessive extra yield");
       refuseUnknownRecipe(
         decoded.batch.recipeId,
         at(at(path, "batch"), "recipeId"),
@@ -764,6 +773,13 @@ const person = {
   }),
   portrait: wholeNumber,
   experienceDays: amount,
+  work: optional(
+    object({
+      day: wholeNumber,
+      minutes: wholeNumber,
+      productiveMinutes: wholeNumber,
+    }),
+  ),
 };
 const passenger = { ...person, vaultId: text, berth: wholeNumber };
 const simulationFields = object({
@@ -817,7 +833,16 @@ const simulationFields = object({
     object({
       generations: list(wholeNumber),
       bookings: list(object(passenger)),
-      residents: list(object({ ...passenger, arrivedAtMinute: wholeNumber })),
+      jobs: optional(
+        list(object({ id: text, target: wholeNumber, priority: wholeNumber })),
+      ),
+      residents: list(
+        object({
+          ...passenger,
+          arrivedAtMinute: wholeNumber,
+          reservation: optional(text),
+        }),
+      ),
       stranded: list(object(person)),
     }),
   ),
@@ -1059,6 +1084,24 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   if (crew) {
     const field = at(path, "crew");
     const roles = catalogue.crew.specialisms;
+    const jobs = crew.jobs ?? [];
+    if (
+      new Set(jobs.map((j) => j.id)).size !== jobs.length ||
+      jobs.some(
+        (j) =>
+          j.priority < 1 ||
+          j.priority > 3 ||
+          j.target > state.nextStructureNumber ||
+          (!roles.some((r) => r === j.id) &&
+            !state.structures.some((s) => s.id === j.id)),
+      )
+    )
+      throw refuse(field, "has invalid staffing targets");
+    const reservations = residents.flatMap((p) =>
+      p.reservation === undefined ? [] : [p.reservation],
+    );
+    if (reservations.some((id) => !state.structures.some((s) => s.id === id)))
+      throw refuse(field, "has an unknown workplace");
     const locked = state.lander.trip?.leg === "travelling-to-moon";
     if (
       crew.generations.length !== roles.length ||
@@ -1069,6 +1112,15 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       throw refuse(field, "has invalid Crew records");
     const ids = new Set<string>();
     for (const person of [...booked, ...residents, ...crew.stranded]) {
+      const work = person.work;
+      if (
+        work &&
+        (work.day > Math.floor(state.elapsedMinutes / MINUTES_PER_EARTH_DAY) ||
+          work.minutes > catalogue.crew.shiftMinutes ||
+          work.productiveMinutes < work.minutes ||
+          work.productiveMinutes > state.elapsedMinutes)
+      )
+        throw refuse(field, "has invalid working hours");
       const index = roles.indexOf(person.specialism);
       const next = crew.generations[index] ?? 0;
       const serial = Number(person.id.split("-")[1]);

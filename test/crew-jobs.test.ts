@@ -1,0 +1,116 @@
+import { expect, it, beforeAll } from "vitest";
+import { loadCampaign } from "../src/simulation";
+import { crewJobsSave } from "./try-scenarios/campaign";
+let ready: string;
+beforeAll(() => {
+  ready = crewJobsSave();
+});
+function load(save = ready) {
+  const result = loadCampaign(save);
+  if (!result.ok) throw Error(result.message);
+  return result.campaign;
+}
+it("an engineer tends just the highest priority Plant, then rests after 8 hours", () => {
+  const game = load();
+  expect(game.setCrewJob("engineer", 1, 1).ok).toBe(true);
+  const [a, b] = game.snapshot().crew.jobs;
+  if (!a || !b) throw Error("Expected two jobs");
+  expect(game.setCrewJob(a.id, 1, 1).ok).toBe(true);
+  expect(game.setCrewJob(b.id, 1, 2).ok).toBe(true);
+  expect(game.snapshot().crew.jobs.map((j) => j.workers)).toEqual([
+    [],
+    ["engineer-0"],
+  ]);
+  game.advance(480);
+  const engineer = game
+    .snapshot()
+    .crew.residents.find((p) => p.specialism === "engineer");
+  expect(engineer?.work?.productiveMinutes).toBe(480);
+  game.advance(30);
+  expect(
+    game.snapshot().crew.residents.find((p) => p.specialism === "engineer")
+      ?.work?.productiveMinutes,
+  ).toBe(480);
+  const persisted = load(game.save());
+  persisted.advance(1440 - (persisted.snapshot().clock.elapsedMinutes % 1440));
+  expect(
+    persisted.snapshot().crew.residents.find((p) => p.specialism === "engineer")
+      ?.minutesToday,
+  ).toBe(0);
+  persisted.advance(1);
+  expect(
+    persisted.snapshot().crew.residents.find((p) => p.specialism === "engineer")
+      ?.minutesToday,
+  ).toBe(1);
+});
+it("keeps earned yield and reservations through interruptions without consuming extra inputs", () => {
+  const game = load(),
+    control = load();
+  expect(game.setCrewJob("engineer", 1, 1).ok).toBe(true);
+  const [a, b] = game.snapshot().crew.jobs;
+  if (!a || !b) throw Error("Expected two jobs");
+  expect(game.setCrewJob(a.id, 2, 1).ok).toBe(false);
+  game.setCrewJob(a.id, 1, 1);
+  game.setCrewJob(b.id, 1, 2);
+  expect(game.reserveCrew("scientist-0", a.id).ok).toBe(false);
+  expect(game.reserveCrew("engineer-0", a.id).ok).toBe(true);
+  expect(game.snapshot().crew.jobs.map((j) => j.workers)).toEqual([
+    ["engineer-0"],
+    [],
+  ]);
+  game.advance(30);
+  const saved = load(game.save());
+  expect(saved.snapshot().crew).toEqual(game.snapshot().crew);
+  saved.setCrewJob(a.id, 0, 1);
+  saved.advance(90);
+  control.advance(120);
+  const kg = (game: ReturnType<typeof load>, resource: string) =>
+    game.snapshot().bulkResources.find((s) => s.resourceId === resource)
+      ?.kilograms ?? 0;
+  expect(kg(saved, "metals") - kg(control, "metals")).toBeCloseTo(0.004, 3);
+  expect(kg(saved, "regolith")).toBe(kg(control, "regolith"));
+  expect(saved.reserveCrew("engineer-0", undefined).ok).toBe(true);
+  expect(saved.snapshot().crew.jobs.map((j) => j.workers)).toEqual([
+    [],
+    ["engineer-0"],
+  ]);
+  saved.advance(460);
+  expect(
+    saved.snapshot().crew.residents.find((p) => p.specialism === "engineer")
+      ?.work?.productiveMinutes,
+  ).toBe(480);
+});
+it("rejects corrupt shift counters instead of resetting a worker's allowance", () => {
+  const game = load();
+  game.setCrewJob("engineer", 1, 1);
+  game.advance(1);
+  const save = game
+    .save()
+    .replace(/"productiveMinutes":\s*1\b/, '"productiveMinutes": 99999999');
+  expect(loadCampaign(save).ok).toBe(false);
+});
+it("provides automatic cover without counting someone as both available and working", () => {
+  const game = load();
+  game.setCrewJob("engineer", 2, 1);
+  const [a, b] = game.snapshot().crew.jobs;
+  if (!a || !b) throw Error("Expected two jobs");
+  expect(game.snapshot().crew.jobs.map((j) => j.workers)).toEqual([
+    ["engineer-0"],
+    [],
+  ]);
+  expect(
+    game.snapshot().crew.residents.find((p) => p.id === "engineer-0")
+      ?.availability,
+  ).toBe("working");
+  game.switchPlant(a.id, "off");
+  game.advance(65);
+  expect(game.snapshot().crew.jobs.map((j) => j.workers)).toEqual([
+    [],
+    ["engineer-0"],
+  ]);
+  game.switchPlant(b.id, "off");
+  game.advance(65);
+  const before = game.snapshot().crew.residents;
+  game.advance(60);
+  expect(game.snapshot().crew.residents).toEqual(before);
+});

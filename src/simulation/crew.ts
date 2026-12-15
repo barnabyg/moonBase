@@ -5,6 +5,14 @@ import type { CampaignState } from "./campaign";
 import { setLaunchManifest } from "./launch-manifest";
 import { BERTHS, vaultRefusal, type VaultResult } from "./vault";
 
+import {
+  departments,
+  availability,
+  minutesToday,
+  readJobs,
+  type CrewJob,
+  type WorkRecord,
+} from "./crew-jobs";
 const rules = catalogue.crew;
 const given = [
   "Nia",
@@ -71,15 +79,19 @@ export function candidate(specialism: Specialism, generation: number) {
     experienceDays: 0,
   };
 }
-export type Candidate = ReturnType<typeof candidate>;
+export type Candidate = ReturnType<typeof candidate> & {
+  work?: WorkRecord | undefined;
+};
 export interface Passenger extends Candidate {
   vaultId: string;
   berth: number;
 }
 export interface Resident extends Passenger {
+  reservation?: string | undefined;
   arrivedAtMinute: number;
 }
 export interface CrewState {
+  jobs?: CrewJob[] | undefined;
   generations: number[];
   bookings: Passenger[];
   residents: Resident[];
@@ -92,10 +104,21 @@ function roster(state: CampaignState) {
 }
 export function readCrew(state: CampaignState) {
   const booked = state.crew?.bookings ?? [];
+  const jobs = readJobs(state);
+  const working = new Set(jobs.flatMap((j) => j.workers));
   return {
     candidates: roster(state).filter((p) => !booked.some((b) => b.id === p.id)),
     bookings: booked.map((b) => ({ ...b })),
-    residents: (state.crew?.residents ?? []).map((p) => ({ ...p })),
+    departments: state.crew?.residents.length ? departments(state) : [],
+    jobs,
+    residents: (state.crew?.residents ?? []).map((p) => ({
+      ...p,
+      availability: working.has(p.id)
+        ? ("working" as const)
+        : availability(p, state.elapsedMinutes),
+      minutesToday: minutesToday(p, state.elapsedMinutes),
+      work: p.work && { ...p.work },
+    })),
     stranded: (state.crew?.stranded ?? []).map((p) => ({ ...p })),
   };
 }

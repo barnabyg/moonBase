@@ -1,3 +1,4 @@
+import { reserveCrew, setCrewJob, workCrew } from "./crew-jobs";
 import { useCrewSupplies } from "./crew-supplies";
 import { bookCrew, cancelCrew, suggestCrew, type CrewState } from "./crew";
 import {
@@ -272,6 +273,8 @@ export interface Campaign {
   refillVault(structureId: string): VaultResult;
   connectVault(structureId: string): VaultResult;
   /** Zero stops the trial. */
+  reserveCrew(personId: string, id: string | undefined): VaultResult;
+  setCrewJob(id: string, target: number, priority: number): VaultResult;
   suggestCrew(vaultId: string): VaultResult;
   bookCrew(candidateId: string, vaultId: string): VaultResult;
   cancelCrew(candidateId: string): VaultResult;
@@ -640,6 +643,12 @@ function campaignFrom(state: CampaignState): Campaign {
         return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
       return deepFreeze(connectVault(state, id));
     },
+    reserveCrew(personId, id) {
+      return deepFreeze(reserveCrew(state, personId, id));
+    },
+    setCrewJob(id, target, priority) {
+      return deepFreeze(setCrewJob(state, id, target, priority));
+    },
     suggestCrew(vaultId) {
       return deepFreeze(suggestCrew(state, vaultId));
     },
@@ -864,7 +873,8 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
       partBefore === "night",
     ),
   );
-  runPlants(state);
+  const crewRates = workCrew(state);
+  runPlants(state, crewRates);
   events.push(...runGreenhouses(state));
   events.push(...runInfraredTelescopes(state));
   events.push(...runRadioArrays(state));

@@ -298,7 +298,48 @@ export function crewResidentSave(): string {
   return campaign.save();
 }
 
+export function crewJobsSave(): string {
+  const base = loadCampaign(crewResidentSave());
+  if (!base.ok) throw Error(base.message);
+  const loaded = loadCampaign(
+    saveWith(base.campaign, (state) => {
+      addComponents(state, [
+        { componentId: "extraction-reactor", count: 2 },
+        { componentId: "oxygen-separator", count: 2 },
+      ]);
+    }),
+  );
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  for (const x of [23, 30]) {
+    const plan = game.planConstruction({
+      structureTypeId: "extraction-plant",
+      position: { x, y: 22 },
+    });
+    if (!plan.ok) throw Error(plan.message);
+  }
+  for (let hours = 0; hours < 360; hours++) {
+    game.advance(60);
+    const snap = game.snapshot();
+    if (
+      snap.lunation.part === "daylight" &&
+      snap.structures.filter((s) => s.plant?.running).length === 2
+    )
+      return game.save();
+  }
+  throw Error("Need two running extraction plants");
+}
+
 export const campaignScenarios: readonly TryScenario[] = [
+  {
+    id: "crew-jobs",
+    title: "Two working extraction plants and one engineer",
+    steps: [
+      "Open Launch manifest, then Crew jobs. Compare oxygen yields and set Engineer target to 1.",
+      "Reserve Esteban Reyes for the second extraction plant. Watch him change jobs and rest after 480 minutes worked.",
+    ],
+    save: crewJobsSave,
+  },
   {
     id: "crew-launch",
     title: "A powered Crew vault and a free Lander",

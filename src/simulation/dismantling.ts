@@ -172,6 +172,11 @@ export function takeOffBase(state: CampaignState, structureId: string): void {
       (cable.fromStructureId === structureId ||
         cable.toStructureId === structureId),
   );
+  if (state.crew) {
+    for (const p of state.crew.residents)
+      if (p.reservation === structureId) p.reservation = undefined;
+    state.crew.jobs = state.crew.jobs?.filter((job) => job.id !== structureId);
+  }
   state.structures = state.structures.filter(
     (structure) => structure.id !== structureId,
   );
