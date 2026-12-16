@@ -390,6 +390,7 @@ export function watchMilestones(
   events: readonly GameEvent[],
   clinicians: Set<string>,
   staffed: ReadonlyMap<string, number>,
+  graduateRoles: number,
 ): GameEvent[] {
   const pending = notReached(state);
   const actIdBefore = pending[0]?.actId;
@@ -402,7 +403,8 @@ export function watchMilestones(
       condition.goal !== "prepare-berth"
     )
       continue;
-    if (!holds(state, condition, events, clinicians, staffed)) continue;
+    if (!holds(state, condition, events, clinicians, staffed, graduateRoles))
+      continue;
     state.reachedMilestoneIds.push(id);
     reached.push({
       kind: "milestone-reached",
@@ -426,12 +428,13 @@ function holds(
   events: readonly GameEvent[],
   clinicians: Set<string>,
   staffed: ReadonlyMap<string, number>,
+  graduateRoles: number,
 ): boolean {
   switch (condition.kind) {
     case "community":
       return communityReached(state, condition.goal, clinicians, staffed);
     case "presence":
-      return presenceReached(state, condition.goal);
+      return presenceReached(state, condition.goal, graduateRoles);
     case "sustain":
       return livingReached(
         state,

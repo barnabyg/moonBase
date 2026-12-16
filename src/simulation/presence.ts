@@ -89,7 +89,12 @@ export function presenceMeasures(
   }
   return [{ kind: "live-count", item, count, target }];
 }
-export function presenceReached(s: CampaignState, goal: PresenceGoal) {
+export function presenceReached(
+  s: CampaignState,
+  goal: PresenceGoal,
+  graduateRoles: number,
+) {
+  if (goal === "home-grown-workforce") return graduateRoles >= roles;
   if (!s.crew && goal !== "local-stage") return false;
   if (goal === "three-independent" || goal === "permanent-presence") {
     if (s.crew?.presence?.minutes !== span) return false;

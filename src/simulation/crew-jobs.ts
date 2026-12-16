@@ -456,14 +456,17 @@ export function workCrew(state: CampaignState) {
   const rates = new Map<string, number>();
   const working = new Set<string>();
   const clinicians = new Set<string>();
+  const graduateRoles = new Set<Specialism>();
   if (!state.crew?.jobs?.length && !state.crew?.university?.course)
-    return { rates, working, clinicians };
+    return { rates, working, clinicians, graduateRoles };
   const minute = state.elapsedMinutes - 1;
   const { jobs, assignments } = allocate(state, minute);
   for (const job of jobs)
-    if (job.clinical)
-      for (const person of assignments.get(job.id) ?? [])
-        clinicians.add(person.id);
+    for (const person of assignments.get(job.id) ?? []) {
+      if (job.clinical) clinicians.add(person.id);
+      if (person.qualifications?.includes(job.specialism))
+        graduateRoles.add(job.specialism);
+    }
   if (state.crew.university?.course)
     assignments.set("university", teach(state));
   for (const [id, workers] of assignments) {
@@ -492,7 +495,7 @@ export function workCrew(state: CampaignState) {
       }
     }
   }
-  return { rates, working, clinicians };
+  return { rates, working, clinicians, graduateRoles };
 }
 
 /** Price the opportunity cost with the same allocation and shifts as a real acceptance.

@@ -1063,7 +1063,12 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
       partBefore === "night",
     ),
   );
-  const { rates: crewRates, working, clinicians } = workCrew(state);
+  const {
+    rates: crewRates,
+    working,
+    clinicians,
+    graduateRoles,
+  } = workCrew(state);
   const technician = crewRates.get("maintenance");
   if (technician) events.push(...assistMaintenance(state, technician));
   if (state.crew?.projects?.length)
@@ -1107,7 +1112,15 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
     watchCrewForecast(state, events);
     events.push(...watchSelfSufficiency(state, selfSufficiencyBefore));
     if (supplies) recordArrival(state, supplies);
-    events.push(...watchMilestones(state, events, clinicians, crewRates));
+    events.push(
+      ...watchMilestones(
+        state,
+        events,
+        clinicians,
+        crewRates,
+        graduateRoles.size,
+      ),
+    );
   }
   return events;
 }
