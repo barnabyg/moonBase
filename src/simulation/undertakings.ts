@@ -1,0 +1,281 @@
+import { catalogue, type ComponentCount } from "../catalogue";
+import type { Specialism } from "../catalogue/crew";
+import type { CampaignState } from "./campaign";
+import {
+  componentsFor,
+  findStructureType,
+  type StructureState,
+} from "./construction";
+import { availableLocal } from "./fabrication";
+import { plantsInTheWay } from "./radio-telescope-arrays";
+import { inStock, takeFromStock } from "./stockpile";
+import { isDueToBeDismantled } from "./dismantling";
+
+export type Kind = "observatory";
+interface Definition {
+  kind: Kind;
+  host: string;
+  label: string;
+  specialism: Specialism;
+  details: string;
+  stages: [
+    ComponentCount[],
+    ComponentCount[],
+    ComponentCount[],
+    ComponentCount[],
+  ];
+}
+export const definitions: Definition[] = [
+  {
+    kind: "observatory",
+    host: "radio-telescope-array",
+    label: "Radio observatory",
+    specialism: "scientist",
+    details:
+      "Keep the array and all antenna fields clear of active Plants within 120 m. Each 240 scientist-minutes completes a survey round.",
+    stages: [
+      [{ componentId: "array-mast", count: 4 }],
+      [{ componentId: "antenna-tile", count: 16 }],
+      [{ componentId: "array-correlator", count: 1 }],
+      [{ componentId: "solar-panel", count: 4 }],
+    ],
+  },
+];
+interface Stage {
+  localComponents: ComponentCount[];
+  localKilograms: number;
+  kilograms: number;
+}
+export interface Undertaking {
+  kind: Kind;
+  siteId: string;
+  stages: Stage[];
+  minutes: number;
+  results: number;
+  lastResultMinute?: number | undefined;
+}
+function countOf(parts: readonly ComponentCount[], id: string) {
+  return parts.find((p) => p.componentId === id)?.count ?? 0;
+}
+export function freeParts(state: CampaignState, id: string) {
+  return Math.max(
+    0,
+    inStock(state, id) -
+      state.constructions.reduce(
+        (n, c) =>
+          n +
+          (c.componentsTaken
+            ? 0
+            : countOf(componentsFor(c.structureTypeId), id)),
+        0,
+      ),
+  );
+}
+function mass(parts: readonly ComponentCount[]) {
+  return parts.reduce(
+    (sum, p) =>
+      sum +
+      p.count *
+        (catalogue.launch.items.find(
+          (i) =>
+            i.brings.kind === "component" &&
+            i.brings.componentId === p.componentId,
+        )?.massKilograms ?? 0),
+    0,
+  );
+}
+function siteProblem(state: CampaignState, site: StructureState) {
+  if (isDueToBeDismantled(state, site.id)) return "Cancel dismantling first.";
+  if (!site.conditionPercent) return "Repair this site first.";
+  if (!site.powered) return "Connect enough power for this site.";
+  if (site.structureTypeId === "radio-telescope-array") {
+    const noisy = plantsInTheWay(state, site)[0];
+    if (noisy)
+      return `Switch off ${findStructureType(noisy.structureTypeId)?.label} at ${noisy.position.x}, ${noisy.position.y} m to restore quiet.`;
+  }
+}
+function preview(
+  state: CampaignState,
+  def: Definition,
+  site: StructureState | undefined,
+  project: Undertaking | undefined,
+) {
+  const stages = project?.stages ?? [];
+  const index = Math.min(3, stages.length);
+  const local = availableLocal(state);
+  const bills = def.stages.map((parts, i) => {
+    const components = parts.map((p) => ({
+      ...p,
+      free: freeParts(state, p.componentId),
+    }));
+    const localComponents = parts
+      .map((p) => ({
+        ...p,
+        count: Math.min(p.count, countOf(local, p.componentId)),
+      }))
+      .filter((p) => p.count > 0);
+    return {
+      label:
+        ["Foundation", "Installation", "Commissioning", "Extension"][i] ??
+        "Extension",
+      components,
+      localComponents,
+      localKilograms: mass(localComponents),
+      kilograms: mass(parts),
+    };
+  });
+  const host = findStructureType(def.host);
+  const problem = site
+    ? siteProblem(state, site)
+    : `Build a ${host?.label} first.`;
+  const operation =
+    site && project && index === 3 ? operationProblem(state, site) : undefined;
+  const next = bills[index];
+  const missing = next?.components.find((p) => p.free < p.count);
+  return {
+    kind: def.kind,
+    label: def.label,
+    specialism: def.specialism,
+    details: def.details,
+    host: def.host,
+    kilowatts: host?.power.drawKilowatts,
+    siteId: site?.id,
+    position: site?.position,
+    stages,
+    bills,
+    minutes: project?.minutes ?? 0,
+    results: project?.results ?? 0,
+    lastResultMinute: project?.lastResultMinute,
+    problem: problem ?? operation,
+    refusal:
+      problem ??
+      (missing
+        ? `Supply ${missing.count - missing.free} more ${catalogue.componentTypes.find((t) => t.id === missing.componentId)?.label} beyond Construction orders.`
+        : undefined),
+  };
+}
+function byKind(kind: string) {
+  return (value: { kind: Kind }) => value.kind === kind;
+}
+export function readUndertakings(state: CampaignState) {
+  return definitions.flatMap((def) => {
+    const project = state.undertakings?.find(byKind(def.kind));
+    const sites = state.structures.filter(
+      (s) =>
+        s.structureTypeId === def.host && (!project || s.id === project.siteId),
+    );
+    return (sites.length ? sites : [undefined]).map((site) =>
+      preview(state, def, site, project),
+    );
+  });
+}
+export function installStage(state: CampaignState, siteId: string) {
+  const plan = readUndertakings(state).find((p) => p.siteId === siteId);
+  if (state.ended || !plan)
+    return {
+      ok: false as const,
+      message: "Choose an available site in a running Campaign.",
+    };
+  if (plan.refusal) return { ok: false as const, message: plan.refusal };
+  const next = plan.bills[Math.min(plan.stages.length, 3)];
+  if (!next || !takeFromStock(state, next.components))
+    return { ok: false as const, message: "Supply the listed Components." };
+  const projects = (state.undertakings ??= []);
+  let project = projects.find(byKind(plan.kind));
+  if (!project) {
+    project = { kind: plan.kind, siteId, stages: [], minutes: 0, results: 0 };
+    projects.push(project);
+  }
+  const { localComponents, localKilograms, kilograms } = next;
+  for (const record of state.production ?? [])
+    record.installed += countOf(localComponents, record.componentId);
+  project.stages.push({ localComponents, localKilograms, kilograms });
+  return { ok: true as const };
+}
+export function validUndertakings(state: CampaignState) {
+  const seen = new Set<Kind>();
+  for (const p of state.undertakings ?? []) {
+    const def = definitions.find(byKind(p.kind));
+    if (
+      !def ||
+      seen.has(p.kind) ||
+      !state.structures.some(
+        (s) => s.id === p.siteId && s.structureTypeId === def.host,
+      ) ||
+      isDueToBeDismantled(state, p.siteId) ||
+      !p.stages.length ||
+      p.minutes < 0 ||
+      p.minutes >= 240 ||
+      (p.stages.length < 3 && (p.results || p.minutes)) ||
+      p.results > 0 !== (p.lastResultMinute !== undefined) ||
+      (p.lastResultMinute ?? 0) > state.elapsedMinutes
+    )
+      return false;
+    seen.add(p.kind);
+    for (const [i, stage] of p.stages.entries()) {
+      const parts = def.stages[Math.min(i, 3)];
+      const local = stage.localComponents;
+      if (
+        !parts ||
+        mass(parts) !== stage.kilograms ||
+        mass(local) !== stage.localKilograms ||
+        new Set(local.map((l) => l.componentId)).size !== local.length ||
+        local.some(
+          (l) =>
+            !state.production?.some((r) => r.componentId === l.componentId) ||
+            !l.count ||
+            l.count > countOf(parts, l.componentId),
+        )
+      )
+        return false;
+    }
+  }
+  return true;
+}
+
+function operationProblem(state: CampaignState, site: StructureState) {
+  return siteProblem(state, site);
+}
+export function undertakingJobs(state: CampaignState) {
+  return (state.undertakings ?? []).flatMap((p) => {
+    if (p.stages.length < 3) return [];
+    const site = state.structures.find((s) => s.id === p.siteId);
+    const def = definitions.find(byKind(p.kind));
+    return site && def
+      ? [
+          {
+            id: p.kind,
+            specialism: def.specialism,
+            capacity: 1,
+            ready: !operationProblem(state, site),
+          },
+        ]
+      : [];
+  });
+}
+export function recordResult(state: CampaignState, project: Undertaking) {
+  project.results++;
+  project.lastResultMinute = state.elapsedMinutes;
+}
+function workMinute(state: CampaignState, project: Undertaking, rate: number) {
+  project.minutes += rate;
+  if (project.minutes >= 240) {
+    project.minutes -= 240;
+    recordResult(state, project);
+  }
+}
+export function advanceUndertakings(
+  state: CampaignState,
+  rates: Map<string, number>,
+) {
+  for (const p of state.undertakings ?? []) {
+    if (p.stages.length < 3) continue;
+    const site = state.structures.find((s) => s.id === p.siteId);
+    if (!site || operationProblem(state, site)) {
+      p.minutes = 0;
+      continue;
+    }
+    const rate = rates.get(p.kind);
+    if (rate) workMinute(state, p, rate);
+  }
+}

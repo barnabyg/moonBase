@@ -1,3 +1,4 @@
+import { observatorySave } from "./observatory";
 import { loadSample } from "../sample-saves";
 import { communityBase } from "../community-trials";
 import { livingBase } from "../living-trials";
@@ -784,6 +785,15 @@ export const campaignScenarios: readonly TryScenario[] = [
       game.advance(2);
       return game.save();
     },
+  },
+  {
+    id: "observatory",
+    title: "Radio observatory with a quiet array and local panels",
+    steps: [
+      "Open Crew jobs and expand Major undertakings. Review each stage and install Foundation, Installation, Commissioning and Extension.",
+      "Set Scientists to assign to one. Run at 20x. Check the installed extension for 75% local mass and watch the first result arrive.",
+    ],
+    save: () => observatorySave(crewResidentSave()),
   },
   {
     id: "crew-jobs",

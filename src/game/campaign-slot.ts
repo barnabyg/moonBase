@@ -35,6 +35,7 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
     startProject: (id, labId) => current.startProject(id, labId),
     fitCropKit: (id) => current.fitCropKit(id),
     chooseCrop: (id, mode, timing) => current.chooseCrop(id, mode, timing),
+    installStage: (id) => current.installStage(id),
     setCrewJob: (id, target, priority) =>
       current.setCrewJob(id, target, priority),
     acceptCrewRisk: () => current.acceptCrewRisk(),

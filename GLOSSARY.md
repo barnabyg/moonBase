@@ -306,6 +306,12 @@ _Avoid_: car park, garage, depot
 The first stage of Construction, when the ground is cleared and graded for a Structure, and, for a Structure the regolith printer prints, the Regolith it is printed from is dug on the site, with none of it going into the base's stock.
 _Avoid_: groundwork, levelling
 
+**Major undertaking**:
+A permanent expansion of a commissioned Structure. Each stage records the local share of its installed Component mass. An Extension offers another chance to install at least 75% locally made mass in one stage.
+
+**Radio observatory**:
+A Major undertaking on a radio telescope array. A scientist completes survey rounds separately from the automatic Radio sky survey.
+
 **Advanced fabrication**:
 An engineer making a thin-film solar panel from local metals and silicon at an Array works after Materials study. A locally made panel is an advanced Component. Its mass counts once when the solar array passes Commissioning.
 

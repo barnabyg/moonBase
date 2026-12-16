@@ -72,7 +72,7 @@ function rateOf(state: CampaignState, array: StructureState): number {
  * quiet radius, or within that of any commissioned antenna field joining it, each
  * once, in the order they were commissioned.
  */
-function plantsInTheWay(
+export function plantsInTheWay(
   state: Pick<CampaignState, "structures">,
   array: StructureState,
 ): StructureState[] {

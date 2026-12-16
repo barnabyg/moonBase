@@ -1,3 +1,4 @@
+import { validUndertakings } from "./undertakings";
 import { needsStation, nearbyStations } from "./field-station";
 import { facility } from "../catalogue/community";
 import { validProduction } from "./fabrication";
@@ -141,7 +142,7 @@ export function readSaveDocument(
       (history.current.made > 0 || history.records.some((r) => r.made > 0))
     )
       campaign.furnaceBatch = true;
-    if (!validProduction(campaign))
+    if (!validUndertakings(campaign) || !validProduction(campaign))
       return damaged("inconsistent local Component production");
     if (!validReservations(campaign))
       return damaged(
@@ -956,6 +957,24 @@ const simulationFields = object({
   micrometeorite: object({ strikesAtMinute: wholeNumber }),
   spareComponentsWarnedMinutes: optional(wholeNumber),
   fundingMillionDollars: finiteNumber,
+  undertakings: optional(
+    list(
+      object({
+        kind: oneOf({ observatory: true }),
+        siteId: text,
+        stages: list(
+          object({
+            localKilograms: wholeNumber,
+            kilograms: wholeNumber,
+            localComponents: list(componentCount),
+          }),
+        ),
+        minutes: finiteNumber,
+        results: wholeNumber,
+        lastResultMinute: optional(wholeNumber),
+      }),
+    ),
+  ),
   production: optional(
     list(
       object({
@@ -1515,6 +1534,9 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
                   facility(s.structureTypeId)),
             )) ||
           (j.id !== "maintenance" &&
+            !state.undertakings?.some(
+              (p) => p.kind === j.id && p.stages.length >= 3 && j.target <= 1,
+            ) &&
             j.id !== "field-geology" &&
             j.id !== "advanced-purification" &&
             !roles.some((r) => r === j.id) &&

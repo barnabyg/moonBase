@@ -144,10 +144,14 @@ export function validProduction(state: CampaignState) {
       )
     )
       return false;
-    const installedHere = state.structures.reduce(
-      (sum, s) => sum + countOf(s.localComponents, componentId),
-      0,
-    );
+    const installedHere =
+      (state.undertakings ?? [])
+        .flatMap((p) => p.stages)
+        .reduce((n, s) => n + countOf(s.localComponents, componentId), 0) +
+      state.structures.reduce(
+        (sum, s) => sum + countOf(s.localComponents, componentId),
+        0,
+      );
     const inTransit = state.constructions.reduce(
       (sum, c) => sum + countOf(c.localComponents, componentId),
       0,

@@ -1,3 +1,4 @@
+import { installStage, advanceUndertakings } from "./undertakings";
 import { previewVisitor } from "./visitors";
 import { runPayroll } from "./payroll";
 import { upgradePurification } from "./water-recovery";
@@ -314,6 +315,7 @@ export interface Campaign {
   reserveCrew(personId: string, id: string | undefined): VaultResult;
   fitCropKit(id: string): VaultResult;
   chooseCrop(id: string, mode: CropMode, timing: Timing): VaultResult;
+  installStage(siteId: string): VaultResult;
   setCrewJob(id: string, target: number, priority: number): VaultResult;
   prioritiseRepair(structureId: string): VaultResult;
   setHalfRations(enabled: boolean): VaultResult;
@@ -464,6 +466,7 @@ export interface CampaignState {
    */
   spareComponentsWarnedMinutes: number | undefined;
   fundingMillionDollars: number;
+  undertakings?: import("./undertakings").Undertaking[] | undefined;
   production?: import("./fabrication").Production[] | undefined;
   furnaceBatch?: boolean | undefined;
   crew?: CrewState | undefined;
@@ -736,6 +739,9 @@ function campaignFrom(state: CampaignState): Campaign {
     },
     chooseCrop(id, mode, timing) {
       return deepFreeze(chooseCrop(state, id, mode, timing));
+    },
+    installStage(id) {
+      return deepFreeze(installStage(state, id));
     },
     setCrewJob(id, target, priority) {
       return deepFreeze(setCrewJob(state, id, target, priority));
@@ -1049,6 +1055,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   if (technician) events.push(...assistMaintenance(state, technician));
   if (state.crew?.projects?.length)
     events.push(...runProjects(state, crewRates));
+  advanceUndertakings(state, crewRates);
   runPayroll(state, events);
   runPlants(state, crewRates);
   events.push(...runGreenhouses(state, crewRates));

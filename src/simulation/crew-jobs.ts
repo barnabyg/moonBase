@@ -1,3 +1,4 @@
+import { undertakingJobs } from "./undertakings";
 import { facility } from "../catalogue/community";
 import { medicalRemoval, recordEvent } from "./careers";
 import { crewWorkFactor, incapacitated } from "./crew-supplies";
@@ -147,6 +148,7 @@ function workplaces(state: CampaignState): Workplace[] {
         state.structures.some((s) => s.vault && s.powered),
     });
   }
+  if (state.undertakings) result.push(...undertakingJobs(state));
   return result;
 }
 
