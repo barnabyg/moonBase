@@ -523,6 +523,27 @@ From the root, run `npm.cmd run presence-fresh -- 6 fast`. The [extended guide](
 | 6    |   45,575.4 |            137 |            31,007 / 21,462 / 2,331 |     224,124 |                  249,085 |     20,614.4 | 4,464.67 |     573.66 |  230,554 |
 | 21   |   47,034.6 |            136 |            30,687 / 21,309 / 2,404 |     222,319 |                  248,935 |     20,418.6 | 4,450.83 |     594.76 |  230,512 |
 
+**Continuous results.** Alongside the seed 6 fast run, use `npm.cmd run presence-fresh -- 6 care`, `npm.cmd run presence-fresh -- 21 fast` and `npm.cmd run presence-fresh -- 21 care`. The two speeds share the industrial history on each seed. The three fast endings on seed 6 share one save at 100 residents on day 4,722. The other three Campaigns use the observatory. All six kept the original Director under 600 mSv, paid the Crew, earned 50 of 50 Milestones and played another minute after reloading.
+
+Each base took 30 passenger flights. The fast plan brought in 29,712 kg for $8,364M and the careful plan 32,112 kg for $8,664M, including fees. Wages through the final award came to $900M on the fast plan and $1,012M on the careful one. Dust profile paid $4M.
+
+The garden needed another 2,400 kg and $5,060M across flights 26 and 27. Allow two extra days for each unloading. Sow at noon three days after ordering flight 28. In the first run the garden harvested at midnight alongside two ordinary halls. They filled the store first and none of its harvests counted during the test. Waiting half a day left room for its crop.
+
+For the works, load 60 kg of assemblies five, 35 and 65 days after the last arrival. The three deliveries earned $360M. Both alternative routes stopped radio research before the last five flights.
+
+| Seed and pace | Result in all three Lunations | Day at 120 | Final day | Closing funds ($M) | Dose (mSv) | Ice left (kg) | Spares made / used |
+| ------------- | ----------------------------- | ---------: | --------: | -----------------: | ---------: | ------------: | -----------------: |
+| 6 fast        | Observatory                   |      4,772 |   4,860.5 |           11,354.4 |     575.20 |        82,081 |          887 / 619 |
+| 6 fast        | Works                         |      4,772 |   4,860.5 |           11,714.4 |     575.20 |        82,075 |          887 / 610 |
+| 6 fast        | Garden                        |      4,776 |   4,864.5 |            6,294.4 |     575.24 |        78,735 |          887 / 620 |
+| 6 care        | Observatory                   |      4,830 |     4,919 |           10,942.4 |     575.40 |        67,372 |          883 / 597 |
+| 21 fast       | Observatory                   |      4,758 |   4,846.5 |           11,158.6 |     596.40 |        82,042 |          882 / 620 |
+| 21 care       | Observatory                   |      4,816 |     4,905 |           10,746.6 |     596.63 |        67,334 |          888 / 596 |
+
+The base had 193 structures on seed 6 and 194 on seed 21. Over the qualifying window the gains were at least 73 kg of food, 375 kg of water, 10.8 kg of oxygen and 260 spares. Medical supplies held steady. On both careful runs we needed an extra twelve hours for the next harvest. Seed 21 finished with as little as 3.37 mSv of headroom. The largest final save was 9,751,394 bytes.
+
+**Measurement.** These timings combine separately timed stages of the same Campaign under concurrent load. We used player saves between stages and reused common histories without editing them. Both landings took about 12 minutes to reach day 3,000 and the industrial build took another 36 minutes per seed. Allow another 34–44 minutes per ending for passenger service through the awards, including the shared flights to 100. Replaying the three fast seed 6 endings in parallel from that save took 1,007 seconds. All three final saves matched their individual runs byte for byte.
+
 ### Commissioned 100-resident branch
 
 From the root run `npm.cmd run presence-route -- garden-fast-6`. CI also checks `garden-care-6`, `observatory-fast-21` and `works-direct-6` independently. The 145-Structure fixture uses a 22 m grid with an outlying quiet array, five vaults, 17 towers, 34 thermal stores, 11 halls, 10 Workshops, 138 t banked ice and 5 t metals. Sites and cables are preplaced. This tests operation and continued supply over the window. The separate continuous trials above use a different layout and test the cost and construction steps there.

@@ -106,7 +106,7 @@ npm.cmd run presence-fresh -- 6 fast
 
 Use seed `6` or `21`, and `fast` for flights every ten Earth Days or `care` for twelve. Both start at landing with the original Director. The first 3,000 days use the existing play guide. It saves and reloads before switching to the [industrial expansion](../test/long-game/industry.ts), and again before the [Crew flights](../test/fresh-crew.ts). No site, inventory or Milestone is supplied by a fixture.
 
-The fast run with seed 6 branches at 100 residents to check the observatory, spacecraft works and garden individually. The other runs keep the observatory so the two paces can be compared on both seeds.
+The fast run with seed 6 branches at 100 residents to check the observatory, spacecraft works and garden in parallel. Each worker loads its own copy of the same save. The other runs keep the observatory so the two paces can be compared on both seeds.
 
 The output reports industrial flights and sales, each passenger flight, the days goals were reached and the closing balances. Expect all eight Acts to be complete by Earth Day 6,000, including three independent Lunations with 120 residents. A surviving Director, no casualties, no outstanding payroll, all Milestones and one further playable minute after reload are required. See [the measurements](balancing.md#from-landing). The original `npm.cmd run long-game` still checks the four-Act benchmark on its own.
 

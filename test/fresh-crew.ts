@@ -33,6 +33,9 @@ export function playCrew(
   careful: boolean,
   route: Route = "observatory",
 ) {
+  const report = (...data: unknown[]) => {
+    console.log(route, ...data);
+  };
   let game = load(prefix);
   const snapshot = () => game.snapshot();
   const pace = careful ? 12 : 10;
@@ -59,7 +62,7 @@ export function playCrew(
   function advance(minutes: number) {
     for (const e of game.advance(minutes))
       if (e.kind === "milestone-reached" || e.kind === "project-completed")
-        console.log(
+        report(
           (e.atMinute - start) / day,
           e.kind === "milestone-reached" ? e.milestoneId : e.message,
         );
@@ -117,7 +120,7 @@ export function playCrew(
     cost += snapshot().launchManifest.costMillionDollars;
     check(game.sendLander());
     const s = snapshot();
-    console.log(
+    report(
       "Flight",
       number,
       elapsed(),
@@ -262,7 +265,7 @@ export function playCrew(
     for (let i = 17; i <= 25; i++) book(i);
     until(flight(25) + 10);
     assert.equal(snapshot().crew.residents.length, 100);
-    console.log(
+    report(
       "At 100",
       snapshot().fundingMillionDollars,
       imports,
@@ -304,7 +307,8 @@ export function playCrew(
       run("array-works", false);
     }
     check(game.switchPlant(finalHall, "on"));
-    until(flight(28) + 3);
+    // Leave half a day of demand for the garden before the other halls fill the stores.
+    until(flight(28) + (route === "garden" ? 3.5 : 3));
     if (route === "garden")
       for (let j = 0; j < 3; j++) check(game.installStage(finalHall));
     check(game.chooseCrop(finalHall, "staple", "confirm"));
@@ -321,7 +325,7 @@ export function playCrew(
     assert(snapshot().milestones.reachedIds.includes("hundred-residents"));
     game = load(game.save());
     const opening = snapshot();
-    console.log(
+    report(
       "At 120",
       opening.fundingMillionDollars,
       imports,
@@ -353,7 +357,7 @@ export function playCrew(
       }
       tick(day);
       if (i % 10 === 9)
-        console.log(
+        report(
           "Independence day",
           i + 1,
           snapshot().food.kilograms,
@@ -375,7 +379,7 @@ export function playCrew(
         (o) => o.kind === route && o.hits.every(Boolean),
       ),
     );
-    console.log(
+    report(
       "Window",
       route,
       end.crew.presence,
