@@ -130,3 +130,13 @@ The Buried Habitat and Cold-trap mining Designs each also offer a Landmark, with
 A hardened Structure does the same job as the one it is based on, on the same footprint, but wears down more slowly, and the Mission Director can move into a hardened Habitat and shield it as usual. Unlocking some Designs also offers new Research Tasks: Survey Expeditions, Prospecting Expeditions, Sample return and Rovers each offer one that pays back at least what the Design cost.
 
 **Materials study** needs evidence from a completed Workshop Batch or an Array masts Batch at the Array works. In Research Tasks → Staffed projects assign an idle laboratory. One scientist-day opens [advanced fabrication](plants.md) at the Array works with the Thin-film solar cells Design. The study awards no Science.
+
+## Lunar university
+
+Open **Crew jobs → Lunar university**. One idle powered staffed laboratory (1 kW) or insulated laboratory (0.5 kW) can teach one course at a time across the base. It cannot run research during the course. Choose the specialism and two residents without workplace reservations. Visitors cannot participate. The learner must lack the qualification. The mentor needs it and at least one completed shift (480 productive minutes across jobs).
+
+To build experience, repeat Thermal study for scientists, staff a recreation room for engineers, a dining hall for botanists or an infirmary for medics. Technicians can assist successive Robot Maintenance visits. Geologists can repeatedly analyse returned samples alongside a working scientist in Field geology.
+
+**Start course** takes both residents off other jobs. Each shared teaching minute counts towards both shifts. After 240 minutes the learner gains the qualification once and keeps their original specialism. Rest, treatment and power loss suspend teaching. **Pause course** frees both people and the laboratory. The learner keeps their minutes even if the mentor changes, the lab is dismantled or a participant departs. Start the same specialism again with that learner to continue.
+
+Use **Assign graduate** to reserve a workplace or leave assignment automatic. Three different locally taught specialisms must be in use at the same time. Only jobs with graduates currently working in the taught role count. The panel lists missing courses and shows each graduate's work or next step.

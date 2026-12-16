@@ -29,6 +29,9 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
     moveMissionDirectorIn: (habitatId) =>
       current.moveMissionDirectorIn(habitatId),
     sendLander: (allowPartial) => current.sendLander(allowPartial),
+    startCourse: (role, mentor, learner) =>
+      current.startCourse(role, mentor, learner),
+    pauseCourse: () => current.pauseCourse(),
     reserveCrew: (personId, id) => current.reserveCrew(personId, id),
     upgradePurification: (id) => current.upgradePurification(id),
     previewContract: (id, labId) => current.previewContract(id, labId),

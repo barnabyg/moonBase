@@ -106,6 +106,8 @@ export function startProject(state: CampaignState, id: string, labId: string) {
   );
   if (!lab || isDueToBeDismantled(state, labId))
     return refuse("Build a staffed laboratory first.");
+  if (crew.university?.course?.labId === labId)
+    return refuse("Pause the Lunar university course in Crew jobs first.");
   const project = crew.projects?.find((p) => p.id === id);
   const finished = projectComplete(spec, project);
   if (finished && !spec.repeatable)

@@ -403,6 +403,9 @@ The Launch manifest's comparison of the current population with the proposed pas
 **Resilience comparison**:
 A read-only replay of Crew supplies through Night and dawn. It compares ordinary operation, a lost harvest and loss of the largest active recycler of each kind, including whether an extra delivery prevents harm.
 
+**Lunar university**:
+A powered staffed or insulated laboratory teaching one resident at a time. A mentor with one completed shift trains a learner for four working hours. Graduates keep their original Specialism and can work in their new one.
+
 **Specialism**:
 A recruit's qualification as a scientist, engineer, botanist, technician, geologist or medic.
 _Avoid_: colonists, astronauts, settlers

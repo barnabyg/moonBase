@@ -175,6 +175,8 @@ export function takeOffBase(state: CampaignState, structureId: string): void {
         cable.toStructureId === structureId),
   );
   if (state.crew) {
+    if (state.crew.university?.course?.labId === structureId)
+      delete state.crew.university.course;
     for (const p of state.crew.residents)
       if (p.reservation === structureId) p.reservation = undefined;
     for (const p of state.crew.projects ?? [])

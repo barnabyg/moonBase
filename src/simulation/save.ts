@@ -1,4 +1,5 @@
 import { validUndertakings } from "./undertakings";
+import { qualified, validUniversity } from "./university";
 import { needsStation, nearbyStations } from "./field-station";
 import { facility } from "../catalogue/community";
 import { validProduction } from "./fabrication";
@@ -144,7 +145,7 @@ export function readSaveDocument(
       campaign.furnaceBatch = true;
     if (!validUndertakings(campaign) || !validProduction(campaign))
       return damaged("inconsistent local Component production");
-    if (!validReservations(campaign))
+    if (!validUniversity(campaign) || !validReservations(campaign))
       return damaged(
         "invalid Crew reservation, qualification or workplace capacity",
       );
@@ -848,18 +849,23 @@ const lifeSupportRecord = object({
 
 const spareComponentRecord = object({ made: amount, used: amount });
 
+const specialismField = oneOf<Specialism>({
+  scientist: true,
+  engineer: true,
+  botanist: true,
+  technician: true,
+  geologist: true,
+  medic: true,
+});
 const person = {
+  qualifications: optional(list(specialismField)),
+  studies: optional(
+    list(object({ role: specialismField, minutes: wholeNumber })),
+  ),
   visitor: optional(boolean),
   id: text,
   name: text,
-  specialism: oneOf<Specialism>({
-    scientist: true,
-    engineer: true,
-    botanist: true,
-    technician: true,
-    geologist: true,
-    medic: true,
-  }),
+  specialism: specialismField,
   portrait: wholeNumber,
   experienceDays: amount,
   doseMillisieverts: optional(amount),
@@ -1052,6 +1058,20 @@ const simulationFields = object({
           ),
           interruption: optional(text),
           interruptedAt: optional(wholeNumber),
+        }),
+      ),
+      university: optional(
+        object({
+          started: boolean,
+          graduated: boolean,
+          course: optional(
+            object({
+              role: specialismField,
+              mentorId: text,
+              learnerId: text,
+              labId: text,
+            }),
+          ),
         }),
       ),
       careSeed: optional(randomWord),
@@ -1411,7 +1431,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       if (rover === undefined) continue;
       const journey = state.expeditions.find((e) => e.roverId === rover);
       if (
-        person.specialism !== "geologist" ||
+        !qualified(person, "geologist") ||
         crew.returnIds?.includes(person.id) ||
         occupiedRovers.has(rover) ||
         !journey ||
@@ -1627,6 +1647,19 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         )
       )
         throw refuse(field, "has invalid career events");
+      const learned = [
+        ...(person.qualifications ?? []),
+        ...(person.studies ?? []).map((s) => s.role),
+      ];
+      if (
+        new Set([person.specialism, ...learned]).size !== 1 + learned.length ||
+        person.studies?.some(
+          (s) => s.minutes < 1 || s.minutes >= catalogue.crew.courseMinutes,
+        ) ||
+        (learned.length && (person.visitor || !crew.university?.started)) ||
+        (person.qualifications?.length && !crew.university?.graduated)
+      )
+        throw refuse(field, "has invalid qualifications or training");
       const dose = person.doseMillisieverts ?? 0;
       if (
         dose > catalogue.radiation.doseLimitMillisieverts ||

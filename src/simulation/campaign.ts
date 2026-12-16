@@ -1,4 +1,5 @@
 import { installStage, advanceUndertakings } from "./undertakings";
+import { startCourse, pauseCourse } from "./university";
 import { previewVisitor } from "./visitors";
 import { runPayroll } from "./payroll";
 import { upgradePurification } from "./water-recovery";
@@ -312,6 +313,12 @@ export interface Campaign {
   upgradePurification(id: string): VaultResult;
   previewContract(id: string, labId: string): Snapshot["crew"]["labs"];
   startProject(id: string, labId: string): VaultResult;
+  startCourse(
+    role: import("../catalogue/crew").Specialism,
+    mentorId: string,
+    learnerId: string,
+  ): VaultResult;
+  pauseCourse(): VaultResult;
   reserveCrew(personId: string, id: string | undefined): VaultResult;
   fitCropKit(id: string): VaultResult;
   chooseCrop(id: string, mode: CropMode, timing: Timing): VaultResult;
@@ -730,6 +737,12 @@ function campaignFrom(state: CampaignState): Campaign {
     },
     startProject(id, labId) {
       return deepFreeze(startProject(state, id, labId));
+    },
+    startCourse(role, mentorId, learnerId) {
+      return deepFreeze(startCourse(state, role, mentorId, learnerId));
+    },
+    pauseCourse() {
+      return deepFreeze(pauseCourse(state));
     },
     reserveCrew(personId, id) {
       return deepFreeze(reserveCrew(state, personId, id));

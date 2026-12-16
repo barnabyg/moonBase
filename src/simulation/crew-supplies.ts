@@ -1,3 +1,4 @@
+import { releaseCourse } from "./university";
 import { visitDeadline } from "./visitors";
 import { fieldWindow } from "./field-station";
 import { recallFieldwork } from "./fieldwork";
@@ -142,6 +143,7 @@ export function recordCasualty(
   const home = state.structures.find((s) => s.id === person.vaultId)?.vault;
   if (!crew || !home || !crew.residents.includes(person))
     throw Error("Missing resident or vault");
+  releaseCourse(crew, person.id);
   home.occupiedBerths--;
   crew.residents = crew.residents.filter((p) => p !== person);
   if (crew.returnIds?.includes(person.id))

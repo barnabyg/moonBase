@@ -286,7 +286,7 @@ export function createCrewManifest(
         const text = document.createElement("span");
         const booked = crew.bookings.find((b) => b.id === p.id);
         text.textContent =
-          `${p.name} · ${p.specialism} · ${p.experienceDays} completed shifts${p.work ? ` · ${p.work.productiveMinutes} productive min` : ""}` +
+          `${p.name} · ${[p.specialism, ...(p.qualifications ?? [])].join(", ")} · ${p.experienceDays} completed shifts${p.work ? ` · ${p.work.productiveMinutes} productive min` : ""}` +
           (p.specialism === "engineer" || p.specialism === "technician"
             ? ` · Injury risk ${100 * catalogue.crew.care.injuryChancePerHour}% per working hour`
             : "") +
@@ -408,7 +408,7 @@ export function createCrewManifest(
         row.className = "crew-passenger";
         const text = document.createElement("span");
         const selected = crew.returnIds.includes(p.id);
-        text.textContent = `${p.name} · ${p.specialism} · Vault ${vaults.findIndex((s) => s.id === p.vaultId) + 1}, berth ${p.berth}${selected ? " · leaving" : ""}`;
+        text.textContent = `${p.name} · ${[p.specialism, ...(p.qualifications ?? [])].join(", ")} · Vault ${vaults.findIndex((s) => s.id === p.vaultId) + 1}, berth ${p.berth}${selected ? " · leaving" : ""}`;
         if (medicalRemoval(p))
           text.textContent +=
             " · Off duty. Send by " +

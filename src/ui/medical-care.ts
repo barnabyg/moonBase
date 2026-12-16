@@ -1,3 +1,4 @@
+import { qualified } from "../simulation";
 import { catalogue } from "../catalogue";
 import { plural } from "./format";
 import type { Snapshot } from "../simulation";
@@ -38,7 +39,7 @@ export function medicalPanel() {
     );
     const actions = [];
     const available = crew.residents.filter(
-      (p) => p.specialism === "medic" && p.availability === "available",
+      (p) => qualified(p, "medic") && p.availability === "available",
     );
     if (available.length)
       actions.push(
@@ -56,7 +57,7 @@ export function medicalPanel() {
     if (!sites.length) actions.push("Build an infirmary under Life Support.");
     else if (!sites.some((s) => s.ready))
       actions.push("Restore 1 kW to an intact infirmary.");
-    if (!crew.residents.some((p) => p.specialism === "medic"))
+    if (!crew.residents.some((p) => qualified(p, "medic")))
       actions.push("Book a medic in Launch manifest.");
     else if (!capacity && sites.some((s) => s.ready))
       actions.push(

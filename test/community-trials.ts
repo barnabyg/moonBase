@@ -25,7 +25,7 @@ export function communityBase(seed: number, population = 100) {
     habitatId: "buried-habitat-0",
     movedInAtMinute: 0,
   };
-  add("crew-habitat", 5);
+  add("crew-habitat", Math.max(5, Math.ceil(population / 20)));
   add("dining-hall");
   add("recreation-room");
   add("exercise-room");

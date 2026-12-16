@@ -661,7 +661,24 @@ export function arrivalSave() {
   throw Error("Arrival base construction stalled");
 }
 
+export function universitySave() {
+  const doc = JSON.parse(communityBase(6, 120).save()) as {
+    state: import("../../src/simulation/campaign").CampaignState;
+  };
+  for (const p of doc.state.crew?.residents ?? [])
+    if (p.id.endsWith("-0")) p.experienceDays = 1;
+  return JSON.stringify(doc);
+}
 export const campaignScenarios: readonly TryScenario[] = [
+  {
+    id: "university",
+    title: "120 residents, six mentors and two idle laboratories",
+    steps: [
+      "Open Crew jobs → Lunar university. Choose botanist, a mentor and a learner. Start course and run at 20x for four game hours.",
+      "Teach engineer and medic to two more learners. Then assign all three graduates to the Dining hall, Recreation room and Exercise room. Check 3/3 locally trained specialisms working.",
+    ],
+    save: universitySave,
+  },
   {
     id: "act-7",
     title: "Community with 100 residents and two laboratories",

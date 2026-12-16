@@ -1,3 +1,4 @@
+import { qualified } from "./university";
 import { residentMinutes } from "./robot-expedition";
 import { catalogue } from "../catalogue";
 import type { CampaignState } from "./campaign";
@@ -103,7 +104,7 @@ export function projectHarvest(
     residents.find((p) => job?.workers.includes(p.id)) ??
     residents.find(
       (p) =>
-        p.specialism === "botanist" &&
+        qualified(p, "botanist") &&
         availability(p, state.elapsedMinutes) !== "incapacitated" &&
         (!p.reservation || p.reservation === s.id),
     );

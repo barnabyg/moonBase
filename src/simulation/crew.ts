@@ -1,3 +1,9 @@
+import {
+  qualified,
+  readUniversity,
+  releaseCourse,
+  type University,
+} from "./university";
 import { visitDeadline } from "./visitors";
 import { stationFor } from "./field-station";
 import { hiringRefusal, readPayroll, type Payroll } from "./payroll";
@@ -106,6 +112,8 @@ export function candidate(specialism: Specialism, generation: number) {
   };
 }
 export type Candidate = ReturnType<typeof candidate> & {
+  qualifications?: Specialism[] | undefined;
+  studies?: { role: Specialism; minutes: number }[] | undefined;
   visitor?: boolean | undefined;
   doseMillisieverts?: number | undefined;
   doseWarningDays?: number | undefined;
@@ -125,6 +133,7 @@ export interface Resident extends Passenger {
   arrivedAtMinute: number;
 }
 export interface CrewState {
+  university?: University | undefined;
   fieldEvidence?: number | undefined;
   payroll?: Payroll | undefined;
   community?: CommunityHistory | undefined;
@@ -176,6 +185,8 @@ function recruits(state: CampaignState) {
 function copyPerson<T extends Candidate>(p: T): T {
   return {
     ...p,
+    ...(p.qualifications && { qualifications: [...p.qualifications] }),
+    ...(p.studies && { studies: p.studies.map((s) => ({ ...s })) }),
     ...(p.history && { history: p.history.map((e) => ({ ...e })) }),
     ...(p.work && { work: { ...p.work } }),
     ...(p.treatment && { treatment: { ...p.treatment } }),
@@ -191,8 +202,10 @@ export function readCrew(state: CampaignState) {
   const jobs = readJobs(state);
   const staffed = staffedSites(jobs);
   const factors = communityFactors(state, staffed);
+  const university = readUniversity(state, jobs);
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
+    university,
     community: {
       ...communityCoverage(state, staffed),
       windows: communityWindows(state),
@@ -235,19 +248,30 @@ export function readCrew(state: CampaignState) {
     residents: (state.crew?.residents ?? []).map((p) => ({
       ...copyPerson(p),
       visitDeadline: p.visitor ? visitDeadline(p.arrivedAtMinute) : undefined,
-      fieldCover:
-        p.specialism === "geologist" ? fieldCover(state, p, jobs) : undefined,
+      fieldCover: qualified(p, "geologist")
+        ? fieldCover(state, p, jobs)
+        : undefined,
       wellbeing: readWellbeing(p, factors(p)),
       radiation: forecastCrewDose(
         state,
         p,
         working.has(p.id)
           ? rules.shiftMinutes - minutesToday(p, state.elapsedMinutes)
-          : 0,
+          : university.course &&
+              !university.course.problem &&
+              [
+                university.course.mentorId,
+                university.course.learnerId,
+              ].includes(p.id)
+            ? Math.min(
+                rules.courseMinutes - university.course.minutes,
+                rules.shiftMinutes - minutesToday(p, state.elapsedMinutes),
+              )
+            : 0,
       ),
       availability: working.has(p.id)
         ? ("working" as const)
-        : availability(p, state.elapsedMinutes),
+        : availability(p, state.elapsedMinutes, state.crew?.university?.course),
       minutesToday: minutesToday(p, state.elapsedMinutes),
       workFactor: crewWorkFactor(state, p),
     })),
@@ -584,6 +608,7 @@ export function departCrew(state: CampaignState): GameEvent[] {
   if (!crew.stranded.length) crew.strandedAtMinute = undefined;
   crew.residents = crew.residents.filter((p) => {
     if (!crew.returnIds?.includes(p.id)) return true;
+    releaseCourse(crew, p.id);
     const vault = state.structures.find((s) => s.id === p.vaultId)?.vault;
     if (vault) vault.occupiedBerths--;
     if (p.visitor) {

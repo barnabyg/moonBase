@@ -1229,6 +1229,8 @@ export const migrations: readonly Migration[] = [
   (document) => ({ ...document }),
   // 62 to 63: existing arrays have no undertaking installed.
   (document) => ({ ...document }),
+  // 63 to 64: no earlier local courses or qualifications.
+  (document) => ({ ...document }),
 ];
 
 /**

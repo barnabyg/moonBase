@@ -1,3 +1,4 @@
+import { qualified } from "./university";
 import { nextFraction, seedRandom } from "./random";
 import { catalogue } from "../catalogue";
 import { inStock, takeFromStock } from "./stockpile";
@@ -34,7 +35,7 @@ function deficitMinutes(p: Resident) {
 export function readCare(state: CampaignState, working: Set<string>) {
   const residents = state.crew?.residents ?? [];
   const medics = residents
-    .filter((p) => p.specialism === "medic" && working.has(p.id))
+    .filter((p) => qualified(p, "medic") && working.has(p.id))
     .map((p) => p.name);
   const supplies = inStock(state, "medical-kit");
   const capacity = medics.length * care.bedsPerMedic;

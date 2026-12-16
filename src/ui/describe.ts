@@ -218,7 +218,7 @@ export function describeStructure(type: StructureType): string {
       : []),
     ...(isStaffedLab(type.id)
       ? [
-          "runs one investigation for 1–3 scientists. Choose a project under Research Tasks → Staffed projects and staff it in Crew jobs",
+          "runs one investigation for 1–3 scientists. Choose a project under Research Tasks → Staffed projects and staff it in Crew jobs, or open Lunar university there to teach one resident instead",
         ]
       : []),
     ...(type.landingPad

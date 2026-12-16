@@ -1,4 +1,5 @@
 import { undertakingJobs } from "./undertakings";
+import { qualified, attending, teach, type Course } from "./university";
 import { facility } from "../catalogue/community";
 import { medicalRemoval, recordEvent } from "./careers";
 import { crewWorkFactor, incapacitated } from "./crew-supplies";
@@ -29,12 +30,17 @@ function dayOf(minute: number) {
 export function minutesToday(person: Resident, minute: number) {
   return person.work?.day === dayOf(minute) ? person.work.minutes : 0;
 }
-export function availability(person: Resident, minute: number) {
+export function availability(
+  person: Resident,
+  minute: number,
+  course?: Course,
+) {
   if (person.fieldRoverId) return "on Expedition";
   if (incapacitated(person)) return "incapacitated";
   if (person.arrivedAtMinute > minute) return "arriving";
   if (minutesToday(person, minute) >= catalogue.crew.shiftMinutes)
     return "resting";
+  if (attending(course, person.id)) return "training";
   return "available";
 }
 
@@ -161,7 +167,7 @@ export function validReservations(state: CampaignState) {
   const sites = workplaces(state);
   return people.every((person) => {
     const site = sites.find((s) => s.id === person.reservation);
-    if (!site || site.specialism !== person.specialism || site.capacity <= 0)
+    if (!site || !qualified(person, site.specialism) || site.capacity <= 0)
       return false;
     site.capacity--;
     return true;
@@ -243,14 +249,20 @@ export function reserveCrew(
       message: "Choose a resident in an active Campaign.",
     };
   if (id !== undefined) {
+    if (attending(state.crew?.university?.course, personId))
+      return {
+        ok: false as const,
+        message: "Pause the university course first.",
+      };
     if (medicalRemoval(person))
       return {
         ok: false as const,
         message:
           "Removed from duty for radiation exposure. Choose another specialist.",
       };
-    const site = workplaces(state).find((s) => s.id === id);
-    if (!site || site.specialism !== person.specialism)
+    const places = workplaces(state);
+    const site = places.find((s) => s.id === id);
+    if (!site || !qualified(person, site.specialism))
       return {
         ok: false as const,
         message: "Choose a workplace matching this person's specialism.",
@@ -268,13 +280,13 @@ export function reserveCrew(
     const reserved = (state.crew?.residents ?? []).filter(
       (p) =>
         p.id !== personId &&
-        p.specialism === person.specialism &&
-        p.reservation !== undefined,
+        p.reservation !== undefined &&
+        places.some(
+          (j) => j.id === p.reservation && j.specialism === site.specialism,
+        ),
     );
     const job = plan(state).find((j) => j.id === id);
-    const department = departments(state).find(
-      (g) => g.id === person.specialism,
-    );
+    const department = departments(state).find((g) => g.id === site.specialism);
     const needed = 1 + reserved.filter((p) => p.reservation === id).length;
     if (job && job.target < needed) setCrewJob(state, id, needed, job.priority);
     if (department && department.target <= reserved.length)
@@ -346,7 +358,10 @@ function allocateWorkers(
   previewSite?: string,
 ) {
   const people = (state.crew?.residents ?? [])
-    .filter((p) => availability(p, minute) === "available")
+    .filter(
+      (p) =>
+        availability(p, minute, state.crew?.university?.course) === "available",
+    )
     .sort(
       (a, b) =>
         b.experienceDays - a.experienceDays || a.id.localeCompare(b.id, "en"),
@@ -375,11 +390,11 @@ function allocateWorkers(
     const needed = remaining.get(job.specialism) ?? 0;
     for (let i = 0; i < Math.min(job.target, needed); i++) {
       let index = people.findIndex(
-        (p) => p.reservation === job.id && p.specialism === job.specialism,
+        (p) => p.reservation === job.id && qualified(p, job.specialism),
       );
       if (index < 0)
         index = people.findIndex(
-          (p) => p.reservation === undefined && p.specialism === job.specialism,
+          (p) => p.reservation === undefined && qualified(p, job.specialism),
         );
       if (index < 0) break;
       workers.push(...people.splice(index, 1));
@@ -437,16 +452,20 @@ export function workCrew(state: CampaignState) {
   const rates = new Map<string, number>();
   const working = new Set<string>();
   const clinicians = new Set<string>();
-  if (!state.crew?.jobs?.length) return { rates, working, clinicians };
+  if (!state.crew?.jobs?.length && !state.crew?.university?.course)
+    return { rates, working, clinicians };
   const minute = state.elapsedMinutes - 1;
   const { jobs, assignments } = allocate(state, minute);
   for (const job of jobs)
     if (job.clinical)
       for (const person of assignments.get(job.id) ?? [])
         clinicians.add(person.id);
+  if (state.crew.university?.course)
+    assignments.set("university", teach(state));
   for (const [id, workers] of assignments) {
     for (const person of workers) {
-      rates.set(id, (rates.get(id) ?? 0) + crewWorkFactor(state, person));
+      if (id !== "university")
+        rates.set(id, (rates.get(id) ?? 0) + crewWorkFactor(state, person));
       working.add(person.id);
       person.work = {
         day: dayOf(minute),
@@ -568,7 +587,9 @@ export function readLabs(
     const tomorrow = next.assignments.get(s.id) ?? [];
     const rate = tomorrow.reduce((sum, p) => sum + crewWorkFactor(state, p), 0);
     const problem =
-      labProblem(state, s) ??
+      (state.crew?.university?.course?.labId === s.id
+        ? "Lunar university. Pause the course in Crew jobs to free this laboratory."
+        : labProblem(state, s)) ??
       (project?.id === "advanced-purification" &&
       job?.target &&
       state.crew?.jobs?.find((j) => j.id === "scientist")?.target &&
