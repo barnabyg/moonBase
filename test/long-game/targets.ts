@@ -9,6 +9,7 @@ import { catalogueUpToAct, exportEconomics } from "../pacing-report";
 import {
   act2Targets,
   laterActTargets,
+  presenceTargets,
   MINUTES_PER_EARTH_DAY,
 } from "./settings";
 
@@ -148,6 +149,32 @@ export function giveUpOnMissedTargets(): (play: Play) => void {
   };
 }
 
+/** The continuous expansion must leave the same Director running a viable base. */
+export function presenceTargetsMissed(
+  s: import("../../src/simulation").Snapshot,
+) {
+  const missed = catalogue.milestones
+    .filter((m) => !s.milestones.reachedIds.includes(m.id))
+    .map((m) => m.id);
+  if (
+    s.clock.elapsedMinutes >
+    presenceTargets.completeBy * MINUTES_PER_EARTH_DAY
+  )
+    missed.push(`past day ${presenceTargets.completeBy}`);
+  if (s.fundingMillionDollars < 0 || s.crew.payroll.arrearsMillionDollars)
+    missed.push("out of Funding");
+  if (
+    s.ended ||
+    s.radiationDoseMillisieverts >= catalogue.radiation.doseLimitMillisieverts
+  )
+    missed.push("lost Director");
+  if (
+    s.crew.residents.length < catalogue.crew.presence.minimum ||
+    s.crew.casualties.length
+  )
+    missed.push("incomplete Crew");
+  return missed;
+}
 /** Which of Act 2's pacing targets the guide missed, in words. */
 export function act2TargetsMissed(timeline: ReferenceTimeline): string[] {
   const reachedOn = (milestoneId: string) => {

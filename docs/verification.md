@@ -134,6 +134,8 @@ So CI sets `E2E_GL`: `mesa` for Chromium on Linux, which starts it with `--use-g
 
 `npm run verify` doesn't play the long game, as it takes about 10 minutes of a full core. CI plays it in a workflow of its own (`.github/workflows/long-game.yml`), on a pull request that changes what the play imports and on `main`, so a change can be handed over without playing it by hand. [`docs/reference-campaign.md`](reference-campaign.md#ci-plays-it) says when it plays and how it reports.
 
+The manually triggered **Continuous Campaign** workflow runs the [full guide through Act 8](reference-campaign.md#continuing-through-permanent-presence) on seeds 6 and 21, at both passenger flight cadences. Each combination has a separate runner and build directory. The child process has a 330-minute hard limit. The job allows 345 minutes including setup and reporting. This extended check is outside `verify` and ordinary pull request runs.
+
 The Long game workflow also runs `npm.cmd run community-route` separately. It checks the 12-person checkpoint through two full payrolls at 100, with a two-hour child process limit and a 135-minute CI job limit for setup and diagnostics. The route and the two shorter expansion suites build into separate directories.
 
 ## Stopping at the first failure in CI

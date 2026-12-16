@@ -96,6 +96,20 @@ It prints the reference Campaign's timeline, then when each Research Task was co
 
 It takes about 10 minutes of one full core, reporting on stderr every 100 Earth Days how far it has got, with the timeline on stdout at the end (`scripts/long-game.mjs` stops it at a hard limit of 60), so it stays out of `npm run verify`, and no test plays it. It plays at below-normal priority, so the PC stays usable while it does.
 
+### Continuing through permanent presence
+
+From the repository root, after installing dependencies, run one complete Campaign with the extended guide.
+
+```powershell
+npm.cmd run presence-fresh -- 6 fast
+```
+
+Use seed `6` or `21`, and `fast` for flights every ten Earth Days or `care` for twelve. Both start at landing with the original Director. The first 3,000 days use the existing play guide. It saves and reloads before switching to the [industrial expansion](../test/long-game/industry.ts), and again before the [Crew flights](../test/fresh-crew.ts). No site, inventory or Milestone is supplied by a fixture.
+
+The fast run with seed 6 branches at 100 residents to check the observatory, spacecraft works and garden individually. The other runs keep the observatory so the two paces can be compared on both seeds.
+
+The output reports industrial flights and sales, each passenger flight, the days goals were reached and the closing balances. Expect all eight Acts to be complete by Earth Day 6,000, including three independent Lunations with 120 residents. A surviving Director, no casualties, no outstanding payroll, all Milestones and one further playable minute after reload are required. See [the measurements](balancing.md#from-landing). The original `npm.cmd run long-game` still checks the four-Act benchmark on its own.
+
 ### CI plays it
 
 You don't need to play it by hand before handing a change over. `.github/workflows/long-game.yml` plays it on a runner of its own:

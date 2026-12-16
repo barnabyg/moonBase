@@ -1,7 +1,10 @@
+import { presenceSave } from "./try-scenarios/campaign";
+import { load } from "./arrival-trials";
 import { describe, expect, it } from "vitest";
 import { catalogue } from "../src/catalogue";
 import {
   act2TargetsMissed,
+  presenceTargetsMissed,
   laterActTargetsMissed,
   designsNotUsed,
   designsTheLongGameUses,
@@ -78,6 +81,23 @@ function timeline(
 }
 
 describe("the long-game play guide", () => {
+  it("requires a solvent, living Campaign with all milestones, including both independent windows, by the target date", () => {
+    const game = load(presenceSave());
+    expect(presenceTargetsMissed(game.snapshot())).toEqual([
+      "three-independent",
+      "permanent-presence",
+    ]);
+    game.advance(1);
+    const s = game.snapshot();
+    expect(presenceTargetsMissed(s)).toEqual([]);
+    expect(
+      presenceTargetsMissed({
+        ...s,
+        clock: { ...s.clock, elapsedMinutes: 6001 * earthDay },
+        fundingMillionDollars: -1,
+      }),
+    ).toEqual(["past day 6000", "out of Funding"]);
+  });
   it("plays the reference Campaign first, then its own steps", () => {
     expect(longGameSteps.slice(0, referenceSteps.length)).toEqual(
       referenceSteps,

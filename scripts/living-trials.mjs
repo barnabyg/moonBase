@@ -3,9 +3,12 @@ import { build } from "vite";
 import { availableParallelism } from "node:os";
 
 const fresh = process.argv[2] === "fresh";
+const pace = process.argv[4] ?? "fast";
+if (fresh && !["fast", "care"].includes(pace))
+  throw Error("Choose fast or care");
 const presence = process.argv[2] === "presence";
 const through = process.argv[2] === "through";
-if (fresh && !/^\d+$/.test(process.argv[3] ?? "20261025"))
+if (fresh && !/^\d+$/.test(process.argv[3] ?? "6"))
   throw Error("Expected a numeric seed");
 if (
   presence &&
@@ -16,7 +19,10 @@ if (
   throw Error("Expected a route, pace and seed, e.g. garden-fast-6");
 const act = process.argv[2] === "community" ? "community" : "living";
 const outDir = fresh
-  ? "node_modules/.cache/presence-fresh-" + (process.argv[3] ?? "20261025")
+  ? "node_modules/.cache/presence-fresh-" +
+    (process.argv[3] ?? "6") +
+    "-" +
+    pace
   : presence
     ? "node_modules/.cache/presence-" + process.argv[3]
     : "node_modules/.cache/" + (through ? "community-route" : act + "-trials");
@@ -37,7 +43,7 @@ await build({
   },
 });
 const trials = fresh
-  ? [[process.argv[3] ?? "20261025"]]
+  ? [[process.argv[3] ?? "6", pace]]
   : presence
     ? [[process.argv[3] ?? "garden-fast-6"]]
     : through
@@ -50,7 +56,7 @@ async function run() {
     const args = trials.shift();
     const child = spawn(process.execPath, [outDir + "/trial.mjs", ...args], {
       stdio: "inherit",
-      timeout: fresh || through || presence ? 7200000 : 1800000,
+      timeout: fresh ? 19800000 : through || presence ? 7200000 : 1800000,
     });
     const status = await new Promise((resolve) => child.on("close", resolve));
     if (status !== 0) {

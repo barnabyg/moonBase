@@ -3,12 +3,14 @@
 // that the other modules can read these as they load.
 import { toGameMinutes } from "../scenario";
 
-/**
- * The Earth Day the long-game play guide ends: the end of the last Act, the
- * length the Campaign's content is meant to last, which a Buried Habitat lets
- * the Mission Director live to.
- */
+/** Preserve the original four-Act pacing benchmark. The Crew guide continues from here. */
 export const LONG_GAME_END_EARTH_DAY = 3000;
+export const presenceTargets = {
+  completeBy: 6000,
+  buildBy: 5450,
+  firstFlightFunding: 20000,
+  iceKilograms: 160000,
+};
 
 /** The most the last step waits for the Campaign to get there, as it does nothing else. */
 export const LONGEST_PLAY_ON = { earthDays: LONG_GAME_END_EARTH_DAY };
