@@ -16,6 +16,9 @@ import { findStructureType } from "../src/simulation/construction";
 // docs/reference-campaign.md.
 
 /** The parts of the data catalogue the report reads, so that a test can make up a small one. */
+import { definitions } from "../src/catalogue/undertakings";
+import { assembly } from "../src/catalogue/resources";
+import { requiredStages } from "../src/simulation/commissioning";
 export type PacedCatalogue = Pick<
   Catalogue,
   | "researchTasks"
@@ -343,7 +346,7 @@ export function designsByDepth(
 /** What a full set of a Structure's Components comes to by Launch: infinite if a Launch can't bring them. */
 export function importCost(
   catalogue: Pick<PacedCatalogue, "launch">,
-  type: StructureType,
+  type: Pick<StructureType, "components">,
 ): { readonly millionDollars: number; readonly kilograms: number } {
   let millionDollars = 0;
   let kilograms = 0;
@@ -736,6 +739,12 @@ const ACT_ADDITIONS: readonly {
     ],
     exportIds: ["precision-optics"],
   },
+  {
+    act: 8,
+    designIds: [],
+    researchTaskIds: [],
+    exportIds: [assembly.resourceId],
+  },
 ];
 
 /** The catalogue as it stands up to an Act, without what the later Acts add. */
@@ -1125,6 +1134,27 @@ export function labelOf(
 
 type ArrivalCatalogue = PacedCatalogue & Pick<Catalogue, "crew" | "food">;
 
+function presenceBudget(catalogue: ArrivalCatalogue) {
+  const { crew, launch } = catalogue;
+  const residents = crew.presence.minimum,
+    recruits = residents - crew.communityResidents;
+  const flights = Math.ceil(recruits / crew.seats);
+  const price =
+    catalogue.exports.find((e) => e.resourceId === assembly.resourceId)
+      ?.priceMillionDollarsPerKilogram ?? 0;
+  return [
+    "Science and Funding over A world of our own",
+    `  From ${crew.communityResidents} residents, ${recruits} recruits on ${flights} Launches cost ${money(recruits * crew.recruitmentMillionDollars + flights * launch.feeMillionDollars)} before supplies. Pay at ${residents} is ${money(residents * crew.payMillionDollarsPerLunation)} per Lunation.`,
+    "  Training and undertaking stages require no additional Science. Import equivalents through commissioning exclude hosts, Extensions and fees.",
+    ...definitions.map((def) => {
+      const cost = importCost(catalogue, {
+        components: def.stages.slice(0, requiredStages).flat(),
+      });
+      return `  ${def.label}: ${money(cost.millionDollars)} (${cost.kilograms} kg).`;
+    }),
+    `  Each ${assembly.kilograms} kg assembly delivered to Earth earns ${money(price * assembly.kilograms)}. The other two undertakings earn no Funding.`,
+  ];
+}
 function arrivalBudget(catalogue: ArrivalCatalogue) {
   const { crew, food, launch } = catalogue;
   const people = crew.starter.length;
@@ -1188,6 +1218,7 @@ function arrivalBudget(catalogue: ArrivalCatalogue) {
         const cost = importCost(catalogue, t);
         return `  ${t.label} components before fees cost ${money(cost.millionDollars)} (${cost.kilograms} kg).`;
       }),
+    ...presenceBudget(catalogue),
     "",
   ];
 }
