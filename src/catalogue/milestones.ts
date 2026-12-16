@@ -38,6 +38,11 @@ export const acts: Catalogue["acts"] = [
     label: "Act 7: Community",
     asks: "Fund specialist work and keep a hundred residents supplied and in good health.",
   },
+  {
+    id: "act-8",
+    label: "Act 8: A world of our own",
+    asks: "Build something Earth could not deliver. Support 120 residents independently for three Lunations.",
+  },
 ];
 
 export const milestones: Catalogue["milestones"] = [
@@ -344,5 +349,65 @@ export const milestones: Catalogue["milestones"] = [
     label: "A community in good health",
     hint: "Keep 100+ residents supplied with 90% or more scoring at least 70 for a full Lunation. Check Wellbeing under Crew jobs.",
     condition: { kind: "community", goal: "community-in-good-health" },
+  },
+  {
+    id: "lunar-university",
+    actId: "act-8",
+    label: "Lunar university",
+    hint: "Open Lunar university in Crew jobs. Pair an experienced mentor with a learner at an idle powered Staffed laboratory.",
+    condition: { kind: "presence", goal: "lunar-university" },
+  },
+  {
+    id: "trained-here",
+    actId: "act-8",
+    label: "Trained here",
+    hint: "Keep both residents available and the laboratory powered for four hours.",
+    condition: { kind: "presence", goal: "trained-here" },
+  },
+  {
+    id: "home-grown-workforce",
+    actId: "act-8",
+    label: "A home-grown workforce",
+    hint: "Teach three different specialisms. Assign graduates to matching workplaces at the same time.",
+    condition: { kind: "presence", goal: "home-grown-workforce" },
+  },
+  {
+    id: "local-stage",
+    actId: "act-8",
+    label: "Built from local materials",
+    hint: "Fabricate masts or panels at Array works. Install a stage with at least 75% local mass.",
+    condition: { kind: "presence", goal: "local-stage" },
+  },
+  {
+    id: "hundred-twenty",
+    actId: "act-8",
+    label: "A hundred and twenty",
+    hint: "Check berths, medical cover and harvests. Support 120 residents on full rations for one Lunation.",
+    condition: { kind: "presence", goal: "hundred-twenty" },
+  },
+  {
+    id: "three-independent",
+    actId: "act-8",
+    label: "Three Lunations independent",
+    hint: "Support 120 residents without supply imports for three Lunations. Replace consumed spares and maintain all five stocks.",
+    condition: { kind: "presence", goal: "three-independent" },
+  },
+  {
+    id: "first-operation",
+    actId: "act-8",
+    label: "First operation",
+    hint: "Commission an undertaking. Power and staff it for a survey, an assembly delivered to Earth or an edible harvest.",
+    condition: { kind: "presence", goal: "first-operation" },
+  },
+  {
+    id: "permanent-presence",
+    actId: "act-8",
+    label: "A permanent presence",
+    hint: "During independence, deliver a result from the same undertaking in each of three consecutive Lunations.",
+    condition: { kind: "presence", goal: "permanent-presence" },
+    celebration: {
+      title: "A permanent presence",
+      text: "All eight Acts complete. The Campaign goes on. Teach new specialists, expand the base or begin another undertaking.",
+    },
   },
 ];

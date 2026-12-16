@@ -21,7 +21,7 @@ A named achievement that marks progress through the Campaign, such as the Lander
 _Avoid_: goal, objective, achievement
 
 **Act**:
-A stretch of the Campaign with its own bottleneck, Mechanic, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. The first Act is followed by Independence, Scale, Permanence, Arrival, Living off the Moon and Community.
+A stretch of the Campaign with its own bottleneck, Mechanic, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. The first Act is followed by Independence, Scale, Permanence, Arrival, Living off the Moon, Community and A world of our own.
 _Avoid_: chapter, level, stage, era
 
 **Mechanic**:
@@ -547,3 +547,7 @@ _Avoid_: day, daytime, lunar day
 **Night**:
 The part of a Lunation when the base gets no sunlight, so solar power is unavailable and the base runs on stored power.
 _Avoid_: dark period, lunar night
+
+**Independent supply**
+
+The Act 8 rolling test of 120 supplied residents over three Lunations. It checks five essential stocks, supply landings and local replacement of consumed spare Components. The final Milestone also requires a result in every Lunation from one Major undertaking.

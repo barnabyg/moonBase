@@ -212,6 +212,11 @@ export function installStage(state: CampaignState, siteId: string) {
   const next = plan.bills[Math.min(plan.stages.length, 3)];
   if (!next || !takeFromStock(state, next.components))
     return { ok: false as const, message: "Supply the listed Components." };
+  if (state.crew?.presence)
+    state.crew.presence.used += countOf(
+      next.components,
+      catalogue.maintenance.spareComponentId,
+    );
   const projects = (state.undertakings ??= []);
   let project = projects.find(byKind(plan.kind));
   if (!project) {

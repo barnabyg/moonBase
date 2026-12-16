@@ -1,3 +1,4 @@
+import { presenceMeasures, presenceReached } from "./presence";
 import { communityMeasures, communityReached } from "./community-milestones";
 import { readJobs } from "./crew-jobs";
 import { readCare } from "./medical-care";
@@ -201,6 +202,8 @@ function measuresOf(
   switch (condition.kind) {
     case "community":
       return communityMeasures(state, condition.goal);
+    case "presence":
+      return presenceMeasures(state, condition.goal);
     case "sustain": {
       const { goal } = condition;
       const s = readSustainability(state);
@@ -427,6 +430,8 @@ function holds(
   switch (condition.kind) {
     case "community":
       return communityReached(state, condition.goal, clinicians, staffed);
+    case "presence":
+      return presenceReached(state, condition.goal);
     case "sustain":
       return livingReached(
         state,

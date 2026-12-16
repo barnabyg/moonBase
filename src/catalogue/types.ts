@@ -362,6 +362,7 @@ export type MilestoneCondition =
       readonly kind: "sustain";
       readonly goal: SustainGoal;
     }
+  | { readonly kind: "presence"; readonly goal: PresenceGoal }
   | { readonly kind: "community"; readonly goal: CommunityGoal }
   /** A Structure that stores power, such as a battery bank, is commissioned. */
   | { readonly kind: "power-storage-commissioned" }
@@ -1534,6 +1535,15 @@ export interface GameSpeed {
   readonly gameMinutesPerRealSecond: number;
 }
 
+export type PresenceGoal =
+  | "lunar-university"
+  | "trained-here"
+  | "home-grown-workforce"
+  | "local-stage"
+  | "hundred-twenty"
+  | "three-independent"
+  | "first-operation"
+  | "permanent-presence";
 export type CommunityGoal =
   | "place-to-gather"
   | "two-programmes"

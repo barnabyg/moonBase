@@ -1,3 +1,5 @@
+import { append } from "./balances";
+import { stocks, openPresence, recordPresence } from "./presence";
 import { recordCommunity } from "./community-milestones";
 import { catalogue } from "../catalogue";
 import type { CampaignState } from "./campaign";
@@ -36,18 +38,6 @@ export interface SupplyHistory {
 }
 
 const teamsRequired = catalogue.crew.teamsResidents;
-function stocks(state: CampaignState) {
-  const total = { food: state.food?.kilograms ?? 0, water: 0, oxygen: 0 };
-  for (const stock of state.lifeSupport)
-    if (stock.stockId === "water" || stock.stockId === "oxygen")
-      total[stock.stockId] = Math.max(0, stock.kilograms);
-  for (const { vault, conditionPercent } of state.structures)
-    if (vault && conditionPercent > 0) {
-      total.water += vault.waterKilograms;
-      total.oxygen += vault.oxygenKilograms;
-    }
-  return total;
-}
 
 // Count every pack landed, including the starter team's supplies and overflow.
 // Transit reserves stay on the Lander and never enter usable stocks.
@@ -100,6 +90,10 @@ export function openSupplyMinute(state: CampaignState) {
     residents: residents(state),
     ...production(state),
     cargo: landing(state),
+    presence:
+      consumers >= catalogue.crew.presence.minimum
+        ? openPresence(state)
+        : undefined,
     stocks: consumers >= teamsRequired ? stocks(state) : undefined,
   };
 }
@@ -109,37 +103,14 @@ const goods = ["food", "water", "oxygen"] as const;
 
 // A steady draw takes one entry. A landing restarts only the import-free clock.
 function trackBalances(h: SupplyHistory, start: Amounts, now: number) {
-  const last = h.balances.at(-1);
-  if (last?.minutes === 1) {
-    for (const id of goods) last.change[id] = start[id] - last[id];
-    last.minutes++;
-  } else if (
-    last &&
-    goods.every(
-      (id) =>
-        Math.abs(start[id] - last[id] - last.change[id] * last.minutes) <
-        epsilon,
-    )
-  ) {
-    last.minutes++;
-  } else
-    h.balances.push({
-      ...start,
-      minutes: 1,
-      change: { food: 0, water: 0, oxygen: 0 },
-    });
-  const first = h.balances[0];
-  if (
-    first &&
+  append(
+    h.balances,
+    start,
+    goods,
     h.minutes === period &&
-    now - Math.max(h.belowTeamsAt ?? 0, h.imports.at(-1)?.atMinute ?? 0) >
-      period
-  ) {
-    if (--first.minutes === 0) h.balances.shift();
-    else
-      for (const id of goods)
-        first[id] = Math.max(0, first[id] + first.change[id]);
-  }
+      now - Math.max(h.belowTeamsAt ?? 0, h.imports.at(-1)?.atMinute ?? 0) >
+        period,
+  );
 }
 
 function empty(): SupplyHistory {
@@ -162,6 +133,7 @@ export function recordSupplyMinute(
   const count = Math.min(opening.residents, residents(state));
   const reason = supplyInterruption(state, supplies, count);
   recordCommunity(state, count, reason);
+  recordPresence(state, opening, count, reason);
   if (reason) {
     if (
       crew.sustainability?.minutes ||

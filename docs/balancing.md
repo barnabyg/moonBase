@@ -501,3 +501,38 @@ The large Whipple-shielded cabinet is 280 kg and $13M, against the large cabinet
 - **`research-fits-the-campaign`:** the Research Tasks, back to back from about Earth Day 16, when the guide starts its first, finish by the long game's end on Earth Day 3,000. The guide fails if any is left undone, which only a whole play would otherwise show. `test/reference-campaign.test.ts` checks that first start.
 
 An item may break a rule only if it is on the exemption list in `test/catalogue-rules.ts`, with the reason. An exemption for something that no longer breaks the rule fails too, so the list can't go stale.
+
+## Act 8 trials
+
+### From landing
+
+The long-game guide still stops at day 3,000 without Crew. From the repository root, `npm.cmd run presence-fresh -- 6` plays that guide and branches twice from the same save. Use 21 or 20261025 to repeat on another seed. This measures the start of expansion. No continuous play from landing to 120 has been demonstrated.
+
+The reference seed's pre-change guide reached day 3,000 in 685 seconds at $44,653.4M and 580.47 mSv. Seed 20261026 lost Habitat power on day 1,610.45 (209 seconds). Catalogue 134 on seeds 6 and 21 reached day 3,000 in 770 and 774 seconds respectively. Timing here is elapsed machine time under parallel load. The original four-Act balancing figures above remain historical.
+
+On both 6 and 21, wait for the locked flight, then import a laboratory, cultivation supplies, a correlator and 16 tiles. Run Array works for the observatory foundation. Place the lab at (101, −117) m and water recovery at (115, −117) m. Fly three teams of four. The careful plan waits two extra days after each arrival. Both earned Act 5 and the university, training, local stage and survey goals without deaths, importing 6,460 kg including passengers since day 3,000.
+
+| Seed | Pace    |  Day | Funding ($M) | Director margin (mSv) | Food (kg) |
+| ---- | ------- | ---: | -----------: | --------------------: | --------: |
+| 6    | Fast    | 3098 |      41963.4 |                 31.81 |     430.4 |
+| 6    | Careful | 3104 |      41959.4 |                 31.79 |     379.2 |
+| 21   | Fast    | 3098 |      43422.6 |                 10.68 |     430.4 |
+| 21   | Careful | 3104 |      43418.6 |                 10.66 |     379.2 |
+
+At 20× this is about 10 h 20 min. The reference seed already had tiles and an editable flight. Its branches reached days 3,078 and 3,084 with 5,660 kg imported, but the slower one still needed its first recovered kilogram. Even four additional vaults alone cost $55,680M and 65,600 kg at import prices before fees. This exceeds remaining Funding on every branch. The guide stops with high-value industry switched off to protect essential supplies. Financing sustained exports, building the larger grid and testing the Director's margin during that expansion remain open.
+
+### Commissioned 100-resident branch
+
+From the root run `npm.cmd run presence-route -- garden-fast-6`. CI also checks `garden-care-6`, `observatory-fast-21` and `works-direct-6` independently. The 145-Structure fixture uses a 22 m grid with an outlying quiet array, five vaults, 17 towers, 34 thermal stores, 11 halls, 10 Workshops, 138 t banked ice and 5 t metals. Sites and cables are preplaced. This tests operation and continued supply over the window. Actual build paths, sustained ice extraction and financing this layout remain unverified.
+
+From 100, five passenger flights total 3,000 kg and $1,150M. Arrive at 120 on day 51 or 59. Run full rations, train three scientists in other roles, then stop automatic engineering. Leaving that department open cost nine medical kits in the first seed 6 rehearsal and correctly blocked completion. In the successful runs all 40 kits remained, the daily food minimum sampled was 730 kg, dawn charge stayed above 74%, and there were no casualties. Maintenance and harvest cycles delayed the simultaneous awards by 29, 235 and 48 minutes beyond the first possible deadline. The window continued to roll.
+
+| Route               | Finish minute | Food / water / oxygen change (kg) | Spares made / used | 8 h shifts | Ice left (kg) | Funding ($M) | Director dose (mSv) | Elapsed (s) |
+| ------------------- | ------------: | --------------------------------- | ------------------ | ---------: | ------------: | -----------: | ------------------: | ----------: |
+| Garden fast 6       |        200909 | +550 / +0.45 / +0.26              | 787 / 468          |       5553 |         38421 |          882 |                2.64 |         606 |
+| Garden careful 6    |        212635 | +131.2 / +0.85 / +0.46            | 707 / 489          |       5868 |         32714 |          782 |                2.84 |         654 |
+| Observatory fast 21 |        200928 | +934 / +0.75 / +0.26              | 787 / 474          |       5957 |         38307 |          882 |                2.74 |         615 |
+
+### Starting at 120
+
+All three direct branches reached all eight goals after 127,440 minutes (17 min 42 s at 20×). Garden 6 took 333 s, observatory 21 took 334 s, and spacecraft works 6 took 341 s to the next daily check. The first two made 880 spares against 257 and 261 used at the deadline. Spacecraft works turned locally made panels into three 60 kg shipments, the first reaching Earth on day 18. Waiting for Robot loading mattered. Fixed departure three days after ordering failed on a later flight. At day 89 Funding was $2,500M including $360M in sales, with 73,734 kg ice and 1.65 mSv Director dose. These bases begin with a fresh Director. The adjacent campaign trials above measure the separate risk of arriving late.

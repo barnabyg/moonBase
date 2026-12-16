@@ -160,6 +160,7 @@ export const crew = {
   arrivalResidents: 12,
   teamsResidents: 48,
   communityResidents: 100,
+  presence: { minimum: 120, localPercent: 75, roles: 3, intervals: 3 },
   goodPercent: 90,
   nightResidents: 24,
   dawnReserve: 0.2,

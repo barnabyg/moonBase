@@ -4,12 +4,12 @@ import { setText } from "./dom";
 import { findCelebration } from "./celebration-text";
 
 export interface CelebrationScreen {
-  /** Hears the events of a game-minute, and celebrates if they reach the last outstanding goal in Acts 1–4. */
+  /** Hears the events of a game-minute, and celebrates if they reach the last outstanding goal in Acts 1–4 or all eight Acts. */
   hear(events: readonly GameEvent[]): void;
 }
 
 /**
- * The celebration, shown over everything as Acts 1–4 are completed: it
+ * The celebration, shown over everything at the end of Acts 4 and 8: it
  * pauses the game while it is open, and Carry on closes it and sets the game
  * going again at the speed it had. A Campaign loaded with the Milestone already
  * reached isn't celebrated again, as nothing reaches it then.

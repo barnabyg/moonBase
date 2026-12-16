@@ -124,7 +124,7 @@ assert.equal(end.clock.elapsedMinutes, (cautious ? 41.5 : 39.5) * day);
 assert(end.food.kilograms > 200);
 assert(end.crew.community.windows.good >= 90);
 assert.equal(end.crew.community.windows.healthy, 42480);
-assert.equal(end.milestones.currentId, undefined);
+assert.equal(end.milestones.currentId, "lunar-university");
 assert.equal(Object.keys(reached).length, 8);
 assert.equal(
   end.fundingMillionDollars,

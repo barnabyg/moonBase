@@ -1,3 +1,4 @@
+import { readPresence, type PresenceHistory } from "./presence";
 import {
   qualified,
   readUniversity,
@@ -136,6 +137,7 @@ export interface CrewState {
   university?: University | undefined;
   fieldEvidence?: number | undefined;
   payroll?: Payroll | undefined;
+  presence?: PresenceHistory | undefined;
   community?: CommunityHistory | undefined;
   sustainability?: SupplyHistory | undefined;
   careSeed?: number | undefined;
@@ -206,6 +208,7 @@ export function readCrew(state: CampaignState) {
   const working = new Set(jobs.flatMap((j) => j.workers));
   return {
     university,
+    presence: readPresence(state),
     community: {
       ...communityCoverage(state, staffed),
       windows: communityWindows(state),

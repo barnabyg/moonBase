@@ -17,6 +17,7 @@ on:
       - "src/catalogue/**"
       - "test/living-*.ts"
       - "test/community-*.ts"
+      - "test/presence-*.ts"
       - "scripts/living-trials.mjs"
       - "test/arrival-trials.ts"
       - "test/try-scenarios/save-editing.ts"
@@ -46,9 +47,18 @@ jobs:
     name: Check ${{ matrix.trial }}
     strategy:
       matrix:
-        trial: [living-trials, community-trials, community-route]
+        trial:
+          [
+            living-trials,
+            community-trials,
+            community-route,
+            presence-route garden-fast-6,
+            presence-route garden-care-6,
+            presence-route observatory-fast-21,
+            presence-route works-direct-6,
+          ]
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ matrix.trial == 'community-route' && 135 || 75 }}
+    timeout-minutes: ${{ (matrix.trial == 'community-route' || startsWith(matrix.trial, 'presence-route')) && 135 || 75 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

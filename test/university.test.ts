@@ -51,6 +51,9 @@ it("counts only distinct working graduates and releases them at shift end", () =
     game.advance(240);
   }
   expect(game.snapshot().crew.university.active).toEqual([]);
+  expect(game.snapshot().milestones.reachedIds).toEqual(
+    expect.arrayContaining(["lunar-university", "trained-here"]),
+  );
   for (const [i, place] of [
     "dining-hall-0",
     "recreation-room-0",
@@ -67,6 +70,9 @@ it("counts only distinct working graduates and releases them at shift end", () =
     "medic",
   ]);
   saved.advance(240);
+  expect(saved.snapshot().milestones.reachedIds).toContain(
+    "home-grown-workforce",
+  );
   expect(saved.snapshot().crew.university.active).toEqual([]);
 });
 

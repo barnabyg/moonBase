@@ -30,6 +30,8 @@
     "pacing-report": "node scripts/pacing-report.mjs",
     "metrics": "node scripts/gamebench-metrics.mjs",
     "long-game": "node scripts/long-game.mjs",
+    "presence-fresh": "node scripts/living-trials.mjs fresh",
+    "presence-route": "node scripts/living-trials.mjs presence",
     "community-route": "node scripts/living-trials.mjs through",
     "community-trials": "node scripts/living-trials.mjs community",
     "living-trials": "node scripts/living-trials.mjs",

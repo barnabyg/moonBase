@@ -1,3 +1,4 @@
+import { limiting } from "./presence";
 import { sharedNeeds } from "./wellbeing";
 import type { CommunityGoal } from "../catalogue";
 import { laboratoryStatus } from "./staffed-projects";
@@ -1059,6 +1060,27 @@ export function milestoneStep(s: Snapshot): Step | undefined {
     (m) => m.id === s.milestones.currentId,
   )?.condition;
   switch (condition?.kind) {
+    case "presence": {
+      const goal = condition.goal;
+      const hint = catalogue.milestones.find((m) => m.id === goal)?.hint ?? "";
+      if (
+        goal === "lunar-university" ||
+        goal === "trained-here" ||
+        goal === "home-grown-workforce"
+      )
+        return jobStep("university", hint);
+      if (goal === "local-stage" || goal === "first-operation")
+        return jobStep("undertakings", hint);
+      if (s.crew.community.windows.population < catalogue.crew.presence.minimum)
+        return jobStep(
+          "vaults",
+          "Check capacity and food before booking 120 residents.",
+        );
+      return jobStep(
+        "presence",
+        goal === "hundred-twenty" ? hint : limiting(s.crew.presence),
+      );
+    }
     case "community":
       return communityStep(s, condition.goal);
     case "sustain":

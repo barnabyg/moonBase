@@ -99,6 +99,14 @@ describe("the Milestones", () => {
       "care-for-every-habitat",
       "hundred-residents",
       "community-in-good-health",
+      "lunar-university",
+      "trained-here",
+      "home-grown-workforce",
+      "local-stage",
+      "hundred-twenty",
+      "three-independent",
+      "first-operation",
+      "permanent-presence",
     ]);
     expect(new Set(milestones.map((milestone) => milestone.id)).size).toBe(
       milestones.length,
@@ -122,7 +130,7 @@ describe("the Milestones", () => {
     }
   });
 
-  it("carry no reward, only a condition, and the end of Act 4 alone a celebration", () => {
+  it("carry no reward, only a condition, and the end of Acts 4 and 8 a celebration", () => {
     for (const milestone of catalogue.milestones) {
       const { celebration, ...rest } = milestone;
       expect(Object.keys(rest).sort()).toEqual([
@@ -133,10 +141,11 @@ describe("the Milestones", () => {
         "label",
       ]);
       expect(celebration !== undefined).toBe(
-        milestone ===
-          catalogue.milestones.find(
-            (m) => m.id === "crew-habitat-commissioned",
-          ),
+        milestone.id === "permanent-presence" ||
+          milestone ===
+            catalogue.milestones.find(
+              (m) => m.id === "crew-habitat-commissioned",
+            ),
       );
     }
   });

@@ -13,7 +13,7 @@ export function communityBase(seed: number, population = 100) {
   };
   const s = doc.state;
   s.reachedMilestoneIds = catalogue.milestones
-    .filter((m) => m.actId !== "act-7")
+    .filter((m) => m.actId !== "act-7" && m.actId !== "act-8")
     .map((m) => m.id);
   s.unlockedDesignIds = catalogue.designs.map((d) => d.id);
   const add = checkpointBuilder(s);

@@ -852,12 +852,11 @@ export function playReferenceCampaign(
   steps: readonly PlayStep[] = referenceSteps,
   onProgress?: (earthDay: number) => void,
   earthDaysBetweenReports = EARTH_DAYS_BETWEEN_REPORTS,
+  seed = REFERENCE_SEED,
 ): ReferenceTimeline {
   let reportedEarthDay = 0;
-  const campaign = keepingLastSnapshot(
-    createCampaign({ seed: REFERENCE_SEED }),
-  );
-  const record = recorder(campaign);
+  const campaign = keepingLastSnapshot(createCampaign({ seed }));
+  const record = recorder(campaign, seed);
   const habits: ((play: Play) => void)[] = [];
   const play: Play = {
     campaign,
@@ -929,7 +928,7 @@ export function playReferenceCampaign(
 const MINUTES_PER_EARTH_DAY = toGameMinutes({ earthDays: 1 });
 
 /** Keeps the timeline as the Campaign plays out. */
-function recorder(campaign: Campaign) {
+function recorder(campaign: Campaign, seed: number) {
   const milestones: { milestoneId: string; atMinute: number }[] = [];
   const launches: { atMinute: number; chargedMillionDollars: number }[] = [];
   const sales: {
@@ -1223,7 +1222,7 @@ function recorder(campaign: Campaign) {
         };
       };
       return {
-        seed: REFERENCE_SEED,
+        seed,
         milestones,
         endMinute: state.clock.elapsedMinutes,
         failure,

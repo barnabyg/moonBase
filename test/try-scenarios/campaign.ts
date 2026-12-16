@@ -1,3 +1,5 @@
+import { gunzipSync } from "node:zlib";
+import { readFileSync } from "node:fs";
 import { gardenSave } from "./garden";
 import { observatorySave } from "./observatory";
 import { loadSample } from "../sample-saves";
@@ -199,6 +201,7 @@ export function crewHabitatSave(): string {
             m.actId !== "act-5" &&
             m.actId !== "act-6" &&
             m.actId !== "act-7" &&
+            m.actId !== "act-8" &&
             m.id !== "crew-habitat-commissioned",
         )
         .map((m) => m.id);
@@ -678,6 +681,11 @@ export function arrivalSave() {
   throw Error("Arrival base construction stalled");
 }
 
+export function presenceSave() {
+  return gunzipSync(
+    readFileSync(new URL("../saves/version-65.moonbase.gz", import.meta.url)),
+  ).toString("utf8");
+}
 export function universitySave() {
   const doc = JSON.parse(communityBase(6, 120).save()) as {
     state: import("../../src/simulation/campaign").CampaignState;
@@ -695,6 +703,15 @@ export const campaignScenarios: readonly TryScenario[] = [
       "Teach engineer and medic to two more learners. Then assign all three graduates to the Dining hall, Recreation room and Exercise room. Check 3/3 locally trained specialisms working.",
     ],
     save: universitySave,
+  },
+  {
+    id: "act-8",
+    title: "One minute before a permanent presence",
+    steps: [
+      "Pause and open Crew jobs → Independence. Check 120 residents, three results intervals, spare production and five opening balances.",
+      "Save and Load. Advance one minute to earn both final milestones. Choose Carry on and start another undertaking.",
+    ],
+    save: presenceSave,
   },
   {
     id: "act-7",
@@ -927,9 +944,9 @@ export const campaignScenarios: readonly TryScenario[] = [
     steps: [
       'Look at the status panel\'s Milestones: it says "Act 1" and what the Act asks, then "Now" with Power storage before the first Night and the first two lines of its hint, with no "Next" line as none is left. Press "Show all" under the hint, or Tab to it and press Enter: the whole hint shows, and "Show less" folds it again.',
       "Pick the Battery bank in the build menu, place it on clear ground beside the Lander, and set the game to 20x. In a few real seconds the Robot has built it.",
-      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 7: Community begins, the last Act there is.',
-      'The panel now says "Act 7: Community" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
-      'A "Ready for Crew" message opens over everything, as every Milestone is now reached, with the game paused. Press Carry on: the game runs at 20x again.',
+      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 8: A world of our own begins, the last Act there is.',
+      'The panel now says "Act 8: A world of our own" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
+      'A "A permanent presence" message opens over everything, as every Milestone is now reached, with the game paused. Press Carry on: the game runs at 20x again.',
       "Leave the game running: it carries on, and nothing ends.",
       'Click the Milestones title to fold it: beside the title it says "every Milestone reached".',
     ],

@@ -1,3 +1,4 @@
+import { validPresence } from "./presence";
 import { validUndertakings } from "./undertakings";
 import { qualified, validUniversity } from "./university";
 import { assembly } from "../catalogue/resources";
@@ -79,6 +80,7 @@ export type ReadResult =
  */
 export function writeSaveDocument(state: CampaignState): string {
   const { random, ...rest } = state;
+  const history = state.crew?.presence;
   return JSON.stringify(
     {
       format: SAVE_FORMAT,
@@ -86,8 +88,30 @@ export function writeSaveDocument(state: CampaignState): string {
       random,
       state: rest,
     },
-    (_key, value: unknown) => (value === undefined ? null : value),
-    2,
+    (_key, value: unknown) => {
+      // A full history repeats these fifteen field names tens of thousands of times.
+      // Keep all numeric precision while staying under the desktop file limit.
+      if (history && value === history.balances)
+        return history.balances.map((b) => [
+          b.minutes,
+          b.food,
+          b.water,
+          b.oxygen,
+          b.medical,
+          b.spares,
+          b.made,
+          b.used,
+          b.change.food,
+          b.change.water,
+          b.change.oxygen,
+          b.change.medical,
+          b.change.spares,
+          b.change.made,
+          b.change.used,
+        ]);
+      return value === undefined ? null : value;
+    },
+    history ? undefined : 2,
   );
 }
 
@@ -1020,6 +1044,57 @@ const simulationFields = object({
       arrival: optional(
         object({ minutes: wholeNumber, interruption: optional(text) }),
       ),
+      presence: optional(
+        object({
+          minutes: wholeNumber,
+          populationMinutes: wholeNumber,
+          lastImport: optional(wholeNumber),
+          interruption: optional(text),
+          made: wholeNumber,
+          used: wholeNumber,
+          results: list(object({ siteId: text, minute: wholeNumber })),
+          balances: list((value, path) => {
+            if (!Array.isArray(value) || value.length !== 15)
+              throw refuse(path, "isn't an independence sample");
+            const [
+              minutes,
+              food,
+              water,
+              oxygen,
+              medical,
+              spares,
+              made,
+              used,
+              df,
+              dw,
+              dox,
+              dm,
+              ds,
+              dp,
+              du,
+            ] = value as unknown[];
+            return {
+              minutes: wholeNumber(minutes, path),
+              food: amount(food, path),
+              water: amount(water, path),
+              oxygen: amount(oxygen, path),
+              medical: wholeNumber(medical, path),
+              spares: wholeNumber(spares, path),
+              made: wholeNumber(made, path),
+              used: wholeNumber(used, path),
+              change: {
+                food: finiteNumber(df, path),
+                water: finiteNumber(dw, path),
+                oxygen: finiteNumber(dox, path),
+                medical: finiteNumber(dm, path),
+                spares: finiteNumber(ds, path),
+                made: finiteNumber(dp, path),
+                used: finiteNumber(du, path),
+              },
+            };
+          }),
+        }),
+      ),
       community: optional(
         object({
           minutes: wholeNumber,
@@ -1472,6 +1547,8 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       throw refuse(field, "has invalid payroll dates or arrears");
     if (!validSupplyHistory(state))
       throw refuse(field, "has an invalid supply history");
+    if (!validPresence(state))
+      throw refuse(field, "has invalid independence history");
     if (!validCommunity(state))
       throw refuse(field, "has invalid Community clocks");
     const elapsed = crew.arrival?.minutes ?? 0;

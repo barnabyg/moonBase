@@ -1,3 +1,4 @@
+import { presencePanel } from "./presence";
 import { undertakingPanel } from "./undertakings";
 import { universityPanel } from "./university";
 import { qualified as canWork } from "../simulation";
@@ -44,6 +45,7 @@ export function createCrewJobsScreen(
     screen.refuse(reason);
   });
   const community = communityPanel();
+  const presence = presencePanel();
   const wellbeing = wellbeingPanel();
   const university = universityPanel(campaign, (message) => {
     screen.refuse(message);
@@ -53,6 +55,7 @@ export function createCrewJobsScreen(
     university.panel,
     homes.panel,
     supplies.panel,
+    presence.panel,
     wellbeing.panel,
     community.panel,
     projects.panel,
@@ -496,6 +499,7 @@ export function createCrewJobsScreen(
         specialism === "university" ||
         specialism === "supplies" ||
         specialism === "vaults" ||
+        specialism === "presence" ||
         specialism === "community" ||
         specialism === "wellbeing"
       ) {
@@ -504,6 +508,7 @@ export function createCrewJobsScreen(
           university: university.panel,
           supplies: supplies.panel,
           vaults: homes.panel,
+          presence: presence.panel,
           community: community.panel,
           wellbeing: wellbeing.panel,
         }[specialism];
@@ -525,6 +530,7 @@ export function createCrewJobsScreen(
       medical.update(snapshot);
       wellbeing.update(snapshot);
       community.update(snapshot);
+      presence.update(snapshot);
       projects.update(snapshot);
       const { jobs, residents, departments } = snapshot.crew;
       const working = jobs.reduce((n, j) => n + j.workers.length, 0);
