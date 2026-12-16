@@ -103,3 +103,16 @@ it("a Component landing at the deadline resets independence but preserves the po
   });
   expect(game.snapshot().milestones.currentId).toBe("three-independent");
 });
+it.each([
+  [13, 881],
+  [13, 1],
+  [7, 258],
+])("rejects inconsistent spare history %i %i", (column, value) => {
+  const doc = JSON.parse(presenceSave()) as {
+    state: { crew: { presence: { balances: number[][] } } };
+  };
+  const row = doc.state.crew.presence.balances[0];
+  if (!row) throw Error("missing history");
+  row[column] = value;
+  expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
+});

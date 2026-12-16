@@ -221,7 +221,7 @@ export function readPresence(s: CampaignState) {
     maintained: closing[id] + 1e-8 >= opening[id],
   }));
   const made = closing.made - opening.made,
-    used = Math.max(0, closing.used - opening.used);
+    used = closing.used - opening.used;
   const independent =
     minutes === span &&
     used > 0 &&
@@ -279,10 +279,14 @@ export function validPresence(
     (h.lastImport ?? 0) <= start &&
     h.balances.reduce((n, b) => n + b.minutes, 0) === h.minutes &&
     h.balances.every(
-      (b) =>
+      (b, i) =>
         b.minutes > 0 &&
-        b.made <= h.made &&
-        b.change.made >= 0 &&
+        (["made", "used"] as const).every(
+          (id) =>
+            b.change[id] >= 0 &&
+            b[id] + b.change[id] * (b.minutes - 1) <=
+              (h.balances[i + 1] ?? h)[id],
+        ) &&
         ["medical", "spares", "made", "used"].every((id) =>
           Number.isSafeInteger(b.change[id as keyof Sample]),
         ) &&

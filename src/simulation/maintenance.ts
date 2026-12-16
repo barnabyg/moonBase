@@ -139,6 +139,7 @@ export function planMaintenance(state: CampaignState): GameEvent[] {
   )) {
     addToStock(state, spares(dropped.visit?.spareComponents ?? 0));
     recordSpareComponents(state, {
+      refundable: true,
       used: -(dropped.visit?.spareComponents ?? 0),
     });
     for (const robot of state.robots) {
@@ -432,6 +433,7 @@ export function finishMaintenance(
 ): GameEvent[] {
   const { spareComponents, cleaning } = maintenance.visit ?? visitFor(worn);
   if (spareComponents > 0) {
+    if (state.crew?.presence) state.crew.presence.used += spareComponents;
     if (worn.kind === "structure") worn.structure.conditionPercent = 100;
     else bodyOf(worn).conditionPercent = 100;
   }
