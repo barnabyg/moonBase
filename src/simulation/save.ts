@@ -1,3 +1,4 @@
+import { commissioned } from "./commissioning";
 import { validPresence } from "./presence";
 import { validUndertakings } from "./undertakings";
 import { qualified, validUniversity } from "./university";
@@ -1650,7 +1651,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
               (p) =>
                 p.kind !== "garden" &&
                 p.kind === j.id &&
-                p.stages.length >= 3 &&
+                commissioned(p) &&
                 j.target <= 1,
             ) &&
             j.id !== "field-geology" &&
