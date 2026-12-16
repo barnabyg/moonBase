@@ -5,27 +5,8 @@ import type { StructureState } from "./construction";
 import { availableLocal } from "./fabrication";
 import { workingRecipeOf } from "./plants";
 import { takeFromStock } from "./stockpile";
-import type { Definition, Undertaking } from "./undertakings";
-
-const panel = { componentId: "solar-panel", count: 1 };
-const spare = { componentId: "spare-component", count: 1 };
-const workMinutes = 240;
-
-export const spacecraftWorks: Definition = {
-  kilowatts: 4,
-  workMinutes,
-  kind: "works",
-  host: assembly.host,
-  label: "Spacecraft works",
-  specialism: "engineer",
-  details: `Run Solar panels (4 kW). One local solar panel + ${workMinutes / 60} engineer-hours → ${assembly.kilograms} kg assembly. Load in Launch manifest → Exports. Each delivery to Earth earns $120M.`,
-  stages: [
-    [{ componentId: "array-mast", count: 1 }, spare],
-    [panel, spare],
-    [{ componentId: "spare-component", count: 2 }],
-    [panel, spare],
-  ],
-};
+import { panel, spacecraftWorks } from "../catalogue/undertakings";
+import type { Undertaking } from "./undertakings";
 
 export function assemblyProblem(state: CampaignState, site: StructureState) {
   if (workingRecipeOf(site)?.id !== "solar-panels")

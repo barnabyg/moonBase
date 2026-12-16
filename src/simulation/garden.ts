@@ -1,8 +1,9 @@
+import { gardenPacks } from "../catalogue/undertakings";
 import { commissioned, requiredStages } from "./commissioning";
 import type { CampaignState } from "./campaign";
 import { reserveKilograms } from "./life-support-reserve";
 export function nutrientPacks(garden: ReturnType<typeof gardenAt>) {
-  return garden ? 2 : 1;
+  return garden ? gardenPacks : 1;
 }
 export function gardenAt(state: CampaignState, id: string) {
   return state.undertakings?.find(
@@ -40,8 +41,11 @@ export function gardenProblem(
   if (!site.crop) return "Fit a cultivation kit in the growing hall.";
   if (index === requiredStages - 1 && site.crop.mode !== "science")
     return "Finish the edible crop or switch to Science before commissioning.";
-  if (index === requiredStages - 1 && (state.food?.nutrients ?? 0) < 2)
-    return "Recover or import 2 packs of nutrients for sowing.";
+  if (
+    index === requiredStages - 1 &&
+    (state.food?.nutrients ?? 0) < gardenPacks
+  )
+    return `Recover or import ${gardenPacks} packs of nutrients for sowing.`;
 }
 export function gardenOperationProblem(
   state: CampaignState,
@@ -49,6 +53,6 @@ export function gardenOperationProblem(
 ) {
   if (site.crop?.mode === "science")
     return "Select an edible crop in the growing hall.";
-  if (!site.growingMinutes && (state.food?.nutrients ?? 0) < 2)
-    return "Recover or import 2 packs of nutrients for sowing.";
+  if (!site.growingMinutes && (state.food?.nutrients ?? 0) < gardenPacks)
+    return `Recover or import ${gardenPacks} packs of nutrients for sowing.`;
 }

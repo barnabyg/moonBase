@@ -1,7 +1,13 @@
 import { commissioned, requiredStages } from "./commissioning";
 import { gardenProblem, gardenOperationProblem } from "./garden";
 import { catalogue, type ComponentCount } from "../catalogue";
-import type { Specialism } from "../catalogue/crew";
+import {
+  type Kind,
+  type Definition,
+  observatory,
+  spacecraftWorks,
+  definitions,
+} from "../catalogue/undertakings";
 import type { CampaignState } from "./campaign";
 import {
   componentsFor,
@@ -12,58 +18,8 @@ import { availableLocal } from "./fabrication";
 import { plantsInTheWay } from "./radio-telescope-arrays";
 import { inStock, takeFromStock } from "./stockpile";
 import { isDueToBeDismantled } from "./dismantling";
-import { spacecraftWorks, assemblyProblem, assemble } from "./spacecraft";
+import { assemblyProblem, assemble } from "./spacecraft";
 
-export type Kind = "observatory" | "works" | "garden";
-export interface Definition {
-  kilowatts?: number;
-  workMinutes: number;
-  kind: Kind;
-  host: string;
-  label: string;
-  specialism: Specialism;
-  details: string;
-  stages: [
-    ComponentCount[],
-    ComponentCount[],
-    ComponentCount[],
-    ComponentCount[],
-  ];
-}
-const surveyMinutes = 240;
-export const observatory: Definition = {
-  workMinutes: surveyMinutes,
-  kind: "observatory",
-  host: "radio-telescope-array",
-  label: "Radio observatory",
-  specialism: "scientist",
-  details: `Keep the array and all antenna fields clear of active Plants within 120 m. Each ${surveyMinutes} scientist-minutes completes a survey round.`,
-  stages: [
-    [{ componentId: "array-mast", count: 4 }],
-    [{ componentId: "antenna-tile", count: 16 }],
-    [{ componentId: "array-correlator", count: 1 }],
-    [{ componentId: "solar-panel", count: 4 }],
-  ],
-};
-export const definitions: Definition[] = [
-  observatory,
-  spacecraftWorks,
-  {
-    workMinutes: 0,
-    kind: "garden",
-    host: "growing-hall",
-    label: "Pressurised garden",
-    specialism: "botanist",
-    details:
-      "Cover Night at 3.5 kW, daylight at 1 kW and 2 kg water/h. Fit a cultivation kit. Keep an occupied Crew vault powered with oxygen. Sow with 2 nutrient packs for double food in 9 days.",
-    stages: [
-      [{ componentId: "hall-vault-section", count: 4 }],
-      [{ componentId: "light-pipe", count: 6 }],
-      [{ componentId: "airlock", count: 1 }],
-      [{ componentId: "solar-panel", count: 4 }],
-    ],
-  },
-];
 interface Stage {
   localComponents: ComponentCount[];
   localKilograms: number;
