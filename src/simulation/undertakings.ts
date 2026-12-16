@@ -17,6 +17,7 @@ import { spacecraftWorks, assemblyProblem, assemble } from "./spacecraft";
 export type Kind = "observatory" | "works" | "garden";
 export interface Definition {
   kilowatts?: number;
+  workMinutes: number;
   kind: Kind;
   host: string;
   label: string;
@@ -29,23 +30,26 @@ export interface Definition {
     ComponentCount[],
   ];
 }
+const surveyMinutes = 240;
+export const observatory: Definition = {
+  workMinutes: surveyMinutes,
+  kind: "observatory",
+  host: "radio-telescope-array",
+  label: "Radio observatory",
+  specialism: "scientist",
+  details: `Keep the array and all antenna fields clear of active Plants within 120 m. Each ${surveyMinutes} scientist-minutes completes a survey round.`,
+  stages: [
+    [{ componentId: "array-mast", count: 4 }],
+    [{ componentId: "antenna-tile", count: 16 }],
+    [{ componentId: "array-correlator", count: 1 }],
+    [{ componentId: "solar-panel", count: 4 }],
+  ],
+};
 export const definitions: Definition[] = [
-  {
-    kind: "observatory",
-    host: "radio-telescope-array",
-    label: "Radio observatory",
-    specialism: "scientist",
-    details:
-      "Keep the array and all antenna fields clear of active Plants within 120 m. Each 240 scientist-minutes completes a survey round.",
-    stages: [
-      [{ componentId: "array-mast", count: 4 }],
-      [{ componentId: "antenna-tile", count: 16 }],
-      [{ componentId: "array-correlator", count: 1 }],
-      [{ componentId: "solar-panel", count: 4 }],
-    ],
-  },
+  observatory,
   spacecraftWorks,
   {
+    workMinutes: 0,
     kind: "garden",
     host: "growing-hall",
     label: "Pressurised garden",
@@ -254,7 +258,7 @@ export function validUndertakings(state: CampaignState) {
       isDueToBeDismantled(state, p.siteId) ||
       !p.stages.length ||
       p.minutes < 0 ||
-      p.minutes >= 240 ||
+      (def.workMinutes > 0 && p.minutes >= def.workMinutes) ||
       (p.kind === "garden" &&
         (p.minutes !== 0 ||
           (commissioned(p) &&
@@ -325,8 +329,8 @@ function workMinute(state: CampaignState, project: Undertaking, rate: number) {
     return;
   }
   project.minutes += rate;
-  if (project.minutes >= 240) {
-    project.minutes -= 240;
+  if (project.minutes >= observatory.workMinutes) {
+    project.minutes -= observatory.workMinutes;
     recordResult(state, project);
   }
 }

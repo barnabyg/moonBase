@@ -13,12 +13,12 @@ const workMinutes = 240;
 
 export const spacecraftWorks: Definition = {
   kilowatts: 4,
+  workMinutes,
   kind: "works",
   host: assembly.host,
   label: "Spacecraft works",
   specialism: "engineer",
-  details:
-    "Run Solar panels (4 kW). One local solar panel + 4 engineer-hours → 60 kg assembly. Load in Launch manifest → Exports. Each delivery to Earth earns $120M.",
+  details: `Run Solar panels (4 kW). One local solar panel + ${workMinutes / 60} engineer-hours → ${assembly.kilograms} kg assembly. Load in Launch manifest → Exports. Each delivery to Earth earns $120M.`,
   stages: [
     [{ componentId: "array-mast", count: 1 }, spare],
     [panel, spare],
@@ -45,7 +45,7 @@ export function assemble(
   rate: number,
 ) {
   project.minutes += rate;
-  if (project.minutes < workMinutes) return;
+  if (project.minutes < spacecraftWorks.workMinutes) return;
   const record = state.production?.find(
     (p) => p.componentId === panel.componentId,
   );
@@ -53,5 +53,5 @@ export function assemble(
   record.discarded++;
   project.fabricated = (project.fabricated ?? 0) + 1;
   addBulk(state, assembly.resourceId, assembly.kilograms);
-  project.minutes -= workMinutes;
+  project.minutes -= spacecraftWorks.workMinutes;
 }
