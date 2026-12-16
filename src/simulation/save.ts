@@ -1,4 +1,5 @@
 import { validUndertakings } from "./undertakings";
+import { assembly } from "../catalogue/resources";
 import { needsStation, nearbyStations } from "./field-station";
 import { facility } from "../catalogue/community";
 import { validProduction } from "./fabrication";
@@ -142,6 +143,20 @@ export function readSaveDocument(
       (history.current.made > 0 || history.records.some((r) => r.made > 0))
     )
       campaign.furnaceBatch = true;
+    for (const cargo of [
+      campaign.bulkResources,
+      campaign.lander.exports,
+      campaign.exportsToLoad,
+    ]) {
+      if (
+        cargo.some(
+          (line) =>
+            line.resourceId === assembly.resourceId &&
+            line.kilograms % assembly.kilograms !== 0,
+        )
+      )
+        return damaged("incomplete spacecraft assembly");
+    }
     if (!validUndertakings(campaign) || !validProduction(campaign))
       return damaged("inconsistent local Component production");
     if (!validReservations(campaign))
@@ -960,7 +975,7 @@ const simulationFields = object({
   undertakings: optional(
     list(
       object({
-        kind: oneOf({ observatory: true }),
+        kind: oneOf({ observatory: true, works: true }),
         siteId: text,
         stages: list(
           object({

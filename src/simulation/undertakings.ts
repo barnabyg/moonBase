@@ -10,9 +10,11 @@ import { availableLocal } from "./fabrication";
 import { plantsInTheWay } from "./radio-telescope-arrays";
 import { inStock, takeFromStock } from "./stockpile";
 import { isDueToBeDismantled } from "./dismantling";
+import { spacecraftWorks, assemblyProblem, assemble } from "./spacecraft";
 
-export type Kind = "observatory";
-interface Definition {
+export type Kind = "observatory" | "works";
+export interface Definition {
+  kilowatts?: number;
   kind: Kind;
   host: string;
   label: string;
@@ -40,6 +42,7 @@ export const definitions: Definition[] = [
       [{ componentId: "solar-panel", count: 4 }],
     ],
   },
+  spacecraftWorks,
 ];
 interface Stage {
   localComponents: ComponentCount[];
@@ -87,6 +90,8 @@ function mass(parts: readonly ComponentCount[]) {
 function siteProblem(state: CampaignState, site: StructureState) {
   if (isDueToBeDismantled(state, site.id)) return "Cancel dismantling first.";
   if (!site.conditionPercent) return "Repair this site first.";
+  if (site.structureTypeId === spacecraftWorks.host && !site.powered)
+    return "Switch on Solar panels and supply 4 kW, metals and silicon.";
   if (!site.powered) return "Connect enough power for this site.";
   if (site.structureTypeId === "radio-telescope-array") {
     const noisy = plantsInTheWay(state, site)[0];
@@ -138,7 +143,7 @@ function preview(
     specialism: def.specialism,
     details: def.details,
     host: def.host,
-    kilowatts: host?.power.drawKilowatts,
+    kilowatts: def.kilowatts ?? host?.power.drawKilowatts,
     siteId: site?.id,
     position: site?.position,
     stages,
@@ -234,7 +239,12 @@ export function validUndertakings(state: CampaignState) {
 }
 
 function operationProblem(state: CampaignState, site: StructureState) {
-  return siteProblem(state, site);
+  return (
+    siteProblem(state, site) ??
+    (site.structureTypeId === spacecraftWorks.host
+      ? assemblyProblem(state, site)
+      : undefined)
+  );
 }
 export function undertakingJobs(state: CampaignState) {
   return (state.undertakings ?? []).flatMap((p) => {
@@ -253,11 +263,19 @@ export function undertakingJobs(state: CampaignState) {
       : [];
   });
 }
-export function recordResult(state: CampaignState, project: Undertaking) {
-  project.results++;
+export function recordResult(
+  state: CampaignState,
+  project: Undertaking,
+  count = 1,
+) {
+  project.results += count;
   project.lastResultMinute = state.elapsedMinutes;
 }
 function workMinute(state: CampaignState, project: Undertaking, rate: number) {
+  if (project.kind === "works") {
+    assemble(state, project, rate);
+    return;
+  }
   project.minutes += rate;
   if (project.minutes >= 240) {
     project.minutes -= 240;
@@ -272,7 +290,7 @@ export function advanceUndertakings(
     if (p.stages.length < 3) continue;
     const site = state.structures.find((s) => s.id === p.siteId);
     if (!site || operationProblem(state, site)) {
-      p.minutes = 0;
+      if (p.kind === "observatory") p.minutes = 0;
       continue;
     }
     const rate = rates.get(p.kind);

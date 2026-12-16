@@ -435,6 +435,7 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
       paragraphs: [
         `The Lander can fly to Earth and back once the Mission Director has moved into a Habitat. Each Launch costs a ${formatMillionDollars(launch.feeMillionDollars)} fee plus the price of what it brings, up to ${launch.payloadMassLimitKilograms} kg; choose it on the Launch manifest.`,
         `Funding starts with the ${formatMillionDollars(catalogue.programmeGrantMillionDollars)} Programme Grant. Exports, such as wafers, circuit boards, metals, propellant and precision optics, earn more: load them on the Launch manifest's Exports tab, and they sell as the Lander reaches Earth, before the next Launch is paid for. What the Exports aboard and to load will sell for counts towards what it can cost, so the Lander can't leave if they fall short of it. A landing pad stops it blasting Plume Ejecta over the base.`,
+        "For Spacecraft works, run Solar panels at an Array works with 4 kW, silicon and metals. In Crew jobs assign an engineer and install the stages. A local panel and a spare Component make a 75% local extension. Each four engineer-hours converts a local panel into a spacecraft assembly. Enter 60 kg per assembly under Exports. That leaves 40 kg of standard lift after one. Send the Lander and wait for Earth arrival to earn $120M and a result per assembly.",
         ...catalogue.exports.flatMap((sold) => {
           const falls = describePriceFalls(sold);
           return falls === undefined

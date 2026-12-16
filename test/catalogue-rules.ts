@@ -1,3 +1,4 @@
+import { assembly } from "../src/catalogue/resources";
 import { resourceOutputs, type ExpeditionType } from "../src/catalogue";
 import { LONG_GAME_END_EARTH_DAY } from "./long-game";
 import {
@@ -139,20 +140,22 @@ function designsBeaten(catalogue: PacedCatalogue): Breach[] {
 }
 
 /**
- * Every Export can be made by some Plant, or brought back by some type of
+ * Every Export can be made by some Plant or undertaking, or brought back by some type of
  * Expedition, and sold within the Return Mass.
  */
 function exportsThatCantBeSold(catalogue: RuledCatalogue): Breach[] {
   return catalogue.exports.flatMap(
     ({ resourceId, priceMillionDollarsPerKilogram }) => {
-      const made = catalogue.structureTypes.some((type) =>
-        type.recipes?.some((recipe) =>
-          resourceOutputs(recipe).some(
-            (output) =>
-              output.resource.kind === "bulk-resource" &&
-              output.resource.resourceId === resourceId,
+      const made = catalogue.structureTypes.some(
+        (type) =>
+          (resourceId === assembly.resourceId && type.id === assembly.host) ||
+          type.recipes?.some((recipe) =>
+            resourceOutputs(recipe).some(
+              (output) =>
+                output.resource.kind === "bulk-resource" &&
+                output.resource.resourceId === resourceId,
+            ),
           ),
-        ),
       );
       const broughtBack = (catalogue.expeditions?.types ?? []).some(
         (type) =>

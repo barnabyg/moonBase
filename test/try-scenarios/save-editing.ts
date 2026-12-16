@@ -68,11 +68,13 @@ export function stockEveryBulkResource(state: EditableSaveState): void {
   state.bulkResources = catalogue.bulkResources.map((resource, index) => ({
     resourceId: resource.id,
     kilograms:
-      resource.id === "respiration"
-        ? 25
-        : resource.id === "wastewater"
-          ? 100
-          : 40 + index * 25,
+      resource.id === "assemblies"
+        ? 60
+        : resource.id === "respiration"
+          ? 25
+          : resource.id === "wastewater"
+            ? 100
+            : 40 + index * 25,
   }));
 }
 

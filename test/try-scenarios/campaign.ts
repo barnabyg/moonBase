@@ -458,6 +458,22 @@ export function arrayWorksSave() {
   }
   throw Error("No running Array works");
 }
+/** One local mast and panel, with the next panel under way. */
+export function spacecraftSave() {
+  const loaded = loadCampaign(arrayWorksSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  const site = game
+    .snapshot()
+    .structures.find((s) => s.structureTypeId === "array-works");
+  if (!site) throw Error("Missing Array works");
+  game.advance(36 * 60);
+  const recipe = game.setPlantRecipe(site.id, "solar-panels");
+  if (!recipe.ok) throw Error(recipe.message);
+  game.advance(24 * 60);
+  return game.save();
+}
+
 export function fabricationSave() {
   const result = loadCampaign(arrayWorksSave());
   if (!result.ok) throw Error(result.message);
@@ -724,6 +740,16 @@ export const campaignScenarios: readonly TryScenario[] = [
       "Expect 115 of 150 kg local with one new panel and the local mast. Place it, resume and check the commissioned array.",
     ],
     save: fabricationSave,
+  },
+  {
+    id: "spacecraft",
+    title: "A running Array works with a local mast and panel",
+    steps: [
+      "In Crew jobs open Major undertakings and install all three Spacecraft works stages. Reserve Esteban Reyes there.",
+      "Run at 20x until an assembly is ready. In Launch manifest under Exports enter 60 kg of spacecraft assemblies. Expect 40 kg left for other Exports.",
+      "Send the Lander. Expect one result in Crew jobs only once the Lander reaches Earth.",
+    ],
+    save: spacecraftSave,
   },
   {
     id: "field-station",
