@@ -63,13 +63,13 @@ export function unlockEverything(state: EditableSaveState): void {
   state.fundingMillionDollars = 5000;
 }
 
-/** Some of every bulk resource, so that they all show in the status panel. */
-export function stockEveryBulkResource(state: EditableSaveState): void {
+/** Stock every resource except assemblies, which need a fabrication record. */
+export function stockCrowdedResources(state: EditableSaveState): void {
   state.bulkResources = catalogue.bulkResources.map((resource, index) => ({
     resourceId: resource.id,
     kilograms:
       resource.id === "assemblies"
-        ? 60
+        ? 0
         : resource.id === "respiration"
           ? 25
           : resource.id === "wastewater"

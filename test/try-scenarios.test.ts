@@ -520,7 +520,7 @@ describe("what npm run try can start the game in", () => {
     expect(inStock("viewing-area-kit")).toBe(1);
   });
 
-  it("crowded has some of every bulk resource, and silicon about to run out", () => {
+  it("crowded stocks every resource except assemblies, with silicon about to run out", () => {
     const scenario = tryScenarios.find(
       (candidate) => candidate.id === "crowded",
     );
@@ -529,7 +529,8 @@ describe("what npm run try can start the game in", () => {
     const { bulkResources } = loaded.campaign.snapshot();
     expect(bulkResources).toHaveLength(catalogue.bulkResources.length);
     for (const stock of bulkResources) {
-      expect(stock.kilograms).toBeGreaterThan(0);
+      if (stock.resourceId === "assemblies") expect(stock.kilograms).toBe(0);
+      else expect(stock.kilograms).toBeGreaterThan(0);
     }
     // The vacuum fabrication plant starts on it as soon as the game runs.
     loaded.campaign.advance(1);

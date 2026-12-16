@@ -13,8 +13,8 @@ import type {
 
 /** How many Launch items a crowded catalogue has, all told. */
 export const CROWDED_LAUNCH_ITEMS = 100;
-/** How many bulk resources a crowded catalogue has, all told. */
-export const CROWDED_BULK_RESOURCES = 15;
+/** Keep 15 resources in stock plus assemblies, which require a commissioned works. */
+export const CROWDED_BULK_RESOURCES = 16;
 
 /** Adds to the catalogue in place, up to the crowded numbers, and returns it. */
 export function crowdCatalogue(catalogue: Catalogue): Catalogue {
