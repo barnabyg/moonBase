@@ -14,7 +14,7 @@ const labels = {
   spares: "Spare Components",
 };
 export function limiting(w: Window) {
-  const short = w.balances.find((b) => b.closing + 1e-8 < b.opening);
+  const short = w.balances.find((b) => !b.maintained);
   if (short) return "Restore " + labels[short.id] + " to its opening level.";
   if (!w.used)
     return "Maintain equipment as needed. At least one spare must be used and replaced.";
@@ -111,7 +111,7 @@ export function presencePanel() {
       ...w.balances.map((b) => [
         labels[b.id],
         b.opening.toFixed(2),
-        b.closing.toFixed(2) + (b.closing + 1e-8 < b.opening ? " ↓" : " ✓"),
+        b.closing.toFixed(2) + (!b.maintained ? " ↓" : " ✓"),
       ]),
     ]) {
       const row = table.insertRow();

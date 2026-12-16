@@ -73,7 +73,7 @@ export function presenceMeasures(
         {
           kind: "live-count",
           item: "Stocks maintained",
-          count: w.balances.filter((b) => b.closing + 1e-8 >= b.opening).length,
+          count: w.balances.filter((b) => b.maintained).length,
           target: essentials.length,
         },
         {
@@ -213,6 +213,7 @@ export function readPresence(s: CampaignState) {
     id,
     opening: opening[id],
     closing: closing[id],
+    maintained: closing[id] + 1e-8 >= opening[id],
   }));
   const made = closing.made - opening.made,
     used = Math.max(0, closing.used - opening.used);
@@ -220,7 +221,7 @@ export function readPresence(s: CampaignState) {
     minutes === span &&
     used > 0 &&
     made >= used &&
-    balances.every((b) => b.closing + 1e-8 >= b.opening);
+    balances.every((b) => b.maintained);
   const periods = Array.from({ length: intervals }, (_, i) => ({
     from: start + i * period,
     to: start + (i + 1) * period,
