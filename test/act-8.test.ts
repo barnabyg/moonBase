@@ -62,6 +62,12 @@ it("earns both overlapping awards in the same minute and never revokes or repeat
   expect(next.snapshot().milestones.currentId).toBeUndefined();
 });
 
+import { limiting } from "../src/ui/presence";
+it("requires output only for the final goal", () => {
+  const w = { ...load(presenceSave()).snapshot().crew.presence, outputs: [] };
+  expect(limiting(w, "three-independent")).not.toContain("result");
+  expect(limiting(w, "permanent-presence")).toContain("result");
+});
 function nearFinish() {
   return JSON.parse(presenceSave()) as { state: CampaignState };
 }

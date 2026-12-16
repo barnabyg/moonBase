@@ -13,14 +13,20 @@ const labels = {
   medical: "Medical kits",
   spares: "Spare Components",
 };
-export function limiting(w: Window) {
+export function limiting(
+  w: Window,
+  goal: "three-independent" | "permanent-presence",
+) {
   const short = w.balances.find((b) => !b.maintained);
   if (short) return "Restore " + labels[short.id] + " to its opening level.";
   if (!w.used)
     return "Maintain equipment as needed. At least one spare must be used and replaced.";
   if (w.used > w.made)
     return `Use Workshops to make ${w.used - w.made} more spares.`;
-  if (!w.outputs.some((o) => o.hits.every(Boolean)))
+  if (
+    goal === "permanent-presence" &&
+    !w.outputs.some((o) => o.hits.every(Boolean))
+  )
     return "Deliver a result in each interval from one undertaking. Empty intervals roll forward with time.";
   return w.independent
     ? "All conditions met. Keep building."
@@ -85,7 +91,7 @@ export function presencePanel() {
         exactDuration(w.minutes) +
         " elapsed · " +
         exactDuration(w.span - w.minutes) +
-        " left · Earliest finish " +
+        " left · Window fills " +
         formatMoment(w.start + w.span),
     );
     setText(
@@ -103,7 +109,7 @@ export function presencePanel() {
         ? "Check berths and food before booking more residents."
         : !w.populationMinutes && w.interruption
           ? "Restore full supplies, rations and power."
-          : limiting(w),
+          : limiting(w, "permanent-presence"),
     );
     table.replaceChildren();
     for (const values of [

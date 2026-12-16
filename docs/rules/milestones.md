@@ -81,7 +81,7 @@ Open **Crew jobs → Community** for both clocks, time left, resident counts and
 7. **First operation**. Finish one survey, deliver a spacecraft assembly to Earth or store an edible garden harvest.
 8. **A permanent presence**. Meet the entire independence test while one undertaking delivers at least one result in each of the three consecutive Lunations. Each interval excludes its opening instant and includes its end. A result exactly on a boundary counts once, in the earlier interval.
 
-Open **Crew jobs → Independence** for both clocks, the last interruption and supply landing, opening and current stocks, spares and the three intervals. The earliest finish assumes supplies hold. After three Lunations the window advances every minute. A shortfall can recover. Missing an interval means waiting until its replacement includes a result. All tests run concurrently, even before Act 8. When all eight Acts are complete, **A permanent presence** pauses the Campaign once. Choose **Carry on** to keep playing, including other undertakings.
+Open **Crew jobs → Independence** for both clocks, the last interruption and supply landing, opening and current stocks, spares and the three intervals. **Window fills** marks three Lunations of observations. Independent supply needs no undertaking results. After three Lunations the window advances every minute. A shortfall can recover. Missing an interval means waiting until its replacement includes a result. All tests run concurrently, even before Act 8. When all eight Acts are complete, **A permanent presence** pauses the Campaign once. Choose **Carry on** to keep playing, including other undertakings.
 
 ## Sustainable population
 
