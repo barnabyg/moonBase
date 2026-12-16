@@ -183,6 +183,32 @@ export function readSaveDocument(
       )
         return damaged("incomplete spacecraft assembly");
     }
+    const works = campaign.undertakings?.find((p) => p.kind === "works");
+    const units = (cargo: typeof campaign.lander.exports) =>
+      cargo.reduce(
+        (n, line) =>
+          line.resourceId === assembly.resourceId
+            ? n + line.kilograms / assembly.kilograms
+            : n,
+        0,
+      );
+    const stock = units(campaign.bulkResources),
+      loading = units(campaign.exportsToLoad);
+    const total =
+      stock +
+      units(campaign.lander.exports) +
+      (campaign.exportLoading?.collected ? loading : 0) +
+      (works?.results ?? 0);
+    const panels =
+      campaign.production?.find((p) => p.componentId === "solar-panel")
+        ?.discarded ?? 0;
+    if (
+      (!campaign.exportLoading?.collected && loading > stock) ||
+      (total > 0 && (!works || !commissioned(works))) ||
+      total !== (works?.fabricated ?? 0) ||
+      total > panels
+    )
+      return damaged("inconsistent spacecraft fabrication");
     if (!validUndertakings(campaign) || !validProduction(campaign))
       return damaged("inconsistent local Component production");
     if (!validUniversity(campaign) || !validReservations(campaign))
@@ -1016,6 +1042,7 @@ const simulationFields = object({
           }),
         ),
         minutes: finiteNumber,
+        fabricated: optional(wholeNumber),
         results: wholeNumber,
         lastResultMinute: optional(wholeNumber),
       }),

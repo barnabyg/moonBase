@@ -8,6 +8,25 @@ function load(save: string) {
   return loaded.campaign;
 }
 
+it("rejects unbuilt assemblies in stock and on the Lander", () => {
+  const game = load(spacecraftSave());
+  const site =
+    game.snapshot().structures.find((s) => s.structureTypeId === "array-works")
+      ?.id ?? "";
+  expect(game.installStage(site).ok).toBe(true);
+  const doc = JSON.parse(game.save()) as {
+    state: import("../src/simulation/campaign").CampaignState;
+  };
+  const line = doc.state.bulkResources.find(
+    (b) => b.resourceId === "assemblies",
+  );
+  if (!line) throw Error("no line");
+  line.kilograms = 60;
+  expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
+  line.kilograms = 0;
+  doc.state.lander.exports.push({ resourceId: "assemblies", kilograms: 60 });
+  expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
+});
 function fabricated() {
   const game = load(spacecraftSave());
   const site =

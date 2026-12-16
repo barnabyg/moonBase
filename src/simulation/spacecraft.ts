@@ -51,6 +51,7 @@ export function assemble(
   );
   if (!record || !takeFromStock(state, [panel])) return;
   record.discarded++;
+  project.fabricated = (project.fabricated ?? 0) + 1;
   addBulk(state, assembly.resourceId, assembly.kilograms);
   project.minutes -= workMinutes;
 }

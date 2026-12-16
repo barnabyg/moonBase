@@ -71,6 +71,7 @@ export interface Undertaking {
   stages: Stage[];
   minutes: number;
   results: number;
+  fabricated?: number | undefined;
   lastResultMinute?: number | undefined;
 }
 function countOf(parts: readonly ComponentCount[], id: string) {

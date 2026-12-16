@@ -1,4 +1,5 @@
 import { recordResult } from "./undertakings";
+import { commissioned } from "./commissioning";
 import { assembly } from "../catalogue/resources";
 import { catalogue, type Export } from "../catalogue";
 import { addBulk, bulkInStock } from "./bulk-resources";
@@ -391,7 +392,8 @@ export function sellExports(state: CampaignState): {
   const deliveries =
     kilogramsOf(sold, assembly.resourceId) / assembly.kilograms;
   const works = state.undertakings?.find((p) => p.kind === "works");
-  if (works && deliveries) recordResult(state, works, deliveries);
+  if (works && commissioned(works) && deliveries)
+    recordResult(state, works, deliveries);
   const earnedMillionDollars = valueOf(sold, state.exportsSold);
   state.fundingMillionDollars += earnedMillionDollars;
   state.exportsSold = inCatalogueOrder([
