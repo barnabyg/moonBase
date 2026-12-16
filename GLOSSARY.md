@@ -209,6 +209,9 @@ _Avoid_: refinery, fuel plant
 A Plant that makes precision optics from silicon and metals, with water as coolant, which it never takes below the reserve. A grinding line makes them two and a half times as fast, for two and a half times the water.
 _Avoid_: lens factory
 
+**Spacecraft works**:
+An undertaking at an Array works. An engineer converts locally made solar panels into spacecraft assemblies, each a 60 kg Export that counts as a result on arrival at Earth.
+
 **Array works**:
 A Plant that makes what a solar array is built from at the base, from silicon and metals, so that more power needs no Launch.
 _Avoid_: factory, panel plant

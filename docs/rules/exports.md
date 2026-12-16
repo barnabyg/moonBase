@@ -1,6 +1,6 @@
 # Exports
 
-Wafers, circuit boards, metals, propellant, precision optics and samples are Exports. A Plant's rate is what limits circuit boards, but metals are cheap to make and sell for little by the kilogram, so they run into the Return Mass instead: they are for filling what the circuit boards leave of it, and a full Return Mass of them doesn't pay the Launch fee. The Launch manifest screen's Exports tab sets how many kilograms of each to load, against the Lander's Return Mass and the base's stock, with what they will sell for. Its Aboard column shows the kilograms of each already on the Lander, until they are sold. They can't be changed while the Lander is away.
+Wafers, circuit boards, metals, propellant, precision optics, samples and spacecraft assemblies are Exports. A Plant's rate is what limits circuit boards, but metals are cheap to make and sell for little by the kilogram, so they run into the Return Mass instead: they are for filling what the circuit boards leave of it, and a full Return Mass of them doesn't pay the Launch fee. The Launch manifest screen's Exports tab sets how many kilograms of each to load, against the Lander's Return Mass and the base's stock, with what they will sell for. Its Aboard column shows the kilograms of each already on the Lander, until they are sold. They can't be changed while the Lander is away.
 
 The Return Mass gauge includes 100 kg per [return passenger](launches.md#return-to-earth). Only Exports earn Funding.
 
@@ -8,6 +8,14 @@ Propellant raises the Return Mass. The Lander carries 100 kg on what it brings f
 
 - **At the landing site**, Exports stay in the base's stock until take-off, then go aboard (as much as is left).
 - **On a landing pad**, setting them raises a loading Work Order, and a Robot carries them aboard. Until it picks them up, changing the amounts changes what it carries and clearing them cancels the loading; once it has them, changes and sending the Lander are refused until they are aboard. You can then set more for another round of loading.
+
+## Spacecraft works
+
+In Crew jobs, choose a commissioned Array works. Run Solar panels at 4 kW with metals and silicon. Assign an engineer to the Spacecraft works. The foundation takes an array mast and a spare Component, installation takes a solar panel and a spare Component, and commissioning takes two spare Components. A repeatable extension takes a solar panel and a spare Component. A locally made panel supplies 60 of the extension's 80 kg, exactly 75%.
+
+Each four hours of engineer work converts one unreserved local solar panel into one **60 kg spacecraft assembly**. Keep the panel line running. Under Launch manifest → Exports, enter multiples of 60 kg. One leaves 40 kg for other Exports on the standard flight. Two need 40 kg of propellant with no other load. Each earns $120M and one result when the Lander reaches Earth, even if the works has stopped. To earn results in separate intervals send separate flights.
+
+## Samples
 
 **Samples** are what a sample return Expedition brings back (the Sample return Design, 40 Science past Survey Expeditions): 40 kg in 8 Earth Days. No Plant makes or uses them, and they can't be studied for Science, so they are only for selling, against the Return Mass like any other Export. They sell for less the more have been sold, as the first are worth the most to those who study them:
 
