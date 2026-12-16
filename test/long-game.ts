@@ -73,6 +73,7 @@ export {
   giveUpOnMissedTargets,
   act2TargetsMissed,
   laterActTargetsMissed,
+  presenceTargetsMissed,
 } from "./long-game/targets";
 export {
   longGameFailures,
@@ -80,6 +81,31 @@ export {
   formatLongGameReport,
 } from "./long-game/report";
 
+/** Keep the original benchmark and capture a real save before retiring its autonomous habits.
+ * The industrial and resident steps in presence-fresh continue it through Acts 5–8. */
+export function landingThroughPermanence(
+  seed: number,
+  onProgress: (day: number) => void,
+) {
+  let prefix = "";
+  const run = playReferenceCampaign(
+    [
+      ...longGameSteps,
+      {
+        milestoneId: undefined,
+        description: "Start building for permanent residence",
+        play(p) {
+          prefix = p.campaign.save();
+        },
+      },
+    ],
+    onProgress,
+    100,
+    seed,
+  );
+  if (run.failure || !prefix) throw Error(run.failure ?? "No checkpoint");
+  return prefix;
+}
 /** The long-game play guide: the reference Campaign, then each Act's steps in turn. */
 export const longGameSteps: readonly PlayStep[] = [
   ...referenceSteps,

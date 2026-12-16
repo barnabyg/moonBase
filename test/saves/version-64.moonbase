@@ -1,0 +1,2533 @@
+{
+  "format": "moonbase-save",
+  "version": 64,
+  "random": {
+    "a": 275463479,
+    "b": 609098294,
+    "c": 4156478486,
+    "d": 3701374826
+  },
+  "state": {
+    "elapsedMinutes": 1540,
+    "nextStructureNumber": 38,
+    "nextPlanNumber": 1,
+    "lander": {
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "trip": null,
+      "cargo": [],
+      "exports": []
+    },
+    "missionDirector": {
+      "residence": "habitat",
+      "habitatId": "buried-habitat-0",
+      "movedInAtMinute": 0
+    },
+    "lifeSupport": [
+      {
+        "stockId": "oxygen",
+        "kilograms": 66.71166666665485
+      },
+      {
+        "stockId": "water",
+        "kilograms": 291.7986111110548
+      }
+    ],
+    "selfSufficiency": [
+      {
+        "stockId": "oxygen",
+        "current": {
+          "producedKilograms": 0.6,
+          "usedKilograms": 0.0583333333333332
+        },
+        "records": [
+          {
+            "producedKilograms": 0.6,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0.6,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0.6,
+            "usedKilograms": 0.20999999999999913
+          },
+          {
+            "producedKilograms": 0.6,
+            "usedKilograms": 0.20999999999999913
+          }
+        ]
+      },
+      {
+        "stockId": "water",
+        "current": {
+          "producedKilograms": 0,
+          "usedKilograms": 0.24305555555555525
+        },
+        "records": [
+          {
+            "producedKilograms": 3.6,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 3.6,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 3.6,
+            "usedKilograms": 0.875000000000006
+          },
+          {
+            "producedKilograms": 7.2,
+            "usedKilograms": 0.875000000000006
+          }
+        ]
+      }
+    ],
+    "spareComponentSufficiency": {
+      "current": {
+        "made": 0,
+        "used": 0
+      },
+      "records": [
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        }
+      ]
+    },
+    "radiationDoseMillisieverts": 0.016041666666666978,
+    "solarParticleEvent": {
+      "warnsAtMinute": 32298,
+      "startsAtMinute": 32538,
+      "endsAtMinute": 33306
+    },
+    "micrometeorite": {
+      "strikesAtMinute": 22225
+    },
+    "spareComponentsWarnedMinutes": null,
+    "fundingMillionDollars": 300,
+    "launchManifest": [],
+    "launchFeePaidMillionDollars": null,
+    "exportsToLoad": [],
+    "exportsSold": [],
+    "science": 0,
+    "researchTask": null,
+    "researchQueue": [],
+    "completedResearchTaskIds": [],
+    "observingMinutes": 0,
+    "unlockedDesignIds": [
+      "solar-arrays",
+      "battery-banks",
+      "large-battery-banks",
+      "thin-film-solar-cells",
+      "tall-light-masts",
+      "concentrator-towers",
+      "thermal-storage",
+      "light-masts",
+      "maintenance-spares",
+      "decorations",
+      "prefabricated-solar-arrays",
+      "regolith-sintering",
+      "microwave-sintering",
+      "regolith-shielding",
+      "dust-sealed-solar-arrays",
+      "electrodynamic-dust-screens",
+      "whipple-shielding",
+      "buried-habitat",
+      "crew-habitats",
+      "vault-cistern",
+      "water-wall-shielding",
+      "hardened-habitat",
+      "inflatable-habitat",
+      "life-support-resupply",
+      "water-processing",
+      "water-electrolysis",
+      "bulk-supply-tanks",
+      "cold-trap-mining",
+      "lunar-greenhouses",
+      "growing-halls",
+      "regolith-extraction",
+      "vacuum-fabrication",
+      "circuit-board-fabrication",
+      "molten-regolith-electrolysis",
+      "integrated-fabrication",
+      "propellant-production",
+      "large-propellant-production",
+      "continuous-excavation",
+      "precision-optics",
+      "optics-grinding-line",
+      "parts-machining",
+      "array-fabrication",
+      "optical-telescopes",
+      "automated-experiments",
+      "infrared-astronomy",
+      "water-recovery",
+      "oxygen-recovery",
+      "efficient-labs",
+      "radio-astronomy",
+      "landing-pads",
+      "parking-areas",
+      "robots",
+      "survey-expeditions",
+      "prospecting-expeditions",
+      "sample-return",
+      "rovers",
+      "landing-pad-lights"
+    ],
+    "reachedMilestoneIds": [
+      "power-storage",
+      "moved-in",
+      "lander-departs",
+      "habitat-shielded",
+      "landing-pad",
+      "first-research-task",
+      "first-export",
+      "oxygen-self-sufficient",
+      "water-self-sufficient",
+      "workshop-running",
+      "spare-components-self-sufficient",
+      "metals-sold",
+      "first-propellant",
+      "propellant-sold",
+      "return-mass-tripled",
+      "moved-into-buried-habitat",
+      "precision-optics-sold",
+      "crew-habitat-commissioned",
+      "prepare-berth",
+      "first-crew",
+      "first-shift",
+      "staff-lab",
+      "first-harvest",
+      "first-discovery",
+      "recover-water",
+      "dozen-lunation",
+      "medical-cover",
+      "food-for-everyone",
+      "recover-four-fifths",
+      "breathe-again",
+      "second-home",
+      "night-reserve",
+      "two-full-teams",
+      "between-flights"
+    ],
+    "ended": null,
+    "robots": [
+      {
+        "id": "robot-1",
+        "position": {
+          "x": 14.824544663546174,
+          "y": -13.332537348511883
+        },
+        "activity": {
+          "kind": "idle"
+        },
+        "carrying": [],
+        "workOrder": null,
+        "conditionPercent": 99.72333333333358,
+        "selfRepair": null,
+        "arrival": null
+      }
+    ],
+    "machines": [
+      {
+        "id": "excavator-1",
+        "machineTypeId": "excavator",
+        "position": {
+          "x": 13.263626956427125,
+          "y": -14.737363284919027
+        },
+        "activity": {
+          "kind": "digging"
+        },
+        "assignment": null,
+        "digging": {
+          "destination": {
+            "x": 13.263626956427125,
+            "y": -14.737363284919027
+          },
+          "activationMinutes": 15,
+          "working": true
+        },
+        "conditionPercent": 90.66333333334182,
+        "powered": false
+      },
+      {
+        "id": "regolith-printer-2",
+        "machineTypeId": "regolith-printer",
+        "position": {
+          "x": -11,
+          "y": 4.5
+        },
+        "activity": {
+          "kind": "idle"
+        },
+        "assignment": null,
+        "digging": null,
+        "conditionPercent": 100,
+        "powered": false
+      }
+    ],
+    "rovers": [
+      {
+        "id": "rover-1",
+        "position": {
+          "x": 0,
+          "y": 13
+        },
+        "activity": {
+          "kind": "idle"
+        },
+        "conditionPercent": 100,
+        "powered": false
+      }
+    ],
+    "stockpile": {
+      "position": {
+        "x": 9,
+        "y": -10
+      },
+      "components": [
+        {
+          "componentId": "solar-panel",
+          "count": 3
+        },
+        {
+          "componentId": "array-mast",
+          "count": 1
+        },
+        {
+          "componentId": "battery-module",
+          "count": 9
+        },
+        {
+          "componentId": "battery-cabinet",
+          "count": 3
+        },
+        {
+          "componentId": "mast-pole",
+          "count": 4
+        },
+        {
+          "componentId": "light-head",
+          "count": 4
+        },
+        {
+          "componentId": "habitat-core",
+          "count": 1
+        },
+        {
+          "componentId": "habitat-envelope",
+          "count": 1
+        },
+        {
+          "componentId": "airlock",
+          "count": 1
+        },
+        {
+          "componentId": "pad-panel",
+          "count": 0
+        },
+        {
+          "componentId": "pad-beacon",
+          "count": 0
+        },
+        {
+          "componentId": "spare-component",
+          "count": 150
+        },
+        {
+          "componentId": "extraction-reactor",
+          "count": 0
+        },
+        {
+          "componentId": "oxygen-separator",
+          "count": 0
+        },
+        {
+          "componentId": "ice-melter",
+          "count": 0
+        },
+        {
+          "componentId": "water-purifier",
+          "count": 0
+        },
+        {
+          "componentId": "crystal-furnace",
+          "count": 0
+        },
+        {
+          "componentId": "wafer-saw",
+          "count": 0
+        },
+        {
+          "componentId": "circuit-etcher",
+          "count": 0
+        },
+        {
+          "componentId": "reflow-oven",
+          "count": 0
+        },
+        {
+          "componentId": "large-battery-module",
+          "count": 0
+        },
+        {
+          "componentId": "large-battery-cabinet",
+          "count": 0
+        },
+        {
+          "componentId": "sealed-array-mast",
+          "count": 0
+        },
+        {
+          "componentId": "screened-solar-panel",
+          "count": 0
+        },
+        {
+          "componentId": "whipple-cabinet",
+          "count": 0
+        },
+        {
+          "componentId": "large-whipple-cabinet",
+          "count": 0
+        },
+        {
+          "componentId": "armoured-habitat-envelope",
+          "count": 0
+        },
+        {
+          "componentId": "thin-film-solar-panel",
+          "count": 1
+        },
+        {
+          "componentId": "tall-mast-pole",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "electrolyser-stack",
+          "count": 0
+        },
+        {
+          "componentId": "molten-regolith-cell",
+          "count": 0
+        },
+        {
+          "componentId": "board-assembly-line",
+          "count": 0
+        },
+        {
+          "componentId": "machine-tool",
+          "count": 0
+        },
+        {
+          "componentId": "casting-furnace",
+          "count": 0
+        },
+        {
+          "componentId": "landing-floodlight",
+          "count": 0
+        },
+        {
+          "componentId": "medical-kit",
+          "count": 40
+        },
+        {
+          "componentId": "vault-section",
+          "count": 0
+        },
+        {
+          "componentId": "deep-life-support-core",
+          "count": 0
+        },
+        {
+          "componentId": "heliostat-panel",
+          "count": 0
+        },
+        {
+          "componentId": "receiver-tower",
+          "count": 0
+        },
+        {
+          "componentId": "panel-line",
+          "count": 0
+        },
+        {
+          "componentId": "heat-store-core",
+          "count": 0
+        },
+        {
+          "componentId": "thermal-exchanger",
+          "count": 0
+        },
+        {
+          "componentId": "cold-trap-head",
+          "count": 0
+        },
+        {
+          "componentId": "ice-haul-line",
+          "count": 0
+        },
+        {
+          "componentId": "oxygen-liquefier",
+          "count": 0
+        },
+        {
+          "componentId": "cryogenic-tank",
+          "count": 0
+        },
+        {
+          "componentId": "propellant-reactor",
+          "count": 0
+        },
+        {
+          "componentId": "propellant-tank-shell",
+          "count": 0
+        },
+        {
+          "componentId": "bucket-wheel-head",
+          "count": 0
+        },
+        {
+          "componentId": "regolith-conveyor",
+          "count": 0
+        },
+        {
+          "componentId": "regolith-bin-walls",
+          "count": 0
+        },
+        {
+          "componentId": "propellant-cooler",
+          "count": 0
+        },
+        {
+          "componentId": "optical-grinder",
+          "count": 0
+        },
+        {
+          "componentId": "metrology-bench",
+          "count": 0
+        },
+        {
+          "componentId": "greenhouse-dome",
+          "count": 0
+        },
+        {
+          "componentId": "growing-rack",
+          "count": 0
+        },
+        {
+          "componentId": "hall-vault-section",
+          "count": 0
+        },
+        {
+          "componentId": "light-pipe",
+          "count": 0
+        },
+        {
+          "componentId": "cistern-cell",
+          "count": 0
+        },
+        {
+          "componentId": "water-wall-bladder",
+          "count": 0
+        },
+        {
+          "componentId": "water-tank-shell",
+          "count": 0
+        },
+        {
+          "componentId": "tank-heater",
+          "count": 0
+        },
+        {
+          "componentId": "oxygen-sphere",
+          "count": 0
+        },
+        {
+          "componentId": "tank-cooler",
+          "count": 0
+        },
+        {
+          "componentId": "bay-socket",
+          "count": 0
+        },
+        {
+          "componentId": "telescope-optics",
+          "count": 0
+        },
+        {
+          "componentId": "telescope-mount",
+          "count": 0
+        },
+        {
+          "componentId": "lab-module",
+          "count": 0
+        },
+        {
+          "componentId": "experiment-rack",
+          "count": 0
+        },
+        {
+          "componentId": "infrared-mirror-segment",
+          "count": 0
+        },
+        {
+          "componentId": "infrared-camera",
+          "count": 0
+        },
+        {
+          "componentId": "heavy-telescope-mount",
+          "count": 0
+        },
+        {
+          "componentId": "antenna-tile",
+          "count": 0
+        },
+        {
+          "componentId": "array-correlator",
+          "count": 0
+        },
+        {
+          "componentId": "field-receiver",
+          "count": 0
+        },
+        {
+          "componentId": "flag-kit",
+          "count": 0
+        },
+        {
+          "componentId": "memorial-plaque",
+          "count": 0
+        },
+        {
+          "componentId": "viewing-area-kit",
+          "count": 0
+        },
+        {
+          "componentId": "screened-thin-film-solar-panel",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-thin-film-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-dust-sealed-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-dust-screened-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-dust-sealed-thin-film-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-dust-screened-thin-film-array-pack",
+          "count": 0
+        }
+      ]
+    },
+    "bulkResources": [
+      {
+        "resourceId": "regolith",
+        "kilograms": 1644.9999999999666
+      },
+      {
+        "resourceId": "metals",
+        "kilograms": 145.2
+      },
+      {
+        "resourceId": "silicon",
+        "kilograms": 45.2
+      },
+      {
+        "resourceId": "wafers",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "circuit-boards",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "water-ice",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "propellant",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "precision-optics",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "samples",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "wastewater",
+        "kilograms": 2.4583333333333877
+      },
+      {
+        "resourceId": "respiration",
+        "kilograms": 0.38999999999996526
+      }
+    ],
+    "constructions": [],
+    "structures": [
+      {
+        "id": "concentrator-tower-0",
+        "structureTypeId": "concentrator-tower",
+        "position": {
+          "x": 60,
+          "y": 60
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.22999999999632,
+        "dustCoatingPercent": 2.5666666666666367,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "concentrator-tower-1",
+        "structureTypeId": "concentrator-tower",
+        "position": {
+          "x": 82,
+          "y": 60
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.22999999999632,
+        "dustCoatingPercent": 2.5666666666666367,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "concentrator-tower-2",
+        "structureTypeId": "concentrator-tower",
+        "position": {
+          "x": 104,
+          "y": 60
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.22999999999632,
+        "dustCoatingPercent": 2.5666666666666367,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "concentrator-tower-3",
+        "structureTypeId": "concentrator-tower",
+        "position": {
+          "x": 126,
+          "y": 60
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.22999999999632,
+        "dustCoatingPercent": 2.5666666666666367,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "thermal-store-0",
+        "structureTypeId": "thermal-store",
+        "position": {
+          "x": 148,
+          "y": 60
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 6000,
+        "conditionPercent": 99.74333333332481,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "thermal-store-1",
+        "structureTypeId": "thermal-store",
+        "position": {
+          "x": 170,
+          "y": 60
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 6000,
+        "conditionPercent": 99.74333333332481,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "thermal-store-2",
+        "structureTypeId": "thermal-store",
+        "position": {
+          "x": 192,
+          "y": 60
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 6000,
+        "conditionPercent": 99.74333333332481,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "thermal-store-3",
+        "structureTypeId": "thermal-store",
+        "position": {
+          "x": 214,
+          "y": 60
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 6000,
+        "conditionPercent": 99.74333333332481,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "thermal-store-4",
+        "structureTypeId": "thermal-store",
+        "position": {
+          "x": 236,
+          "y": 60
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 6000,
+        "conditionPercent": 99.74333333332481,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "thermal-store-5",
+        "structureTypeId": "thermal-store",
+        "position": {
+          "x": 258,
+          "y": 60
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 6000,
+        "conditionPercent": 99.74333333332481,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "buried-habitat-0",
+        "structureTypeId": "buried-habitat",
+        "position": {
+          "x": 60,
+          "y": 82
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.74333333332481,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "crew-habitat-0",
+        "structureTypeId": "crew-habitat",
+        "position": {
+          "x": 82,
+          "y": 82
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.74333333332481,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "vault": {
+          "oxygenKilograms": 600,
+          "waterKilograms": 2500,
+          "connectedRequested": true,
+          "trialBerths": 0,
+          "occupiedBerths": 6,
+          "bookedBerths": 0,
+          "passed": true
+        }
+      },
+      {
+        "id": "crew-habitat-1",
+        "structureTypeId": "crew-habitat",
+        "position": {
+          "x": 104,
+          "y": 82
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.74333333332481,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "vault": {
+          "oxygenKilograms": 600,
+          "waterKilograms": 2500,
+          "connectedRequested": true,
+          "trialBerths": 0,
+          "occupiedBerths": 0,
+          "bookedBerths": 0,
+          "passed": true
+        }
+      },
+      {
+        "id": "crew-habitat-2",
+        "structureTypeId": "crew-habitat",
+        "position": {
+          "x": 126,
+          "y": 82
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.74333333332481,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "vault": {
+          "oxygenKilograms": 600,
+          "waterKilograms": 2500,
+          "connectedRequested": true,
+          "trialBerths": 0,
+          "occupiedBerths": 0,
+          "bookedBerths": 0,
+          "passed": true
+        }
+      },
+      {
+        "id": "crew-habitat-3",
+        "structureTypeId": "crew-habitat",
+        "position": {
+          "x": 148,
+          "y": 82
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.74333333332481,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "vault": {
+          "oxygenKilograms": 600,
+          "waterKilograms": 2500,
+          "connectedRequested": true,
+          "trialBerths": 0,
+          "occupiedBerths": 0,
+          "bookedBerths": 0,
+          "passed": true
+        }
+      },
+      {
+        "id": "crew-habitat-4",
+        "structureTypeId": "crew-habitat",
+        "position": {
+          "x": 170,
+          "y": 82
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.74333333332481,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "vault": {
+          "oxygenKilograms": 600,
+          "waterKilograms": 2500,
+          "connectedRequested": true,
+          "trialBerths": 0,
+          "occupiedBerths": 0,
+          "bookedBerths": 0,
+          "passed": true
+        }
+      },
+      {
+        "id": "dining-hall-0",
+        "structureTypeId": "dining-hall",
+        "position": {
+          "x": 192,
+          "y": 82
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.48666666667151,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "recreation-room-0",
+        "structureTypeId": "recreation-room",
+        "position": {
+          "x": 214,
+          "y": 82
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.48666666667151,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "exercise-room-0",
+        "structureTypeId": "exercise-room",
+        "position": {
+          "x": 236,
+          "y": 82
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.48666666667151,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "infirmary-0",
+        "structureTypeId": "infirmary",
+        "position": {
+          "x": 258,
+          "y": 82
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.48666666667151,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "infirmary-1",
+        "structureTypeId": "infirmary",
+        "position": {
+          "x": 60,
+          "y": 104
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.48666666667151,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "infirmary-2",
+        "structureTypeId": "infirmary",
+        "position": {
+          "x": 82,
+          "y": 104
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.48666666667151,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "infirmary-3",
+        "structureTypeId": "infirmary",
+        "position": {
+          "x": 104,
+          "y": 104
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.48666666667151,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "infirmary-4",
+        "structureTypeId": "infirmary",
+        "position": {
+          "x": 126,
+          "y": 104
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.48666666667151,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "staffed-lab-0",
+        "structureTypeId": "staffed-lab",
+        "position": {
+          "x": 148,
+          "y": 104
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.48666666667151,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "staffed-lab-1",
+        "structureTypeId": "staffed-lab",
+        "position": {
+          "x": 170,
+          "y": 104
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.48666666667151,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "array-works-0",
+        "structureTypeId": "array-works",
+        "position": {
+          "x": 192,
+          "y": 104
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 98.97333333334302,
+        "dustCoatingPercent": 0,
+        "recipeId": "solar-panels",
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "plantStop": null,
+        "batch": {
+          "recipeId": "solar-panels",
+          "minutesWorked": 100
+        }
+      },
+      {
+        "id": "water-recovery-plant-0",
+        "structureTypeId": "water-recovery-plant",
+        "position": {
+          "x": 214,
+          "y": 104
+        },
+        "powered": false,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.84949999999928,
+        "dustCoatingPercent": 0,
+        "recipeId": "recover-water",
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "purified": true,
+        "plantStop": {
+          "reason": "no-input",
+          "resource": {
+            "kind": "bulk-resource",
+            "resourceId": "wastewater"
+          }
+        },
+        "batch": null
+      },
+      {
+        "id": "water-recovery-plant-1",
+        "structureTypeId": "water-recovery-plant",
+        "position": {
+          "x": 236,
+          "y": 104
+        },
+        "powered": false,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.9995,
+        "dustCoatingPercent": 0,
+        "recipeId": "recover-water",
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "purified": true,
+        "plantStop": {
+          "reason": "no-input",
+          "resource": {
+            "kind": "bulk-resource",
+            "resourceId": "wastewater"
+          }
+        }
+      },
+      {
+        "id": "water-recovery-plant-2",
+        "structureTypeId": "water-recovery-plant",
+        "position": {
+          "x": 258,
+          "y": 104
+        },
+        "powered": false,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.9995,
+        "dustCoatingPercent": 0,
+        "recipeId": "recover-water",
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "purified": true,
+        "plantStop": {
+          "reason": "no-input",
+          "resource": {
+            "kind": "bulk-resource",
+            "resourceId": "wastewater"
+          }
+        }
+      },
+      {
+        "id": "water-recovery-plant-3",
+        "structureTypeId": "water-recovery-plant",
+        "position": {
+          "x": 60,
+          "y": 126
+        },
+        "powered": false,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.9995,
+        "dustCoatingPercent": 0,
+        "recipeId": "recover-water",
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "purified": true,
+        "plantStop": {
+          "reason": "no-input",
+          "resource": {
+            "kind": "bulk-resource",
+            "resourceId": "wastewater"
+          }
+        }
+      },
+      {
+        "id": "carbon-dioxide-processor-0",
+        "structureTypeId": "carbon-dioxide-processor",
+        "position": {
+          "x": 82,
+          "y": 126
+        },
+        "powered": false,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.84949999999928,
+        "dustCoatingPercent": 0,
+        "recipeId": "recover-oxygen",
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "plantStop": {
+          "reason": "no-input",
+          "resource": {
+            "kind": "bulk-resource",
+            "resourceId": "respiration"
+          }
+        },
+        "batch": null
+      },
+      {
+        "id": "carbon-dioxide-processor-1",
+        "structureTypeId": "carbon-dioxide-processor",
+        "position": {
+          "x": 104,
+          "y": 126
+        },
+        "powered": false,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.9995,
+        "dustCoatingPercent": 0,
+        "recipeId": "recover-oxygen",
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "plantStop": {
+          "reason": "no-input",
+          "resource": {
+            "kind": "bulk-resource",
+            "resourceId": "respiration"
+          }
+        }
+      },
+      {
+        "id": "carbon-dioxide-processor-2",
+        "structureTypeId": "carbon-dioxide-processor",
+        "position": {
+          "x": 126,
+          "y": 126
+        },
+        "powered": false,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.9995,
+        "dustCoatingPercent": 0,
+        "recipeId": "recover-oxygen",
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "plantStop": {
+          "reason": "no-input",
+          "resource": {
+            "kind": "bulk-resource",
+            "resourceId": "respiration"
+          }
+        }
+      },
+      {
+        "id": "carbon-dioxide-processor-3",
+        "structureTypeId": "carbon-dioxide-processor",
+        "position": {
+          "x": 148,
+          "y": 126
+        },
+        "powered": false,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.9995,
+        "dustCoatingPercent": 0,
+        "recipeId": "recover-oxygen",
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "plantStop": {
+          "reason": "no-input",
+          "resource": {
+            "kind": "bulk-resource",
+            "resourceId": "respiration"
+          }
+        }
+      },
+      {
+        "id": "water-tank-0",
+        "structureTypeId": "water-tank",
+        "position": {
+          "x": 170,
+          "y": 126
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.8716666666624,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      },
+      {
+        "id": "oxygen-tank-0",
+        "structureTypeId": "oxygen-tank",
+        "position": {
+          "x": 192,
+          "y": 126
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.74333333332481,
+        "dustCoatingPercent": 0,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0
+      }
+    ],
+    "dismantlings": [],
+    "unloading": null,
+    "exportLoading": null,
+    "cables": [
+      {
+        "fromStructureId": "concentrator-tower-0",
+        "toStructureId": "concentrator-tower-1",
+        "start": {
+          "x": 60,
+          "y": 60
+        },
+        "end": {
+          "x": 82,
+          "y": 60
+        },
+        "route": [
+          {
+            "x": 60,
+            "y": 60
+          },
+          {
+            "x": 82,
+            "y": 60
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "concentrator-tower-1",
+        "toStructureId": "concentrator-tower-2",
+        "start": {
+          "x": 82,
+          "y": 60
+        },
+        "end": {
+          "x": 104,
+          "y": 60
+        },
+        "route": [
+          {
+            "x": 82,
+            "y": 60
+          },
+          {
+            "x": 104,
+            "y": 60
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "concentrator-tower-2",
+        "toStructureId": "concentrator-tower-3",
+        "start": {
+          "x": 104,
+          "y": 60
+        },
+        "end": {
+          "x": 126,
+          "y": 60
+        },
+        "route": [
+          {
+            "x": 104,
+            "y": 60
+          },
+          {
+            "x": 126,
+            "y": 60
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "concentrator-tower-3",
+        "toStructureId": "thermal-store-0",
+        "start": {
+          "x": 126,
+          "y": 60
+        },
+        "end": {
+          "x": 148,
+          "y": 60
+        },
+        "route": [
+          {
+            "x": 126,
+            "y": 60
+          },
+          {
+            "x": 148,
+            "y": 60
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "thermal-store-0",
+        "toStructureId": "thermal-store-1",
+        "start": {
+          "x": 148,
+          "y": 60
+        },
+        "end": {
+          "x": 170,
+          "y": 60
+        },
+        "route": [
+          {
+            "x": 148,
+            "y": 60
+          },
+          {
+            "x": 170,
+            "y": 60
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "thermal-store-1",
+        "toStructureId": "thermal-store-2",
+        "start": {
+          "x": 170,
+          "y": 60
+        },
+        "end": {
+          "x": 192,
+          "y": 60
+        },
+        "route": [
+          {
+            "x": 170,
+            "y": 60
+          },
+          {
+            "x": 192,
+            "y": 60
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "thermal-store-2",
+        "toStructureId": "thermal-store-3",
+        "start": {
+          "x": 192,
+          "y": 60
+        },
+        "end": {
+          "x": 214,
+          "y": 60
+        },
+        "route": [
+          {
+            "x": 192,
+            "y": 60
+          },
+          {
+            "x": 214,
+            "y": 60
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "thermal-store-3",
+        "toStructureId": "thermal-store-4",
+        "start": {
+          "x": 214,
+          "y": 60
+        },
+        "end": {
+          "x": 236,
+          "y": 60
+        },
+        "route": [
+          {
+            "x": 214,
+            "y": 60
+          },
+          {
+            "x": 236,
+            "y": 60
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "thermal-store-4",
+        "toStructureId": "thermal-store-5",
+        "start": {
+          "x": 236,
+          "y": 60
+        },
+        "end": {
+          "x": 258,
+          "y": 60
+        },
+        "route": [
+          {
+            "x": 236,
+            "y": 60
+          },
+          {
+            "x": 258,
+            "y": 60
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "concentrator-tower-0",
+        "toStructureId": "buried-habitat-0",
+        "start": {
+          "x": 60,
+          "y": 60
+        },
+        "end": {
+          "x": 60,
+          "y": 82
+        },
+        "route": [
+          {
+            "x": 60,
+            "y": 60
+          },
+          {
+            "x": 60,
+            "y": 82
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "buried-habitat-0",
+        "toStructureId": "crew-habitat-0",
+        "start": {
+          "x": 60,
+          "y": 82
+        },
+        "end": {
+          "x": 82,
+          "y": 82
+        },
+        "route": [
+          {
+            "x": 60,
+            "y": 82
+          },
+          {
+            "x": 82,
+            "y": 82
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "crew-habitat-0",
+        "toStructureId": "crew-habitat-1",
+        "start": {
+          "x": 82,
+          "y": 82
+        },
+        "end": {
+          "x": 104,
+          "y": 82
+        },
+        "route": [
+          {
+            "x": 82,
+            "y": 82
+          },
+          {
+            "x": 104,
+            "y": 82
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "crew-habitat-1",
+        "toStructureId": "crew-habitat-2",
+        "start": {
+          "x": 104,
+          "y": 82
+        },
+        "end": {
+          "x": 126,
+          "y": 82
+        },
+        "route": [
+          {
+            "x": 104,
+            "y": 82
+          },
+          {
+            "x": 126,
+            "y": 82
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "crew-habitat-2",
+        "toStructureId": "crew-habitat-3",
+        "start": {
+          "x": 126,
+          "y": 82
+        },
+        "end": {
+          "x": 148,
+          "y": 82
+        },
+        "route": [
+          {
+            "x": 126,
+            "y": 82
+          },
+          {
+            "x": 148,
+            "y": 82
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "crew-habitat-3",
+        "toStructureId": "crew-habitat-4",
+        "start": {
+          "x": 148,
+          "y": 82
+        },
+        "end": {
+          "x": 170,
+          "y": 82
+        },
+        "route": [
+          {
+            "x": 148,
+            "y": 82
+          },
+          {
+            "x": 170,
+            "y": 82
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "crew-habitat-4",
+        "toStructureId": "dining-hall-0",
+        "start": {
+          "x": 170,
+          "y": 82
+        },
+        "end": {
+          "x": 192,
+          "y": 82
+        },
+        "route": [
+          {
+            "x": 170,
+            "y": 82
+          },
+          {
+            "x": 192,
+            "y": 82
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "dining-hall-0",
+        "toStructureId": "recreation-room-0",
+        "start": {
+          "x": 192,
+          "y": 82
+        },
+        "end": {
+          "x": 214,
+          "y": 82
+        },
+        "route": [
+          {
+            "x": 192,
+            "y": 82
+          },
+          {
+            "x": 214,
+            "y": 82
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "recreation-room-0",
+        "toStructureId": "exercise-room-0",
+        "start": {
+          "x": 214,
+          "y": 82
+        },
+        "end": {
+          "x": 236,
+          "y": 82
+        },
+        "route": [
+          {
+            "x": 214,
+            "y": 82
+          },
+          {
+            "x": 236,
+            "y": 82
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "exercise-room-0",
+        "toStructureId": "infirmary-0",
+        "start": {
+          "x": 236,
+          "y": 82
+        },
+        "end": {
+          "x": 258,
+          "y": 82
+        },
+        "route": [
+          {
+            "x": 236,
+            "y": 82
+          },
+          {
+            "x": 258,
+            "y": 82
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "buried-habitat-0",
+        "toStructureId": "infirmary-1",
+        "start": {
+          "x": 60,
+          "y": 82
+        },
+        "end": {
+          "x": 60,
+          "y": 104
+        },
+        "route": [
+          {
+            "x": 60,
+            "y": 82
+          },
+          {
+            "x": 60,
+            "y": 104
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "infirmary-1",
+        "toStructureId": "infirmary-2",
+        "start": {
+          "x": 60,
+          "y": 104
+        },
+        "end": {
+          "x": 82,
+          "y": 104
+        },
+        "route": [
+          {
+            "x": 60,
+            "y": 104
+          },
+          {
+            "x": 82,
+            "y": 104
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "infirmary-2",
+        "toStructureId": "infirmary-3",
+        "start": {
+          "x": 82,
+          "y": 104
+        },
+        "end": {
+          "x": 104,
+          "y": 104
+        },
+        "route": [
+          {
+            "x": 82,
+            "y": 104
+          },
+          {
+            "x": 104,
+            "y": 104
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "infirmary-3",
+        "toStructureId": "infirmary-4",
+        "start": {
+          "x": 104,
+          "y": 104
+        },
+        "end": {
+          "x": 126,
+          "y": 104
+        },
+        "route": [
+          {
+            "x": 104,
+            "y": 104
+          },
+          {
+            "x": 126,
+            "y": 104
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "infirmary-4",
+        "toStructureId": "staffed-lab-0",
+        "start": {
+          "x": 126,
+          "y": 104
+        },
+        "end": {
+          "x": 148,
+          "y": 104
+        },
+        "route": [
+          {
+            "x": 126,
+            "y": 104
+          },
+          {
+            "x": 148,
+            "y": 104
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "staffed-lab-0",
+        "toStructureId": "staffed-lab-1",
+        "start": {
+          "x": 148,
+          "y": 104
+        },
+        "end": {
+          "x": 170,
+          "y": 104
+        },
+        "route": [
+          {
+            "x": 148,
+            "y": 104
+          },
+          {
+            "x": 170,
+            "y": 104
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "staffed-lab-1",
+        "toStructureId": "array-works-0",
+        "start": {
+          "x": 170,
+          "y": 104
+        },
+        "end": {
+          "x": 192,
+          "y": 104
+        },
+        "route": [
+          {
+            "x": 170,
+            "y": 104
+          },
+          {
+            "x": 192,
+            "y": 104
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "array-works-0",
+        "toStructureId": "water-recovery-plant-0",
+        "start": {
+          "x": 192,
+          "y": 104
+        },
+        "end": {
+          "x": 214,
+          "y": 104
+        },
+        "route": [
+          {
+            "x": 192,
+            "y": 104
+          },
+          {
+            "x": 214,
+            "y": 104
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "water-recovery-plant-0",
+        "toStructureId": "water-recovery-plant-1",
+        "start": {
+          "x": 214,
+          "y": 104
+        },
+        "end": {
+          "x": 236,
+          "y": 104
+        },
+        "route": [
+          {
+            "x": 214,
+            "y": 104
+          },
+          {
+            "x": 236,
+            "y": 104
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "water-recovery-plant-1",
+        "toStructureId": "water-recovery-plant-2",
+        "start": {
+          "x": 236,
+          "y": 104
+        },
+        "end": {
+          "x": 258,
+          "y": 104
+        },
+        "route": [
+          {
+            "x": 236,
+            "y": 104
+          },
+          {
+            "x": 258,
+            "y": 104
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "infirmary-1",
+        "toStructureId": "water-recovery-plant-3",
+        "start": {
+          "x": 60,
+          "y": 104
+        },
+        "end": {
+          "x": 60,
+          "y": 126
+        },
+        "route": [
+          {
+            "x": 60,
+            "y": 104
+          },
+          {
+            "x": 60,
+            "y": 126
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "water-recovery-plant-3",
+        "toStructureId": "carbon-dioxide-processor-0",
+        "start": {
+          "x": 60,
+          "y": 126
+        },
+        "end": {
+          "x": 82,
+          "y": 126
+        },
+        "route": [
+          {
+            "x": 60,
+            "y": 126
+          },
+          {
+            "x": 82,
+            "y": 126
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "carbon-dioxide-processor-0",
+        "toStructureId": "carbon-dioxide-processor-1",
+        "start": {
+          "x": 82,
+          "y": 126
+        },
+        "end": {
+          "x": 104,
+          "y": 126
+        },
+        "route": [
+          {
+            "x": 82,
+            "y": 126
+          },
+          {
+            "x": 104,
+            "y": 126
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "carbon-dioxide-processor-1",
+        "toStructureId": "carbon-dioxide-processor-2",
+        "start": {
+          "x": 104,
+          "y": 126
+        },
+        "end": {
+          "x": 126,
+          "y": 126
+        },
+        "route": [
+          {
+            "x": 104,
+            "y": 126
+          },
+          {
+            "x": 126,
+            "y": 126
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "carbon-dioxide-processor-2",
+        "toStructureId": "carbon-dioxide-processor-3",
+        "start": {
+          "x": 126,
+          "y": 126
+        },
+        "end": {
+          "x": 148,
+          "y": 126
+        },
+        "route": [
+          {
+            "x": 126,
+            "y": 126
+          },
+          {
+            "x": 148,
+            "y": 126
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "carbon-dioxide-processor-3",
+        "toStructureId": "water-tank-0",
+        "start": {
+          "x": 148,
+          "y": 126
+        },
+        "end": {
+          "x": 170,
+          "y": 126
+        },
+        "route": [
+          {
+            "x": 148,
+            "y": 126
+          },
+          {
+            "x": 170,
+            "y": 126
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "water-tank-0",
+        "toStructureId": "oxygen-tank-0",
+        "start": {
+          "x": 170,
+          "y": 126
+        },
+        "end": {
+          "x": 192,
+          "y": 126
+        },
+        "route": [
+          {
+            "x": 170,
+            "y": 126
+          },
+          {
+            "x": 192,
+            "y": 126
+          }
+        ],
+        "complete": true
+      }
+    ],
+    "reconnections": [],
+    "maintenance": [],
+    "parking": [],
+    "expeditions": [],
+    "observingSites": [],
+    "deposits": [
+      {
+        "kindId": "metals",
+        "position": {
+          "x": 150,
+          "y": 0
+        }
+      }
+    ],
+    "surveyedLandmarkIds": [],
+    "food": {
+      "kilograms": 3494.866666666321,
+      "stores": 2,
+      "recovery": {
+        "wasteKg": 1.2833333333333183,
+        "overflowKg": 0,
+        "minutes": 0,
+        "packsMade": 0
+      }
+    },
+    "crew": {
+      "generations": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "residents": [
+        {
+          "id": "scientist-0",
+          "specialism": "scientist",
+          "name": "Nia Okafor",
+          "portrait": 0,
+          "experienceDays": 0,
+          "vaultId": "crew-habitat-0",
+          "berth": 1,
+          "arrivedAtMinute": 0,
+          "history": [
+            {
+              "atMinute": 0,
+              "event": "Arrived at berth 1"
+            }
+          ],
+          "exposure": {
+            "foodDebt": 0,
+            "waterDebt": 0,
+            "airUsed": 0,
+            "airShort": false,
+            "waterShort": false,
+            "danger": null
+          },
+          "doseMillisieverts": 0.11916666666666688,
+          "wellbeing": {
+            "units": 24580,
+            "lowMinutes": 0,
+            "restrictedMinutes": 0,
+            "fullShifts": 0
+          },
+          "studies": [
+            {
+              "role": "botanist",
+              "minutes": 100
+            }
+          ],
+          "work": {
+            "day": 1,
+            "minutes": 100,
+            "productiveMinutes": 100
+          }
+        },
+        {
+          "id": "engineer-0",
+          "specialism": "engineer",
+          "name": "Esteban Reyes",
+          "portrait": 1,
+          "experienceDays": 0,
+          "vaultId": "crew-habitat-0",
+          "berth": 2,
+          "arrivedAtMinute": 0,
+          "history": [
+            {
+              "atMinute": 0,
+              "event": "Arrived at berth 2"
+            }
+          ],
+          "exposure": {
+            "foodDebt": 0,
+            "waterDebt": 0,
+            "airUsed": 0,
+            "airShort": false,
+            "waterShort": false,
+            "danger": null
+          },
+          "doseMillisieverts": 0.016041666666666978,
+          "wellbeing": {
+            "units": 24580,
+            "lowMinutes": 0,
+            "restrictedMinutes": 0,
+            "fullShifts": 0
+          }
+        },
+        {
+          "id": "botanist-0",
+          "specialism": "botanist",
+          "name": "Yuki Ito",
+          "portrait": 2,
+          "experienceDays": 1,
+          "vaultId": "crew-habitat-0",
+          "berth": 3,
+          "arrivedAtMinute": 0,
+          "history": [
+            {
+              "atMinute": 0,
+              "event": "Arrived at berth 3"
+            },
+            {
+              "atMinute": 480,
+              "event": "Completed first shift"
+            }
+          ],
+          "work": {
+            "day": 1,
+            "minutes": 100,
+            "productiveMinutes": 580
+          },
+          "exposure": {
+            "foodDebt": 0,
+            "waterDebt": 0,
+            "airUsed": 0,
+            "airShort": false,
+            "waterShort": false,
+            "danger": null
+          },
+          "doseMillisieverts": 0.6141666666666826,
+          "wellbeing": {
+            "units": 24580,
+            "lowMinutes": 0,
+            "restrictedMinutes": 0,
+            "fullShifts": 1
+          }
+        },
+        {
+          "id": "technician-0",
+          "specialism": "technician",
+          "name": "Ada Chen",
+          "portrait": 3,
+          "experienceDays": 0,
+          "vaultId": "crew-habitat-0",
+          "berth": 4,
+          "arrivedAtMinute": 0,
+          "history": [
+            {
+              "atMinute": 0,
+              "event": "Arrived at berth 4"
+            }
+          ],
+          "exposure": {
+            "foodDebt": 0,
+            "waterDebt": 0,
+            "airUsed": 0,
+            "airShort": false,
+            "waterShort": false,
+            "danger": null
+          },
+          "doseMillisieverts": 0.016041666666666978,
+          "wellbeing": {
+            "units": 24580,
+            "lowMinutes": 0,
+            "restrictedMinutes": 0,
+            "fullShifts": 0
+          }
+        },
+        {
+          "id": "geologist-0",
+          "specialism": "geologist",
+          "name": "Amir Khan",
+          "portrait": 4,
+          "experienceDays": 0,
+          "vaultId": "crew-habitat-0",
+          "berth": 5,
+          "arrivedAtMinute": 0,
+          "history": [
+            {
+              "atMinute": 0,
+              "event": "Arrived at berth 5"
+            }
+          ],
+          "exposure": {
+            "foodDebt": 0,
+            "waterDebt": 0,
+            "airUsed": 0,
+            "airShort": false,
+            "waterShort": false,
+            "danger": null
+          },
+          "doseMillisieverts": 0.016041666666666978,
+          "wellbeing": {
+            "units": 24580,
+            "lowMinutes": 0,
+            "restrictedMinutes": 0,
+            "fullShifts": 0
+          }
+        },
+        {
+          "id": "medic-0",
+          "specialism": "medic",
+          "name": "Mae Bell",
+          "portrait": 5,
+          "experienceDays": 0,
+          "vaultId": "crew-habitat-0",
+          "berth": 6,
+          "arrivedAtMinute": 0,
+          "history": [
+            {
+              "atMinute": 0,
+              "event": "Arrived at berth 6"
+            }
+          ],
+          "exposure": {
+            "foodDebt": 0,
+            "waterDebt": 0,
+            "airUsed": 0,
+            "airShort": false,
+            "waterShort": false,
+            "danger": null
+          },
+          "doseMillisieverts": 0.016041666666666978,
+          "wellbeing": {
+            "units": 24580,
+            "lowMinutes": 0,
+            "restrictedMinutes": 0,
+            "fullShifts": 0
+          }
+        }
+      ],
+      "stranded": [],
+      "bookings": [],
+      "jobs": [
+        {
+          "id": "botanist",
+          "target": 0,
+          "priority": 1
+        }
+      ],
+      "waterRecovery": {
+        "grossKilograms": 22.458333333333325,
+        "overflowKilograms": 0,
+        "returnedKilograms": 18
+      },
+      "payroll": {
+        "startedAtMinute": 0
+      },
+      "oxygenRecovery": {
+        "grossKilograms": 5.389999999999851,
+        "overflowKilograms": 0,
+        "returnedKilograms": 3,
+        "processedKilograms": 5
+      },
+      "forecastWarning": "Mission Director/oxygen/0/false/false",
+      "university": {
+        "started": true,
+        "graduated": false,
+        "course": {
+          "role": "botanist",
+          "mentorId": "botanist-0",
+          "learnerId": "scientist-0",
+          "labId": "staffed-lab-0"
+        }
+      }
+    },
+    "production": [
+      {
+        "componentId": "solar-panel",
+        "made": 1,
+        "installed": 0,
+        "discarded": 0
+      }
+    ]
+  }
+}

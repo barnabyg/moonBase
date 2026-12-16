@@ -86,10 +86,19 @@ export function startingSpareComponentSufficiency(): SpareComponentSufficiencySt
  */
 export function recordSpareComponents(
   state: CampaignState,
-  change: { readonly made?: number; readonly used?: number },
+  change: {
+    readonly made?: number;
+    readonly used?: number;
+    readonly refundable?: boolean;
+  },
 ): void {
   const { current } = state.spareComponentSufficiency;
   current.made += change.made ?? 0;
+  const h = state.crew?.presence;
+  if (h) {
+    h.made += change.made ?? 0;
+    if (!change.refundable) h.used += change.used ?? 0;
+  }
   current.used = Math.max(current.used + (change.used ?? 0), 0);
 }
 

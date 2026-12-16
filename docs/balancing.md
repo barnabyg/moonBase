@@ -501,3 +501,61 @@ The large Whipple-shielded cabinet is 280 kg and $13M, against the large cabinet
 - **`research-fits-the-campaign`:** the Research Tasks, back to back from about Earth Day 16, when the guide starts its first, finish by the long game's end on Earth Day 3,000. The guide fails if any is left undone, which only a whole play would otherwise show. `test/reference-campaign.test.ts` checks that first start.
 
 An item may break a rule only if it is on the exemption list in `test/catalogue-rules.ts`, with the reason. An exemption for something that no longer breaks the rule fails too, so the list can't go stale.
+
+## Act 8 trials
+
+### From landing
+
+From the root, run `npm.cmd run presence-fresh -- 6 fast`. The [extended guide](reference-campaign.md#continuing-through-permanent-presence) keeps the first 3,000 days of the benchmark and continues with player commands on the same Campaign. The earlier twelve-person trials are in [balancing history](balancing-history.md#first-crew-expansion-at-catalogue-134). There are two deadlines beyond that benchmark. By Earth Day 5,450 the industrial expansion must be complete with at least $20,000M and over 160 t of ice. By day 6,000 the original Director must have earned all 50 Milestones, paid everyone and kept all 120 residents alive. The guide reloads the save one minute before the three-Lunation deadline and confirms play continues after the last award.
+
+**Paying for the expansion.** Add three integrated fabrication plants, three large extractors and three bucket wheels. Keep at least a tonne of metals when filling the Lander. Sell optics first when silicon, ice and cooling water permit, then circuit boards and finally metals. Burn propellant to lift up to 400 kg per flight. Leave $3,000M in the budget when ordering parts. Fly empty on the inbound leg if the next purchase needs another sale. Use four Rovers for ice and leave at least two Robots home. After the first 25 new sites, save up until day 3,900 before starting the vaults.
+
+**Finding sites.** Work outwards from the landing area on a 15 m grid, skipping occupied spots and leaving the northern radio sites quiet. Each Construction must pass the placement checks, receive its parts and be commissioned. The five vaults each take 2,500 kg of water and 600 kg of oxygen at Assembly. Allow the tanks to refill between builds. Order the parts for five water recovery plants and five carbon dioxide processors before the research unlocks them. Keep places free south-west of the centre for these and a solar array. A leftover prefabricated array kit takes precedence over loose parts, so give it its own site first.
+
+**Bringing the Crew.** Send four people every ten days on the fast plan, every twelve on the careful plan. Rotate through all five vaults. Bring a geologist on flight two and prospect for metals before sending the field team back. Run Dust profile alongside Water recovery. Pause fresh water plants to leave space to recover the first kilogram. Fit the purifiers and give both recovery systems time with reduced fresh production from flight ten to sixteen. Train three scientists in different specialisms and reserve them for dining, recreation and exercise. After the shared service goals, stop assigning engineers to avoid further medical kit use.
+
+**At 100 residents.** Import food to cover the early flights. Stagger ten staple halls one day apart starting with flight 26, then run the last hall after flight 28. Reduce fresh production the day before the last arrival to make room for recovery batches. Keep all eleven halls, ten Workshops, 34 water-processing plants and six electrolysers available during the independence test. The result measures a finite window backed by accumulated ice and metals. It does not establish indefinitely sustainable extraction.
+
+**Industrial results.** From day 3,000 both guides commissioned 123 additional sites and brought in 238,980 kg. The table covers the flights ordered after the benchmark and ends at the final sale before passenger service. The 182 structures include the benchmark's 59. The Director remained in the original cisterned Buried Habitat through this expansion.
+
+| Seed | Start ($M) | Export flights | Boards / optics / metals sold (kg) | Income ($M) | Spending incl. fees ($M) | Balance ($M) |      Day | Dose (mSv) | Ice (kg) |
+| ---- | ---------: | -------------: | ---------------------------------: | ----------: | -----------------------: | -----------: | -------: | ---------: | -------: |
+| 6    |   45,575.4 |            137 |            31,007 / 21,462 / 2,331 |     224,124 |                  249,085 |     20,614.4 | 4,464.67 |     573.66 |  230,554 |
+| 21   |   47,034.6 |            136 |            30,687 / 21,309 / 2,404 |     222,319 |                  248,935 |     20,418.6 | 4,450.83 |     594.76 |  230,512 |
+
+**Continuous results.** Alongside the seed 6 fast run, use `npm.cmd run presence-fresh -- 6 care`, `npm.cmd run presence-fresh -- 21 fast` and `npm.cmd run presence-fresh -- 21 care`. The two speeds share the industrial history on each seed. The three fast endings on seed 6 share one save at 100 residents on day 4,722. The other three Campaigns use the observatory. All six kept the original Director under 600 mSv, paid the Crew, earned 50 of 50 Milestones and played another minute after reloading.
+
+Each base took 30 passenger flights. The fast plan brought in 29,712 kg for $8,364M and the careful plan 32,112 kg for $8,664M, including fees. Wages through the final award came to $900M on the fast plan and $1,012M on the careful one. Dust profile paid $4M.
+
+The garden needed another 2,400 kg and $5,060M across flights 26 and 27. Allow two extra days for each unloading. Sow at noon three days after ordering flight 28. In the first run the garden harvested at midnight alongside two ordinary halls. They filled the store first and none of its harvests counted during the test. Waiting half a day left room for its crop.
+
+For the works, load 60 kg of assemblies five, 35 and 65 days after the last arrival. The three deliveries earned $360M. Both alternative routes stopped radio research before the last five flights.
+
+| Seed and pace | Result in all three Lunations | Day at 120 | Final day | Closing funds ($M) | Dose (mSv) | Ice left (kg) | Spares made / used |
+| ------------- | ----------------------------- | ---------: | --------: | -----------------: | ---------: | ------------: | -----------------: |
+| 6 fast        | Observatory                   |      4,772 |   4,860.5 |           11,354.4 |     575.20 |        82,081 |          887 / 619 |
+| 6 fast        | Works                         |      4,772 |   4,860.5 |           11,714.4 |     575.20 |        82,075 |          887 / 610 |
+| 6 fast        | Garden                        |      4,776 |   4,864.5 |            6,294.4 |     575.24 |        78,735 |          887 / 620 |
+| 6 care        | Observatory                   |      4,830 |     4,919 |           10,942.4 |     575.40 |        67,372 |          883 / 597 |
+| 21 fast       | Observatory                   |      4,758 |   4,846.5 |           11,158.6 |     596.40 |        82,042 |          882 / 620 |
+| 21 care       | Observatory                   |      4,816 |     4,905 |           10,746.6 |     596.63 |        67,334 |          888 / 596 |
+
+The base had 193 structures on seed 6 and 194 on seed 21. Over the qualifying window the gains were at least 73 kg of food, 375 kg of water, 10.8 kg of oxygen and 260 spares. Medical supplies held steady. On both careful runs we needed an extra twelve hours for the next harvest. Seed 21 finished with as little as 3.37 mSv of headroom. The largest final save was 9,751,394 bytes.
+
+**Measurement.** These timings combine separately timed stages of the same Campaign under concurrent load. We used player saves between stages and reused common histories without editing them. Both landings took about 12 minutes to reach day 3,000 and the industrial build took another 36 minutes per seed. Allow another 34–44 minutes per ending for passenger service through the awards, including the shared flights to 100. Replaying the three fast seed 6 endings in parallel from that save took 1,007 seconds. All three final saves matched their individual runs byte for byte.
+
+### Commissioned 100-resident branch
+
+From the root run `npm.cmd run presence-route -- garden-fast-6`. CI also checks `garden-care-6`, `observatory-fast-21` and `works-direct-6` independently. The 145-Structure fixture uses a 22 m grid with an outlying quiet array, five vaults, 17 towers, 34 thermal stores, 11 halls, 10 Workshops, 138 t banked ice and 5 t metals. Sites and cables are preplaced. This tests operation and continued supply over the window. The separate continuous trials above use a different layout and test the cost and construction steps there.
+
+From 100, five passenger flights total 3,000 kg and $1,150M. Arrive at 120 on day 51 or 59. Run full rations, train three scientists in other roles, then stop automatic engineering. Leaving that department open cost nine medical kits in the first seed 6 rehearsal and correctly blocked completion. In the successful runs all 40 kits remained, the daily food minimum sampled was 730 kg, dawn charge stayed above 74%, and there were no casualties. Maintenance and harvest cycles delayed the simultaneous awards by 29, 235 and 48 minutes beyond the first possible deadline. The window continued to roll.
+
+| Route               | Finish minute | Food / water / oxygen change (kg) | Spares made / used | 8 h shifts | Ice left (kg) | Funding ($M) | Director dose (mSv) | Elapsed (s) |
+| ------------------- | ------------: | --------------------------------- | ------------------ | ---------: | ------------: | -----------: | ------------------: | ----------: |
+| Garden fast 6       |        200909 | +550 / +0.45 / +0.26              | 787 / 468          |       5553 |         38421 |          882 |                2.64 |         606 |
+| Garden careful 6    |        212635 | +131.2 / +0.85 / +0.46            | 707 / 489          |       5868 |         32714 |          782 |                2.84 |         654 |
+| Observatory fast 21 |        200928 | +934 / +0.75 / +0.26              | 787 / 474          |       5957 |         38307 |          882 |                2.74 |         615 |
+
+### Starting at 120
+
+All three direct branches reached all eight goals after 127,440 minutes (17 min 42 s at 20×). Garden 6 took 333 s, observatory 21 took 334 s, and spacecraft works 6 took 341 s to the next daily check. The first two made 880 spares against 257 and 261 used at the deadline. Spacecraft works turned locally made panels into three 60 kg shipments, the first reaching Earth on day 18. Waiting for Robot loading mattered. Fixed departure three days after ordering failed on a later flight. At day 89 Funding was $2,500M including $360M in sales, with 73,734 kg ice and 1.65 mSv Director dose. These bases begin with a fresh Director. The adjacent campaign trials above measure the separate risk of arriving late.

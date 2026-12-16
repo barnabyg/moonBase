@@ -1,3 +1,4 @@
+import { qualified } from "../simulation";
 import { formatDuration } from "./format";
 import { catalogue } from "../catalogue";
 import { fieldPack, type Campaign, type Snapshot } from "../simulation";
@@ -84,7 +85,7 @@ export function createFieldwork(
               " Radiation Dose. Delay departure or recall now."
           : "",
       );
-      const people = crew.residents.filter((p) => p.specialism === "geologist");
+      const people = crew.residents.filter((p) => qualified(p, "geologist"));
       const ids = people.map((p) => p.id).join();
       if (ids !== roster) {
         roster = ids;

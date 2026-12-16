@@ -1,3 +1,5 @@
+import { installStage, advanceUndertakings } from "./undertakings";
+import { startCourse, pauseCourse } from "./university";
 import { previewVisitor } from "./visitors";
 import { runPayroll } from "./payroll";
 import { upgradePurification } from "./water-recovery";
@@ -311,9 +313,16 @@ export interface Campaign {
   upgradePurification(id: string): VaultResult;
   previewContract(id: string, labId: string): Snapshot["crew"]["labs"];
   startProject(id: string, labId: string): VaultResult;
+  startCourse(
+    role: import("../catalogue/crew").Specialism,
+    mentorId: string,
+    learnerId: string,
+  ): VaultResult;
+  pauseCourse(): VaultResult;
   reserveCrew(personId: string, id: string | undefined): VaultResult;
   fitCropKit(id: string): VaultResult;
   chooseCrop(id: string, mode: CropMode, timing: Timing): VaultResult;
+  installStage(siteId: string): VaultResult;
   setCrewJob(id: string, target: number, priority: number): VaultResult;
   prioritiseRepair(structureId: string): VaultResult;
   setHalfRations(enabled: boolean): VaultResult;
@@ -464,6 +473,7 @@ export interface CampaignState {
    */
   spareComponentsWarnedMinutes: number | undefined;
   fundingMillionDollars: number;
+  undertakings?: import("./undertakings").Undertaking[] | undefined;
   production?: import("./fabrication").Production[] | undefined;
   furnaceBatch?: boolean | undefined;
   crew?: CrewState | undefined;
@@ -728,6 +738,12 @@ function campaignFrom(state: CampaignState): Campaign {
     startProject(id, labId) {
       return deepFreeze(startProject(state, id, labId));
     },
+    startCourse(role, mentorId, learnerId) {
+      return deepFreeze(startCourse(state, role, mentorId, learnerId));
+    },
+    pauseCourse() {
+      return deepFreeze(pauseCourse(state));
+    },
     reserveCrew(personId, id) {
       return deepFreeze(reserveCrew(state, personId, id));
     },
@@ -736,6 +752,9 @@ function campaignFrom(state: CampaignState): Campaign {
     },
     chooseCrop(id, mode, timing) {
       return deepFreeze(chooseCrop(state, id, mode, timing));
+    },
+    installStage(id) {
+      return deepFreeze(installStage(state, id));
     },
     setCrewJob(id, target, priority) {
       return deepFreeze(setCrewJob(state, id, target, priority));
@@ -1044,11 +1063,17 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
       partBefore === "night",
     ),
   );
-  const { rates: crewRates, working, clinicians } = workCrew(state);
+  const {
+    rates: crewRates,
+    working,
+    clinicians,
+    graduateRoles,
+  } = workCrew(state);
   const technician = crewRates.get("maintenance");
   if (technician) events.push(...assistMaintenance(state, technician));
   if (state.crew?.projects?.length)
     events.push(...runProjects(state, crewRates));
+  advanceUndertakings(state, crewRates);
   runPayroll(state, events);
   runPlants(state, crewRates);
   events.push(...runGreenhouses(state, crewRates));
@@ -1087,7 +1112,15 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
     watchCrewForecast(state, events);
     events.push(...watchSelfSufficiency(state, selfSufficiencyBefore));
     if (supplies) recordArrival(state, supplies);
-    events.push(...watchMilestones(state, events, clinicians, crewRates));
+    events.push(
+      ...watchMilestones(
+        state,
+        events,
+        clinicians,
+        crewRates,
+        graduateRoles.size,
+      ),
+    );
   }
   return events;
 }

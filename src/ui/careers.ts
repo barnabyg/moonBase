@@ -70,7 +70,7 @@ export function careerCard() {
     setText(
       rate,
       [
-        p.specialism,
+        [p.specialism, ...(p.qualifications ?? [])].join(", "),
         status,
         String(p.work?.productiveMinutes ?? 0) + " productive min",
         String(p.experienceDays) + " completed shifts",

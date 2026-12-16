@@ -1,3 +1,7 @@
+import { presencePanel } from "./presence";
+import { undertakingPanel } from "./undertakings";
+import { universityPanel } from "./university";
+import { qualified as canWork } from "../simulation";
 import { crewCount } from "./wellbeing";
 import { communityPanel } from "./community";
 import { facility } from "../catalogue/community";
@@ -18,7 +22,15 @@ import { formatPlant } from "./structure-state";
 
 export function createCrewJobsScreen(
   container: HTMLElement,
-  campaign: Pick<Campaign, "setCrewJob" | "reserveCrew" | "relocateCrew">,
+  campaign: Pick<
+    Campaign,
+    | "installStage"
+    | "setCrewJob"
+    | "reserveCrew"
+    | "startCourse"
+    | "pauseCourse"
+    | "relocateCrew"
+  >,
 ) {
   const screen = createScreen(container, {
     className: "crew-jobs",
@@ -29,14 +41,24 @@ export function createCrewJobsScreen(
   const roster = document.createElement("div");
   const supplies = supplyPanel();
   const medical = medicalPanel();
+  const projects = undertakingPanel(campaign, (reason) => {
+    screen.refuse(reason);
+  });
   const community = communityPanel();
+  const presence = presencePanel();
   const wellbeing = wellbeingPanel();
+  const university = universityPanel(campaign, (message) => {
+    screen.refuse(message);
+  });
   const homes = crewVaults(campaign);
   screen.body.append(
+    university.panel,
     homes.panel,
     supplies.panel,
+    presence.panel,
     wellbeing.panel,
     community.panel,
+    projects.panel,
     medical.element,
     departments,
     roster,
@@ -127,6 +149,8 @@ export function createCrewJobsScreen(
     const place = (id: string) => {
       if (id === "field-geology") return "Analyse returned samples";
       if (id === "advanced-purification") return "Advanced purification";
+      const project = snapshot.undertakings.find((p) => p.kind === id);
+      if (project) return project.label;
       if (id === "maintenance") return "Maintenance";
       const s = snapshot.structures.find((s) => s.id === id);
       return s
@@ -197,8 +221,8 @@ export function createCrewJobsScreen(
         const open = sites
           .filter((j) => j.ready)
           .reduce((sum, j) => sum + j.target, 0);
-        const qualified = crew.residents.filter(
-          (p) => p.specialism === group.id,
+        const qualified = crew.residents.filter((p) =>
+          canWork(p, group.id),
         ).length;
         const reason = !qualified
           ? "Book a " + group.id + " on the Launch manifest."
@@ -236,6 +260,18 @@ export function createCrewJobsScreen(
           const names = current.workers
             .map((id) => snap.crew.residents.find((p) => p.id === id)?.name)
             .join(", ");
+          const project = snap.undertakings.find((p) => p.kind === job.id);
+          if (project) {
+            setText(
+              detail,
+              label +
+                " / " +
+                (names ||
+                  project.problem ||
+                  "Assign staff for the next shift."),
+            );
+            return;
+          }
           if (current.id === "field-geology") {
             setText(
               detail,
@@ -410,7 +446,7 @@ export function createCrewJobsScreen(
       const text = document.createElement("span");
       row.append(text);
       const choices = crew.jobs
-        .filter((j) => j.specialism === person.specialism)
+        .filter((j) => canWork(person, j.specialism))
         .map((j) => new Option(place(j.id), j.id));
       const reserve = select(
         "Reserve " + person.name,
@@ -450,7 +486,7 @@ export function createCrewJobsScreen(
             .findIndex((s) => s.id === p.vaultId) + 1;
         setText(
           text,
-          `${p.name} · ${p.visitor ? "visiting " : ""}${p.specialism} · Vault ${vault} · ${task} · ${p.minutesToday}/${catalogue.crew.shiftMinutes} min today · ${wellbeingTrend(p.wellbeing)}`,
+          `${p.name} · ${p.visitor ? "visiting " : ""}${[p.specialism, ...(p.qualifications ?? [])].join(", ")} · Vault ${vault} · ${task} · ${p.minutesToday}/${catalogue.crew.shiftMinutes} min today · ${wellbeingTrend(p.wellbeing)}`,
         );
       });
     }
@@ -459,14 +495,20 @@ export function createCrewJobsScreen(
     open(specialism?: string) {
       screen.open();
       if (
+        specialism === "undertakings" ||
+        specialism === "university" ||
         specialism === "supplies" ||
         specialism === "vaults" ||
+        specialism === "presence" ||
         specialism === "community" ||
         specialism === "wellbeing"
       ) {
         const panel = {
+          undertakings: projects.panel,
+          university: university.panel,
           supplies: supplies.panel,
           vaults: homes.panel,
+          presence: presence.panel,
           community: community.panel,
           wellbeing: wellbeing.panel,
         }[specialism];
@@ -482,11 +524,14 @@ export function createCrewJobsScreen(
       } else screen.body.scrollTop = 0;
     },
     update(snapshot: Snapshot) {
+      university.update(snapshot);
       homes.update(snapshot);
       supplies.update(snapshot);
       medical.update(snapshot);
       wellbeing.update(snapshot);
       community.update(snapshot);
+      presence.update(snapshot);
+      projects.update(snapshot);
       const { jobs, residents, departments } = snapshot.crew;
       const working = jobs.reduce((n, j) => n + j.workers.length, 0);
       setText(
@@ -504,7 +549,7 @@ export function createCrewJobsScreen(
       const key = JSON.stringify([
         departments.map((g) => [g.id, g.capacity]),
         jobs.map((j) => [j.id, j.specialism, j.capacity]),
-        residents.map((p) => p.id),
+        residents.map((p) => [p.id, p.qualifications]),
         snapshot.crew.casualties,
         snapshot.crew.returning,
         snapshot.crew.stranded.map((p) => p.id),

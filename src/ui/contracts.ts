@@ -74,7 +74,9 @@ export function createContracts(
       const due = project?.deadlineMinute ?? now + spec.deadlineMinutes;
       const lab = crew.labs.find((l) => l.id === project?.labId);
       const idle = crew.labs.filter(
-        (l) => !crew.projects.some((p) => p.labId === l.id),
+        (l) =>
+          crew.university.course?.labId !== l.id &&
+          !crew.projects.some((p) => p.labId === l.id),
       );
       const stock = Math.floor(
         snapshot.bulkResources.find((b) => b.resourceId === "regolith")
@@ -84,7 +86,9 @@ export function createContracts(
         ? "Bring a scientist on the next Launch."
         : !idle.length
           ? "Finish a project or build a staffed laboratory."
-          : "Choose an idle laboratory.";
+          : crew.university.course
+            ? "Pause teaching in Crew jobs to free the university laboratory."
+            : "Choose an idle laboratory.";
       const last = !project
         ? ""
         : projectComplete(spec, project)

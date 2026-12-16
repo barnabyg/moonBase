@@ -1,3 +1,14 @@
+it("prices assemblies and stage bills only in Act 8", () => {
+  expect(
+    catalogueUpToAct(catalogue, 7).exports.map((e) => e.resourceId),
+  ).not.toContain("assemblies");
+  expect(
+    catalogueUpToAct(catalogue, 8).exports.map((e) => e.resourceId),
+  ).toContain("assemblies");
+  expect(formatPacingReport(catalogue).join("\n")).toContain(
+    "Spacecraft works: $11M",
+  );
+});
 import { describe, expect, it } from "vitest";
 import { catalogue, type StructureType } from "../src/catalogue";
 import {
@@ -11,6 +22,7 @@ import {
   scienceTimeline,
 } from "./pacing-report";
 import {
+  catalogueUpToAct,
   actBalance,
   componentMakers,
   greenhouseChainDates,

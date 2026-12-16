@@ -1,3 +1,6 @@
+import { recordResult } from "./undertakings";
+import { commissioned } from "./commissioning";
+import { assembly } from "../catalogue/resources";
 import { catalogue, type Export } from "../catalogue";
 import { addBulk, bulkInStock } from "./bulk-resources";
 import type { CampaignState } from "./campaign";
@@ -138,7 +141,11 @@ export function previewReturn(
       (fuel + (catalogue.lander.returnMassKilograms - mass) * perKg) /
         (perKg + Number(sellingFuel)),
     );
-    const kilograms = Math.max(0, Math.min(line.kilograms, room));
+    const fits = Math.max(0, Math.min(line.kilograms, room));
+    const kilograms =
+      line.resourceId === assembly.resourceId
+        ? Math.floor(fits / assembly.kilograms) * assembly.kilograms
+        : fits;
     if (kilograms < line.kilograms)
       displaced.push({
         resourceId: line.resourceId,
@@ -221,6 +228,14 @@ export function loadExports(
         "How many kilograms of an Export the Lander carries must be a number from 0 up.",
       );
     }
+    if (
+      resourceId === assembly.resourceId &&
+      kilograms % assembly.kilograms !== 0
+    )
+      return refuse(
+        "invalid-amount",
+        `Load whole spacecraft assemblies in multiples of ${assembly.kilograms} kg.`,
+      );
     const line = lines.find((other) => other.resourceId === resourceId);
     if (line === undefined) lines.push({ resourceId, kilograms });
     else line.kilograms += kilograms;
@@ -231,6 +246,12 @@ export function loadExports(
   const mass = massOf(toLoad) + aboard + passengers;
   const limit = returnMassWith(state, toLoad);
   if (mass > limit) {
+    if (toLoad.some((line) => line.resourceId === assembly.resourceId)) {
+      return refuse(
+        "over-return-mass",
+        `Total ${kilogramsInWords(mass)} kg exceeds Return Mass of ${kilogramsInWords(limit)} kg. Free ${kilogramsInWords(mass - limit)} kg by reducing other Exports, make more propellant or save an assembly for the next flight.`,
+      );
+    }
     const already =
       aboard === 0 ? "" : ` with the ${kilogramsInWords(aboard)} kg aboard`;
     return refuse(
@@ -368,6 +389,11 @@ export function sellExports(state: CampaignState): {
   earnedMillionDollars: number;
 } {
   const sold = state.lander.exports;
+  const deliveries =
+    kilogramsOf(sold, assembly.resourceId) / assembly.kilograms;
+  const works = state.undertakings?.find((p) => p.kind === "works");
+  if (works && commissioned(works) && deliveries)
+    recordResult(state, works, deliveries);
   const earnedMillionDollars = valueOf(sold, state.exportsSold);
   state.fundingMillionDollars += earnedMillionDollars;
   state.exportsSold = inCatalogueOrder([

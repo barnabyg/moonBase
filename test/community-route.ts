@@ -191,6 +191,6 @@ export function expandCommunity(game: ReturnType<typeof load>) {
   assert.equal(end.crew.payroll.perLunation, 100);
   assert.equal(paid, 146);
   assert.equal(end.fundingMillionDollars, atHundred + 16 * 15 - 2 * 100);
-  assert.equal(end.milestones.currentId, undefined);
+  assert.equal(end.milestones.currentId, "lunar-university");
   assert.equal(end.clock.elapsedMinutes - start, 189 * day);
 }

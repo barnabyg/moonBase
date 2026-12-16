@@ -1,3 +1,4 @@
+import { assembly } from "../catalogue/resources";
 import { createCrewManifest, type CrewChoices } from "./crew-manifest";
 import { catalogue, type LaunchItem } from "../catalogue";
 import {
@@ -312,7 +313,9 @@ export function createLaunchManifestScreen(
     const input = document.createElement("input");
     input.type = "number";
     input.min = "0";
-    input.step = "any";
+    const works = sold.resourceId === assembly.resourceId;
+    input.step = works ? String(assembly.kilograms) : "any";
+    if (works) name.textContent += ` (${assembly.kilograms} kg each)`;
     input.className = "launch-manifest__kilograms";
     input.setAttribute("aria-label", `Kilograms of ${label} to load`);
     input.addEventListener("change", () => {
@@ -450,6 +453,14 @@ export function createLaunchManifestScreen(
           snapshot.exports.aboard.find(
             (line) => line.resourceId === sold.resourceId,
           )?.kilograms ?? 0;
+        if (sold.resourceId === assembly.resourceId) {
+          row.hidden =
+            !kilogramsAboard &&
+            !kilogramsOf(sold.resourceId) &&
+            !snapshot.bulkResources.some(
+              (r) => r.resourceId === sold.resourceId && r.kilograms > 0,
+            );
+        }
         setText(aboard, `${formatKilogramAmount(kilogramsAboard)} kg`);
         input.disabled = away || carried;
         row.classList.toggle(

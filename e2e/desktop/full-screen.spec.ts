@@ -174,7 +174,9 @@ test("in fullscreen, Escape closes what it closes, and never leaves fullscreen",
 
   // The celebration.
   await window.getByRole("button", { name: "Skip to next event" }).click();
-  const celebration = window.getByRole("dialog", { name: "Ready for Crew" });
+  const celebration = window.getByRole("dialog", {
+    name: "A permanent presence",
+  });
   await expect(celebration).toBeVisible();
   await escape();
   await expect(celebration).toBeHidden();

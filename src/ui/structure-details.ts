@@ -288,7 +288,11 @@ export function structureDetails(
         ? [
             {
               label: "Investigation",
-              stat: { value: laboratoryStatus(snapshot, structureId) },
+              stat: {
+                value:
+                  laboratoryStatus(snapshot, structureId) +
+                  " Use an idle laboratory for Lunar university in Crew jobs.",
+              },
             },
           ]
         : []),

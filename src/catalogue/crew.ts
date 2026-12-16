@@ -11,6 +11,7 @@ export type Specialism = (typeof specialisms)[number];
 export const crew = {
   respirationCapacityKilograms: 50,
   wastewaterCapacityKilograms: 200,
+  courseMinutes: 240,
   shiftMinutes: 480,
   visit: { sponsor: "Selene University", days: 3, grantMillionDollars: 185 },
   graceDays: 3,
@@ -159,6 +160,7 @@ export const crew = {
   arrivalResidents: 12,
   teamsResidents: 48,
   communityResidents: 100,
+  presence: { minimum: 120, localPercent: 75, roles: 3, intervals: 3 },
   goodPercent: 90,
   nightResidents: 24,
   dawnReserve: 0.2,

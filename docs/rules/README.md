@@ -19,6 +19,7 @@ These hold throughout, so the files for each system don't repeat them:
 - [Screen and controls](screen-and-controls.md)
 - [Milestones](milestones.md)
 - [Construction](construction.md)
+- [Major undertakings](undertakings.md)
 - [Power](power.md)
 - [The Mission Director](mission-director.md)
 - [Radiation](radiation.md)

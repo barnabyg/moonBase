@@ -1,3 +1,8 @@
+import { commissioned } from "./commissioning";
+import { validPresence } from "./presence";
+import { validUndertakings } from "./undertakings";
+import { qualified, validUniversity } from "./university";
+import { assembly } from "../catalogue/resources";
 import { needsStation, nearbyStations } from "./field-station";
 import { facility } from "../catalogue/community";
 import { validProduction } from "./fabrication";
@@ -76,6 +81,7 @@ export type ReadResult =
  */
 export function writeSaveDocument(state: CampaignState): string {
   const { random, ...rest } = state;
+  const history = state.crew?.presence;
   return JSON.stringify(
     {
       format: SAVE_FORMAT,
@@ -83,8 +89,30 @@ export function writeSaveDocument(state: CampaignState): string {
       random,
       state: rest,
     },
-    (_key, value: unknown) => (value === undefined ? null : value),
-    2,
+    (_key, value: unknown) => {
+      // A full history repeats these fifteen field names tens of thousands of times.
+      // Keep all numeric precision while staying under the desktop file limit.
+      if (history && value === history.balances)
+        return history.balances.map((b) => [
+          b.minutes,
+          b.food,
+          b.water,
+          b.oxygen,
+          b.medical,
+          b.spares,
+          b.made,
+          b.used,
+          b.change.food,
+          b.change.water,
+          b.change.oxygen,
+          b.change.medical,
+          b.change.spares,
+          b.change.made,
+          b.change.used,
+        ]);
+      return value === undefined ? null : value;
+    },
+    history ? undefined : 2,
   );
 }
 
@@ -141,9 +169,49 @@ export function readSaveDocument(
       (history.current.made > 0 || history.records.some((r) => r.made > 0))
     )
       campaign.furnaceBatch = true;
-    if (!validProduction(campaign))
+    for (const cargo of [
+      campaign.bulkResources,
+      campaign.lander.exports,
+      campaign.exportsToLoad,
+    ]) {
+      if (
+        cargo.some(
+          (line) =>
+            line.resourceId === assembly.resourceId &&
+            line.kilograms % assembly.kilograms !== 0,
+        )
+      )
+        return damaged("incomplete spacecraft assembly");
+    }
+    const works = campaign.undertakings?.find((p) => p.kind === "works");
+    const units = (cargo: typeof campaign.lander.exports) =>
+      cargo.reduce(
+        (n, line) =>
+          line.resourceId === assembly.resourceId
+            ? n + line.kilograms / assembly.kilograms
+            : n,
+        0,
+      );
+    const stock = units(campaign.bulkResources),
+      loading = units(campaign.exportsToLoad);
+    const total =
+      stock +
+      units(campaign.lander.exports) +
+      (campaign.exportLoading?.collected ? loading : 0) +
+      (works?.results ?? 0);
+    const panels =
+      campaign.production?.find((p) => p.componentId === "solar-panel")
+        ?.discarded ?? 0;
+    if (
+      (!campaign.exportLoading?.collected && loading > stock) ||
+      (total > 0 && (!works || !commissioned(works))) ||
+      total !== (works?.fabricated ?? 0) ||
+      total > panels
+    )
+      return damaged("inconsistent spacecraft fabrication");
+    if (!validUndertakings(campaign) || !validProduction(campaign))
       return damaged("inconsistent local Component production");
-    if (!validReservations(campaign))
+    if (!validUniversity(campaign) || !validReservations(campaign))
       return damaged(
         "invalid Crew reservation, qualification or workplace capacity",
       );
@@ -847,18 +915,23 @@ const lifeSupportRecord = object({
 
 const spareComponentRecord = object({ made: amount, used: amount });
 
+const specialismField = oneOf<Specialism>({
+  scientist: true,
+  engineer: true,
+  botanist: true,
+  technician: true,
+  geologist: true,
+  medic: true,
+});
 const person = {
+  qualifications: optional(list(specialismField)),
+  studies: optional(
+    list(object({ role: specialismField, minutes: wholeNumber })),
+  ),
   visitor: optional(boolean),
   id: text,
   name: text,
-  specialism: oneOf<Specialism>({
-    scientist: true,
-    engineer: true,
-    botanist: true,
-    technician: true,
-    geologist: true,
-    medic: true,
-  }),
+  specialism: specialismField,
   portrait: wholeNumber,
   experienceDays: amount,
   doseMillisieverts: optional(amount),
@@ -956,6 +1029,25 @@ const simulationFields = object({
   micrometeorite: object({ strikesAtMinute: wholeNumber }),
   spareComponentsWarnedMinutes: optional(wholeNumber),
   fundingMillionDollars: finiteNumber,
+  undertakings: optional(
+    list(
+      object({
+        kind: oneOf({ observatory: true, works: true, garden: true }),
+        siteId: text,
+        stages: list(
+          object({
+            localKilograms: wholeNumber,
+            kilograms: wholeNumber,
+            localComponents: list(componentCount),
+          }),
+        ),
+        minutes: finiteNumber,
+        fabricated: optional(wholeNumber),
+        results: wholeNumber,
+        lastResultMinute: optional(wholeNumber),
+      }),
+    ),
+  ),
   production: optional(
     list(
       object({
@@ -979,6 +1071,57 @@ const simulationFields = object({
       ),
       arrival: optional(
         object({ minutes: wholeNumber, interruption: optional(text) }),
+      ),
+      presence: optional(
+        object({
+          minutes: wholeNumber,
+          populationMinutes: wholeNumber,
+          lastImport: optional(wholeNumber),
+          interruption: optional(text),
+          made: wholeNumber,
+          used: wholeNumber,
+          results: list(object({ siteId: text, minute: wholeNumber })),
+          balances: list((value, path) => {
+            if (!Array.isArray(value) || value.length !== 15)
+              throw refuse(path, "isn't an independence sample");
+            const [
+              minutes,
+              food,
+              water,
+              oxygen,
+              medical,
+              spares,
+              made,
+              used,
+              df,
+              dw,
+              dox,
+              dm,
+              ds,
+              dp,
+              du,
+            ] = value as unknown[];
+            return {
+              minutes: wholeNumber(minutes, path),
+              food: amount(food, path),
+              water: amount(water, path),
+              oxygen: amount(oxygen, path),
+              medical: wholeNumber(medical, path),
+              spares: wholeNumber(spares, path),
+              made: wholeNumber(made, path),
+              used: wholeNumber(used, path),
+              change: {
+                food: finiteNumber(df, path),
+                water: finiteNumber(dw, path),
+                oxygen: finiteNumber(dox, path),
+                medical: finiteNumber(dm, path),
+                spares: finiteNumber(ds, path),
+                made: finiteNumber(dp, path),
+                used: finiteNumber(du, path),
+              },
+            };
+          }),
+        }),
       ),
       community: optional(
         object({
@@ -1033,6 +1176,20 @@ const simulationFields = object({
           ),
           interruption: optional(text),
           interruptedAt: optional(wholeNumber),
+        }),
+      ),
+      university: optional(
+        object({
+          started: boolean,
+          graduated: boolean,
+          course: optional(
+            object({
+              role: specialismField,
+              mentorId: text,
+              learnerId: text,
+              labId: text,
+            }),
+          ),
         }),
       ),
       careSeed: optional(randomWord),
@@ -1392,7 +1549,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       if (rover === undefined) continue;
       const journey = state.expeditions.find((e) => e.roverId === rover);
       if (
-        person.specialism !== "geologist" ||
+        !qualified(person, "geologist") ||
         crew.returnIds?.includes(person.id) ||
         occupiedRovers.has(rover) ||
         !journey ||
@@ -1418,6 +1575,8 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
       throw refuse(field, "has invalid payroll dates or arrears");
     if (!validSupplyHistory(state))
       throw refuse(field, "has an invalid supply history");
+    if (!validPresence(state))
+      throw refuse(field, "has invalid independence history");
     if (!validCommunity(state))
       throw refuse(field, "has invalid Community clocks");
     const elapsed = crew.arrival?.minutes ?? 0;
@@ -1515,6 +1674,13 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
                   facility(s.structureTypeId)),
             )) ||
           (j.id !== "maintenance" &&
+            !state.undertakings?.some(
+              (p) =>
+                p.kind !== "garden" &&
+                p.kind === j.id &&
+                commissioned(p) &&
+                j.target <= 1,
+            ) &&
             j.id !== "field-geology" &&
             j.id !== "advanced-purification" &&
             !roles.some((r) => r === j.id) &&
@@ -1605,6 +1771,19 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
         )
       )
         throw refuse(field, "has invalid career events");
+      const learned = [
+        ...(person.qualifications ?? []),
+        ...(person.studies ?? []).map((s) => s.role),
+      ];
+      if (
+        new Set([person.specialism, ...learned]).size !== 1 + learned.length ||
+        person.studies?.some(
+          (s) => s.minutes < 1 || s.minutes >= catalogue.crew.courseMinutes,
+        ) ||
+        (learned.length && (person.visitor || !crew.university?.started)) ||
+        (person.qualifications?.length && !crew.university?.graduated)
+      )
+        throw refuse(field, "has invalid qualifications or training");
       const dose = person.doseMillisieverts ?? 0;
       if (
         dose > catalogue.radiation.doseLimitMillisieverts ||

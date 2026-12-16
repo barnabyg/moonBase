@@ -1,3 +1,4 @@
+import { readUndertakings } from "./undertakings";
 import { localFor } from "./fabrication";
 import { readCrew } from "./crew";
 import { cropPreviews, type projectHarvest } from "./crops";
@@ -297,6 +298,7 @@ export interface StructureSnapshot {
    * performance. Always 0 for any other Structure.
    */
   readonly cropDates?: {
+    packs: number;
     immediate: number | undefined;
     queued: number | undefined;
   };
@@ -377,6 +379,7 @@ export interface PowerNetworkSnapshot {
 
 /** An immutable view of everything the renderer and the interface need. */
 export interface Snapshot {
+  readonly undertakings: ReturnType<typeof readUndertakings>;
   readonly crew: ReturnType<typeof readCrew>;
   readonly food: Readonly<ReturnType<typeof readFood>>;
   readonly clock: ClockSnapshot;
@@ -543,6 +546,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
     observingProgramme: readObservingProgramme(state),
     experimentsLabs: readExperimentsLabs(state),
     infraredTelescopes: readInfraredTelescopes(state),
+    undertakings: copy(readUndertakings(state)),
     radioArrays: readRadioArrays(state),
     unlockedDesignIds: [...state.unlockedDesignIds],
     milestones: readMilestones(state),

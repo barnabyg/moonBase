@@ -116,6 +116,14 @@ const wafers = (kilograms: number): ExportLine[] => [
 ];
 
 describe("the Exports to load", () => {
+  it("refuses a save with a partial spacecraft assembly aboard", () => {
+    const doc = JSON.parse(scenario().campaign.save()) as {
+      state: { lander: { exports: ExportLine[] } };
+    };
+    doc.state.lander.exports = [{ resourceId: "assemblies", kilograms: 45 }];
+    expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
+  });
+
   it("start with nothing to load and nothing aboard", () => {
     expect(scenario().state.exports).toEqual({
       toLoad: [],

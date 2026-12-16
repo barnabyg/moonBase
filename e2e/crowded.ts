@@ -53,7 +53,7 @@ export function plantBaseSave(edit: (state: PlantBaseState) => void): SaveFile {
 }
 
 /**
- * That base with some of each bulk resource on the crowded catalogue, and
+ * That base with 15 bulk resources in stock, and
  * little enough silicon that the vacuum fabrication plant will soon use it up.
  */
 export function crowdedSave(): SaveFile {
@@ -69,6 +69,7 @@ export function crowdedSave(): SaveFile {
       "precision-optics": 20,
       samples: 40,
       wastewater: 100,
+      assemblies: 0,
       respiration: 25,
     };
     const known = catalogue.bulkResources.map(({ id }) => id);

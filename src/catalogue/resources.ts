@@ -4,6 +4,12 @@ import type { Catalogue } from "./types";
 // What the base keeps and uses up: bulk resources, Exports, Components, its
 // starting stock, and what the Mission Director needs to stay alive.
 
+export const assembly = {
+  resourceId: "assemblies",
+  kilograms: 60,
+  host: "array-works",
+};
+
 export const bulkResources: Catalogue["bulkResources"] = [
   { id: "regolith", label: "Regolith" },
   { id: "metals", label: "Metals" },
@@ -14,6 +20,7 @@ export const bulkResources: Catalogue["bulkResources"] = [
   { id: "propellant", label: "Propellant" },
   { id: "precision-optics", label: "Precision optics" },
   { id: "samples", label: "Samples" },
+  { id: assembly.resourceId, label: "Spacecraft assemblies" },
   { id: "wastewater", label: "Domestic wastewater" },
   { id: "respiration", label: "Exhaled CO₂ (oxygen equivalent)" },
 ];
@@ -76,6 +83,7 @@ export const exports: Catalogue["exports"] = [
       thenMillionDollarsPerKilogram: [1, 0.75, 0.5],
     },
   },
+  { resourceId: assembly.resourceId, priceMillionDollarsPerKilogram: 2 },
 ];
 
 // Digging from one level to the other is about a day's work, wearing the

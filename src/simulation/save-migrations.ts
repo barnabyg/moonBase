@@ -1227,6 +1227,12 @@ export const migrations: readonly Migration[] = [
   (document) => ({ ...document }),
   // 61 to 62: no prior record of continuous community wellbeing.
   (document) => ({ ...document }),
+  // 62 to 63: existing arrays have no undertaking installed.
+  (document) => ({ ...document }),
+  // 63 to 64: no earlier local courses or qualifications.
+  (document) => ({ ...document }),
+  // 64 to 65: no three-Lunation history.
+  (document) => ({ ...document }),
 ];
 
 /**

@@ -290,7 +290,9 @@ export function createProjects(
                   crew.projects.some((p) => p.labId === l.id),
                 )
               ? "Finish a project or build another staffed laboratory."
-              : "Choose an idle laboratory.";
+              : crew.university.course
+                ? "Pause teaching in Crew jobs to free the university laboratory."
+                : "Choose an idle laboratory.";
       setText(
         progress,
         `${effort} / ${spec.personDays} person-days. ${done ? "" : where}`,
@@ -299,7 +301,9 @@ export function createProjects(
         done && !spec.repeatable
           ? []
           : crew.labs.filter(
-              (l) => !crew.projects.some((p) => p.labId === l.id),
+              (l) =>
+                crew.university.course?.labId !== l.id &&
+                !crew.projects.some((p) => p.labId === l.id),
             );
       const next = JSON.stringify([
         done,

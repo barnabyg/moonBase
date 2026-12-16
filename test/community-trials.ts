@@ -13,7 +13,7 @@ export function communityBase(seed: number, population = 100) {
   };
   const s = doc.state;
   s.reachedMilestoneIds = catalogue.milestones
-    .filter((m) => m.actId !== "act-7")
+    .filter((m) => m.actId !== "act-7" && m.actId !== "act-8")
     .map((m) => m.id);
   s.unlockedDesignIds = catalogue.designs.map((d) => d.id);
   const add = checkpointBuilder(s);
@@ -25,7 +25,7 @@ export function communityBase(seed: number, population = 100) {
     habitatId: "buried-habitat-0",
     movedInAtMinute: 0,
   };
-  add("crew-habitat", 5);
+  add("crew-habitat", Math.max(5, Math.ceil(population / 20)));
   add("dining-hall");
   add("recreation-room");
   add("exercise-room");

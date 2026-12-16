@@ -64,6 +64,8 @@ export function dismantleStructure(
   if (isDueToBeDismantled(state, structureId)) {
     return { ok: false, message: "It is already being dismantled." };
   }
+  if (state.undertakings?.some((p) => p.siteId === structureId))
+    return { ok: false, message: "This site houses a permanent undertaking." };
   if (structure.vault?.occupiedBerths || structure.vault?.bookedBerths)
     return {
       ok: false,
@@ -173,6 +175,8 @@ export function takeOffBase(state: CampaignState, structureId: string): void {
         cable.toStructureId === structureId),
   );
   if (state.crew) {
+    if (state.crew.university?.course?.labId === structureId)
+      delete state.crew.university.course;
     for (const p of state.crew.residents)
       if (p.reservation === structureId) p.reservation = undefined;
     for (const p of state.crew.projects ?? [])

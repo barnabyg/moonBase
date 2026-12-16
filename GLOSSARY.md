@@ -21,7 +21,7 @@ A named achievement that marks progress through the Campaign, such as the Lander
 _Avoid_: goal, objective, achievement
 
 **Act**:
-A stretch of the Campaign with its own bottleneck, Mechanic, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. The first Act is followed by Independence, Scale, Permanence, Arrival, Living off the Moon and Community.
+A stretch of the Campaign with its own bottleneck, Mechanic, Milestones and pacing target. The current Act is the one holding the earliest Milestone not yet reached, or the last Act once every Milestone is reached. The first Act is followed by Independence, Scale, Permanence, Arrival, Living off the Moon, Community and A world of our own.
 _Avoid_: chapter, level, stage, era
 
 **Mechanic**:
@@ -209,6 +209,9 @@ _Avoid_: refinery, fuel plant
 A Plant that makes precision optics from silicon and metals, with water as coolant, which it never takes below the reserve. A grinding line makes them two and a half times as fast, for two and a half times the water.
 _Avoid_: lens factory
 
+**Spacecraft works**:
+An undertaking at an Array works. An engineer converts locally made solar panels into spacecraft assemblies, each a 60 kg Export that counts as a result on arrival at Earth.
+
 **Array works**:
 A Plant that makes what a solar array is built from at the base, from silicon and metals, so that more power needs no Launch.
 _Avoid_: factory, panel plant
@@ -306,6 +309,15 @@ _Avoid_: car park, garage, depot
 The first stage of Construction, when the ground is cleared and graded for a Structure, and, for a Structure the regolith printer prints, the Regolith it is printed from is dug on the site, with none of it going into the base's stock.
 _Avoid_: groundwork, levelling
 
+**Major undertaking**:
+A permanent expansion of a commissioned Structure. Each stage records the local share of its installed Component mass. An Extension offers another chance to install at least 75% locally made mass in one stage.
+
+**Pressurised garden**:
+A Major undertaking that doubles edible output and nutrient use in one growing hall. It needs life support from an occupied Crew vault. Each Harvest that adds food to storage counts once.
+
+**Radio observatory**:
+A Major undertaking on a radio telescope array. A scientist completes survey rounds separately from the automatic Radio sky survey.
+
 **Advanced fabrication**:
 An engineer making a thin-film solar panel from local metals and silicon at an Array works after Materials study. A locally made panel is an advanced Component. Its mass counts once when the solar array passes Commissioning.
 
@@ -396,6 +408,9 @@ The Launch manifest's comparison of the current population with the proposed pas
 
 **Resilience comparison**:
 A read-only replay of Crew supplies through Night and dawn. It compares ordinary operation, a lost harvest and loss of the largest active recycler of each kind, including whether an extra delivery prevents harm.
+
+**Lunar university**:
+A powered staffed or insulated laboratory teaching one resident at a time. A mentor with one completed shift trains a learner for four working hours. Graduates keep their original Specialism and can work in their new one.
 
 **Specialism**:
 A recruit's qualification as a scientist, engineer, botanist, technician, geologist or medic.
@@ -532,3 +547,7 @@ _Avoid_: day, daytime, lunar day
 **Night**:
 The part of a Lunation when the base gets no sunlight, so solar power is unavailable and the base runs on stored power.
 _Avoid_: dark period, lunar night
+
+**Independent supply**
+
+The Act 8 rolling test of 120 supplied residents over three Lunations. It checks five essential stocks, supply landings and local replacement of consumed spare Components. The final Milestone also requires a result in every Lunation from one Major undertaking.

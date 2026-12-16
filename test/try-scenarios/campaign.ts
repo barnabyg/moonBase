@@ -1,3 +1,7 @@
+import { gunzipSync } from "node:zlib";
+import { readFileSync } from "node:fs";
+import { gardenSave } from "./garden";
+import { observatorySave } from "./observatory";
 import { loadSample } from "../sample-saves";
 import { communityBase } from "../community-trials";
 import { livingBase } from "../living-trials";
@@ -197,6 +201,7 @@ export function crewHabitatSave(): string {
             m.actId !== "act-5" &&
             m.actId !== "act-6" &&
             m.actId !== "act-7" &&
+            m.actId !== "act-8" &&
             m.id !== "crew-habitat-commissioned",
         )
         .map((m) => m.id);
@@ -457,6 +462,22 @@ export function arrayWorksSave() {
   }
   throw Error("No running Array works");
 }
+/** One local mast and panel, with the next panel under way. */
+export function spacecraftSave() {
+  const loaded = loadCampaign(arrayWorksSave());
+  if (!loaded.ok) throw Error(loaded.message);
+  const game = loaded.campaign;
+  const site = game
+    .snapshot()
+    .structures.find((s) => s.structureTypeId === "array-works");
+  if (!site) throw Error("Missing Array works");
+  game.advance(36 * 60);
+  const recipe = game.setPlantRecipe(site.id, "solar-panels");
+  if (!recipe.ok) throw Error(recipe.message);
+  game.advance(24 * 60);
+  return game.save();
+}
+
 export function fabricationSave() {
   const result = loadCampaign(arrayWorksSave());
   if (!result.ok) throw Error(result.message);
@@ -660,7 +681,38 @@ export function arrivalSave() {
   throw Error("Arrival base construction stalled");
 }
 
+export function presenceSave() {
+  return gunzipSync(
+    readFileSync(new URL("../saves/version-65.moonbase.gz", import.meta.url)),
+  ).toString("utf8");
+}
+export function universitySave() {
+  const doc = JSON.parse(communityBase(6, 120).save()) as {
+    state: import("../../src/simulation/campaign").CampaignState;
+  };
+  for (const p of doc.state.crew?.residents ?? [])
+    if (p.id.endsWith("-0")) p.experienceDays = 1;
+  return JSON.stringify(doc);
+}
 export const campaignScenarios: readonly TryScenario[] = [
+  {
+    id: "university",
+    title: "120 residents, six mentors and two idle laboratories",
+    steps: [
+      "Open Crew jobs → Lunar university. Choose botanist, a mentor and a learner. Start course and run at 20x for four game hours.",
+      "Teach engineer and medic to two more learners. Then assign all three graduates to the Dining hall, Recreation room and Exercise room. Check 3/3 locally trained specialisms working.",
+    ],
+    save: universitySave,
+  },
+  {
+    id: "act-8",
+    title: "One minute before a permanent presence",
+    steps: [
+      "Pause and open Crew jobs → Independence. Check 120 residents, three results intervals, spare production and five opening balances.",
+      "Save and Load. Advance one minute to earn both final milestones. Choose Carry on and start another undertaking.",
+    ],
+    save: presenceSave,
+  },
   {
     id: "act-7",
     title: "Community with 100 residents and two laboratories",
@@ -725,6 +777,16 @@ export const campaignScenarios: readonly TryScenario[] = [
     save: fabricationSave,
   },
   {
+    id: "spacecraft",
+    title: "A running Array works with a local mast and panel",
+    steps: [
+      "In Crew jobs open Major undertakings and install all three Spacecraft works stages. Reserve Esteban Reyes there.",
+      "Run at 20x until an assembly is ready. In Launch manifest under Exports enter 60 kg of spacecraft assemblies. Expect 40 kg left for other Exports.",
+      "Send the Lander. Expect one result in Crew jobs only once the Lander reaches Earth.",
+    ],
+    save: spacecraftSave,
+  },
+  {
     id: "field-station",
     title: "A geologist under cover as the field station breaks down",
     steps: [
@@ -784,6 +846,25 @@ export const campaignScenarios: readonly TryScenario[] = [
       game.advance(2);
       return game.save();
     },
+  },
+  {
+    id: "garden",
+    title: "A supplied growing hall ready for a pressurised garden",
+    steps: [
+      "Open Crew jobs → Major undertakings. Install the three garden stages. Assign one botanist.",
+      "Open Growing hall in Base. Choose Staple, Change now and confirm. Run at 20x until two packs are spent. Switch off and confirm, then switch on again.",
+      "Skip ahead until 192 kg is stored. Check Results in Crew jobs. Another retained harvest brings the count to two.",
+    ],
+    save: () => gardenSave(cropSave()),
+  },
+  {
+    id: "observatory",
+    title: "Radio observatory with a quiet array and local panels",
+    steps: [
+      "Open Crew jobs and expand Major undertakings. Review each stage and install Foundation, Installation, Commissioning and Extension.",
+      "Set Scientists to assign to one. Run at 20x. Check the installed extension for 75% local mass and watch the first result arrive.",
+    ],
+    save: () => observatorySave(crewResidentSave()),
   },
   {
     id: "crew-jobs",
@@ -863,9 +944,9 @@ export const campaignScenarios: readonly TryScenario[] = [
     steps: [
       'Look at the status panel\'s Milestones: it says "Act 1" and what the Act asks, then "Now" with Power storage before the first Night and the first two lines of its hint, with no "Next" line as none is left. Press "Show all" under the hint, or Tab to it and press Enter: the whole hint shows, and "Show less" folds it again.',
       "Pick the Battery bank in the build menu, place it on clear ground beside the Lander, and set the game to 20x. In a few real seconds the Robot has built it.",
-      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 7: Community begins, the last Act there is.',
-      'The panel now says "Act 7: Community" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
-      'A "Ready for Crew" message opens over everything, as every Milestone is now reached, with the game paused. Press Carry on: the game runs at 20x again.',
+      'A notification says "Milestone reached: Power storage before the first Night", and another that Act 8: A world of our own begins, the last Act there is.',
+      'The panel now says "Act 8: A world of our own" and what it asks, with "Everything this Act asks of you is done." Then "Now" says "Every Milestone reached", with a hint that the Campaign carries on, and still no "Next" line. None of the lines below has moved up.',
+      'A "A permanent presence" message opens over everything, as every Milestone is now reached, with the game paused. Press Carry on: the game runs at 20x again.',
       "Leave the game running: it carries on, and nothing ends.",
       'Click the Milestones title to fold it: beside the title it says "every Milestone reached".',
     ],

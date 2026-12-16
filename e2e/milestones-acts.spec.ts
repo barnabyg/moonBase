@@ -100,8 +100,10 @@ test("with the last Milestone reached, the panel shows the last Act, and says so
   await expect(section.notifications).toContainText(
     "Milestone reached: Power storage before the first Night",
   );
-  await expect(section.notifications).toContainText("Act 7: Community begins.");
-  await expect(section.act).toHaveText("Act 7: Community");
+  await expect(section.notifications).toContainText(
+    "Act 8: A world of our own begins.",
+  );
+  await expect(section.act).toHaveText("Act 8: A world of our own");
   await expect(section.asks).toHaveText(
     "Everything this Act asks of you is done.",
   );
@@ -113,7 +115,9 @@ test("with the last Milestone reached, the panel shows the last Act, and says so
   expect(after?.y).toBeGreaterThanOrEqual(before?.y ?? Infinity);
 
   // It comes as the last Milestone still to reach is reached, whichever it is.
-  const celebration = page.getByRole("dialog", { name: "Ready for Crew" });
+  const celebration = page.getByRole("dialog", {
+    name: "A permanent presence",
+  });
   await expect(celebration).toBeVisible();
   await celebration.getByRole("button", { name: "Carry on" }).click();
   await expect(celebration).toBeHidden();

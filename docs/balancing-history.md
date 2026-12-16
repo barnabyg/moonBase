@@ -392,3 +392,22 @@ Catalogue 112, seed `20261025`, [prepared Act 4 checkpoint](reference-campaign.m
 | 64.5 plus one minute | With full rations, Skip reaches the last Milestone after a reload one minute before it. No casualties. Funding $4,182M, food 187.2 kg, common oxygen 10.7 kg, common water 310.7 kg and 30 spare Components. Recovery returned over 1,000 kg. The network still had over 300 kWh at dawn. The Director’s dose rose from 0.203 to 1.425 mSv, leaving 598.575 mSv. |
 
 This took 12 min 54 s of equivalent running time at 20x, excluding player decisions. Total inbound mass was 2,488 kg. Sample analysis and Water recovery each earned 10 Science. The next flight matters immediately. A stock-only warning gave the Director 12 days 16 hours of oxygen. Return the first scientist, send for 400 kg oxygen, 700 kg water and 256 kg food and rehire at Earth. The scientist lands ten days later with the same experience and dose. The 12-resident Milestone stays earned.
+
+## First Crew expansion at catalogue 134
+
+### From landing
+
+The long-game guide still stops at day 3,000 without Crew. From the repository root, `npm.cmd run presence-fresh -- 6` plays that guide and branches twice from the same save. Use 21 or 20261025 to repeat on another seed. This measures the start of expansion. No continuous play from landing to 120 has been demonstrated.
+
+The reference seed's pre-change guide reached day 3,000 in 685 seconds at $44,653.4M and 580.47 mSv. Seed 20261026 lost Habitat power on day 1,610.45 (209 seconds). Catalogue 134 on seeds 6 and 21 reached day 3,000 in 770 and 774 seconds respectively. Timing here is elapsed machine time under parallel load. The original four-Act balancing figures above remain historical.
+
+On both 6 and 21, wait for the locked flight, then import a laboratory, cultivation supplies, a correlator and 16 tiles. Run Array works for the observatory foundation. Place the lab at (101, −117) m and water recovery at (115, −117) m. Fly three teams of four. The careful plan waits two extra days after each arrival. Both earned Act 5 and the university, training, local stage and survey goals without deaths, importing 6,460 kg including passengers since day 3,000.
+
+| Seed | Pace    |  Day | Funding ($M) | Director margin (mSv) | Food (kg) |
+| ---- | ------- | ---: | -----------: | --------------------: | --------: |
+| 6    | Fast    | 3098 |      41963.4 |                 31.81 |     430.4 |
+| 6    | Careful | 3104 |      41959.4 |                 31.79 |     379.2 |
+| 21   | Fast    | 3098 |      43422.6 |                 10.68 |     430.4 |
+| 21   | Careful | 3104 |      43418.6 |                 10.66 |     379.2 |
+
+At 20× this is about 10 h 20 min. The reference seed already had tiles and an editable flight. Its branches reached days 3,078 and 3,084 with 5,660 kg imported, but the slower one still needed its first recovered kilogram. Even four additional vaults alone cost $55,680M and 65,600 kg at import prices before fees. This exceeds remaining Funding on every branch. The guide stops with high-value industry switched off to protect essential supplies. Financing sustained exports, building the larger grid and testing the Director's margin during that expansion remain open.

@@ -110,6 +110,7 @@ export function createCropControls(
       if (!crop) return;
       const mode = selected();
       const dates = s.cropDates;
+      const packs = dates?.packs ?? 1;
       const preview =
         mode !== "science" && mode !== crop.mode && dates?.immediate
           ? ` If changed now, harvest ${formatMoment(dates.immediate)}.${s.growingMinutes && dates.queued ? " Next round harvest " + formatMoment(dates.queued) + "." : ""} Assumes a botanist available at sowing and daily, steady supplies, rations and Condition.`
@@ -117,10 +118,10 @@ export function createCropControls(
       const output =
         mode === "science"
           ? `${type.growing.science} Science in ${type.growing.lengthHours} h`
-          : `${cropYield(type.id, mode)} kg food in ${catalogue.food.cropDays} days · 1 pack · 1 botanist per day`;
+          : `${cropYield(type.id, mode) * packs} kg food in ${catalogue.food.cropDays} days · ${plural(packs, "pack")} · 1 botanist per day`;
       setText(
         details,
-        `${output} · ${type.recipes?.[0]?.inputs[0]?.kilogramsPerHour} kg water/h · ${type.power.daylightDrawKilowatts}/${type.power.nightDrawKilowatts} kW day/Night. ${benefits[mode]}${preview} Next round preserves progress.${mode !== "science" && !food.nutrients ? " No pack for the next sowing. Wait for recovery or import Nutrients under Supplies." : ""}`,
+        `${output} · ${type.recipes?.[0]?.inputs[0]?.kilogramsPerHour} kg water/h · ${type.power.daylightDrawKilowatts}/${type.power.nightDrawKilowatts} kW day/Night. ${benefits[mode]}${preview} Next round preserves progress.${mode !== "science" && food.nutrients < packs ? " Need more nutrients for the next sowing. Wait for recovery or import Nutrients under Supplies." : ""}`,
       );
       if (!harvest) {
         setText(plan, "");

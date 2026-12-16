@@ -6,18 +6,20 @@ export interface Celebration {
   readonly text: string;
 }
 
-/** Celebrate the transition only on the tick that completes Acts 1–4, in any order. */
+/** Celebrate the transition only on the tick that completes each group of Acts, in any order. */
 export function findCelebration(
   events: readonly GameEvent[],
   reachedIds: readonly string[],
 ): Celebration | undefined {
+  let result: Celebration | undefined;
   let changed = false;
   for (const { id, celebration } of catalogue.milestones) {
-    if (!reachedIds.includes(id)) return;
+    if (!reachedIds.includes(id)) break;
     if (
       events.some((e) => e.kind === "milestone-reached" && e.milestoneId === id)
     )
       changed = true;
-    if (celebration) return changed ? celebration : undefined;
+    if (celebration && changed) result = celebration;
   }
+  return result;
 }

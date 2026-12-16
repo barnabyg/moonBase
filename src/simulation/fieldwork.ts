@@ -1,3 +1,4 @@
+import { qualified } from "./university";
 import type { GameEvent } from "./events";
 import { stationFor, needsStation, recallMapMinute } from "./field-station";
 import { spares } from "./maintenance";
@@ -38,13 +39,16 @@ export function startFieldwork(
     return refuse("Send a Prospecting Expedition first to find this Deposit.");
   const crew = state.crew;
   const person = crew?.residents.find((p) => p.id === personId);
-  if (!crew || !person || person.specialism !== "geologist")
+  if (!crew || !person || !qualified(person, "geologist"))
     return refuse("Book a geologist in Launch manifest first.");
   if (crew.returnIds?.includes(personId))
     return refuse(
       "Remove the geologist from the return flight in Launch manifest.",
     );
-  if (availability(person, state.elapsedMinutes) !== "available")
+  if (
+    availability(person, state.elapsedMinutes, crew.university?.course) !==
+    "available"
+  )
     return refuse(
       "Choose a fit, rested geologist at the base. Check Crew jobs.",
     );
