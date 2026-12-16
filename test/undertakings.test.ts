@@ -94,3 +94,15 @@ it("loses an incomplete round on power loss", () => {
     results: 0,
   });
 });
+
+it("resumes the version 63 survey without losing work or granting qualifications", () => {
+  const game = loadSample("version-63.moonbase");
+  const start = game.snapshot();
+  expect(start.undertakings[0]).toMatchObject({ minutes: 90, results: 0 });
+  expect(start.crew.university.graduated).toBe(false);
+  game.advance(150);
+  expect(game.snapshot().undertakings[0]).toMatchObject({
+    minutes: 0,
+    results: 1,
+  });
+});
