@@ -1,4 +1,6 @@
 import { qualified } from "./university";
+import { gardenAt, gardenSupplyProblem } from "./garden";
+import { recordResult } from "./undertakings";
 import { residentMinutes } from "./robot-expedition";
 import { catalogue } from "../catalogue";
 import type { CampaignState } from "./campaign";
@@ -96,7 +98,9 @@ export function projectHarvest(
 ) {
   const crop = s.crop;
   if (!crop || crop.mode === "science") return undefined;
-  const kilograms = cropYield(s.structureTypeId, crop.mode);
+  const garden = gardenAt(state, s.id);
+  const packs = garden ? 2 : 1;
+  const kilograms = cropYield(s.structureTypeId, crop.mode) * packs;
   const residents = state.crew?.residents ?? [];
   const half = state.crew?.halfRations;
   const job = jobs.find((j) => j.id === s.id);
@@ -154,7 +158,7 @@ export function projectHarvest(
     Math.max(0, before + kilograms - food.capacityKilograms),
   );
   const needs =
-    !s.growingMinutes && !food.nutrients
+    !s.growingMinutes && food.nutrients < packs
       ? "Wait for waste processing or import Nutrients in Supplies."
       : s.switchedOff
         ? "Switch on to restart."
@@ -174,7 +178,7 @@ export function projectHarvest(
     before,
     lost,
     atMinute,
-    needs,
+    needs: (garden && gardenSupplyProblem(state)) ?? needs,
     shortfall: Math.max(0, demand - food.kilograms),
   };
 }
@@ -206,7 +210,10 @@ export function cropPreviews(
     projectHarvest(state, newRound, food, jobs, start)?.atMinute;
   const immediate = date(state.elapsedMinutes);
   const queued = s.growingMinutes ? date(end) : immediate;
-  return { harvest, cropDates: { immediate, queued } };
+  return {
+    harvest,
+    cropDates: { immediate, queued, packs: gardenAt(state, s.id) ? 2 : 1 },
+  };
 }
 
 /** Earliest conditional harvest, gross of any overflow at that time. */
@@ -233,22 +240,25 @@ export function runCrop(
   const food = state.food;
   if (!food || crop.mode === "science") return [];
   const rules = catalogue.food;
-  const yieldKg = cropYield(s.structureTypeId, crop.mode);
+  const garden = gardenAt(state, s.id);
+  const packs = garden ? 2 : 1;
+  const supply = garden && gardenSupplyProblem(state);
+  const yieldKg = cropYield(s.structureTypeId, crop.mode) * packs;
   const atMinute = state.elapsedMinutes;
-  if (!s.powered) {
-    if (!reason || !s.growingMinutes) return [];
+  if (!s.powered || supply) {
+    if ((!reason && !supply) || !s.growingMinutes) return [];
     nextRound(s, crop);
     return [
       {
         kind: "crew-danger",
         atMinute,
-        message: `Lost ${yieldKg} kg crop (${reason}).${crop.mode === "experimental" ? " No crop evidence." : ""} Check the Greenhouse or growing hall for the new date and supplies.`,
+        message: `Lost ${yieldKg} kg crop (${supply ?? reason}).${crop.mode === "experimental" ? " No crop evidence." : ""} Check the Greenhouse or growing hall for the new date and supplies.`,
       },
     ];
   }
   if (!s.growingMinutes) {
-    if (!food.nutrients || !rate) return [];
-    food.nutrients--;
+    if ((food.nutrients ?? 0) < packs || !rate) return [];
+    food.nutrients = (food.nutrients ?? 0) - packs;
   }
   // One full shift prepares a day's growth. Rest uses that care without booking another worker.
   crop.careMinutes +=
@@ -263,6 +273,7 @@ export function runCrop(
     Math.max(0, readFood(state).capacityKilograms - food.kilograms),
   );
   if (kept > 0) {
+    if (garden) recordResult(state, garden);
     if (crop.mode === "experimental")
       food.cropEvidence = (food.cropEvidence ?? 0) + 1;
     if (crop.mode === "fresh") food.freshHarvestMinute = atMinute;

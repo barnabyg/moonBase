@@ -1,3 +1,4 @@
+import { gardenSave } from "./garden";
 import { observatorySave } from "./observatory";
 import { loadSample } from "../sample-saves";
 import { communityBase } from "../community-trials";
@@ -828,6 +829,16 @@ export const campaignScenarios: readonly TryScenario[] = [
       game.advance(2);
       return game.save();
     },
+  },
+  {
+    id: "garden",
+    title: "A supplied growing hall ready for a pressurised garden",
+    steps: [
+      "Open Crew jobs → Major undertakings. Install the three garden stages. Assign one botanist.",
+      "Open Growing hall in Base. Choose Staple, Change now and confirm. Run at 20x until two packs are spent. Switch off and confirm, then switch on again.",
+      "Skip ahead until 192 kg is stored. Check Results in Crew jobs. Another retained harvest brings the count to two.",
+    ],
+    save: () => gardenSave(cropSave()),
   },
   {
     id: "observatory",

@@ -99,7 +99,9 @@ export function undertakingPanel(
             ? "Ready to install."
             : "Optional extension available."),
       );
-      const staffed = jobs.find((j) => j.id === plan.kind)?.workers.length;
+      const staffed = jobs.find(
+        (j) => j.id === (plan.kind === "garden" ? plan.siteId : plan.kind),
+      )?.workers.length;
       const action =
         problem ??
         (staffed
@@ -111,7 +113,7 @@ export function undertakingPanel(
         status,
         stages.length < 3
           ? ""
-          : `Results ${results} / ${Math.floor(minutes)} minutes worked this round. ${action}`,
+          : `Results ${results} / ${Math.floor(minutes)} minutes ${plan.kind === "garden" ? "grown" : "worked"} this round. ${action}`,
       );
     };
   }

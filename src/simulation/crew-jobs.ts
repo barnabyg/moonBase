@@ -1,3 +1,4 @@
+import { gardenAt, gardenSupplyProblem } from "./garden";
 import { undertakingJobs } from "./undertakings";
 import { qualified, attending, teach, type Course } from "./university";
 import { facility } from "../catalogue/community";
@@ -87,6 +88,7 @@ function workplaces(state: CampaignState): Workplace[] {
       continue;
     }
     if (s.crop) {
+      const garden = gardenAt(state, s.id);
       result.push({
         id: s.id,
         specialism: "botanist",
@@ -94,7 +96,9 @@ function workplaces(state: CampaignState): Workplace[] {
         ready:
           s.powered &&
           s.crop.mode !== "science" &&
-          (s.growingMinutes > 0 || (state.food?.nutrients ?? 0) > 0),
+          (!garden || !gardenSupplyProblem(state)) &&
+          (s.growingMinutes > 0 ||
+            (state.food?.nutrients ?? 0) >= (garden ? 2 : 1)),
       });
       continue;
     }

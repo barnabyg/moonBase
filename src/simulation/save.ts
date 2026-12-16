@@ -981,7 +981,7 @@ const simulationFields = object({
   undertakings: optional(
     list(
       object({
-        kind: oneOf({ observatory: true, works: true }),
+        kind: oneOf({ observatory: true, works: true, garden: true }),
         siteId: text,
         stages: list(
           object({
@@ -1570,7 +1570,11 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
             )) ||
           (j.id !== "maintenance" &&
             !state.undertakings?.some(
-              (p) => p.kind === j.id && p.stages.length >= 3 && j.target <= 1,
+              (p) =>
+                p.kind !== "garden" &&
+                p.kind === j.id &&
+                p.stages.length >= 3 &&
+                j.target <= 1,
             ) &&
             j.id !== "field-geology" &&
             j.id !== "advanced-purification" &&

@@ -298,6 +298,7 @@ export interface StructureSnapshot {
    * performance. Always 0 for any other Structure.
    */
   readonly cropDates?: {
+    packs: number;
     immediate: number | undefined;
     queued: number | undefined;
   };

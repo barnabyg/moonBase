@@ -1,3 +1,4 @@
+import { gardenProblem, gardenOperationProblem } from "./garden";
 import { catalogue, type ComponentCount } from "../catalogue";
 import type { Specialism } from "../catalogue/crew";
 import type { CampaignState } from "./campaign";
@@ -12,7 +13,7 @@ import { inStock, takeFromStock } from "./stockpile";
 import { isDueToBeDismantled } from "./dismantling";
 import { spacecraftWorks, assemblyProblem, assemble } from "./spacecraft";
 
-export type Kind = "observatory" | "works";
+export type Kind = "observatory" | "works" | "garden";
 export interface Definition {
   kilowatts?: number;
   kind: Kind;
@@ -43,6 +44,20 @@ export const definitions: Definition[] = [
     ],
   },
   spacecraftWorks,
+  {
+    kind: "garden",
+    host: "growing-hall",
+    label: "Pressurised garden",
+    specialism: "botanist",
+    details:
+      "Cover Night at 3.5 kW, daylight at 1 kW and 2 kg water/h. Fit a cultivation kit. Keep an occupied Crew vault powered with oxygen. Sow with 2 nutrient packs for double food in 9 days.",
+    stages: [
+      [{ componentId: "hall-vault-section", count: 4 }],
+      [{ componentId: "light-pipe", count: 6 }],
+      [{ componentId: "airlock", count: 1 }],
+      [{ componentId: "solar-panel", count: 4 }],
+    ],
+  },
 ];
 interface Stage {
   localComponents: ComponentCount[];
@@ -87,9 +102,11 @@ function mass(parts: readonly ComponentCount[]) {
     0,
   );
 }
-function siteProblem(state: CampaignState, site: StructureState) {
+function siteProblem(state: CampaignState, site: StructureState, index = 3) {
   if (isDueToBeDismantled(state, site.id)) return "Cancel dismantling first.";
   if (!site.conditionPercent) return "Repair this site first.";
+  if (site.structureTypeId === "growing-hall")
+    return gardenProblem(state, site, index);
   if (site.structureTypeId === spacecraftWorks.host && !site.powered)
     return "Switch on Solar panels and supply 4 kW, metals and silicon.";
   if (!site.powered) return "Connect enough power for this site.";
@@ -131,10 +148,14 @@ function preview(
   });
   const host = findStructureType(def.host);
   const problem = site
-    ? siteProblem(state, site)
+    ? siteProblem(state, site, index)
     : `Build a ${host?.label} first.`;
   const operation =
-    site && project && index === 3 ? operationProblem(state, site) : undefined;
+    site && project && index === 3
+      ? def.kind === "garden"
+        ? gardenOperationProblem(state, site)
+        : operationProblem(state, site)
+      : undefined;
   const next = bills[index];
   const missing = next?.components.find((p) => p.free < p.count);
   return {
@@ -143,12 +164,18 @@ function preview(
     specialism: def.specialism,
     details: def.details,
     host: def.host,
-    kilowatts: def.kilowatts ?? host?.power.drawKilowatts,
+    kilowatts:
+      def.kilowatts ??
+      host?.power.nightDrawKilowatts ??
+      host?.power.drawKilowatts,
     siteId: site?.id,
     position: site?.position,
     stages,
     bills,
-    minutes: project?.minutes ?? 0,
+    minutes:
+      def.kind === "garden" && index === 3 && site?.crop?.mode !== "science"
+        ? (site?.growingMinutes ?? 0)
+        : (project?.minutes ?? 0),
     results: project?.results ?? 0,
     lastResultMinute: project?.lastResultMinute,
     problem: problem ?? operation,
@@ -211,6 +238,10 @@ export function validUndertakings(state: CampaignState) {
       !p.stages.length ||
       p.minutes < 0 ||
       p.minutes >= 240 ||
+      (p.kind === "garden" &&
+        (p.minutes !== 0 ||
+          (p.stages.length >= 3 &&
+            !state.structures.find((s) => s.id === p.siteId)?.crop))) ||
       (p.stages.length < 3 && (p.results || p.minutes)) ||
       p.results > 0 !== (p.lastResultMinute !== undefined) ||
       (p.lastResultMinute ?? 0) > state.elapsedMinutes
@@ -248,7 +279,7 @@ function operationProblem(state: CampaignState, site: StructureState) {
 }
 export function undertakingJobs(state: CampaignState) {
   return (state.undertakings ?? []).flatMap((p) => {
-    if (p.stages.length < 3) return [];
+    if (p.kind === "garden" || p.stages.length < 3) return [];
     const site = state.structures.find((s) => s.id === p.siteId);
     const def = definitions.find(byKind(p.kind));
     return site && def
@@ -287,7 +318,7 @@ export function advanceUndertakings(
   rates: Map<string, number>,
 ) {
   for (const p of state.undertakings ?? []) {
-    if (p.stages.length < 3) continue;
+    if (p.kind === "garden" || p.stages.length < 3) continue;
     const site = state.structures.find((s) => s.id === p.siteId);
     if (!site || operationProblem(state, site)) {
       if (p.kind === "observatory") p.minutes = 0;

@@ -312,6 +312,9 @@ _Avoid_: groundwork, levelling
 **Major undertaking**:
 A permanent expansion of a commissioned Structure. Each stage records the local share of its installed Component mass. An Extension offers another chance to install at least 75% locally made mass in one stage.
 
+**Pressurised garden**:
+A Major undertaking that doubles edible output and nutrient use in one growing hall. It needs life support from an occupied Crew vault. Each Harvest that adds food to storage counts once.
+
 **Radio observatory**:
 A Major undertaking on a radio telescope array. A scientist completes survey rounds separately from the automatic Radio sky survey.
 
