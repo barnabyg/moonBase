@@ -69,6 +69,18 @@ it("counts only distinct working graduates and releases them at shift end", () =
     "engineer",
     "medic",
   ]);
+  const next = load(game.save());
+  next.reserveCrew("scientist-1", undefined);
+  next.advance(719);
+  expect(next.reserveCrew("scientist-1", "dining-hall-0").ok).toBe(true);
+  next.advance(1);
+  expect(next.snapshot().milestones.reachedIds).not.toContain(
+    "home-grown-workforce",
+  );
+  next.advance(1);
+  expect(next.snapshot().milestones.reachedIds).toContain(
+    "home-grown-workforce",
+  );
   saved.advance(240);
   expect(saved.snapshot().milestones.reachedIds).toContain(
     "home-grown-workforce",

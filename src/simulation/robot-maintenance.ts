@@ -76,7 +76,10 @@ export function maintain(
       }
     }
     maintenance.visit = visit;
-    recordSpareComponents(state, { used: visit.spareComponents });
+    recordSpareComponents(state, {
+      refundable: true,
+      used: visit.spareComponents,
+    });
     robot.carrying = spares(visit.spareComponents);
   }
   const current = currentStep(maintenance.visit, maintenance.workedMinutes);

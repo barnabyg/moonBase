@@ -57,11 +57,19 @@ export function undertakingPanel(
     element.append(name, description, bills, history, next, advice, status);
     cards.append(element);
     return (current: Plan, jobs: Snapshot["crew"]["jobs"]) => {
-      const { stages, bills, refusal, results, minutes, problem } = current;
+      const {
+        commissioned,
+        extensions,
+        bills,
+        refusal,
+        results,
+        minutes,
+        problem,
+      } = current;
       bills.forEach((bill, i) => {
         const row = items[i];
         if (!row) return;
-        const installed = i < 3 ? stages[i] : undefined;
+        const installed = bill.installed;
         const billText = bill.components
           .map(
             (c) =>
@@ -81,21 +89,21 @@ export function undertakingPanel(
             provenance(installed ?? bill),
         );
       });
-      history.hidden = stages.length <= 3;
-      if (log.childElementCount !== Math.max(0, stages.length - 3))
+      history.hidden = !extensions.length;
+      if (log.childElementCount !== extensions.length)
         log.replaceChildren(
-          ...stages.slice(3).map((stage) => {
+          ...extensions.map((stage) => {
             const li = document.createElement("li");
             li.textContent = provenance(stage);
             return li;
           }),
         );
-      setText(next, bills[Math.min(3, stages.length)]?.label ?? "");
+      setText(next, current.next?.label ?? "");
       next.disabled = !!refusal;
       setText(
         advice,
         refusal ??
-          (stages.length < 3
+          (!commissioned
             ? "Ready to install."
             : "Optional extension available."),
       );
@@ -111,7 +119,7 @@ export function undertakingPanel(
             " below. Check rest and workplace limits.");
       setText(
         status,
-        stages.length < 3
+        !commissioned
           ? ""
           : `Results ${results} / ${Math.floor(minutes)} minutes ${plan.kind === "garden" ? "grown" : "worked"} this round. ${action}`,
       );

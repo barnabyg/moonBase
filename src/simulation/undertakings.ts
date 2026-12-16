@@ -1,6 +1,13 @@
+import { commissioned, requiredStages } from "./commissioning";
 import { gardenProblem, gardenOperationProblem } from "./garden";
 import { catalogue, type ComponentCount } from "../catalogue";
-import type { Specialism } from "../catalogue/crew";
+import {
+  type Kind,
+  type Definition,
+  observatory,
+  spacecraftWorks,
+  definitions,
+} from "../catalogue/undertakings";
 import type { CampaignState } from "./campaign";
 import {
   componentsFor,
@@ -11,54 +18,8 @@ import { availableLocal } from "./fabrication";
 import { plantsInTheWay } from "./radio-telescope-arrays";
 import { inStock, takeFromStock } from "./stockpile";
 import { isDueToBeDismantled } from "./dismantling";
-import { spacecraftWorks, assemblyProblem, assemble } from "./spacecraft";
+import { assemblyProblem, assemble } from "./spacecraft";
 
-export type Kind = "observatory" | "works" | "garden";
-export interface Definition {
-  kilowatts?: number;
-  kind: Kind;
-  host: string;
-  label: string;
-  specialism: Specialism;
-  details: string;
-  stages: [
-    ComponentCount[],
-    ComponentCount[],
-    ComponentCount[],
-    ComponentCount[],
-  ];
-}
-export const definitions: Definition[] = [
-  {
-    kind: "observatory",
-    host: "radio-telescope-array",
-    label: "Radio observatory",
-    specialism: "scientist",
-    details:
-      "Keep the array and all antenna fields clear of active Plants within 120 m. Each 240 scientist-minutes completes a survey round.",
-    stages: [
-      [{ componentId: "array-mast", count: 4 }],
-      [{ componentId: "antenna-tile", count: 16 }],
-      [{ componentId: "array-correlator", count: 1 }],
-      [{ componentId: "solar-panel", count: 4 }],
-    ],
-  },
-  spacecraftWorks,
-  {
-    kind: "garden",
-    host: "growing-hall",
-    label: "Pressurised garden",
-    specialism: "botanist",
-    details:
-      "Cover Night at 3.5 kW, daylight at 1 kW and 2 kg water/h. Fit a cultivation kit. Keep an occupied Crew vault powered with oxygen. Sow with 2 nutrient packs for double food in 9 days.",
-    stages: [
-      [{ componentId: "hall-vault-section", count: 4 }],
-      [{ componentId: "light-pipe", count: 6 }],
-      [{ componentId: "airlock", count: 1 }],
-      [{ componentId: "solar-panel", count: 4 }],
-    ],
-  },
-];
 interface Stage {
   localComponents: ComponentCount[];
   localKilograms: number;
@@ -70,6 +31,7 @@ export interface Undertaking {
   stages: Stage[];
   minutes: number;
   results: number;
+  fabricated?: number | undefined;
   lastResultMinute?: number | undefined;
 }
 function countOf(parts: readonly ComponentCount[], id: string) {
@@ -102,7 +64,11 @@ function mass(parts: readonly ComponentCount[]) {
     0,
   );
 }
-function siteProblem(state: CampaignState, site: StructureState, index = 3) {
+function siteProblem(
+  state: CampaignState,
+  site: StructureState,
+  index = requiredStages,
+) {
   if (isDueToBeDismantled(state, site.id)) return "Cancel dismantling first.";
   if (!site.conditionPercent) return "Repair this site first.";
   if (site.structureTypeId === "growing-hall")
@@ -123,7 +89,7 @@ function preview(
   project: Undertaking | undefined,
 ) {
   const stages = project?.stages ?? [];
-  const index = Math.min(3, stages.length);
+  const index = Math.min(requiredStages, stages.length);
   const local = availableLocal(state);
   const bills = def.stages.map((parts, i) => {
     const components = parts.map((p) => ({
@@ -141,6 +107,7 @@ function preview(
         ["Foundation", "Installation", "Commissioning", "Extension"][i] ??
         "Extension",
       components,
+      installed: i < requiredStages ? stages[i] : undefined,
       localComponents,
       localKilograms: mass(localComponents),
       kilograms: mass(parts),
@@ -151,7 +118,7 @@ function preview(
     ? siteProblem(state, site, index)
     : `Build a ${host?.label} first.`;
   const operation =
-    site && project && index === 3
+    site && project && index === requiredStages
       ? def.kind === "garden"
         ? gardenOperationProblem(state, site)
         : operationProblem(state, site)
@@ -171,9 +138,14 @@ function preview(
     siteId: site?.id,
     position: site?.position,
     stages,
+    commissioned: commissioned({ stages }),
+    extensions: stages.slice(requiredStages),
+    next,
     bills,
     minutes:
-      def.kind === "garden" && index === 3 && site?.crop?.mode !== "science"
+      def.kind === "garden" &&
+      index === requiredStages &&
+      site?.crop?.mode !== "science"
         ? (site?.growingMinutes ?? 0)
         : (project?.minutes ?? 0),
     results: project?.results ?? 0,
@@ -209,7 +181,7 @@ export function installStage(state: CampaignState, siteId: string) {
       message: "Choose an available site in a running Campaign.",
     };
   if (plan.refusal) return { ok: false as const, message: plan.refusal };
-  const next = plan.bills[Math.min(plan.stages.length, 3)];
+  const next = plan.next;
   if (!next || !takeFromStock(state, next.components))
     return { ok: false as const, message: "Supply the listed Components." };
   if (state.crew?.presence)
@@ -242,19 +214,19 @@ export function validUndertakings(state: CampaignState) {
       isDueToBeDismantled(state, p.siteId) ||
       !p.stages.length ||
       p.minutes < 0 ||
-      p.minutes >= 240 ||
+      (def.workMinutes > 0 && p.minutes >= def.workMinutes) ||
       (p.kind === "garden" &&
         (p.minutes !== 0 ||
-          (p.stages.length >= 3 &&
+          (commissioned(p) &&
             !state.structures.find((s) => s.id === p.siteId)?.crop))) ||
-      (p.stages.length < 3 && (p.results || p.minutes)) ||
+      (!commissioned(p) && (p.results || p.minutes)) ||
       p.results > 0 !== (p.lastResultMinute !== undefined) ||
       (p.lastResultMinute ?? 0) > state.elapsedMinutes
     )
       return false;
     seen.add(p.kind);
     for (const [i, stage] of p.stages.entries()) {
-      const parts = def.stages[Math.min(i, 3)];
+      const parts = def.stages[Math.min(i, requiredStages)];
       const local = stage.localComponents;
       if (
         !parts ||
@@ -284,7 +256,7 @@ function operationProblem(state: CampaignState, site: StructureState) {
 }
 export function undertakingJobs(state: CampaignState) {
   return (state.undertakings ?? []).flatMap((p) => {
-    if (p.kind === "garden" || p.stages.length < 3) return [];
+    if (p.kind === "garden" || !commissioned(p)) return [];
     const site = state.structures.find((s) => s.id === p.siteId);
     const def = definitions.find(byKind(p.kind));
     return site && def
@@ -313,8 +285,8 @@ function workMinute(state: CampaignState, project: Undertaking, rate: number) {
     return;
   }
   project.minutes += rate;
-  if (project.minutes >= 240) {
-    project.minutes -= 240;
+  if (project.minutes >= observatory.workMinutes) {
+    project.minutes -= observatory.workMinutes;
     recordResult(state, project);
   }
 }
@@ -323,7 +295,7 @@ export function advanceUndertakings(
   rates: Map<string, number>,
 ) {
   for (const p of state.undertakings ?? []) {
-    if (p.kind === "garden" || p.stages.length < 3) continue;
+    if (p.kind === "garden" || !commissioned(p)) continue;
     const site = state.structures.find((s) => s.id === p.siteId);
     if (!site || operationProblem(state, site)) {
       if (p.kind === "observatory") p.minutes = 0;

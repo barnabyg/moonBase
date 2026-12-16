@@ -1,3 +1,4 @@
+import { changed } from "./worn";
 import { expect, it } from "vitest";
 import { loadCampaign } from "../src/simulation";
 import { spacecraftSave } from "./try-scenarios/campaign";
@@ -8,6 +9,25 @@ function load(save: string) {
   return loaded.campaign;
 }
 
+it("rejects unbuilt assemblies in stock and on the Lander", () => {
+  const game = load(spacecraftSave());
+  const site =
+    game.snapshot().structures.find((s) => s.structureTypeId === "array-works")
+      ?.id ?? "";
+  expect(game.installStage(site).ok).toBe(true);
+  const doc = JSON.parse(game.save()) as {
+    state: import("../src/simulation/campaign").CampaignState;
+  };
+  const line = doc.state.bulkResources.find(
+    (b) => b.resourceId === "assemblies",
+  );
+  if (!line) throw Error("no line");
+  line.kilograms = 60;
+  expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
+  line.kilograms = 0;
+  doc.state.lander.exports.push({ resourceId: "assemblies", kilograms: 60 });
+  expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
+});
 function fabricated() {
   const game = load(spacecraftSave());
   const site =
@@ -63,4 +83,30 @@ it("credits separate Earth arrivals once, across delayed departures and mid-flig
     game = load(game.save());
     if (i === 0) game.advance(7 * 1440);
   }
+});
+
+it("loads whole spacecraft assemblies and shares lift with other Exports", () => {
+  const game = changed(fabricated(), (state) => {
+    for (const stock of state.bulkResources) {
+      if (stock.resourceId === "wafers") stock.kilograms = 100;
+      if (stock.resourceId === "propellant") stock.kilograms = 20;
+    }
+  });
+  const assembly = { resourceId: "assemblies", kilograms: 60 };
+  expect(game.loadExports([{ ...assembly, kilograms: 30 }])).toMatchObject({
+    ok: false,
+    reason: "invalid-amount",
+  });
+  expect(
+    game.loadExports([assembly, { resourceId: "wafers", kilograms: 51 }]),
+  ).toMatchObject({ ok: false, reason: "over-return-mass" });
+  expect(
+    game.loadExports([assembly, { resourceId: "wafers", kilograms: 50 }]).ok,
+  ).toBe(true);
+  expect(game.snapshot().exports.propellantToBurnKilograms).toBe(20);
+  expect(game.loadExports([assembly]).ok).toBe(true);
+  expect(game.snapshot().crew.returnPreview).toMatchObject({
+    displaced: [assembly],
+    lostMillionDollars: 120,
+  });
 });

@@ -62,6 +62,12 @@ it("earns both overlapping awards in the same minute and never revokes or repeat
   expect(next.snapshot().milestones.currentId).toBeUndefined();
 });
 
+import { limiting } from "../src/ui/presence";
+it("requires output only for the final goal", () => {
+  const w = { ...load(presenceSave()).snapshot().crew.presence, outputs: [] };
+  expect(limiting(w, "three-independent")).not.toContain("result");
+  expect(limiting(w, "permanent-presence")).toContain("result");
+});
 function nearFinish() {
   return JSON.parse(presenceSave()) as { state: CampaignState };
 }
@@ -96,4 +102,17 @@ it("a Component landing at the deadline resets independence but preserves the po
     best: 0,
   });
   expect(game.snapshot().milestones.currentId).toBe("three-independent");
+});
+it.each([
+  [13, 881],
+  [13, 1],
+  [7, 258],
+])("rejects inconsistent spare history %i %i", (column, value) => {
+  const doc = JSON.parse(presenceSave()) as {
+    state: { crew: { presence: { balances: number[][] } } };
+  };
+  const row = doc.state.crew.presence.balances[0];
+  if (!row) throw Error("missing history");
+  row[column] = value;
+  expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
 });

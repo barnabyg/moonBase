@@ -1,5 +1,5 @@
 import { qualified } from "./university";
-import { gardenAt, gardenSupplyProblem } from "./garden";
+import { gardenAt, nutrientPacks, gardenSupplyProblem } from "./garden";
 import { recordResult } from "./undertakings";
 import { residentMinutes } from "./robot-expedition";
 import { catalogue } from "../catalogue";
@@ -99,7 +99,7 @@ export function projectHarvest(
   const crop = s.crop;
   if (!crop || crop.mode === "science") return undefined;
   const garden = gardenAt(state, s.id);
-  const packs = garden ? 2 : 1;
+  const packs = nutrientPacks(garden);
   const kilograms = cropYield(s.structureTypeId, crop.mode) * packs;
   const residents = state.crew?.residents ?? [];
   const half = state.crew?.halfRations;
@@ -212,7 +212,11 @@ export function cropPreviews(
   const queued = s.growingMinutes ? date(end) : immediate;
   return {
     harvest,
-    cropDates: { immediate, queued, packs: gardenAt(state, s.id) ? 2 : 1 },
+    cropDates: {
+      immediate,
+      queued,
+      packs: nutrientPacks(gardenAt(state, s.id)),
+    },
   };
 }
 
@@ -241,7 +245,7 @@ export function runCrop(
   if (!food || crop.mode === "science") return [];
   const rules = catalogue.food;
   const garden = gardenAt(state, s.id);
-  const packs = garden ? 2 : 1;
+  const packs = nutrientPacks(garden);
   const supply = garden && gardenSupplyProblem(state);
   const yieldKg = cropYield(s.structureTypeId, crop.mode) * packs;
   const atMinute = state.elapsedMinutes;

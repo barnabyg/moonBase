@@ -1078,7 +1078,12 @@ export function milestoneStep(s: Snapshot): Step | undefined {
         );
       return jobStep(
         "presence",
-        goal === "hundred-twenty" ? hint : limiting(s.crew.presence),
+        goal === "hundred-twenty"
+          ? hint
+          : limiting(
+              s.crew.presence,
+              goal === "permanent-presence" ? goal : "three-independent",
+            ),
       );
     }
     case "community":

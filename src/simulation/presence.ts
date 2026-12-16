@@ -73,7 +73,7 @@ export function presenceMeasures(
         {
           kind: "live-count",
           item: "Stocks maintained",
-          count: w.balances.filter((b) => b.closing + 1e-8 >= b.opening).length,
+          count: w.balances.filter((b) => b.maintained).length,
           target: essentials.length,
         },
         {
@@ -89,10 +89,15 @@ export function presenceMeasures(
   }
   return [{ kind: "live-count", item, count, target }];
 }
-export function presenceReached(s: CampaignState, goal: PresenceGoal) {
-  if (!s.crew) return false;
+export function presenceReached(
+  s: CampaignState,
+  goal: PresenceGoal,
+  graduateRoles: number,
+) {
+  if (goal === "home-grown-workforce") return graduateRoles >= roles;
+  if (!s.crew && goal !== "local-stage") return false;
   if (goal === "three-independent" || goal === "permanent-presence") {
-    if (s.crew.presence?.minutes !== span) return false;
+    if (s.crew?.presence?.minutes !== span) return false;
     const w = readPresence(s);
     return (
       w.independent && (goal === "three-independent" || w.best === intervals)
@@ -213,14 +218,15 @@ export function readPresence(s: CampaignState) {
     id,
     opening: opening[id],
     closing: closing[id],
+    maintained: closing[id] + 1e-8 >= opening[id],
   }));
   const made = closing.made - opening.made,
-    used = Math.max(0, closing.used - opening.used);
+    used = closing.used - opening.used;
   const independent =
     minutes === span &&
     used > 0 &&
     made >= used &&
-    balances.every((b) => b.closing + 1e-8 >= b.opening);
+    balances.every((b) => b.maintained);
   const periods = Array.from({ length: intervals }, (_, i) => ({
     from: start + i * period,
     to: start + (i + 1) * period,
@@ -273,10 +279,14 @@ export function validPresence(
     (h.lastImport ?? 0) <= start &&
     h.balances.reduce((n, b) => n + b.minutes, 0) === h.minutes &&
     h.balances.every(
-      (b) =>
+      (b, i) =>
         b.minutes > 0 &&
-        b.made <= h.made &&
-        b.change.made >= 0 &&
+        (["made", "used"] as const).every(
+          (id) =>
+            b.change[id] >= 0 &&
+            b[id] + b.change[id] * (b.minutes - 1) <=
+              (h.balances[i + 1] ?? h)[id],
+        ) &&
         ["medical", "spares", "made", "used"].every((id) =>
           Number.isSafeInteger(b.change[id as keyof Sample]),
         ) &&

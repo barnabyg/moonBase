@@ -13,33 +13,6 @@ function load(text = ready) {
   return loaded.campaign;
 }
 const day = 1440;
-it("loads whole spacecraft assemblies and shares lift with other Exports", () => {
-  const game = changed(load(), (state) => {
-    for (const stock of state.bulkResources) {
-      if (stock.resourceId === "wafers") stock.kilograms = 100;
-      if (stock.resourceId === "assemblies") stock.kilograms = 60;
-      if (stock.resourceId === "propellant") stock.kilograms = 20;
-    }
-  });
-  const assembly = { resourceId: "assemblies", kilograms: 60 };
-  expect(game.loadExports([{ ...assembly, kilograms: 30 }])).toMatchObject({
-    ok: false,
-    reason: "invalid-amount",
-  });
-  expect(
-    game.loadExports([assembly, { resourceId: "wafers", kilograms: 51 }]),
-  ).toMatchObject({ ok: false, reason: "over-return-mass" });
-  expect(
-    game.loadExports([assembly, { resourceId: "wafers", kilograms: 50 }]).ok,
-  ).toBe(true);
-  expect(game.snapshot().exports.propellantToBurnKilograms).toBe(20);
-  expect(game.loadExports([assembly]).ok).toBe(true);
-  expect(game.snapshot().crew.returnPreview).toMatchObject({
-    displaced: [assembly],
-    lostMillionDollars: 120,
-  });
-});
-
 it("refuses duplicated, unknown and already airborne return selections", () => {
   const doc = JSON.parse(ready) as { state: { crew: { returnIds: string[] } } };
   for (const ids of [["scientist-0", "scientist-0"], ["scientist-3"]]) {
