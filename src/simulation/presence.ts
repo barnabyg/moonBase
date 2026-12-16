@@ -90,9 +90,9 @@ export function presenceMeasures(
   return [{ kind: "live-count", item, count, target }];
 }
 export function presenceReached(s: CampaignState, goal: PresenceGoal) {
-  if (!s.crew) return false;
+  if (!s.crew && goal !== "local-stage") return false;
   if (goal === "three-independent" || goal === "permanent-presence") {
-    if (s.crew.presence?.minutes !== span) return false;
+    if (s.crew?.presence?.minutes !== span) return false;
     const w = readPresence(s);
     return (
       w.independent && (goal === "three-independent" || w.best === intervals)

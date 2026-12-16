@@ -75,7 +75,7 @@ Open **Crew jobs → Community** for both clocks, time left, resident counts and
 1. **Lunar university**. Pair an experienced mentor and a learner in an idle powered Staffed laboratory.
 2. **Trained here**. Keep both available for four hours of teaching to award a new qualification.
 3. **A home-grown workforce**. Put graduates to work in three distinct locally learned specialisms at once.
-4. **Built from local materials**. At least 75% of the installed mass in one stage must be locally fabricated. Check masts or panels under Major undertakings before installing. Extensions also count.
+4. **Built from local materials**. At least 75% of the installed mass in one stage must be locally fabricated. Check masts or panels under Major undertakings before installing. Extensions also count. You can earn this before booking Crew.
 5. **A hundred and twenty**. Keep at least 120 residents supplied for 42,480 minutes. Count residents as in Community and apply the same supply interruptions. Check medical cover, food and berth capacity before booking.
 6. **Three Lunations independent**. Sustain 120 for 127,440 minutes. A supply landing including any Component, cultivation kit, nutrients or food store restarts this clock. Passengers alone, Robots, Rovers and Exports are fine. Finish with at least the opening amount of each of food, water, oxygen, medical kits and spare Components. Count intact vaults once. Workshops must make at least as many spare Components as were used, with at least one used. Salvage gives no production credit.
 7. **First operation**. Finish one survey, deliver a spacecraft assembly to Earth or store an edible garden harvest.

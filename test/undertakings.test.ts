@@ -1,9 +1,24 @@
 import { loadSample } from "./sample-saves";
-import { crewResidentSave } from "./try-scenarios/campaign";
+import { crewResidentSave, crewLaunchSave } from "./try-scenarios/campaign";
 import type { CampaignState } from "../src/simulation/campaign";
 import { expect, it, beforeAll } from "vitest";
 import { loadCampaign } from "../src/simulation";
 import { observatorySave } from "./try-scenarios/observatory";
+it("credits a local foundation before booking Crew", () => {
+  const doc = JSON.parse(observatorySave(crewLaunchSave())) as {
+    state: CampaignState;
+  };
+  doc.state.production?.push({
+    componentId: "array-mast",
+    made: 4,
+    installed: 0,
+    discarded: 0,
+  });
+  const game = load(JSON.stringify(doc));
+  expect(game.installStage("survey")).toEqual({ ok: true });
+  game.advance(1);
+  expect(game.snapshot().milestones.reachedIds).toContain("local-stage");
+});
 let prepared: string;
 beforeAll(() => {
   prepared = observatorySave(crewResidentSave());
