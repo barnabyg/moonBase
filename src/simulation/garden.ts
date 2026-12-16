@@ -1,5 +1,8 @@
 import type { CampaignState } from "./campaign";
 import { reserveKilograms } from "./life-support-reserve";
+export function nutrientPacks(garden: ReturnType<typeof gardenAt>) {
+  return garden ? 2 : 1;
+}
 export function gardenAt(state: CampaignState, id: string) {
   return state.undertakings?.find(
     (p) => p.kind === "garden" && p.siteId === id && p.stages.length >= 3,

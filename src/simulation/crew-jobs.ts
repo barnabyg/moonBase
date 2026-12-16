@@ -1,4 +1,4 @@
-import { gardenAt, gardenSupplyProblem } from "./garden";
+import { gardenAt, nutrientPacks, gardenSupplyProblem } from "./garden";
 import { undertakingJobs } from "./undertakings";
 import { qualified, attending, teach, type Course } from "./university";
 import { facility } from "../catalogue/community";
@@ -98,7 +98,7 @@ function workplaces(state: CampaignState): Workplace[] {
           s.crop.mode !== "science" &&
           (!garden || !gardenSupplyProblem(state)) &&
           (s.growingMinutes > 0 ||
-            (state.food?.nutrients ?? 0) >= (garden ? 2 : 1)),
+            (state.food?.nutrients ?? 0) >= nutrientPacks(garden)),
       });
       continue;
     }
