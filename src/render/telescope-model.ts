@@ -33,11 +33,19 @@ export function createTelescopeModel(): StructureModel {
   const telescope = new THREE.Group();
   telescope.name = "Telescope";
 
+  // Pick out the silhouette in cool light without casting light on the site.
+  // Keep the mirror and status lamp independent of this night treatment.
+  const column = materials.hull.clone();
+  const baseMetal = materials.darkMetal.clone();
+  const fork = materials.machinePaint.clone();
+  const rim = materials.darkMetal.clone();
+  const struts = materials.aluminium.clone();
+
   const statusLightMaterial = materials.statusOff.clone();
   telescope.add(
     part(
       new THREE.CylinderGeometry(1.15, 1.3, TELESCOPE_FOOTING_HEIGHT, 8),
-      materials.darkMetal,
+      baseMetal,
       [0, TELESCOPE_FOOTING_HEIGHT / 2, 0],
     ),
     part(new THREE.SphereGeometry(0.07, 8, 6), statusLightMaterial, [
@@ -61,7 +69,7 @@ export function createTelescopeModel(): StructureModel {
 
   const pier = part(
     new THREE.CylinderGeometry(0.26, 0.34, 1, 10),
-    materials.hull,
+    column,
     [0, 0, 0],
   );
   telescope.add(pier);
@@ -76,20 +84,16 @@ export function createTelescopeModel(): StructureModel {
   mount.add(
     part(
       new THREE.CylinderGeometry(0.45, 0.45, 0.12, 16),
-      materials.darkMetal,
+      baseMetal,
       [0, 0.06, 0],
     ),
-    part(
-      new THREE.BoxGeometry(armX * 2 + 0.12, 0.1, 0.28),
-      materials.machinePaint,
-      [0, 0.17, 0],
-    ),
+    part(new THREE.BoxGeometry(armX * 2 + 0.12, 0.1, 0.28), fork, [0, 0.17, 0]),
     ...[-1, 1].map((side) =>
-      part(
-        new THREE.BoxGeometry(0.1, armHeight, 0.26),
-        materials.machinePaint,
-        [side * armX, 0.12 + armHeight / 2, 0],
-      ),
+      part(new THREE.BoxGeometry(0.1, armHeight, 0.26), fork, [
+        side * armX,
+        0.12 + armHeight / 2,
+        0,
+      ]),
     ),
     ...[-1, 1].map((side) => {
       const bearing = part(
@@ -108,11 +112,11 @@ export function createTelescopeModel(): StructureModel {
   const tube = new THREE.Group();
   tube.position.y = TELESCOPE_AXIS_HEIGHT;
   const ring = (y: number, radius: number) => {
-    const mesh = part(
-      new THREE.TorusGeometry(radius, 0.035, 6, 24),
-      materials.darkMetal,
-      [0, y, 0],
-    );
+    const mesh = part(new THREE.TorusGeometry(radius, 0.035, 6, 24), rim, [
+      0,
+      y,
+      0,
+    ]);
     mesh.rotation.x = Math.PI / 2;
     return mesh;
   };
@@ -136,7 +140,7 @@ export function createTelescopeModel(): StructureModel {
         0.24,
         16,
       ),
-      materials.darkMetal,
+      baseMetal,
       [0, -0.36, 0],
     ),
     part(
@@ -151,7 +155,7 @@ export function createTelescopeModel(): StructureModel {
     ),
     ring(0, TELESCOPE_TUBE_RADIUS + 0.02),
     ring(TELESCOPE_TUBE_LENGTH, TELESCOPE_TUBE_RADIUS - 0.02),
-    rods(truss, 0.018, materials.aluminium),
+    rods(truss, 0.018, struts),
     // The trunnions it tilts on, into the fork's bearings.
     ...[-1, 1].map((side) => {
       const trunnion = part(
@@ -196,6 +200,13 @@ export function createTelescopeModel(): StructureModel {
     },
     setCharge: () => undefined,
     setLit: () => undefined,
+    setNight(night) {
+      baseMetal.emissive.setHex(night ? 0x34465b : 0);
+      column.emissive.setHex(night ? 0x637e99 : 0);
+      fork.emissive.setHex(night ? 0x906a30 : 0);
+      rim.emissive.setHex(night ? 0x88abc9 : 0);
+      struts.emissive.setHex(night ? 0x7696b5 : 0);
+    },
     setRunning(observing, realSeconds) {
       // Tilting the tube's top towards the mount's +z side.
       tube.rotation.x = observing

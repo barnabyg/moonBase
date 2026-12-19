@@ -176,6 +176,14 @@ export const INFRARED_TELESCOPE_SITES = [
  * aboard the Lander leaves the battery banks to the telescope.
  */
 export function infraredTelescopeSave(): string {
+  return telescopeAtNight("infrared-telescope");
+}
+
+function telescopeAtNight(kind: "telescope" | "infrared-telescope"): string {
+  const sites = INFRARED_TELESCOPE_SITES.map(
+    ([id, position]) =>
+      [id === "infrared-telescope" ? kind : id, position] as const,
+  );
   const componentsOf = (id: string) => findStructureType(id)?.components ?? [];
   const loaded = loadCampaign(
     freshSaveWith((state) => {
@@ -189,8 +197,8 @@ export function infraredTelescopeSave(): string {
         "infrared-astronomy",
       );
       addComponents(state, [
-        ...INFRARED_TELESCOPE_SITES.flatMap(([id]) => componentsOf(id)),
-        ...componentsOf("infrared-telescope"),
+        ...sites.flatMap(([id]) => componentsOf(id)),
+        ...componentsOf(kind),
         { componentId: catalogue.maintenance.spareComponentId, count: 30 },
       ]);
       stockOf(state, "propellant", 600);
@@ -198,7 +206,7 @@ export function infraredTelescopeSave(): string {
   );
   if (!loaded.ok) throw new Error(loaded.message);
   const { campaign } = loaded;
-  for (const [structureTypeId, position] of INFRARED_TELESCOPE_SITES) {
+  for (const [structureTypeId, position] of sites) {
     const planned = campaign.planConstruction({ structureTypeId, position });
     if (!planned.ok) throw new Error(planned.message);
   }
@@ -353,6 +361,15 @@ export const scienceScenarios: readonly TryScenario[] = [
       "Open the Guide: Structures has the lab's card, and Science and technologies says what it does and asks for. The Launch manifest has its modules and racks, under Industry.",
     ],
     save: experimentsLabSave,
+  },
+  {
+    id: "telescope",
+    title: "An optical telescope observing at Night beyond the base's lights",
+    steps: [
+      "Follow the long cable away from the Light Mast. The telescope's pier, fork and tilted tube stand out, while the ground around it stays dark.",
+      "Click the telescope to check it is observing. At sunrise the tube points straight up and the night highlights disappear.",
+    ],
+    save: () => telescopeAtNight("telescope"),
   },
   {
     id: "infrared-telescope",
