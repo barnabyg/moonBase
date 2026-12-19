@@ -1,11 +1,67 @@
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
+import { findStructureType, loadCampaign } from "../src/simulation";
+import { scenarioOf } from "../test/scenario";
+import {
+  addComponents,
+  freshSaveWith,
+  unlockEverything,
+} from "../test/try-scenarios/save-editing";
 import {
   dismantle,
   doing,
   structureEntries,
   structureEntry,
+  structurePopUp,
 } from "./base-panel";
+
+test("both extraction plants toggle recipes in the Base panel and map pop-up", async ({
+  page,
+}) => {
+  const types = ["extraction-plant", "large-extraction-plant"];
+  const loaded = loadCampaign(
+    freshSaveWith((state) => {
+      unlockEverything(state);
+      for (const type of types)
+        addComponents(state, findStructureType(type)?.components ?? []);
+    }),
+  );
+  if (!loaded.ok) throw new Error(loaded.message);
+  const base = scenarioOf(loaded.campaign);
+  types.forEach((type, index) =>
+    base.plan(type, { x: 20 + 12 * index, y: 22 }),
+  );
+  base.advance({ earthDays: 4 });
+  await page.goto("/?seed=1");
+  await page.getByRole("button", { name: "Pause" }).click();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Load", exact: true }).click();
+  await (
+    await chooser
+  ).setFiles({
+    name: "extraction.moonbase",
+    mimeType: "application/json",
+    buffer: Buffer.from(base.campaign.save()),
+  });
+  for (const label of [/^Extraction plant/, /^Large extraction plant/]) {
+    const entry = structureEntry(page, label);
+    const oxygen = entry.getByRole("button", { name: "Oxygen", exact: true });
+    await oxygen.click();
+    await expect(
+      entry.getByRole("button", { name: "Metals and silicon" }),
+    ).toBeVisible();
+    await entry.getByRole("button").first().click();
+    const popup = structurePopUp(page);
+    await popup
+      .getByRole("button", { name: "Metals and silicon" })
+      .press("Space");
+    await expect(
+      popup.getByRole("button", { name: "Oxygen", exact: true }),
+    ).toBeVisible();
+    await popup.getByRole("button", { name: "Close" }).click();
+    await expect(oxygen).toBeVisible();
+  }
+});
 
 /**
  * A sample save of a Campaign with an extraction plant half way through a
