@@ -188,6 +188,8 @@ export function createConstructionViews(
         if (!seen.has(id)) {
           scene.remove(view.group);
           views.delete(id);
+        } else {
+          view.model.setNight?.(sunFacing === undefined);
         }
       }
     },

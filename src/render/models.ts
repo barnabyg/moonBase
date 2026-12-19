@@ -92,6 +92,8 @@ export interface StructureModel {
   setCharge(fraction: number): void;
   /** Switches any light on or off. */
   setLit(on: boolean): void;
+  /** Adjusts the model's appearance at Night without lighting its surroundings. */
+  setNight?(night: boolean): void;
   /**
    * Shows a Plant at work, or a telescope observing, or either standing
    * still; nothing for anything else.
