@@ -33,7 +33,7 @@ export interface StructureControls {
 
 /**
  * The controls for a commissioned Structure, as the Base panel's entry
- * for it and its pop-up on the map both show them: a recipe list for a
+ * for it and its pop-up on the map both show them: a recipe choice for a
  * Plant with more than one recipe, a switch for every Plant, "Move in"
  * for a Habitat while the Mission Director lives aboard the Lander, and
  * "Move here" for any Habitat but the one they live in. The pop-up has
@@ -59,8 +59,32 @@ export function createStructureControls(
       : undefined;
   // The recipes of a Plant that has more than one, to choose from.
   const recipes = findStructureType(structure.structureTypeId)?.recipes ?? [];
-  let recipe: HTMLSelectElement | undefined;
-  if (recipes.length > 1) {
+  let recipe: HTMLElement | undefined;
+  let showRecipe: ((id: string) => void) | undefined;
+  const [first, second] = recipes;
+  if (
+    (structure.structureTypeId === "extraction-plant" ||
+      structure.structureTypeId === "large-extraction-plant") &&
+    recipes.length === 2 &&
+    first &&
+    second
+  ) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "panel-button";
+    showRecipe = (id) => {
+      const selected = id === first.id ? first : second;
+      const next = selected === first ? second : first;
+      if (button.value === next.id) return;
+      button.value = next.id;
+      button.textContent = selected.label;
+      button.title = `Switch to ${next.label} for the next batch.`;
+    };
+    button.addEventListener("click", () => {
+      showResult(campaign.setPlantRecipe(structureId, button.value));
+    });
+    recipe = button;
+  } else if (recipes.length > 1) {
     const select = document.createElement("select");
     select.className = "panel-button";
     select.setAttribute(
@@ -78,6 +102,9 @@ export function createStructureControls(
     select.addEventListener("change", () => {
       showResult(campaign.setPlantRecipe(structureId, select.value));
     });
+    showRecipe = (id) => {
+      if (select.value !== id) select.value = id;
+    };
     recipe = select;
   }
   // Every Plant can be switched off and on again; the button says which
@@ -163,13 +190,7 @@ export function createStructureControls(
         vault.update(snapshot, current);
       }
       // The recipe it runs, which a refused choice leaves as it was.
-      if (
-        recipe !== undefined &&
-        current.recipeId !== undefined &&
-        recipe.value !== current.recipeId
-      ) {
-        recipe.value = current.recipeId;
-      }
+      if (current.recipeId !== undefined) showRecipe?.(current.recipeId);
       if (switcher !== undefined) {
         roundAtRisk =
           !!snapshot.crew.residents.length &&
