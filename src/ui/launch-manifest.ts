@@ -413,7 +413,10 @@ export function createLaunchManifestScreen(
         setText(count, String(onManifest));
         row.classList.toggle("launch-manifest__row--chosen", onManifest > 0);
         remove.disabled = locked || onManifest === 0;
-        add.disabled = locked || !isOnSale(item, unlocked);
+        const fleetFull =
+          item.brings.kind === "rover" &&
+          snapshot.rovers.length + onManifest >= catalogue.rover.fleetLimit;
+        add.disabled = locked || fleetFull || !isOnSale(item, unlocked);
       }
       payloadMass.show(
         formatPayloadMass(snapshot.launchManifest),

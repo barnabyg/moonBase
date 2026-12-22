@@ -348,7 +348,7 @@ A piece of automated equipment that carries out a process, such as printing a St
 _Avoid_: device, equipment, building
 
 **Rover**:
-What a Robot drives, mainly to go on Expeditions, one at a time. The base starts with one; the Rovers Design ships more by Launch, each parked, maintained and sent like the first, and named by its number once there is more than one.
+What a Robot drives, mainly to go on Expeditions, one at a time. The base starts with one. The Rovers Design allows a second by Launch. Both are parked, maintained and sent alike, and named by number.
 _Avoid_: buggy, truck, vehicle
 
 **Field evidence**:

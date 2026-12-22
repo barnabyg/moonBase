@@ -42,7 +42,7 @@ function orders() {
     }
   }
   buy("robot", 3);
-  buy("rover", 3);
+  buy("rover", catalogue.rover.fleetLimit - 1);
   build(store);
   build(tower);
   build(wheel, 2);

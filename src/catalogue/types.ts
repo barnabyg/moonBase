@@ -905,6 +905,8 @@ export interface MachineType {
  * process by itself.
  */
 export interface RoverType {
+  /** Maximum fleet for new orders, including the starting Rover. */
+  readonly fleetLimit: number;
   readonly label: string;
   /** A sentence on what it does, for the Guide screen. */
   readonly description: string;

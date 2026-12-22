@@ -59,11 +59,22 @@ test("a Rover bought on the Launch manifest lands, and with a second Robot two E
   const roverRow = manifest.getByRole("row", { name: /^Rover\b/ });
   await expect(roverRow).toContainText("300 kg, $50M");
   await expect(roverRow.locator(".launch-manifest__held")).toHaveText("1");
-  await manifest.getByRole("button", { name: "Add one Rover" }).click();
+  const addRover = manifest.getByRole("button", { name: "Add one Rover" });
+  await addRover.click();
+  await expect(addRover).toBeDisabled();
+  await expect(roverRow).toContainText("Fleet limit: 2 Rovers");
+  await manifest.getByRole("button", { name: "Remove one Rover" }).click();
+  await expect(addRover).toBeEnabled();
+  await addRover.click();
   await manifest.getByRole("button", { name: "Add one Robot" }).click();
   await manifest.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Send the Lander" }).click();
   await skipUntil(page, /Lander landed with .*Rover/);
+
+  await page.getByRole("button", { name: "Launch manifest" }).click();
+  await expect(addRover).toBeDisabled();
+  await expect(roverRow.locator(".launch-manifest__held")).toHaveText("2");
+  await manifest.getByRole("button", { name: "Close" }).click();
 
   const panel = page.getByRole("complementary", { name: "Status panel" });
   await panel.getByRole("button", { name: "Expeditions" }).click();

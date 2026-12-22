@@ -66,6 +66,7 @@ const roversDesign = findDesign(ROVERS);
 
 /** The parts of a save document's state these tests change. */
 interface SavedState {
+  launchManifest: { itemId: string; count: number }[];
   unlockedDesignIds: string[];
   rovers: Record<string, unknown>[];
   robots: Record<string, unknown>[];
@@ -139,6 +140,56 @@ function distance(a: GroundPosition, b: GroundPosition): number {
 }
 
 describe("the Rover Launch item", () => {
+  const one = { itemId: ROVER_ITEM_ID, count: 1 };
+  const limit = {
+    ok: false,
+    reason: "rover-limit",
+    message:
+      "The fleet limit is 2 Rovers, including the starting Rover and any on order.",
+  };
+  it("counts duplicate lines together and frees a removed order", () => {
+    const { campaign } = scenario();
+    unlock(campaign, ROVERS);
+    expect(campaign.setLaunchManifest([one])).toEqual({ ok: true });
+    expect(campaign.setLaunchManifest([one, one])).toMatchObject(limit);
+    expect(campaign.setLaunchManifest([{ ...one, count: 2 }])).toMatchObject(
+      limit,
+    );
+    expect(campaign.snapshot().launchManifest.items).toEqual([one]);
+    expect(campaign.setLaunchManifest([])).toEqual({ ok: true });
+    expect(campaign.setLaunchManifest([one])).toEqual({ ok: true });
+  });
+  it("counts Broken Rovers and those on Expeditions", () => {
+    const game = baseWith(
+      [SURVEYS, PROSPECTING, ROVERS],
+      [{ position: SECOND_ROVER_SPOT, conditionPercent: 0 }],
+    );
+    started(game);
+    expect(game.campaign.setLaunchManifest([one])).toMatchObject(limit);
+  });
+  it("keeps larger saved fleets usable and lets older orders shrink but not grow", () => {
+    const game = baseWith(
+      [SURVEYS, PROSPECTING, ROVERS],
+      [{ position: SECOND_ROVER_SPOT }, { position: { x: -15, y: 14 } }],
+    );
+    const old = changed(game.campaign, (s) => {
+      s.unlockedDesignIds.push("robots");
+      s.launchManifest = [{ ...one, count: 2 }];
+    });
+    expect(old.snapshot().rovers).toHaveLength(3);
+    expect(old.snapshot().launchManifest.items).toEqual([{ ...one, count: 2 }]);
+    expect(
+      old.setLaunchManifest([
+        { ...one, count: 2 },
+        { itemId: "robot", count: 1 },
+      ]),
+    ).toEqual({ ok: true });
+    expect(old.setLaunchManifest([one])).toEqual({ ok: true });
+    expect(old.setLaunchManifest([one, one])).toMatchObject(limit);
+    expect(old.setLaunchManifest([])).toEqual({ ok: true });
+    expect(old.setLaunchManifest([one])).toMatchObject(limit);
+    expect(old.startExpedition()).toEqual({ ok: true });
+  });
   it("costs what a Robot does, behind the Rovers Design, a Mobility Design past both Survey and Prospecting Expeditions", () => {
     expect(roverItem).toMatchObject({
       designId: ROVERS,
@@ -188,8 +239,8 @@ describe("a Rover shipped by Launch", () => {
    * and a battery bank to plug into, the Rovers Design unlocked and a Rover
    * landed by Launch.
    */
-  function landedRover(): Scenario {
-    const game = scenario()
+  function landedRover(legacyOrder = false): Scenario {
+    let game = scenario()
       .plan("habitat", habitatSite)
       .plan("solar-array", arraySite)
       .plan("battery-bank", { x: 26, y: 8 });
@@ -209,12 +260,31 @@ describe("a Rover shipped by Launch", () => {
     if (!manifest.ok) throw new Error(manifest.message);
     const sent = game.campaign.sendLander();
     if (!sent.ok) throw new Error(sent.message);
+    if (legacyOrder) {
+      for (let skips = 0; !game.state.launchManifest.locked; skips++) {
+        if (skips > 200) throw new Error("The manifest never locked.");
+        game.campaign.advanceToNextEvent();
+      }
+      game = scenarioOf(
+        changed(game.campaign, (s) => {
+          s.launchManifest = [{ itemId: ROVER_ITEM_ID, count: 2 }];
+        }),
+      );
+    }
     for (let skips = 0; game.state.rovers.length < 2; skips++) {
       if (skips > 200) throw new Error("The Rover never landed.");
       game.campaign.advanceToNextEvent();
     }
     return game;
   }
+
+  it("delivers a larger locked order from an older save and blocks further orders", () => {
+    const game = landedRover(true);
+    expect(game.state.rovers).toHaveLength(3);
+    expect(
+      game.campaign.setLaunchManifest([{ itemId: ROVER_ITEM_ID, count: 1 }]),
+    ).toMatchObject({ ok: false, reason: "rover-limit" });
+  });
 
   it("is set down beside the Lander as it lands, numbered after the first, at full Condition, clear of the Lander and the first Rover", () => {
     const game = landedRover();
