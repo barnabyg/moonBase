@@ -420,6 +420,7 @@ describe("an Expedition for each Rover", () => {
       event.kind === "expedition-returned" ? [event] : [],
     );
 
+    expect(returned.map(({ kilograms }) => kilograms)).toEqual([30, 30]);
     expect(returned.map(({ depositKindId }) => depositKindId)).toEqual([
       "metals",
       undefined,

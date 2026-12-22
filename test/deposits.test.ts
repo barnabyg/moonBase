@@ -185,8 +185,12 @@ describe("Prospecting finding Deposits", () => {
 
     const second = sendExpedition(campaign, METALS);
 
-    expect(second).toMatchObject({ kilograms, depositKindId: undefined });
-    expect(bulk(campaign.snapshot(), "metals")).toBe(before + 2 * kilograms);
+    expect(second).toMatchObject({
+      kilograms: 20,
+      depositKindId: undefined,
+      bonus: { kind: "components", count: 2 },
+    });
+    expect(bulk(campaign.snapshot(), "metals")).toBe(before + kilograms + 20);
     expect(campaign.snapshot().deposits).toEqual([deposit]);
   });
 

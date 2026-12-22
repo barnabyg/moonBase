@@ -1030,7 +1030,12 @@ interface ExpeditionBasics {
 export interface BulkResourceExpedition extends ExpeditionBasics {
   readonly kind: "bulk-resource";
   readonly resourceId: string;
-  /** How much of it an Expedition brings back. */
+  /** Unstaffed Prospecting can process part of the load at a known Deposit. */
+  readonly revisit?: {
+    readonly kilograms: number;
+    readonly bonus: LandmarkReward;
+  };
+  /** How much of it an Expedition brings back without processing. */
   readonly kilograms: number;
 }
 

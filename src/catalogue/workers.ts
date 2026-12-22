@@ -99,6 +99,10 @@ export const expeditions: Catalogue["expeditions"] = {
       kind: "bulk-resource",
       resourceId: "metals",
       kilograms: 30,
+      revisit: {
+        kilograms: 20,
+        bonus: { kind: "components", componentId: "spare-component", count: 2 },
+      },
     },
     {
       id: "prospecting-silicon",
@@ -109,6 +113,7 @@ export const expeditions: Catalogue["expeditions"] = {
       kind: "bulk-resource",
       resourceId: "silicon",
       kilograms: 20,
+      revisit: { kilograms: 10, bonus: { kind: "science", science: 12 } },
     },
     // 2.5 Science an Earth Day, against about 6 from Research Tasks, so that it
     // adds to research rather than replacing it. Sent without a pause through

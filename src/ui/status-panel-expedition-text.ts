@@ -31,7 +31,7 @@ export function describeExpeditionReward(reward: ExpeditionReward): string {
     case "science":
       return `${reward.science} Science`;
     case "bulk-resource":
-      return `${formatKilograms(reward.kilograms)} of ${inSentence(resourceLabel(reward.resourceId))}`;
+      return `${formatKilograms(reward.kilograms)} of ${inSentence(resourceLabel(reward.resourceId))}${reward.bonus ? " and " + describeExpeditionReward(reward.bonus) : ""}`;
     case "components":
       return `${reward.count} ${componentInSentence(reward.componentId)}${reward.count === 1 ? "" : "s"}`;
   }

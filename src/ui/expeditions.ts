@@ -1,6 +1,7 @@
 import { catalogue, type ExpeditionType } from "../catalogue";
 import {
   designLabel,
+  canProcessLoad,
   expeditionReward,
   type Campaign,
   type ExpeditionSnapshot,
@@ -96,10 +97,15 @@ export function createExpeditionsScreen(
     row.setAttribute("aria-label", type.label);
     const about = document.createElement("p");
     const brings = describeExpeditionReward(expeditionReward(type));
-    about.textContent =
+    const original =
       type.kind === "landmark"
         ? `${type.label}, a Landmark: ${type.description} It comes back with ${brings}, and is surveyed only once.`
         : `${type.label}: ${type.description} It comes back with ${brings}.`;
+    const repeat =
+      type.kind === "bulk-resource" && type.revisit
+        ? `${type.label}: At the known Deposit the Robot processes part of the load. It comes back with ${describeExpeditionReward(expeditionReward(type, true))}.`
+        : undefined;
+    about.textContent = original;
     // The Rover's Condition now, how long it would be away at that Condition
     // and the Condition it would come back at. It keeps the tallest height it
     // has taken, so that the row holds still as its figures change.
@@ -124,7 +130,7 @@ export function createExpeditionsScreen(
       screen.refuse(result.ok ? undefined : result.message);
     });
     row.append(about, cost, finds, start);
-    return { type, row, start, finds, cost, brings };
+    return { type, row, start, finds, cost, brings, about, original, repeat };
   });
   // The Landmarks follow the types that can be sent again and again, under a
   // heading of their own while any is offered.
@@ -228,7 +234,22 @@ export function createExpeditionsScreen(
         snapshot.unlockedDesignIds,
         snapshot.observingSites,
       );
-      for (const { type, row, start, finds, cost, brings } of types) {
+      for (const {
+        type,
+        row,
+        start,
+        finds,
+        cost,
+        brings,
+        about,
+        original,
+        repeat,
+      } of types) {
+        if (repeat)
+          setText(
+            about,
+            canProcessLoad(type, snapshot.deposits) ? repeat : original,
+          );
         row.hidden = !offered(type);
         const surveyed =
           type.kind === "landmark" &&

@@ -49,6 +49,9 @@ test("the Expeditions screen lists the metals Deposit Prospecting found and show
   await expect(
     screen.getByRole("region", { name: "Prospecting for metals" }),
   ).not.toContainText("also finds");
+  await expect(
+    screen.getByRole("region", { name: "Prospecting for metals" }),
+  ).toContainText("20 kg of metals and 2 spare Components");
   const deposits = screen.getByRole("region", { name: "Deposits" });
   await expect(deposits).toContainText(
     /Metals Deposit, \d+ m from the Lander: an extraction plant or a large extraction plant standing wholly on it makes 50% more metals while it runs for metals and silicon\./,

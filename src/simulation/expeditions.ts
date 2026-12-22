@@ -4,6 +4,7 @@ import {
   inSentence,
   type ExpeditionType,
   type GroundPosition,
+  type LandmarkReward,
 } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import { MINUTES_PER_EARTH_DAY } from "./clock";
@@ -32,6 +33,8 @@ export type ExpeditionStage =
  * many under way at once as it has Rovers and Robots to spare (ADR-0016).
  */
 export interface ExpeditionState {
+  /** Fixed when ordered, even if another Rover gets home first. */
+  processLoad?: boolean | undefined;
   stationFailed?: boolean | undefined;
   stationId?: string | undefined;
   recalled?: boolean | undefined;
@@ -98,6 +101,7 @@ export type ExpeditionReward =
       readonly kind: "bulk-resource";
       readonly resourceId: string;
       readonly kilograms: number;
+      readonly bonus?: LandmarkReward;
     }
   | { readonly kind: "science"; readonly science: number }
   | {
@@ -184,6 +188,7 @@ const WEAR_FLOOR_PERCENT = 1;
 export function startExpedition(
   state: CampaignState,
   typeId: string = catalogue.expeditions.types[0].id,
+  staffed = false,
 ): StartExpeditionResult {
   const type = catalogue.expeditions.types.find(({ id }) => id === typeId);
   if (
@@ -268,6 +273,8 @@ export function startExpedition(
     );
   }
   state.expeditions.push({
+    ...(!staffed &&
+      canProcessLoad(type, state.deposits) && { processLoad: true }),
     robotId: robot.id,
     roverId: rover.id,
     typeId: type.id,
@@ -448,17 +455,44 @@ export function expeditionTypeOf(expedition: ExpeditionState): ExpeditionType {
   return types.find(({ id }) => id === expedition.typeId) ?? types[0];
 }
 
+export function canProcessLoad(
+  type: ExpeditionType,
+  deposits: readonly { kindId: string }[],
+): boolean {
+  return (
+    type.kind === "bulk-resource" &&
+    !!type.revisit &&
+    catalogue.expeditions.deposits.kinds.some(
+      (k) =>
+        k.expeditionTypeId === type.id &&
+        deposits.some((d) => d.kindId === k.id),
+    )
+  );
+}
+
+export function bulkCargo(
+  type: Extract<ExpeditionType, { kind: "bulk-resource" }>,
+  processLoad = false,
+): Extract<ExpeditionReward, { kind: "bulk-resource" }> {
+  return {
+    kind: type.kind,
+    resourceId: type.resourceId,
+    ...(processLoad && type.revisit
+      ? { kilograms: type.revisit.kilograms, bonus: { ...type.revisit.bonus } }
+      : { kilograms: type.kilograms }),
+  };
+}
+
 /** What a type of Expedition brings back. */
-export function expeditionReward(type: ExpeditionType): ExpeditionReward {
+export function expeditionReward(
+  type: ExpeditionType,
+  processLoad = false,
+): ExpeditionReward {
   switch (type.kind) {
     case "science":
       return { kind: "science", science: type.science };
     case "bulk-resource":
-      return {
-        kind: "bulk-resource",
-        resourceId: type.resourceId,
-        kilograms: type.kilograms,
-      };
+      return bulkCargo(type, processLoad);
     case "landmark":
       return { ...type.reward };
   }
@@ -731,7 +765,7 @@ function readExpedition(
       ),
     typeId: type.id,
     label: type.label,
-    reward: expeditionReward(type),
+    reward: expeditionReward(type, expedition.processLoad),
   };
 }
 

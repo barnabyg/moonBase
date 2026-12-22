@@ -332,6 +332,7 @@ export type GameEvent =
        * at the stockpile, where it joins the base's stock.
        */
       readonly kind: "expedition-returned";
+      readonly bonus?: LandmarkReward;
       readonly atMinute: number;
       readonly resourceId: string;
       readonly kilograms: number;
