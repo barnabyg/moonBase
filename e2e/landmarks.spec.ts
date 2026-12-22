@@ -62,11 +62,9 @@ test("a Robot sent to the old landing site from the Expeditions screen brings ba
 
   await site.getByRole("button", { name: "Start: Old landing site" }).click();
   await expect(screen).toContainText("Under way: Old landing site");
-  // A second one is refused, saying why.
-  await site.getByRole("button", { name: "Start: Old landing site" }).click();
-  await expect(screen.getByRole("alert")).toHaveText(
-    "An Expedition to the old landing site is already under way.",
-  );
+  await expect(
+    site.getByRole("button", { name: "Start: Old landing site" }),
+  ).toBeDisabled();
   await screen.getByRole("button", { name: "Close" }).click();
 
   // Skip from event to event until it is back.

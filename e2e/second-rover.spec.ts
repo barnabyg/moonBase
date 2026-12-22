@@ -86,13 +86,13 @@ test("a Rover bought on the Launch manifest lands, and with a second Robot two E
   await expect(
     screen.getByRole("progressbar", { name: "Expedition progress" }),
   ).toHaveCount(2);
-  await expect(fleet).toHaveText("Free: 0 of 2 Rovers, 0 of 2 Robots.");
-
-  // A third is refused, saying what is missing.
-  await screen.getByRole("button", { name: "Start: Water ice" }).click();
-  await expect(screen.getByRole("alert")).toHaveText(
-    "No Rover is free: all 2 Rovers are on Expeditions.",
+  await expect(fleet).toHaveText(
+    "Free: 0 of 2 Rovers, 0 of 2 Robots. Wait for a Rover to return and finish unloading.",
   );
+
+  await expect(
+    screen.getByRole("button", { name: "Start: Water ice" }),
+  ).toBeDisabled();
   await screen.getByRole("button", { name: "Close" }).click();
 
   // The status panel counts them once both are off the map.

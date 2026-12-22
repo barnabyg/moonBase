@@ -102,6 +102,14 @@ export function describeRoverCost(
     : `${now}: it wouldn't make it back. Maintain it first.`;
 }
 
+/** Each Expedition reserves one Rover until unloading ends. */
+export function allRoversAway({
+  rovers,
+  expeditions,
+}: Pick<Snapshot, "rovers" | "expeditions">): boolean {
+  return expeditions.length > 0 && expeditions.length === rovers.length;
+}
+
 /**
  * Says how many Rovers and Robots are free to go on an Expedition, on no
  * other, and how many Robots sending one would leave at the base, for the
@@ -112,16 +120,16 @@ export function describeFleet(
   snapshot: Pick<Snapshot, "rovers" | "robots" | "expeditions">,
 ): string {
   const { rovers, robots, expeditions } = snapshot;
-  const freeRovers = rovers.filter(
-    ({ id }) => !expeditions.some(({ roverId }) => roverId === id),
-  ).length;
+  const freeRovers = rovers.length - expeditions.length;
   const freeRobots = robots.filter(
     ({ id }) => !expeditions.some(({ robotId }) => robotId === id),
   ).length;
   const count = (free: number, all: number, noun: string): string =>
     `${free} of ${all} ${noun}${all === 1 ? "" : "s"}`;
   const free = `Free: ${count(freeRovers, rovers.length, "Rover")}, ${count(freeRobots, robots.length, "Robot")}.`;
-  if (freeRovers === 0 || freeRobots === 0) return free;
+  if (allRoversAway(snapshot))
+    return free + " Wait for a Rover to return and finish unloading.";
+  if (freeRobots === 0) return free;
   const left = freeRobots - 1;
   return left === 0
     ? `${free} Sending one leaves no Robot at the base, so every Work Order waits.`
