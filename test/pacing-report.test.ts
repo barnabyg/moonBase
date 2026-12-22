@@ -626,6 +626,21 @@ describe("the pacing report on today's catalogue", () => {
     expect(report).toMatch(/Metals: .*What limits it: the Return Mass/);
   });
 
+  it("prices full sample loads across tiers without treating them as steady Plant income", () => {
+    const withoutSamples = {
+      ...catalogue,
+      exports: catalogue.exports.filter(
+        (item) => item.resourceId !== "samples",
+      ),
+    };
+    expect(actBalance(catalogue).incomeMillionDollars).toBe(
+      actBalance(withoutSamples).incomeMillionDollars,
+    );
+    expect(report).toContain(
+      "A full 100 kg load earns $405M on the first sale and $350M after 120 kg sold, before fees.",
+    );
+  });
+
   it("gives Act 2's Science and Funding, with Designs still to buy at Earth Day 700", () => {
     const act = actBalance(catalogue);
 

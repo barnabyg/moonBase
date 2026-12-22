@@ -7,6 +7,7 @@ import {
   type ResourceRef,
   type StructureType,
 } from "../src/catalogue";
+import { saleValue } from "../src/simulation/exports";
 import { findStructureType } from "../src/simulation/construction";
 
 // The pacing report: how the Campaign's numbers fit together, worked out from
@@ -628,7 +629,7 @@ export interface ExportEconomics {
 }
 
 /**
- * What each Launch earns and costs for each Export: every trip carries off a
+ * What each Launch earns and costs for each fixed-price Export: every trip carries off a
  * full Return Mass of the one Export, and the Launch pays only the fee, so
  * that whatever it brings comes out of the profit.
  */
@@ -652,13 +653,15 @@ export function exportEconomics(
     (total, item) => total + item.massKilograms,
     0,
   );
+  // A repeated-flight estimate assumes the same price on every trip.
+  const fixed = catalogue.exports.filter((sold) => !sold.priceFalls);
   return {
     everyItem: {
       millionDollars,
       kilograms,
       launchesToCarry: Math.ceil(kilograms / payloadMassLimitKilograms),
     },
-    exports: catalogue.exports.map((sold) => {
+    exports: fixed.map((sold) => {
       const income =
         sold.priceMillionDollarsPerKilogram *
         catalogue.lander.returnMassKilograms;
@@ -1302,7 +1305,7 @@ export function formatPacingReport(
       }.`;
     }),
     "",
-    "Income and cost of each Launch, for each Export",
+    "Income and cost of each Launch, for each fixed-price Export",
     `  Assumes every trip carries off a full Return Mass (${catalogue.lander.returnMassKilograms} kg) of the one Export, and the Launch pays only its fee, so that whatever it brings comes out of the profit. A trip waits for the first Plant that makes it to fill the Return Mass, running through Daylight. A round trip takes ${days(roundTrip)} (${atEachSpeed(catalogue, roundTrip)}).`,
     `  One of every Launch item comes to ${money(economics.everyItem.millionDollars)} and ${economics.everyItem.kilograms} kg, ${economics.everyItem.launchesToCarry} Launches to carry.`,
     ...economics.exports.map((sold) => {
@@ -1319,6 +1322,17 @@ export function formatPacingReport(
           `  So Funding stops being a limit about ${days(best.launchesToBuyEverything * best.earthDaysPerTrip)} after the base first sells ${labelOf(catalogue.bulkResources, best.resourceId).toLowerCase()}.`,
         ]),
     "",
+    ...catalogue.exports.flatMap((sold) => {
+      if (!sold.priceFalls) return [];
+      const { everyKilograms, thenMillionDollarsPerKilogram } = sold.priceFalls;
+      const floorAt = everyKilograms * thenMillionDollarsPerKilogram.length;
+      const kg = catalogue.lander.returnMassKilograms;
+      return [
+        `${labelOf(catalogue.bulkResources, sold.resourceId)} (excluded from steady income)`,
+        `  A full ${kg} kg load earns ${money(saleValue(sold, kg, 0))} on the first sale and ${money(saleValue(sold, kg, floorAt))} after ${floorAt} kg sold, before fees.`,
+        "",
+      ];
+    }),
     `Science and Funding over ${act.plan.label} (Earth Days ${act.plan.fromEarthDay} to ${act.plan.toEarthDay})`,
     `  Assumes research runs as above from about Earth Day ${FIRST_RESEARCH_EARTH_DAY}, the first Plant that makes each Export runs through Daylight, and no Launch fees.`,
     `  Science: the Research Tasks pay ${act.scienceEarned} over the Act, and it unlocks Designs for ${act.scienceSpent}: ${act.designsUnlockedIds.map((id) => labelOf(catalogue.designs, id)).join(", ") || "none"}.`,
