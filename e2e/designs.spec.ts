@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { catalogue } from "../src/catalogue";
-import { pickDesign } from "./tech-tree";
+import { designInTree, pickDesign } from "./tech-tree";
 
 /**
  * Waits until the game has drawn a frame. The game updates its interface in
@@ -73,6 +73,8 @@ test("Science from a Research Task unlocks a Design, whose Components then appea
   await page.getByRole("button", { name: "Tech Tree" }).click();
   const tree = page.getByRole("dialog", { name: "Tech Tree" });
   const large = await pickDesign(tree, "Large battery banks");
+  const bank = designInTree(tree, "Large battery banks");
+  const position = await bank.boundingBox();
   await large
     .getByRole("button", { name: "Unlock Large battery banks" })
     .click();
@@ -80,11 +82,25 @@ test("Science from a Research Task unlocks a Design, whose Components then appea
     notifications.getByText("Large battery banks unlocked, for 25 Science"),
   ).toBeVisible();
   await expect(science).toHaveText("5");
-  // It now says it is unlocked, and has no Unlock button.
-  await expect(large).toContainText("✓ Unlocked");
-  await expect(
-    large.getByRole("button", { name: "Unlock Large battery banks" }),
-  ).toBeHidden();
+  await expect(bank).toContainText("✓");
+  await expect(large).toContainText("Pick a Design");
+  await expect(tree.getByRole("button", { pressed: true })).toHaveCount(0);
+  await expect(tree.locator(".tech-tree__grid--focused")).toHaveCount(0);
+  expect(await bank.boundingBox()).toEqual(position);
+
+  // Only browsing keeps the selection between visits.
+  const open = page.getByRole("button", { name: "Tech Tree" });
+  const close = tree.getByRole("button", { name: "Close" });
+  await close.click();
+  await open.click();
+  await expect(large).toContainText("Pick a Design");
+  await pickDesign(tree, "Tall Light Masts");
+  await close.click();
+  await open.click();
+  await expect(designInTree(tree, "Tall Light Masts")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await tree.getByRole("button", { name: "Close" }).click();
 
   // Its Components can now be shipped, with their mass and price.

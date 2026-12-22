@@ -114,4 +114,8 @@ test("the Tech Tree draws every Design in one tree, and picking one says what it
     "Large battery banks needs 25 Science, and the base has 5.",
   );
   await expect(science).toHaveText("5");
+  await expect(designInTree(screen, "Large battery banks")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });

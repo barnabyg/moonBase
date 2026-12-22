@@ -318,8 +318,12 @@ export function createTechTreeScreen(
     unlock.setAttribute("aria-label", `Unlock ${design.label}`);
     unlock.addEventListener("click", () => {
       const result = campaign.unlockDesign(design.id);
-      screen.refuse(result.ok ? undefined : result.message);
-      if (result.ok) onUnlocked(result.event);
+      if (!result.ok) {
+        screen.refuse(result.message);
+        return;
+      }
+      select(undefined);
+      onUnlocked(result.event);
     });
     const description = document.createElement("p");
     description.className = "tech-tree__description";

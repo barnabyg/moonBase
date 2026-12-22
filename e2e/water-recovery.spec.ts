@@ -1,5 +1,5 @@
 import { placeOnClearGround } from "./placement";
-import { pickDesign } from "./tech-tree";
+import { designInTree, pickDesign } from "./tech-tree";
 import { expect, test } from "@playwright/test";
 import { waterRecoverySave } from "../test/try-scenarios/campaign";
 
@@ -53,12 +53,13 @@ test("finish Water recovery, build a plant and recover the first batch", async (
   await button("Close").click();
   await button("Pause").click();
   await button("Tech Tree").click();
-  const selected = await pickDesign(
-    page.getByRole("dialog", { name: "Tech Tree" }),
-    "Water recovery",
-  );
+  const tree = page.getByRole("dialog", { name: "Tech Tree" });
+  const selected = await pickDesign(tree, "Water recovery");
   await selected.getByRole("button", { name: "Unlock Water recovery" }).click();
-  await expect(selected).toContainText("✓ Unlocked");
+  await expect(designInTree(tree, "Water recovery")).toHaveAttribute(
+    "data-state",
+    "unlocked",
+  );
   await button("Close").click();
   await page
     .getByRole("complementary", { name: "Build menu" })
