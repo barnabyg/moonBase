@@ -903,7 +903,7 @@ export const designs: Catalogue["designs"] = [
     id: "array-fabrication",
     label: "Array fabrication",
     description:
-      "A line that lays solar cells on backing and a furnace that casts masts, which make what a solar array is built from at the base, from silicon and metals, so that more power no longer needs a Launch.",
+      "Make ordinary solar panels and array masts on the Moon from silicon and metals. Use these parts in Major undertakings. Later, the Spacecraft works can turn your local panels into spacecraft assemblies to sell on Earth. Local parts also save Launches when you build solar arrays.",
     category: "industry",
     starting: false,
     scienceCost: 500,

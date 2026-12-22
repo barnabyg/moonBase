@@ -357,9 +357,8 @@ export const grindingLine: StructureType = {
 // as much of metals, a mast 6 kg of metals, a batch an Earth Day each, so an
 // array's worth is 3 Earth Days, 4.8 kg of silicon that would have been
 // wafers, and 10.8 kg of metals that could have been sold or made into spare
-// Components. So it turns Exports into power, where a concentrator tower
-// turns Funding into it, and it can make more than the base can use: switch
-// it off once there are enough.
+// Components. Major undertakings also use local parts, and the Spacecraft
+// works needs a local ordinary panel for each assembly it makes for export.
 export const arrayWorks: StructureType = {
   id: "array-works",
   label: "Array works",
