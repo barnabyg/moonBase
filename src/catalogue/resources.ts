@@ -66,21 +66,15 @@ export const exports: Catalogue["exports"] = [
   // Mass has a reason to fill it: a Plant, not the Lander, is the limit. At three
   // times, the long game ended with $118,875M, far past anything it could buy.
   { resourceId: "precision-optics", priceMillionDollarsPerKilogram: 6 },
-  // Samples are what sample return brings back, 40 kg at a time, and no Plant
-  // makes or uses them. The first are worth the most to those who study them,
-  // so the price falls with the kilograms sold: the first 40 kg sell for $50M, a
-  // third of the Launch fee, and from 120 kg on 40 kg sell for $20M, below the
-  // $30M of Prospecting's metals. Sent without a pause, a Lunation brings about
-  // 150 kg, which at the floor sells for about $74M, half a Launch fee, so
-  // sample return can't pay for the Launches that carry its samples away. By
-  // the kilogram they sell for less than wafers, circuit boards and precision
-  // optics, so they fill what those leave of the Return Mass, as metals do.
+  // Eight Earth Days of Rover and Robot time and about 19% Rover wear
+  // earn $20M to $50M more per 40 kg than the circuit boards displaced.
+  // Even the first samples leave precision optics worth more per kilogram.
   {
     resourceId: "samples",
-    priceMillionDollarsPerKilogram: 1.25,
+    priceMillionDollarsPerKilogram: 4.25,
     priceFalls: {
       everyKilograms: 40,
-      thenMillionDollarsPerKilogram: [1, 0.75, 0.5],
+      thenMillionDollarsPerKilogram: [4, 3.75, 3.5],
     },
   },
   { resourceId: assembly.resourceId, priceMillionDollarsPerKilogram: 2 },

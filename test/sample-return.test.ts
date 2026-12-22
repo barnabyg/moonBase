@@ -67,6 +67,8 @@ function baseWith({
   state.fundingMillionDollars = funding;
   for (const stock of state.bulkResources) {
     if (stock.resourceId === "samples") stock.kilograms = inStock;
+    if (stock.resourceId === "circuit-boards")
+      stock.kilograms = catalogue.lander.returnMassKilograms;
   }
   state.exportsSold =
     soldBefore > 0 ? [{ resourceId: "samples", kilograms: soldBefore }] : [];
@@ -155,6 +157,36 @@ describe("sample return", () => {
 });
 
 describe("the price of samples", () => {
+  it.each([0, 20, 100, 160])(
+    "earns more on a full Lander with 40 kg of samples replacing boards after %i kg sold",
+    (soldBefore) => {
+      function fly(sampleKg: number) {
+        const campaign = baseWith({ inStock: 40, soldBefore });
+        const load = [
+          {
+            resourceId: "circuit-boards",
+            kilograms: catalogue.lander.returnMassKilograms - sampleKg,
+          },
+        ];
+        if (sampleKg) load.push({ resourceId: "samples", kilograms: sampleKg });
+        succeed(campaign.loadExports(load));
+        const { exports, launchManifest, fundingMillionDollars } =
+          campaign.snapshot();
+        const value = exports.valueMillionDollars;
+        expect(launchManifest.funds?.exportsMillionDollars).toBe(value);
+        succeed(campaign.sendLander());
+        expect(skipUntil(campaign, "lander-reached-earth")).toMatchObject({
+          earnedMillionDollars: value,
+        });
+        expect(campaign.snapshot().fundingMillionDollars).toBe(
+          fundingMillionDollars + value,
+        );
+        return value;
+      }
+      expect(fly(40)).toBeGreaterThan(fly(0));
+    },
+  );
+
   it("falls a step for each step's kilograms sold, and stays at the last", () => {
     const sold = samplesExport();
 
@@ -227,7 +259,7 @@ describe("the price of samples", () => {
     const soldBefore = 2 * step;
     const toLoad = [{ resourceId: "samples", kilograms: step }];
     const value = price(2) * step;
-    const manifest = [{ itemId: "water", count: 1 }];
+    const manifest = [{ itemId: "water", count: 5 }];
     const probe = baseWith({ inStock: step, soldBefore });
     succeed(probe.setLaunchManifest(manifest));
     const cost = probe.snapshot().launchManifest.costMillionDollars;
@@ -271,7 +303,7 @@ describe("the Exports tab's samples", () => {
 
   it("says how the price falls", () => {
     expect(describePriceFalls(samplesExport())).toBe(
-      "Samples sell for less as more are sold: $1.25M a kg for the first 40 kg, $1M for the next 40 kg, $0.75M for the next 40 kg and $0.5M from 120 kg on.",
+      "Samples sell for less as more are sold: $4.25M a kg for the first 40 kg, $4M for the next 40 kg, $3.75M for the next 40 kg and $3.5M from 120 kg on.",
     );
   });
 });

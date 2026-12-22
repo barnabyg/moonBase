@@ -122,10 +122,8 @@ export const expeditions: Catalogue["expeditions"] = {
       kind: "science",
       science: 25,
     },
-    // Samples to sell, at a price that falls with the kilograms sold
-    // (resources.ts): the first 40 kg sell for a third of the Launch fee, and
-    // a Lunation of them at the floor for half of it, so it earns Funding
-    // without paying for the Launches that carry them away (#354).
+    // The sample price falls with cumulative sales but stays above the
+    // price of circuit boards at every step (resources.ts).
     {
       id: "sample-return",
       label: "Sample return",

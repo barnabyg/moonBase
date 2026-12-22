@@ -4,7 +4,7 @@ Wafers, circuit boards, metals, propellant, precision optics, samples and spacec
 
 The Return Mass gauge includes 100 kg per [return passenger](launches.md#return-to-earth). Only Exports earn Funding.
 
-Propellant raises the Return Mass. The Lander carries 100 kg on what it brings from Earth, and a kilogram more for every 2 kg of propellant in stock, up to 400 kg. It burns only what it needs, as it takes off. Propellant loaded to be sold doesn't count, as it can't be burned as well. So the Return Mass reaches its 400 kg with 600 kg of propellant to burn, and one trip can use at most 1,000 kg, burning 600 kg to lift 400 kg of propellant to sell. 2 kg of propellant would sell for $2.40M, so while it is short it is worth burning only to carry circuit boards or precision optics, not metals. A base with more than it can sell can burn it for anything. How much the base can hold has a limit (see [Storage limits](plants.md)).
+Propellant raises the Return Mass. The Lander carries 100 kg on what it brings from Earth, and a kilogram more for every 2 kg of propellant in stock, up to 400 kg. It burns only what it needs, as it takes off. Propellant loaded to be sold doesn't count, as it can't be burned as well. So the Return Mass reaches its 400 kg with 600 kg of propellant to burn, and one trip can use at most 1,000 kg, burning 600 kg to lift 400 kg of propellant to sell. 2 kg of propellant would sell for $2.40M, so while it is short it is worth burning to carry circuit boards, samples or precision optics, not metals. A base with more than it can sell can burn it for anything. How much the base can hold has a limit (see [Storage limits](plants.md)).
 
 - **At the landing site**, Exports stay in the base's stock until take-off, then go aboard (as much as is left).
 - **On a landing pad**, setting them raises a loading Work Order, and a Robot carries them aboard. Until it picks them up, changing the amounts changes what it carries and clearing them cancels the loading; once it has them, changes and sending the Lander are refused until they are aboard. You can then set more for another round of loading.
@@ -17,15 +17,15 @@ Each four hours of engineer work converts one unreserved local solar panel into 
 
 ## Samples
 
-**Samples** are what a sample return Expedition brings back (the Sample return Design, 40 Science past Survey Expeditions): 40 kg in 8 Earth Days. No Plant makes or uses them, and they can't be studied for Science, so they are only for selling, against the Return Mass like any other Export. They sell for less the more have been sold, as the first are worth the most to those who study them:
+**Samples** are what a sample return Expedition brings back (the Sample return Design, 40 Science past Survey Expeditions): 40 kg in 8 Earth Days. No Plant makes or uses them, and they can't be studied for Science, so they are only for selling, against the Return Mass like any other Export. They always earn more per kilogram than circuit boards ($3M) and less than precision optics ($6M). The first samples are worth the most to those who study them.
 
-| Samples sold so far | Price a kilogram | 40 kg sell for |
-| ------------------- | ---------------- | -------------- |
-| Under 40 kg         | $1.25M           | $50M           |
-| 40 kg to under 80   | $1M              | $40M           |
-| 80 kg to under 120  | $0.75M           | $30M           |
-| 120 kg and over     | $0.5M            | $20M           |
+| Samples sold so far | Price a kilogram | 40 kg at that rate |
+| ------------------- | ---------------- | ------------------ |
+| Under 40 kg         | $4.25M           | $170M              |
+| 40 kg to under 80   | $4M              | $160M              |
+| 80 kg to under 120  | $3.75M           | $150M              |
+| 120 kg and over     | $3.5M            | $140M              |
 
-Samples that cross a step as they are sold sell part at each price: with 20 kg sold, 40 kg more sell for 20 kg at $1.25M and 20 kg at $1M, $45M. The save keeps the kilograms sold so far, and every value the game gives samples counts from it: those aboard sell after those sold, and those to load after those aboard. The Exports tab's Value says what the samples set to load will sell for, as it does for every Export, and the samples' Price says what the next kilogram would sell for, after those sold, aboard and to load, such as "$1M a kg next"; hovering over it gives the whole table. The Guide's Launches and Funding topic gives it too.
+Samples that cross a step as they are sold sell part at each price: with 20 kg sold, 40 kg more sell for 20 kg at $4.25M and 20 kg at $4M, $165M. The save keeps the kilograms sold so far, and every value the game gives samples counts from it: those aboard sell after those sold, and those to load after those aboard. The Exports tab's Value says what the samples set to load will sell for, as it does for every Export, and the samples' Price says what the next kilogram would sell for, after those sold, aboard and to load, such as "$4M a kg next"; hovering over it gives the whole table. The Guide's Launches and Funding topic gives it too.
 
 The Exports are sold when the Lander reaches Earth, before the manifest is paid for as it leaves, so the manifest's cost may be up to the Funding balance plus what the Exports aboard and to load will sell for, samples at the prices they will fetch, and the Launch manifest screen counts their value alongside the Funding. The Exports to load count for as much of each as the base still has in stock, as the Lander takes no more. They can still be lowered, and the stock can run short of them as Plants use it, so the Lander can't be sent while the manifest costs more than they and the Funding come to; it says so, and the Imports tab warns of it. Once it is sent, they go aboard before anything else can use them.

@@ -290,8 +290,8 @@ export function formatExportPrice(
 
 /**
  * Says how an Export's price falls as more is sold, for example "Samples sell
- * for less as more are sold: $1.25M a kg for the first 40 kg, $1M for the
- * next 40 kg, $0.75M for the next 40 kg and $0.5M from 120 kg on.", or
+ * for less as more are sold: $4.25M a kg for the first 40 kg, $4M for the
+ * next 40 kg, $3.75M for the next 40 kg and $3.5M from 120 kg on.", or
  * nothing for one at a fixed price.
  */
 export function describePriceFalls(sold: Export): string | undefined {
@@ -314,7 +314,7 @@ export function describePriceFalls(sold: Export): string | undefined {
   return `${resourceLabel(sold.resourceId)} sell for less as more are sold: ${listInWords(prices)}.`;
 }
 
-/** A price in millions of dollars to two decimal places, for example "$1.25M". */
+/** A price in millions of dollars to two decimal places, for example "$4.25M". */
 function formatPrice(millionDollars: number): string {
   return `$${Math.round(millionDollars * 100) / 100}M`;
 }
