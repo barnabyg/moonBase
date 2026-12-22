@@ -70,7 +70,8 @@ It reads only the data catalogue, plays nothing, and takes a second or two. Each
 - **The Designs' cost by depth in the Tech Tree:** the cost should rise with the depth.
 - **Payback of each Plant that earns anything:** what its Components cost against the value it adds, up to what the Lander can carry away. A payback of a few Earth Days means the Plant is a clear buy as soon as it can be had; "all the Lander can carry" means Return Mass rather than the Plant is the limit.
 - **Payback of each Design that earns Science:** "never pays back" isn't a fault, as most Designs are bought for what they bring, but a Design that pays back fast is an early buy for every player.
-- **Income and cost of each Launch, for each Export:** a full Return Mass's price less the Launch fee, how often a trip can go, how many Launches' profit buys one of every Launch item, and what limits the Export: a Plant's rate, or the Return Mass. That number of Launches is how soon Funding stops being a limit: the smaller it is, the less the rest of the Campaign asks of Funding.
+- **Income and cost of each Launch, for each fixed-price Export:** a full Return Mass's price less the Launch fee, how often a trip can go, how many Launches' profit buys one of every Launch item, and what limits the Export: a Plant's rate, or the Return Mass. That number of Launches is how soon Funding stops being a limit: the smaller it is, the less the rest of the Campaign asks of Funding.
+- **Samples** are gathered on Expeditions. The report prices a full load across the sale tiers and another at the lowest price. The estimate of steady Plant income excludes them.
 - **Science and Funding over an Act:** what the Research Tasks pay and the Designs unlocked cost over Act 2, which Designs are still to buy at Earth Day 700, when research ends, what the Act's big purchases come to, and what Exports earn over it.
 - **Designs that something cheaper beats outright:** anything listed is no reason to spend the Science. It compares only things that do the same job, across everything they cost and do; anything else, such as a Design that's better in a way the player doesn't value, is for a person to see.
 
@@ -104,7 +105,7 @@ From the repository root, after installing dependencies, run one complete Campai
 npm.cmd run presence-fresh -- 6 fast
 ```
 
-Use seed `6` or `21`, and `fast` for flights every ten Earth Days or `care` for twelve. Both start at landing with the original Director. The first 3,000 days use the existing play guide. It saves and reloads before switching to the [industrial expansion](../test/long-game/industry.ts), and again before the [Crew flights](../test/fresh-crew.ts). No site, inventory or Milestone is supplied by a fixture.
+Use seed `6` or `21`, and `fast` for flights every ten Earth Days or `care` for twelve. Both start at landing with the original Director. The first 3,000 days use the existing play guide. It saves and reloads before switching to the [industrial expansion](../test/long-game/industry.ts), and again before the [Crew flights](../test/fresh-crew.ts). The expansion adds one Rover to the starting fleet and builds eight additional cold-trap ice lines to supply the vaults. No site, inventory or Milestone is supplied by a fixture.
 
 The fast run with seed 6 branches at 100 residents to check the observatory, spacecraft works and garden in parallel. Each worker loads its own copy of the same save. The other runs keep the observatory so the two paces can be compared on both seeds.
 

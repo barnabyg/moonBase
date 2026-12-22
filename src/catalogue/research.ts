@@ -1089,7 +1089,7 @@ export const designs: Catalogue["designs"] = [
     id: "rovers",
     label: "Rovers",
     description:
-      "More Rovers, shipped from Earth, so that each can take a Robot on an Expedition of its own and several can be under way at once.",
+      "Ship a second Rover from Earth. With two Robots, you can run two Expeditions at once.",
     category: "mobility",
     starting: false,
     // Past both Designs that give a Rover something more to go for, so that

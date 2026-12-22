@@ -593,6 +593,7 @@ test("named Crew can be edited before Earth departure and move in after a saved 
   await expect(screen).toContainText("96 kg after landing lasts 30 Earth Days");
   await button("Close").click();
   await page.getByRole("button", { name: "Send the Lander" }).click();
+  await page.getByRole("button", { name: "Send empty" }).click();
   await skipUntil(page, "Lander left Earth");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save", exact: true }).click();

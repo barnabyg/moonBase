@@ -128,6 +128,7 @@ describe("the Exports to load", () => {
     expect(scenario().state.exports).toEqual({
       toLoad: [],
       massKilograms: 0,
+      departureKilograms: 0,
       returnMassKilograms: 100,
       propellantToBurnKilograms: 0,
       valueMillionDollars: 0,
@@ -147,6 +148,7 @@ describe("the Exports to load", () => {
     expect(state.exports).toEqual({
       toLoad: wafers(40),
       massKilograms: 40,
+      departureKilograms: 40,
       returnMassKilograms: 100,
       propellantToBurnKilograms: 0,
       valueMillionDollars: 40 * waferPrice,
@@ -276,6 +278,7 @@ describe("the Lander taking off", () => {
     expect(state.exports).toEqual({
       toLoad: [],
       massKilograms: 0,
+      departureKilograms: 40,
       returnMassKilograms: 100,
       propellantToBurnKilograms: 0,
       valueMillionDollars: 0,
@@ -298,7 +301,9 @@ describe("the Lander taking off", () => {
   it("takes what there is, if the stock has fallen below the Exports to load since they were set", () => {
     const set = landerFreeWith(60);
     load(set, wafers(40));
+    expect(withWafers(set, 0).snapshot().exports.departureKilograms).toBe(0);
     const campaign = withWafers(set, 25);
+    expect(campaign.snapshot().exports.departureKilograms).toBe(25);
     send(campaign);
 
     const takeOff = eventOf(

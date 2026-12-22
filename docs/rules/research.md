@@ -125,7 +125,7 @@ The Designs beyond the starting ones:
 | Mobility     | Survey Expeditions           | A Survey, an Expedition that earns Science, and the old landing site Landmark                                                                                                      |
 | Mobility     | Prospecting Expeditions      | Prospecting: Expeditions for metals or silicon                                                                                                                                     |
 | Mobility     | Sample return                | Sample return: an Expedition for samples to sell as an Export (see [Exports](exports.md)), and the Sample container seal trial                                                     |
-| Mobility     | Rovers                       | Extra Rovers, each for an Expedition of its own (see [Machines and the Rover](machines-and-the-rover.md)), and the Rover fleet trial                                               |
+| Mobility     | Rovers                       | A second Rover for an Expedition of its own (see [Machines and the Rover](machines-and-the-rover.md)), and the Rover fleet trial                                                   |
 
 The Buried Habitat and Cold-trap mining Designs each also offer a Landmark, with Survey Expeditions unlocked as well: the lava tube skylight and the far crater rim (see [Landmarks](bulk-resources.md)).
 

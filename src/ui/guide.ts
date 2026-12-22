@@ -509,7 +509,7 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
 }
 
 /**
- * Says what more Rovers bring: an Expedition for each, with a Robot each, as
+ * Says what a second Rover brings: an Expedition for each, with a Robot each, as
  * the Rovers Design ships them.
  */
 function describeMoreRovers(): string {
@@ -519,7 +519,7 @@ function describeMoreRovers(): string {
   if (item === undefined) return "";
   const design = catalogue.designs.find(({ id }) => id === item.designId);
   const after = (design?.prerequisiteDesignIds ?? []).map(designLabel);
-  return `The ${designLabel(item.designId)} Design${after.length === 0 ? "" : `, past ${listInWords(after)},`} puts more Rovers on the Launch manifest, at ${item.massKilograms} kg and $${item.priceMillionDollars}M each. A Rover is set down beside the Lander as it lands, and is parked and maintained like the first. Each free Rover can take a free Robot on an Expedition of its own, the same type twice if you like, so several can be under way at once: the nearest free Rover goes, with the Robot that would reach it soonest. What a Survey or Prospecting finds goes to the first of them back. Each Rover's heater draws ${catalogue.rover.heaterKilowatts} kW through the Night.`;
+  return `The ${designLabel(item.designId)} Design${after.length === 0 ? "" : `, past ${listInWords(after)},`} puts a second Rover on the Launch manifest, at ${item.massKilograms} kg and $${item.priceMillionDollars}M. A Rover is set down beside the Lander as it lands, and is parked and maintained like the first. Each free Rover can take a free Robot on an Expedition of its own, the same type twice if you like, so two can be under way at once: the nearest free Rover goes, with the Robot that would reach it soonest. What a Survey or Prospecting finds goes to the first of them back. Each Rover's heater draws ${catalogue.rover.heaterKilowatts} kW through the Night.`;
 }
 
 /**

@@ -93,6 +93,7 @@ export type ManifestRefusal =
   /** The Design the item belongs to isn't unlocked. */
   | "design-locked"
   | "invalid-count"
+  | "rover-limit"
   | "over-payload-mass"
   | "over-funding"
   | "manifest-locked"
@@ -181,6 +182,22 @@ export function setLaunchManifest(
     const line = lines.find((other) => other.itemId === itemId);
     if (line === undefined) lines.push({ itemId, count });
     else line.count += count;
+    // Count duplicate lines together. Older orders above the limit can stay
+    // on the manifest or be reduced, including while editing other Imports.
+    if (item.brings.kind === "rover") {
+      const ordered = line?.count ?? count;
+      if (
+        ordered > already &&
+        state.rovers.length + ordered > catalogue.rover.fleetLimit
+      ) {
+        return refuse(
+          "rover-limit",
+          "The fleet limit is " +
+            String(catalogue.rover.fleetLimit) +
+            " Rovers, including the starting Rover and any on order.",
+        );
+      }
+    }
   }
   const items = catalogue.launch.items.flatMap(
     (item) =>

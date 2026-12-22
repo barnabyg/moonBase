@@ -65,6 +65,15 @@ test("a sample return brings back samples, which load on the Exports tab and sel
   const funding = page.getByRole("status", { name: "Funding" });
   await expect(funding).toHaveText("$650M");
 
+  await page.getByRole("button", { name: "Guide", exact: true }).click();
+  const guide = page.getByRole("dialog", { name: "Guide" });
+  await expect(
+    guide.getByRole("article", { name: "Launches and Funding" }),
+  ).toContainText(
+    "Samples sell for less as more are sold: $4.25M a kg for the first 40 kg, $4M for the next 40 kg, $3.75M for the next 40 kg and $3.5M from 120 kg on.",
+  );
+  await guide.getByRole("button", { name: "Close" }).click();
+
   const panel = page.getByRole("complementary", { name: "Status panel" });
   await panel.getByRole("button", { name: "Expeditions" }).click();
   const expeditions = page.getByRole("dialog", { name: "Expeditions" });
@@ -80,7 +89,7 @@ test("a sample return brings back samples, which load on the Exports tab and sel
   await manifest.getByRole("tab", { name: "Exports" }).click();
   const samples = manifest.getByRole("row", { name: /Samples/ });
   // In stock, aboard, and what the next kilogram sells for.
-  await expect(samples).toContainText("40 kg0 kg$1.25M a kg next");
+  await expect(samples).toContainText("40 kg0 kg$4.25M a kg next");
   const kilograms = manifest.getByRole("spinbutton", {
     name: "Kilograms of Samples to load",
   });
@@ -88,19 +97,23 @@ test("a sample return brings back samples, which load on the Exports tab and sel
   await kilograms.press("Enter");
   const value = manifest.getByRole("status", { name: "Export value" });
   await expect(value).toHaveText(
-    "Value: $50M, sold when the Lander reaches Earth",
+    "Value: $170M, sold when the Lander reaches Earth",
   );
   // The next would sell for less.
-  await expect(samples).toContainText("$1M a kg next");
+  await expect(samples).toContainText("$4M a kg next");
   const before = millionDollars(await funding.textContent());
   const said = millionDollars(await value.textContent());
+  await manifest.getByRole("tab", { name: "Imports" }).click();
+  await expect(
+    manifest.getByRole("status", { name: "Launch cost" }),
+  ).toContainText("$170M from the Exports to load");
   await manifest.getByRole("button", { name: "Close" }).click();
 
   await page.getByRole("button", { name: "Send the Lander" }).click();
   await skipUntil(page, "Lander reached Earth");
 
   await expect(page.getByRole("log", { name: "Notifications" })).toContainText(
-    "sold 40 kg of samples for $50M",
+    "sold 40 kg of samples for $170M",
   );
   await expect(funding).toHaveText(`$${before + said}M`);
 });
