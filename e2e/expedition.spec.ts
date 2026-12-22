@@ -35,11 +35,9 @@ test("an Expedition started from the Expeditions screen comes back with water ic
   await expect(
     screen.getByRole("status", { name: "Expedition under way" }),
   ).toHaveText(/^Leaving once the Robot/);
-  // A second one is refused, with the reason.
-  await screen.getByRole("button", { name: "Start: Water ice" }).click();
-  await expect(screen.getByRole("alert")).toHaveText(
-    "No Rover is free: the Rover is on an Expedition.",
-  );
+  await expect(
+    screen.getByRole("button", { name: "Start: Water ice" }),
+  ).toBeDisabled();
   await screen.getByRole("button", { name: "Close" }).click();
 
   // Skip from event to event: it leaves the map, then some Earth Days
@@ -97,7 +95,7 @@ test("the Expeditions screen offers each type its Designs allow, saying how long
     mimeType: "application/json",
     buffer: readFileSync("test/saves/version-46.moonbase"),
   });
-  await panel.getByRole("button", { name: "Expeditions" }).click();
+  await panel.getByRole("button", { name: "Manage trip" }).click();
   await expect(screen.getByRole("region", { name: "Survey" })).toContainText(
     "back with 25 Science",
   );

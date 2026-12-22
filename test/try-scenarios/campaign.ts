@@ -791,7 +791,7 @@ export const campaignScenarios: readonly TryScenario[] = [
     title: "A geologist under cover as the field station breaks down",
     steps: [
       "In Expeditions note the map return and last safe return. Close and skip to the next event.",
-      "Open Expeditions to see the station failure, earlier map return and revised exposure deadline. Skip to events until the team comes home empty.",
+      "Choose Manage trip to see the station failure, earlier map return and revised exposure deadline. Skip to events until the team comes home empty.",
       "Wait for Maintenance, then in Plan fieldwork compare Visit with Extend at Metals Deposit. Extend to bring back two records.",
     ],
     save: stationFailureSave,

@@ -79,7 +79,7 @@ test("the Expeditions screen shows how far along the Expedition under way is, le
   await skipUntil(page, notifications.getByText(/Expedition left the map/));
   const tracksOut = await tracksDrawn(page);
   expect(tracksOut).toBeGreaterThan(0);
-  await panel.getByRole("button", { name: "Expeditions" }).click();
+  await panel.getByRole("button", { name: "Manage trip" }).click();
   await expect(track).toHaveAttribute(
     "aria-valuetext",
     "Leg 2 of 3, away: 3 Earth Days left of 3 Earth Days",
@@ -98,7 +98,7 @@ test("the Expeditions screen shows how far along the Expedition under way is, le
   // the time left counts down and the leg fills, and the card keeps its
   // height.
   await speed.getByRole("button", { name: "20x" }).click();
-  await panel.getByRole("button", { name: "Expeditions" }).click();
+  await panel.getByRole("button", { name: "Manage trip" }).click();
   await expect(track).toHaveAttribute(
     "aria-valuetext",
     /^Leg 2 of 3, away: 2 Earth Days \d+ hours? left of 3 Earth Days$/,
@@ -155,7 +155,7 @@ test("a Campaign loaded with an Expedition away shows its tracks out to the map 
 
   // Drawn again from where the save says it left the map.
   await expect.poll(() => tracksDrawn(page)).toBeGreaterThan(0);
-  await panel.getByRole("button", { name: "Expeditions" }).click();
+  await panel.getByRole("button", { name: "Manage trip" }).click();
   await expect(
     page
       .getByRole("dialog", { name: "Expeditions" })

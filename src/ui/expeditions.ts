@@ -16,6 +16,7 @@ import {
 import { holdHeight } from "./hold";
 import { roverLabel } from "./labels";
 import {
+  allRoversAway,
   describeExpedition,
   describeExpeditionReward,
   describeFleet,
@@ -87,8 +88,7 @@ export function createExpeditionsScreen(
   const underWayCards = new Map<string, ExpeditionCard>();
 
   // Each type, with what it brings back and what it costs the Rover. Its
-  // button stays while another is under way, or the Rover is too worn for
-  // it, so that starting it says why it can't. A Landmark's row, once it has
+  // button is disabled while every Rover is away. A Landmark's row, once it has
   // been surveyed, says so in place of the cost, and has no button.
   const types = catalogue.expeditions.types.map((type: ExpeditionType) => {
     const row = document.createElement("section");
@@ -179,7 +179,8 @@ export function createExpeditionsScreen(
     },
     update(snapshot) {
       const { expeditions } = snapshot;
-      fieldwork.update(snapshot);
+      const away = allRoversAway(snapshot);
+      fieldwork.update(snapshot, away);
       setText(fleet, describeFleet(snapshot));
       if (idle.hidden !== expeditions.length > 0) {
         idle.hidden = expeditions.length > 0;
@@ -234,6 +235,7 @@ export function createExpeditionsScreen(
           snapshot.surveyedLandmarkIds.includes(type.id);
         row.classList.toggle("expeditions__type--surveyed", surveyed);
         if (start.hidden !== surveyed) start.hidden = surveyed;
+        start.disabled = away;
         start.classList.toggle("screen__button--primary", canSend);
         setText(
           cost,

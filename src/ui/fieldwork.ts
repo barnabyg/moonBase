@@ -57,7 +57,7 @@ export function createFieldwork(
     const station = document.createElement("p");
     row.append(cost, button, station, extend);
     plan.append(row);
-    return { site, row, cost, station, extend };
+    return { site, row, cost, station, button, extend };
   });
   let roster = "";
   return {
@@ -66,7 +66,7 @@ export function createFieldwork(
       plan.open = true;
       summary.focus();
     },
-    update(snapshot: Snapshot) {
+    update(snapshot: Snapshot, allAway: boolean) {
       const { crew, solarParticleEvent: storm } = snapshot;
       element.hidden = !crew.residents.length && !crew.fieldEvidence;
       if (element.hidden) return;
@@ -104,9 +104,11 @@ export function createFieldwork(
               (person.fieldCover ?? "No current job left uncovered.")
           : "Book a geologist in Launch manifest.",
       );
-      for (const { site, row, cost, station, extend } of sites) {
+      for (const { site, row, cost, station, button, extend } of sites) {
         row.hidden = !snapshot.deposits.some((d) => d.kindId === site.id);
         if (row.hidden) continue;
+        button.disabled = allAway;
+        extend.disabled = allAway;
         const id = site.expeditionTypeId;
         const forecast = snapshot.expeditionForecasts.find(
           (f) => f.typeId === id,

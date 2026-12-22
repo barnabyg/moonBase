@@ -466,7 +466,7 @@
   color: var(--warning);
 }
 
-.panel-actions {
+.panel-actions:not([hidden]) {
   display: flex;
   gap: 6px;
   margin-top: 4px;

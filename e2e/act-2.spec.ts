@@ -169,8 +169,11 @@ test("Act 2 from its start: unlock and ship a Workshop, sell metals beside circu
     .getByRole("button", { name: "Unlock Parts machining" })
     .click();
   // Act 2's dearer Designs are there, and say what they bring.
-  await expect(await pickDesign(tree, "Array fabrication")).toContainText(
-    "Unlocks the Array works",
+  const fabrication = await pickDesign(tree, "Array fabrication");
+  await expect(fabrication).toContainText("Unlocks the Array works");
+  await expect(fabrication).toContainText("Major undertakings");
+  await expect(fabrication).toContainText(
+    "spacecraft assemblies to sell on Earth",
   );
   await tree.getByRole("button", { name: "Close" }).click();
 

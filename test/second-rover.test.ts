@@ -495,7 +495,7 @@ describe("the Expeditions screen's and status panel's words for several Rovers",
     );
     started(game);
     expect(describeFleet(game.state)).toBe(
-      "Free: 0 of 2 Rovers, 0 of 2 Robots.",
+      "Free: 0 of 2 Rovers, 0 of 2 Robots. Wait for a Rover to return and finish unloading.",
     );
   });
 
