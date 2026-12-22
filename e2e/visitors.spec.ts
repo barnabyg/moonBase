@@ -35,6 +35,7 @@ test("host a visitor, finish a shift and send them home", async ({ page }) => {
     await button("Accept risk").click();
   await button("Close").click();
   await button("Send the Lander").click();
+  await page.getByRole("button", { name: "Send empty" }).click();
   const log = page.getByRole("log", { name: "Notifications" });
   const skip = async (text: string) => {
     for (let i = 0; i < 60; i++) {

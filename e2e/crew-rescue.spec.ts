@@ -45,6 +45,10 @@ test("partial evacuation leaves a visible rescue deadline and permits relocation
     mimeType: "application/json",
     buffer: Buffer.from(save),
   });
+  await page.getByRole("button", { name: "Send the Lander" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "stranded passengers can fly",
+  );
   await page.getByRole("button", { name: "Launch manifest" }).click();
   const dialog = page.getByRole("dialog", { name: "Launch manifest" });
   await expect(dialog).toContainText("4320 min");

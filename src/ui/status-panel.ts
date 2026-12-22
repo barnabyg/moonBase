@@ -12,6 +12,7 @@ import {
   listAttention,
   type StatusLine,
 } from "./attention-text";
+import { createScreen } from "./screen";
 import { setText } from "./dom";
 import { stockLabel } from "./labels";
 import {
@@ -384,7 +385,43 @@ export function createStatusPanel(
   sendLander.textContent = "Send the Lander";
   sendLander.title =
     "Send the Lander to Earth and back, which it can only do once the Mission Director has moved into a Habitat.";
+  const emptyFlight = createScreen(container, {
+    className: "empty-flight",
+    title: "Send the Lander empty?",
+  });
+  emptyFlight.lead.textContent =
+    "No Exports or passengers will travel to Earth. Imports come back on the return flight. Sending now means missing this chance to sell Exports.";
+  emptyFlight.lead.id = "empty-flight-warning";
+  emptyFlight.dialog.setAttribute("aria-describedby", emptyFlight.lead.id);
+  const review = document.createElement("button");
+  review.type = "button";
+  review.className = "screen__button screen__button--primary";
+  review.textContent = "Review Exports";
+  review.addEventListener("click", () => {
+    emptyFlight.dialog.close();
+    navigate({ kind: "export", id: "" });
+  });
+  const sendEmpty = document.createElement("button");
+  sendEmpty.type = "button";
+  sendEmpty.className = "screen__button";
+  sendEmpty.textContent = "Send empty";
+  sendEmpty.addEventListener("click", () => {
+    emptyFlight.dialog.close();
+    showResult(campaign.sendLander());
+  });
+  emptyFlight.body.append(review, sendEmpty);
   sendLander.addEventListener("click", () => {
+    const { lander, exports: load, crew } = campaign.snapshot();
+    if (
+      lander.state === "landed-free" &&
+      !lander.cargo.length &&
+      !crew.stranded.length &&
+      load.departureKilograms === 0
+    ) {
+      emptyFlight.open();
+      review.focus();
+      return;
+    }
     showResult(campaign.sendLander());
   });
   // No line until the first Expedition is under way, or the Rover is first

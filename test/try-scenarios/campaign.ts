@@ -738,7 +738,7 @@ export const campaignScenarios: readonly TryScenario[] = [
     title: "Arrival with a connected vault, greenhouse and laboratory",
     steps: [
       "Follow Prepare a berth to the vault. Test one berth, run the clock, then stop the test.",
-      "Book the starter team. Bring six food packs in total, a cultivation kit and three nutrient packs, send the Lander and run at 20x until landing.",
+      "Book the starter team. Bring six food packs in total, a cultivation kit and three nutrient packs, select Send the Lander then Send empty and run at 20x until landing.",
       "Start Sample analysis in Research Tasks → Staffed projects. Assign one scientist in Crew jobs, then fit the kit, grow staples and assign one botanist.",
       "After the discovery, start Water recovery. Assign three scientists. Send two more teams with six food packs each. Switch off the greenhouse after the first harvest to save water.",
       "Unlock Water recovery, build its plant and check the 12-resident timer. A minute on half rations resets it. Restore full rations for a Lunation and order oxygen before the Director runs out.",
@@ -920,7 +920,7 @@ export const campaignScenarios: readonly TryScenario[] = [
     title: "A powered Crew vault and a free Lander",
     steps: [
       "Open Launch manifest and book one scientist. Check for 150 kg and remove them.",
-      "Choose Suggest four with food. Expect 696 kg and 30 Earth Days of food. Close and Send the Lander.",
+      "Choose Suggest four with food. Expect 696 kg and 30 Earth Days of food. Close, select Send the Lander and choose Send empty.",
       "Skip to next event until Earth departure. The manifest locks. Save and load, then skip to landing. Check the Crew vault for four occupants drawing 2 kW.",
     ],
     save: crewLaunchSave,
@@ -995,7 +995,7 @@ export const campaignScenarios: readonly TryScenario[] = [
       'Pause the game. The Milestones say "Act 3: Scale", with First propellant made as "Now"; Moved into a Buried Habitat is one of the Act\'s too. Radiation says about "524.1 / 600 mSv", rising 0.25 a day behind the water wall, with the limit about 300 days off, and more with the Solar Particle Events. Funding is about $9,563M, and it is Daylight. The Lander is at Earth, so what is on the Launch manifest now comes on the next Launch.',
       "The goal: move the Mission Director into a Buried Habitat, which cuts the dose rate to 0.015 a day, before the limit. Its parts come to 5,300 kg, and a Launch carries 2,000 kg, so it takes three Launches.",
       "Open the Launch manifest and, under Protection, add 4 vault sections: 2,000 kg, a full Launch. Set the game to 20x.",
-      "Each time the Lander is back and unloaded, open the manifest again: 4 more vault sections on the second Launch, then the deep life support core, under Protection, and an airlock, under Life Support, on the third. Press Send the Lander each time.",
+      "Each time the Lander is back and unloaded, open the manifest again: 4 more vault sections on the second Launch, then the deep life support core, under Protection, and an airlock, under Life Support, on the third. Press Send the Lander each time and confirm Send empty if prompted.",
       "Once all the parts are in, pick Buried Habitat in the build menu and place it on clear ground, early in a Daylight if you can. The excavator takes about 5 Earth Days to dig it in.",
       'Once it is commissioned and has power, click it on the map, the low mound with a hatch at one end, and press "Move here" in its pop-up. Radiation now says "+0.015 a day", and a notification says "Milestone reached: Moved into a Buried Habitat". The guide moved in on about Earth Day 949, at 550 mSv. If you like, dismantle the old Habitat to get its power back: its water wall first, then its shielding, then the Habitat itself.',
       "The rest of the base is the guide's, with its choices: its array works is switched off, and a solar array it planned waits unbuilt for the array works' Components. Note how soon the limit felt pressing, whether a Buried Habitat came at the cost of propellant, and whether those Earth Days had enough to do or dragged.",

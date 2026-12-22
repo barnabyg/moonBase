@@ -72,6 +72,17 @@ test("the Lander brings a paid-for manifest from Earth, and its cargo joins the 
       String.raw`^${batteries} 4 mast poles 4 light heads( \d+ spare components)?$`,
     ),
   );
+  const send = page.getByRole("button", { name: "Send the Lander" });
+  const warning = page.getByRole("dialog", { name: "Send the Lander empty?" });
+  await send.click();
+  await expect(
+    warning.getByRole("button", { name: "Review Exports" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(send).toBeFocused();
+  await expect(page.getByRole("status", { name: "Lander" })).toContainText(
+    "landed · free to fly",
+  );
   await page.getByRole("button", { name: "Launch manifest" }).click();
   const screen = page.getByRole("dialog", { name: "Launch manifest" });
   await screen.getByRole("button", { name: "Add one Solar panel" }).click();
@@ -82,7 +93,19 @@ test("the Lander brings a paid-for manifest from Earth, and its cargo joins the 
   );
   await screen.getByRole("button", { name: "Close" }).click();
 
-  await page.getByRole("button", { name: "Send the Lander" }).click();
+  await send.click();
+  await warning.getByRole("button", { name: "Review Exports" }).click();
+  await expect(screen.getByRole("tab", { name: "Exports" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await screen.getByRole("tab", { name: "Imports" }).click();
+  await expect(
+    screen.getByRole("status", { name: "Launch cost" }),
+  ).toContainText("$" + String(manifestCost) + "M");
+  await screen.getByRole("button", { name: "Close" }).click();
+  await send.click();
+  await page.getByRole("button", { name: "Send empty" }).click();
   const lander = page.getByRole("status", { name: "Lander" });
   await expect(lander).toContainText("Lander travelling to Earth");
   await skipUntil(page, "Lander left Earth");

@@ -23,6 +23,8 @@ export interface ExportsSnapshot {
   readonly toLoad: readonly ExportLine[];
   /** The mass of the Exports to load, against the Lander's Return Mass. */
   readonly massKilograms: number;
+  /** Exports aboard and still available to load, plus Earth-bound passengers. */
+  readonly departureKilograms: number;
   readonly passengerKilograms?: number;
   /**
    * The Return Mass as things stand: what the Lander carries on what Earth
@@ -418,9 +420,12 @@ export function valueAboard(state: CampaignState): number {
  * fit within the Return Mass, as they were refused otherwise. Those whose
  * price falls sell after any of the same already sold or aboard.
  */
-export function valueToLoad(state: CampaignState): number {
+export function valueToLoad(
+  state: CampaignState,
+  available = toLoadAsTaken(state),
+): number {
   return valueOf(
-    toLoadAsTaken(state),
+    available,
     inCatalogueOrder([...state.exportsSold, ...state.lander.exports]),
   );
 }
@@ -526,10 +531,12 @@ function toLoadInStock(state: CampaignState): ExportLine[] {
 export function readExports(state: CampaignState): ExportsSnapshot {
   // Once it has left, it has burned what it took to lift what is aboard.
   const flying = state.lander.trip !== undefined;
+  const available = toLoadAsTaken(state);
+  const passengers = passengerMass(state);
   return {
-    ...(passengerMass(state)
-      ? { passengerKilograms: passengerMass(state) }
-      : {}),
+    departureKilograms:
+      massOf(available) + massOf(state.lander.exports) + passengers,
+    ...(passengers ? { passengerKilograms: passengers } : {}),
     toLoad: state.exportsToLoad.map((line) => ({ ...line })),
     massKilograms: massOf(state.exportsToLoad),
     returnMassKilograms: Math.max(
@@ -543,7 +550,7 @@ export function readExports(state: CampaignState): ExportsSnapshot {
             massOf(state.lander.exports) +
             passengerMass(state),
         ),
-    valueMillionDollars: valueToLoad(state),
+    valueMillionDollars: valueToLoad(state, available),
     aboard: state.lander.exports.map((line) => ({ ...line })),
     valueAboardMillionDollars: valueAboard(state),
     sold: state.exportsSold.map((line) => ({ ...line })),

@@ -69,6 +69,7 @@ test("a Rover bought on the Launch manifest lands, and with a second Robot two E
   await manifest.getByRole("button", { name: "Add one Robot" }).click();
   await manifest.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Send the Lander" }).click();
+  await page.getByRole("button", { name: "Send empty" }).click();
   await skipUntil(page, /Lander landed with .*Rover/);
 
   await page.getByRole("button", { name: "Launch manifest" }).click();

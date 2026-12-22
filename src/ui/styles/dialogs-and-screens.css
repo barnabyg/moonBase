@@ -90,6 +90,16 @@
   line-height: 1.45;
 }
 
+.empty-flight {
+  width: min(440px, 100vw - 32px);
+}
+
+.empty-flight .screen__body {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .screen[open] {
   display: flex;
   flex-direction: column;
