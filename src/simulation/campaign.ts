@@ -309,7 +309,10 @@ export interface Campaign {
   dismantleStructure(structureId: string): DismantleResult;
   refillVault(structureId: string): VaultResult;
   connectVault(structureId: string): VaultResult;
-  /** Zero stops the trial. */
+  /**
+   * Fits one water purifier from stock to a commissioned water recovery
+   * plant once Advanced purification is complete. Each plant upgrades once.
+   */
   upgradePurification(id: string): VaultResult;
   previewContract(id: string, labId: string): Snapshot["crew"]["labs"];
   startProject(id: string, labId: string): VaultResult;
@@ -339,6 +342,7 @@ export interface Campaign {
   ): VaultResult;
   setCrewReturn(id: string, selected: boolean): VaultResult;
   cancelCrew(candidateId: string): VaultResult;
+  /** Zero stops the trial. */
   testVault(structureId: string, berths: number): VaultResult;
   /**
    * Moves the Mission Director into a commissioned Habitat that has power,
@@ -392,6 +396,16 @@ export interface Campaign {
     setting: PlantSwitchSetting,
   ): SwitchPlantResult;
   /**
+   * Cancels boarding or calls a staffed Expedition home. Once under way,
+   * the Rover takes time to return and forfeits its load and field evidence.
+   */
+  recallFieldwork(roverId: string): VaultResult;
+  startFieldwork(
+    typeId: string,
+    personId: string,
+    extended?: boolean,
+  ): VaultResult;
+  /**
    * Starts an Expedition with a free Rover and a free Robot, if there are
    * both: the nearest free Rover goes, with the Robot that would reach it
    * soonest, which finishes the Work Order it holds, then drives the Rover
@@ -401,12 +415,6 @@ export interface Campaign {
    * Rover Broken or too worn to come back, while the type's Designs aren't
    * unlocked, and for a Landmark already surveyed or under way.
    */
-  recallFieldwork(roverId: string): VaultResult;
-  startFieldwork(
-    typeId: string,
-    personId: string,
-    extended?: boolean,
-  ): VaultResult;
   startExpedition(typeId?: string): StartExpeditionResult;
   /**
    * Starts a Research Task, which runs by itself for its length and then
