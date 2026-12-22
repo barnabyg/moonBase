@@ -1,3 +1,4 @@
+import { describeExpeditionReward } from "./status-panel-expedition-text";
 import { catalogue } from "../catalogue";
 import { formatDepositFound } from "./deposits-text";
 import { formatSiteFound } from "./observing-sites-text";
@@ -185,6 +186,16 @@ export function formatEvent(
     case "expedition-left":
       return `Expedition left the map, back in ${formatDuration(event.returnsAtMinute - event.atMinute)}`;
     case "expedition-returned": {
+      if (event.bonus)
+        return (
+          "Expedition back with " +
+          describeExpeditionReward({
+            kind: "bulk-resource",
+            resourceId: event.resourceId,
+            kilograms: event.kilograms,
+            bonus: event.bonus,
+          })
+        );
       const back = `Expedition back with ${formatKilograms(event.kilograms)} of ${resourceLabel(event.resourceId).toLowerCase()}, now in the base's stock`;
       return event.depositKindId === undefined
         ? back

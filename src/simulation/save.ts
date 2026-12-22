@@ -30,7 +30,11 @@ import type {
 } from "./construction";
 import type { DismantlingStage } from "./dismantling";
 import type { DeathCause } from "./events";
-import type { ExpeditionStage } from "./expeditions";
+import {
+  canProcessLoad,
+  expeditionTypeOf,
+  type ExpeditionStage,
+} from "./expeditions";
 import type { LanderLeg } from "./lander";
 import type { MachineActivity } from "./machines";
 import type { MissionDirectorResidence } from "./mission-director";
@@ -1458,6 +1462,7 @@ const simulationFields = object({
     object({
       robotId: text,
       roverId: text,
+      processLoad: optional(boolean),
       stationFailed: optional(boolean),
       stationId: optional(text),
       recalled: optional(boolean),
@@ -1929,6 +1934,19 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
             (expedition.awayMinutes ?? 0) < 2 * MINUTES_PER_EARTH_DAY)))
     )
       throw refuse(where, "has an invalid field station visit");
+    if (
+      expedition.processLoad &&
+      (!canProcessLoad(expeditionTypeOf(expedition), deposits) ||
+        state.crew?.residents.some(
+          (p) => p.fieldRoverId === expedition.roverId,
+        ) ||
+        expedition.recalled ||
+        expedition.stationId)
+    )
+      throw refuse(
+        where,
+        "cannot process a load without an unstaffed visit to a known Deposit",
+      );
     if (surveyed.includes(expedition.typeId)) {
       throw refuse(
         at(where, "typeId"),

@@ -497,7 +497,7 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
                 ],
         ),
         "The last Designs in the Tech Tree cost more than Research Tasks pay: more Greenhouses reach them sooner, for the water and power they take from everything else, and the ice lines, water-processing plants, tanks and battery banks that bring it are where a rich base's Funding goes.",
-        "An Expedition can go for more than water ice: Designs add Prospecting, for metals or silicon, a Survey, for Science, and sample return, for samples to sell as an Export. Each ties up a Robot and a Rover while it is away. Prospecting is cheap and needs only Robots, so it can bring metals and silicon before the first extraction plant comes, though until a second Robot lands the base has none while it is away; it brings less than an extraction plant makes in the time, so once the Plants run it only tops the base up.",
+        "An Expedition can go for more than water ice: Designs add Prospecting, for metals or silicon, a Survey, for Science, and sample return, for samples to sell as an Export. Each ties up a Robot and a Rover while it is away. Prospecting is cheap and needs only Robots, so it can bring metals and silicon before the first extraction plant comes, though until a second Robot lands the base has none while it is away; it brings less than an extraction plant makes in the time, so once the Plants run it tops the base up. Once a Deposit is known, start ordinary Prospecting there for 20 kg of metals and 2 spare Components, or 10 kg of silicon and 12 Science. Plan fieldwork instead for the full raw load and field evidence.",
         describeMoreRovers(),
         describeDeposits(),
         describeLandmarks(),

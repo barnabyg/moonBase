@@ -485,7 +485,7 @@ A named place beyond the map that a Robot can survey once, on an Expedition to i
 _Avoid_: destination, point of interest, site
 
 **Prospecting**:
-A type of Expedition that brings back metals or silicon from a site richer than the base's own Regolith. The first one back for a resource also finds that resource's Deposit.
+A type of Expedition that brings back metals or silicon from a site richer than the base's own Regolith. The first one back for a resource also finds that resource's Deposit. On further trips there without a geologist the Robot processes part of the load for spare Components or Science.
 _Avoid_: scanning, exploring
 
 **Sample return**:

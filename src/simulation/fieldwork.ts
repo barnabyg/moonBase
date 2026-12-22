@@ -54,7 +54,7 @@ export function startFieldwork(
     );
   // Use normal fleet selection without committing its reservation if packing fails.
   const draft = { ...state, expeditions: [...state.expeditions] };
-  const result = startExpedition(draft, typeId);
+  const result = startExpedition(draft, typeId, true);
   if (!result.ok) return result;
   const forecast = readExpeditionForecasts(state).find(
     (f) => f.typeId === typeId,

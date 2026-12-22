@@ -9,6 +9,7 @@ import type { Driven } from "./driven";
 import type { GameEvent } from "./events";
 import {
   awayMinutes,
+  bulkCargo,
   endExpedition,
   exitPointFrom,
   expeditionTypeOf,
@@ -187,11 +188,17 @@ export function goOnExpedition(
           },
         ];
       }
-      const { resourceId, kilograms } = type;
+      const { resourceId, kilograms, bonus } = bulkCargo(
+        type,
+        expedition.processLoad,
+      );
+      if (bonus?.kind === "science") state.science += bonus.science;
+      else if (bonus) addToStock(state, [bonus]);
       addBulk(state, resourceId, kilograms);
       return [
         {
           kind: "expedition-returned",
+          ...(bonus && { bonus }),
           atMinute,
           resourceId,
           kilograms,

@@ -92,6 +92,11 @@ it("reserves the geologist and Rover until unloading, even after all Deposits ar
   const early = resumed.startProject("field-geology", lab);
   expect(early.ok).toBe(false);
   if (!early.ok) expect(early.message).toContain("Expeditions");
+  expect(resumed.snapshot().expedition?.reward).toEqual({
+    kind: "bulk-resource",
+    resourceId: "metals",
+    kilograms: 30,
+  });
   resumed.advance(1440 * 7);
   expect(resumed.snapshot().crew.fieldEvidence).toBe(1);
   expect(resumed.startProject("field-geology", lab)).toEqual({ ok: true });

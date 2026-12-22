@@ -2,6 +2,8 @@
 
 A `.moonbase` file is JSON: `"format": "moonbase-save"`, the format `version`, the random generator's state (`random`) and the rest of the simulation state (`state`), with anything unset written as `null`. `src/simulation/save.ts` writes it and reads it back, checking every field, and `src/simulation/save-migrations.ts` holds the migrations. Saves are files the player manages: the game never keeps a Campaign itself, at most the folder last used for one (ADR-0006).
 
+An Expedition's optional `processLoad` flag records ordinary Prospecting ordered after its Deposit was found. The reader rejects processing on other trips, including staffed visits. Earlier saves without the flag keep the full raw load on any trip already under way.
+
 Optional `food.freshHarvestMinute` dates the last retained Fresh harvest. Earlier files have no dated harvest, so the first new Fresh harvest starts dietary variety. If `food.cropEvidence` is absent, count the Experimental harvests in the last three recorded varieties once. A saved zero means the evidence was spent.
 
 Optional `furnaceBatch` records completed casting. The optional `production` list counts local array parts made, installed and consumed by cancelled Assembly or converted into spacecraft assemblies. Each Construction keeps `localComponents` from pickup through delivery and Assembly, then transfers them to its Structure at Commissioning. Available local stock is production less these outstanding deliveries, installations, discards and prior claims. Earlier saves have no verified local parts. Recorded Workshop output in the spare Component history still proves a furnace Batch. Repairs and dismantling leave lifetime installations intact.
