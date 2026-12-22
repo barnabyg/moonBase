@@ -105,7 +105,7 @@ From the repository root, after installing dependencies, run one complete Campai
 npm.cmd run presence-fresh -- 6 fast
 ```
 
-Use seed `6` or `21`, and `fast` for flights every ten Earth Days or `care` for twelve. Both start at landing with the original Director. The first 3,000 days use the existing play guide. It saves and reloads before switching to the [industrial expansion](../test/long-game/industry.ts), and again before the [Crew flights](../test/fresh-crew.ts). No site, inventory or Milestone is supplied by a fixture.
+Use seed `6` or `21`, and `fast` for flights every ten Earth Days or `care` for twelve. Both start at landing with the original Director. The first 3,000 days use the existing play guide. It saves and reloads before switching to the [industrial expansion](../test/long-game/industry.ts), and again before the [Crew flights](../test/fresh-crew.ts). The expansion adds one Rover to the starting fleet and builds eight additional cold-trap ice lines to supply the vaults. No site, inventory or Milestone is supplied by a fixture.
 
 The fast run with seed 6 branches at 100 residents to check the observatory, spacecraft works and garden in parallel. Each worker loads its own copy of the same save. The other runs keep the observatory so the two paces can be compared on both seeds.
 

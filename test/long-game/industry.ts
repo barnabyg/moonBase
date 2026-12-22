@@ -17,6 +17,8 @@ const tower = "concentrator-tower",
   electrolyser = "electrolysis-plant",
   works = "array-works",
   grinder = "grinding-line";
+// Make up the ice previously collected by the third and fourth Rovers.
+const extraIceLines = 8;
 const days = (s: Snapshot) => s.clock.elapsedMinutes / day;
 function spec(type: string) {
   const item = catalogue.structureTypes.find((t) => t.id === type);
@@ -53,6 +55,7 @@ function orders() {
   buy("robot", 3);
   build(tower);
   build(store, 3);
+  build("cold-trap-ice-line", extraIceLines);
   build(electrolyser, 2);
   build(extractor);
   build(wheel);
@@ -179,7 +182,7 @@ export function industrialise(game: Campaign) {
   function construct(s: Snapshot) {
     if (
       s.constructions.length ||
-      (totalStructures - plans.length >= 25 && days(s) < 3900)
+      (totalStructures - plans.length >= 25 + extraIceLines && days(s) < 3900)
     )
       return;
     for (const t of plans) {
