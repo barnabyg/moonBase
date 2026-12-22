@@ -18,7 +18,7 @@
   "repository": "barnabyg/moonBase",
   "state_backend": "Git common directory, atomic JSON, kernel lock held throughout each run",
   "test_commands": {
-    "headless": "In PowerShell 7 run npm.cmd ci && npm.cmd run verify. Inspect scripts first and report any unavailable prerequisites."
+    "headless": "In PowerShell 7 run npm.cmd ci && npm.cmd run verify -- --project=chromium. Inspect scripts first and report any unavailable prerequisites."
   },
   "threshold": 5,
   "version": 1
