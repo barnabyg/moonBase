@@ -694,6 +694,20 @@ export function universitySave() {
     if (p.id.endsWith("-0")) p.experienceDays = 1;
   return JSON.stringify(doc);
 }
+export function landerTradeSave() {
+  return saveWith(loadSample("version-42.moonbase"), (state) => {
+    state.unlockedDesignIds.push(
+      "robots",
+      "survey-expeditions",
+      "prospecting-expeditions",
+      "rovers",
+      "sample-return",
+    );
+    stockOf(state, "samples", 40);
+    stockOf(state, "circuit-boards", 100);
+  });
+}
+
 export const campaignScenarios: readonly TryScenario[] = [
   {
     id: "university",
@@ -924,6 +938,18 @@ export const campaignScenarios: readonly TryScenario[] = [
       "Skip to next event until Earth departure. The manifest locks. Save and load, then skip to landing. Check the Crew vault for four occupants drawing 2 kW.",
     ],
     save: crewLaunchSave,
+  },
+  {
+    id: "lander-trade",
+    title:
+      "A free Lander, one Rover, 40 kg of samples and 100 kg of circuit boards",
+    steps: [
+      "In Launch manifest, add one Rover. Check that Add is disabled. Remove the Rover and add it again.",
+      "Close the manifest and choose Send the Lander. Choose Review Exports in the warning. Your Rover order should still be on Imports.",
+      "Under Exports, set 100 kg of circuit boards for $300M. Reduce that to 60 kg and add 40 kg of samples for $350M. Send the Lander. It should leave without another warning.",
+      "Skip to Earth arrival and check for $350M in sales. After landing, the base has two Rovers and cannot order another.",
+    ],
+    save: landerTradeSave,
   },
   {
     id: "everything-unlocked",

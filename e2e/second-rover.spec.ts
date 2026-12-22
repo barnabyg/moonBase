@@ -1,32 +1,8 @@
-import { readFileSync } from "node:fs";
+import { landerTradeSave } from "../test/try-scenarios/campaign";
+import { loadPausedCampaign } from "./paused-campaign";
 import { expect, test, type Page } from "@playwright/test";
 
 // A second Rover, and an Expedition for each Rover (#355, ADR-0016).
-
-/**
- * The base of the version-42 sample save, in Daylight with the Mission
- * Director in the Habitat and the Lander free to fly, its one Robot and one
- * Rover, with Robots, Survey and Prospecting Expeditions and Rovers unlocked.
- */
-function roversSave(): { name: string; mimeType: string; buffer: Buffer } {
-  const save = JSON.parse(
-    readFileSync(
-      new URL("../test/saves/version-42.moonbase", import.meta.url),
-      "utf8",
-    ),
-  ) as { state: { unlockedDesignIds: string[] } };
-  save.state.unlockedDesignIds.push(
-    "robots",
-    "survey-expeditions",
-    "prospecting-expeditions",
-    "rovers",
-  );
-  return {
-    name: "rovers.moonbase",
-    mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify(save)),
-  };
-}
 
 /** Clicks "Skip to next event" until the notification list shows the text. */
 async function skipUntil(page: Page, text: string | RegExp): Promise<void> {
@@ -44,14 +20,7 @@ async function skipUntil(page: Page, text: string | RegExp): Promise<void> {
 test("a Rover bought on the Launch manifest lands, and with a second Robot two Expeditions go from the Expeditions screen at once, each on a card of its own", async ({
   page,
 }) => {
-  await page.goto("/?seed=1");
-  await page
-    .getByRole("group", { name: "Game speed" })
-    .getByRole("button", { name: "Pause" })
-    .click();
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Load", exact: true }).click();
-  await (await chooser).setFiles(roversSave());
+  await loadPausedCampaign(page, 1, landerTradeSave());
 
   // A Rover costs what a Robot does; the base has one of each.
   await page.getByRole("button", { name: "Launch manifest" }).click();
@@ -131,4 +100,43 @@ test("a Rover bought on the Launch manifest lands, and with a second Robot two E
   await expect(
     screen.getByRole("button", { name: "Start: Water ice" }),
   ).toBeEnabled();
+});
+
+test("reviewing an empty departure keeps the Rover order and accepts a full mixed load", async ({
+  page,
+}) => {
+  const button = await loadPausedCampaign(page, 1, landerTradeSave());
+  await button("Launch manifest").click();
+  const manifest = page.getByRole("dialog", { name: "Launch manifest" });
+  await button("Add one Rover").click();
+  await manifest.getByRole("button", { name: "Close" }).click();
+  await button("Send the Lander").click();
+  await button("Review Exports").click();
+  const boards = manifest.getByRole("spinbutton", {
+    name: /Kilograms of Circuit boards to load/i,
+  });
+  const value = manifest.getByRole("status", { name: "Export value" });
+  await boards.fill("100");
+  await boards.press("Enter");
+  await expect(value).toContainText("$300M");
+  await boards.fill("60");
+  await boards.press("Enter");
+  const samples = manifest.getByRole("spinbutton", {
+    name: "Kilograms of Samples to load",
+  });
+  await samples.fill("40");
+  await samples.press("Enter");
+  await expect(value).toContainText("$350M");
+  await manifest.getByRole("tab", { name: "Imports" }).click();
+  await expect(button("Remove one Rover")).toBeEnabled();
+  await expect(button("Add one Rover")).toBeDisabled();
+  await manifest.getByRole("button", { name: "Close" }).click();
+  await button("Send the Lander").click();
+  await expect(page.getByRole("status", { name: "Lander" })).toContainText(
+    "travelling to Earth",
+  );
+  await skipUntil(page, /Lander reached Earth/);
+  await expect(page.getByRole("status", { name: "Funding" })).toHaveText(
+    "$1000M",
+  );
 });
