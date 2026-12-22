@@ -2,10 +2,12 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const advisory = "https://github.com/advisories/GHSA-fc5q-39xc-vjpf";
-const reviewDate = Date.UTC(2026, 11, 17);
+// plist 3.1.0 only parses XML. It has no parseBinary implementation affected
+// by this advisory. Recheck at expiry or when Electron packaging changes.
+const advisory = "https://github.com/advisories/GHSA-rwwr-mcmf-whxp";
+const reviewDate = Date.UTC(2027, 0, 22);
 
-export function permitsPicomatchException(report, packages, now = Date.now()) {
+export function permitsPlistException(report, packages, now = Date.now()) {
   if (now >= reviewDate || report?.auditReportVersion !== 2 || report.error)
     return false;
   const findings = Object.entries(report.vulnerabilities ?? {});
@@ -19,7 +21,9 @@ export function permitsPicomatchException(report, packages, now = Date.now()) {
       !finding.nodes.every(
         (node) =>
           packages[node]?.dev === true &&
-          (name !== "picomatch" || packages[node].version === "4.0.7"),
+          (name !== "plist" ||
+            (node === "node_modules/plist" &&
+              packages[node].version === "3.1.0")),
       ) ||
       !Array.isArray(finding.via) ||
       !finding.via.length
@@ -33,7 +37,7 @@ export function permitsPicomatchException(report, packages, now = Date.now()) {
         users.push(name);
         dependants.set(cause, users);
       } else if (
-        name === "picomatch" &&
+        name === "plist" &&
         cause?.url === advisory &&
         cause.severity === "high"
       ) {
@@ -66,10 +70,10 @@ if (
     const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
     if (
       result.status === 1 &&
-      permitsPicomatchException(JSON.parse(result.stdout), lock.packages)
+      permitsPlistException(JSON.parse(result.stdout), lock.packages)
     ) {
       console.log(
-        "Applied development-only picomatch exception GHSA-fc5q-39xc-vjpf (expires 2026-12-17 UTC).",
+        "Applied development-only plist exception GHSA-rwwr-mcmf-whxp (expires 2027-01-22 UTC).",
       );
     } else {
       process.stderr.write(result.stdout);
