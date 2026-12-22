@@ -74,7 +74,7 @@
 }
 
 .top-bar button:hover,
-.panel-button:hover,
+.panel-button:hover:not(:disabled),
 .work-panel__cancel:hover {
   border-color: var(--text-muted);
 }
@@ -84,6 +84,12 @@
   color: #000;
   background: var(--accent);
   border-color: var(--accent);
+}
+
+.panel-button:disabled {
+  color: var(--text-muted);
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .top-bar__skip {

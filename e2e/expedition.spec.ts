@@ -95,7 +95,7 @@ test("the Expeditions screen offers each type its Designs allow, saying how long
     mimeType: "application/json",
     buffer: readFileSync("test/saves/version-46.moonbase"),
   });
-  await panel.getByRole("button", { name: "Expeditions" }).click();
+  await panel.getByRole("button", { name: "Manage trip" }).click();
   await expect(screen.getByRole("region", { name: "Survey" })).toContainText(
     "back with 25 Science",
   );

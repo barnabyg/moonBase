@@ -18,7 +18,10 @@ import {
   formatBulkResources,
   summariseBulkResources,
 } from "./status-panel-bulk-text";
-import { formatExpeditionLine } from "./status-panel-expedition-text";
+import {
+  allRoversAway,
+  formatExpeditionLine,
+} from "./status-panel-expedition-text";
 import {
   formatAct,
   formatMilestoneMeasure,
@@ -397,13 +400,30 @@ export function createStatusPanel(
   expeditions.type = "button";
   expeditions.className = "panel-button";
   expeditions.textContent = "Expeditions";
-  expeditions.title =
+  const sendHint =
     "Send the Robot off the map in the Rover, for water ice or whatever else its Designs offer.";
   expeditions.addEventListener("click", openExpeditions);
+  expeditions.title = sendHint;
+  const management = document.createElement("div");
+  management.className = "panel-actions";
+  management.hidden = true;
+  const reason = document.createElement("span");
+  reason.id = "expeditions-busy";
+  reason.textContent = "No Rover is free.";
+  const manage = document.createElement("button");
+  manage.type = "button";
+  manage.className = "panel-button";
+  manage.addEventListener("click", openExpeditions);
+  management.append(reason, manage);
   const actions = document.createElement("div");
   actions.className = "panel-actions";
   actions.append(sendLander, expeditions);
-  travelSection.body.append(lander.element, expedition.element, actions);
+  travelSection.body.append(
+    lander.element,
+    expedition.element,
+    management,
+    actions,
+  );
 
   // The Research Task running, how long it has left and how far it has got,
   // those queued behind it in order, and, once the base has a telescope, the
@@ -700,6 +720,19 @@ export function createStatusPanel(
       }
       expedition.show(formatExpeditionLine(snapshot));
       expedition.warn(roverTooWorn);
+      const away = allRoversAway(snapshot);
+      if (expeditions.disabled !== away) {
+        expeditions.disabled = away;
+        management.hidden = !away;
+        expeditions.title = away ? "No Rover is free." : sendHint;
+        if (away) expeditions.setAttribute("aria-describedby", reason.id);
+        else expeditions.removeAttribute("aria-describedby");
+      }
+      if (away)
+        setText(
+          manage,
+          snapshot.expeditions.length === 1 ? "Manage trip" : "Manage trips",
+        );
 
       researchTask.show(formatResearchTask(snapshot.researchTask));
       researchTask.fill(snapshot.researchTask?.progress);

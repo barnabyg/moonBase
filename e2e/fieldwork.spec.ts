@@ -35,3 +35,24 @@ test("send a geologist to a known Deposit and spend returned field evidence", as
   await card.getByRole("button", { name: /Start Field geology/ }).click();
   await expect(card).toContainText("Sample collected");
 });
+
+test("manage the only Rover by keyboard and recall its geologist", async ({
+  page,
+}) => {
+  const button = await loadPausedCampaign(page, 1, fieldworkSave());
+  await button("Expeditions").click();
+  const screen = page.getByRole("dialog", { name: "Expeditions" });
+  await screen.getByText("Plan fieldwork").click();
+  await button("Visit Metals Deposit").click();
+  await screen.getByRole("button", { name: "Close" }).click();
+  await expect(button("Expeditions")).toBeDisabled();
+  await expect(button("Expeditions")).toHaveAccessibleDescription(
+    "No Rover is free.",
+  );
+  await button("Manage trip").press("Enter");
+  await button("Recall geologist").press("Space");
+  // Still boarding in the paused game, so recall frees the Rover immediately.
+  await expect(button("Visit Metals Deposit")).toBeEnabled();
+  await screen.getByRole("button", { name: "Close" }).click();
+  await expect(button("Expeditions")).toBeEnabled();
+});

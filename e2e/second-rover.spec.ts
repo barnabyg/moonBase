@@ -78,6 +78,10 @@ test("a Rover bought on the Launch manifest lands, and with a second Robot two E
   ).toHaveText(/^Rover [12] \d+% now: away for /);
 
   await screen.getByRole("button", { name: "Start: Water ice" }).click();
+  const send = panel.getByRole("button", { name: "Expeditions" });
+  await screen.getByRole("button", { name: "Close" }).click();
+  await expect(send).toBeEnabled();
+  await send.click();
   await screen.getByRole("button", { name: "Start: Survey" }).click();
   const underWay = screen.getByRole("status", { name: "Expedition under way" });
   await expect(underWay).toHaveCount(2);
@@ -95,6 +99,10 @@ test("a Rover bought on the Launch manifest lands, and with a second Robot two E
   ).toBeDisabled();
   await screen.getByRole("button", { name: "Close" }).click();
 
+  await expect(send).toBeDisabled();
+  await expect(
+    panel.getByRole("button", { name: "Manage trips" }),
+  ).toBeVisible();
   // The status panel counts them once both are off the map.
   const line = panel.getByRole("status", { name: "Expedition" });
   for (let skips = 0; skips < 20; skips++) {
@@ -104,4 +112,11 @@ test("a Rover bought on the Launch manifest lands, and with a second Robot two E
     await page.getByRole("button", { name: "Skip to next event" }).click();
   }
   await expect(line).toHaveText(/^Expedition 2 under way, next back in /);
+  await skipUntil(page, /Expedition back with 200 kg of water ice/);
+  await expect(send).toBeEnabled();
+  await send.click();
+  await expect(underWay).toHaveCount(1);
+  await expect(
+    screen.getByRole("button", { name: "Start: Water ice" }),
+  ).toBeEnabled();
 });

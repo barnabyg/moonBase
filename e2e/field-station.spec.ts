@@ -27,7 +27,7 @@ test("a breakdown away revises the return time and brings the geologist home", a
 }) => {
   const button = await loadPausedCampaign(page, 1, stationFailureSave());
   await button("Skip to next event").click();
-  await button("Expeditions").click();
+  await button("Manage trip").click();
   const screen = page.getByRole("dialog", { name: "Expeditions" });
   await expect(screen).toContainText("Station failed");
   await expect(screen).toContainText("Revised map return");
