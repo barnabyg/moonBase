@@ -328,7 +328,53 @@ export function parallelOutpostsSave(): string {
   }).save();
 }
 
+/** A cabled mass driver with enough Daylight and power for one delivery. */
+export function massDriverSave(): string {
+  const plans = [
+    ["solar-array", { x: 40, y: 25 }],
+    ["solar-array", { x: 40, y: 35 }],
+    ["solar-array", { x: 50, y: 35 }],
+    ["mass-driver", { x: 50, y: 25 }],
+  ] as const;
+  const loaded = loadCampaign(
+    freshSaveWith((state) => {
+      state.unlockedDesignIds.push("parts-machining", "propellant-production");
+      for (const [type] of plans) {
+        addComponents(state, findStructureType(type)?.components ?? []);
+      }
+      stockOf(state, "metals", 5_500);
+    }),
+  );
+  if (!loaded.ok) throw new Error(loaded.message);
+  const { campaign } = loaded;
+  for (const [structureTypeId, position] of plans) {
+    const planned = campaign.planConstruction({ structureTypeId, position });
+    if (!planned.ok) throw new Error(planned.message);
+  }
+  for (
+    let minutes = 0;
+    campaign.snapshot().constructions.length > 0;
+    minutes += 10
+  ) {
+    if (minutes > toGameMinutes({ earthDays: 6 }))
+      throw new Error("The mass driver never finished Construction.");
+    campaign.advance(10);
+  }
+  return campaign.save();
+}
+
 export const baseScenarios: readonly TryScenario[] = [
+  {
+    id: "mass-driver",
+    title:
+      "A mass driver with 5,500 kg of metals ready for installation and shipping",
+    steps: [
+      "In Base find the Mass driver. Confirm the three 1,500 kg sections one by one. Click its name and choose Dismantle once to see the warning, then close without confirming.",
+      "Order a shipment. Switch off and check that progress stops. Save and Load, then switch on.",
+      "Skip to next event until the orbital fabricator pays $200M. Check that the next order opens 10 Earth Days later.",
+    ],
+    save: massDriverSave,
+  },
   {
     id: "parallel-outposts",
     title: "Two Rovers ready for heritage monitoring and crater mapping",

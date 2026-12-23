@@ -52,6 +52,8 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
     cancelCrew: (id) => current.cancelCrew(id),
     setLaunchManifest: (manifest, accept) =>
       current.setLaunchManifest(manifest, accept),
+    installMassDriverSection: (id) => current.installMassDriverSection(id),
+    orderMassDriverShipment: (id) => current.orderMassDriverShipment(id),
     refuelTanker: () => current.refuelTanker(),
     loadExports: (exports) => current.loadExports(exports),
     setPlantRecipe: (structureId, recipeId, quantity) =>

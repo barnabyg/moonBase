@@ -16,6 +16,26 @@ import { findStructureType } from "../src/simulation/construction";
  */
 
 describe("the data catalogue", () => {
+  it("prints the mass driver from local Regolith and two spare Components after both Designs", () => {
+    expect(findStructureType("mass-driver")).toMatchObject({
+      designId: "parts-machining",
+      alsoNeedsDesignIds: ["propellant-production"],
+      components: [
+        { componentId: catalogue.maintenance.spareComponentId, count: 2 },
+      ],
+      stageMachines: { assembly: "regolith-printer" },
+      power: { drawKilowatts: 20 },
+      massDriver: {
+        sectionCount: 3,
+        sectionKilograms: 1500,
+        shipmentKilograms: 500,
+        productiveHours: 48,
+        rewardMillions: 200,
+        cooldownEarthDays: 10,
+      },
+    });
+  });
+
   it("only names known Machine types to carry out stages of Construction", () => {
     const known = new Set(catalogue.machineTypes.map((type) => type.id));
 

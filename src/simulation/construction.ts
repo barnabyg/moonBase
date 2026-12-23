@@ -153,6 +153,8 @@ export interface StructureState {
    * other Structure.
    */
   observedMinutes: number;
+  /** Permanently installed rail sections. */
+  driverSections?: number | undefined;
   /**
    * The id of the radio telescope array it joins, if it is an antenna field;
    * undefined for anything else.

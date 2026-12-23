@@ -9,6 +9,12 @@ Propellant raises the Return Mass. The Lander carries 100 kg on what it brings f
 - **At the landing site**, Exports stay in the base's stock until take-off, then go aboard (as much as is left).
 - **On a landing pad**, setting them raises a loading Work Order, and a Robot carries them aboard. Until it picks them up, changing the amounts changes what it carries and clearing them cancels the loading; once it has them, changes and sending the Lander are refused until they are aboard. You can then set more for another round of loading.
 
+## Mass driver
+
+Select the [commissioned mass driver](construction.md) in Base. Use “Confirm section 1”, “Confirm section 2” and “Confirm section 3” as free metals become available. Each spends 1,500 kg immediately. At 4,500 kg installed, “Order shipment” sends another 500 kg of metals to an orbital fabricator. Check the shortage or what will remain before committing. Metals set aside for loading stay available to the Lander.
+
+The driver needs 20 kW for 48 productive hours. “Switch off” pauses it without losing progress. “Switch on” lets it resume when power is available. A Broken or underpowered driver also waits without drawing power. Skip to next event can stop at completion. Check Notifications for the $200M payment. The base may have only one shipment outstanding across all drivers. Even if the selected driver is off or Broken, ordering commits the metals immediately. Wait ten Earth Days from payment before ordering again on any driver. Nothing repeats automatically. The Lander can be away throughout. Neither the shipment nor its payment counts towards Earth sales, spacecraft assemblies or Milestones.
+
 ## Orbital refuelling
 
 Unlock Propellant production and open Launch manifest → Exports. Under **Orbital refuelling**, a visiting tanker offers $300M for 1,000 kg of propellant including ascent fuel. The first offer opens at unlock, or on loading an older eligible Campaign. It closes exactly five Earth Days later. New windows open every 20 Earth Days from the first opening. You can ignore them without penalty.

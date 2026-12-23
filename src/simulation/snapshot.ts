@@ -1,3 +1,4 @@
+import { readMassDrivers } from "./mass-driver";
 import { readRefuelling } from "./orbital-refuelling";
 import { readOutposts } from "./outposts";
 import { readUndertakings } from "./undertakings";
@@ -442,6 +443,7 @@ export interface Snapshot {
   readonly milestones: MilestonesSnapshot;
   /** The Exports to load onto the Lander, those aboard it, and what they come to. */
   readonly exports: ExportsSnapshot;
+  readonly massDrivers: ReturnType<typeof readMassDrivers>;
   readonly orbitalRefuelling: ReturnType<typeof readRefuelling>;
   /**
    * Where the Lander's next take-off or landing will blast Plume Ejecta,
@@ -555,6 +557,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
     unlockedDesignIds: [...state.unlockedDesignIds],
     milestones: readMilestones(state),
     exports: readExports(state),
+    massDrivers: readMassDrivers(state),
     orbitalRefuelling: readRefuelling(state),
     plumeEjecta: readPlumeEjecta(state),
     ended: copy(state.ended),
@@ -667,7 +670,12 @@ export function readSnapshot(state: CampaignState): Snapshot {
         storedKilowattHours: network.storedKilowattHours,
         storageCapacityKilowattHours: network.storageCapacityKilowattHours,
         powered: network.structures
-          .filter((structure) => !isPlant(structure) && !structure.switchedOff)
+          .filter(
+            (structure) =>
+              !isPlant(structure) &&
+              structure.structureTypeId !== "mass-driver" &&
+              !structure.switchedOff,
+          )
           .every((structure) => structure.powered),
       })),
     },

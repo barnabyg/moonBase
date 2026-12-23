@@ -337,13 +337,19 @@ export function switchPlant(
       `There is no commissioned Structure "${structureId}".`,
     );
   }
-  if (!isPlant(structure) && !facility(structure.structureTypeId)) {
+  if (
+    !isPlant(structure) &&
+    !facility(structure.structureTypeId) &&
+    structure.structureTypeId !== "mass-driver"
+  ) {
     return refuse(
       "not-a-plant",
       `The ${labelOf(structure.structureTypeId)} isn't a Plant, so it can't be switched off or on.`,
     );
   }
   structure.switchedOff = setting === "off";
+  if (structure.switchedOff && structure.structureTypeId === "mass-driver")
+    structure.powered = false;
   // Switched off, it says so at once (see `readPlant`), and any other
   // reason it had still holds once it is switched on again. Only being
   // switched off no longer does: until it next tries to run, it is

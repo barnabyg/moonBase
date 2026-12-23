@@ -261,7 +261,11 @@ describe("the data catalogue", () => {
         "regolith-shielding",
         "sintered-regolith-shielding",
         "sintered-landing-pad",
+        "mass-driver",
       ]);
+      expect(structureType("mass-driver").stageHours.sitePreparation).toBe(
+        2 + 6,
+      );
       // The same ground a landing pad shipped from Earth is laid on.
       expect(structureType("sintered-landing-pad").stageHours).toMatchObject({
         sitePreparation:

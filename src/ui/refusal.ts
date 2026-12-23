@@ -1,3 +1,4 @@
+import type { GameEvent } from "../simulation";
 import { setText } from "./dom";
 
 /** How long a refusal stays on screen, in real milliseconds. */
@@ -5,7 +6,8 @@ const REFUSAL_SHOWN_MS = 8000;
 
 /** The result of a player's choice the Campaign may refuse, with the reason in words. */
 export type ChoiceResult =
-  { readonly ok: true } | { readonly ok: false; readonly message: string };
+  | { readonly ok: true; readonly event?: GameEvent }
+  | { readonly ok: false; readonly message: string };
 
 /**
  * Says why the player's latest choice from the panels was refused, near

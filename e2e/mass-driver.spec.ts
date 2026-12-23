@@ -1,0 +1,55 @@
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import { massDriverSave } from "../test/try-scenarios/base";
+import { structureEntry, structurePopUp } from "./base-panel";
+import { loadPausedCampaign } from "./paused-campaign";
+
+test("mass driver sections, paused shipment and next order survive save files", async ({
+  page,
+}, info) => {
+  const button = await loadPausedCampaign(page, 1, massDriverSave());
+  const driver = structureEntry(page, "Mass driver");
+  const log = page.getByRole("log", { name: "Notifications" });
+  const order = driver.getByRole("button", { name: "Order shipment" });
+  const reload = async (name: string) => {
+    const download = page.waitForEvent("download");
+    await button("Save").click();
+    const path = info.outputPath(name + ".moonbase");
+    await (await download).saveAs(path);
+    await loadPausedCampaign(page, 1, readFileSync(path, "utf8"));
+  };
+  for (const n of [1, 2, 3]) {
+    await expect(order).toBeHidden();
+    await driver.getByRole("button", { name: `Confirm section ${n}` }).click();
+    await expect(log).toContainText(`Mass driver section ${n} installed`);
+    if (n === 1) {
+      await reload("section");
+      await expect(driver).toContainText("1,500 kg of 4,500 kg installed");
+      await driver
+        .getByRole("button", { name: "Mass driver", exact: true })
+        .click();
+      const popup = structurePopUp(page);
+      await popup.getByRole("button", { name: "Dismantle" }).click();
+      await expect(popup).toContainText("Dismantle and lose sections");
+      await popup.getByRole("button", { name: "Close" }).click();
+    }
+  }
+  await expect(driver).toContainText("1,000 kg metals free · 500 kg left");
+  await order.click();
+  await expect(log).toContainText("Mass driver shipment ordered");
+  await expect(driver).toContainText("48 h 0 min left");
+  await driver.getByRole("button", { name: "Switch off" }).click();
+  await expect(driver).toContainText("Paused · switched off · 0 kW");
+  await reload("paused");
+  await expect(order).toBeDisabled();
+  await expect(driver).toContainText("Paused · switched off · 0 kW");
+  await driver.getByRole("button", { name: "Switch on" }).click();
+  for (let skips = 0; skips < 20; skips++) {
+    await button("Skip to next event").click();
+    if ((await driver.textContent())?.includes("Next order")) break;
+  }
+  await expect(log).toContainText("Orbital fabricator paid $200M");
+  await reload("paid");
+  await expect(driver).toContainText("Next order Earth Day");
+  await expect(order).toBeDisabled();
+});

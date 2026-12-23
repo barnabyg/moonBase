@@ -77,6 +77,7 @@ import {
   grindingLine,
   arrayWorks,
   workshop,
+  massDriver,
 } from "./structures-industry-fabrication";
 import {
   propellantTank,
@@ -150,6 +151,7 @@ export const structureTypes: Catalogue["structureTypes"] = [
   coldTrapIceLine,
   arrayWorks,
   workshop,
+  massDriver,
   flagPole,
   foundingMemorial,
   rockGarden,

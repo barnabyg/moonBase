@@ -179,11 +179,13 @@
   font-size: 0.75rem;
 }
 
+.entry__actions:has(.mass-driver:not([hidden])),
 .entry__actions:has(.workshop-order:not([hidden])) {
   flex-wrap: wrap;
   flex-basis: 100%;
   justify-content: flex-end;
 }
+.mass-driver,
 .workshop-order {
   flex-basis: 100%;
   font-size: 0.78rem;
@@ -195,6 +197,7 @@
 .workshop-order input {
   width: 5rem;
 }
+.mass-driver p,
 .workshop-order p {
   margin: 4px 0;
 }
