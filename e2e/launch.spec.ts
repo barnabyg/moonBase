@@ -85,8 +85,14 @@ test("the Lander brings a paid-for manifest from Earth, and its cargo joins the 
   await expect(page.getByRole("status", { name: "Lander" })).toContainText(
     "landed · free to fly",
   );
-  await page.getByRole("button", { name: "Launch manifest" }).click();
   const screen = page.getByRole("dialog", { name: "Launch manifest" });
+  await send.click();
+  await warning.getByRole("button", { name: "Review Exports" }).click();
+  await expect(screen.getByRole("tab", { name: "Exports" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await screen.getByRole("tab", { name: "Imports" }).click();
   await screen.getByRole("button", { name: "Add one Solar panel" }).click();
   await screen.getByRole("button", { name: "Add one Solar panel" }).click();
   await screen.getByRole("button", { name: "Add one Array mast" }).click();
@@ -96,18 +102,7 @@ test("the Lander brings a paid-for manifest from Earth, and its cargo joins the 
   await screen.getByRole("button", { name: "Close" }).click();
 
   await send.click();
-  await warning.getByRole("button", { name: "Review Exports" }).click();
-  await expect(screen.getByRole("tab", { name: "Exports" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
-  await screen.getByRole("tab", { name: "Imports" }).click();
-  await expect(
-    screen.getByRole("status", { name: "Launch cost" }),
-  ).toContainText("$" + String(manifestCost) + "M");
-  await screen.getByRole("button", { name: "Close" }).click();
-  await send.click();
-  await page.getByRole("button", { name: "Send empty" }).click();
+  await expect(warning).toBeHidden();
   const lander = page.getByRole("status", { name: "Lander" });
   await expect(lander).toContainText("Lander travelling to Earth");
   await skipUntil(page, "Lander left Earth");
@@ -129,4 +124,8 @@ test("the Lander brings a paid-for manifest from Earth, and its cargo joins the 
   await expect(page.getByRole("log", { name: "Notifications" })).toContainText(
     "Lander landed with 2 × Solar panel and 1 × Array mast",
   );
+
+  await send.click();
+  await warning.getByRole("button", { name: "Send empty" }).click();
+  await expect(lander).toContainText("Lander travelling to Earth");
 });

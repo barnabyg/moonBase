@@ -44,7 +44,6 @@ test("compare one and four at 20x and reconsider the risk after an edit", async 
   await accept.click();
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("button", { name: "Send the Lander" }).click();
-  await page.getByRole("button", { name: "Send empty" }).click();
   await expect(
     page.getByRole("button", { name: "Send the Lander" }),
   ).toBeHidden();
