@@ -10,8 +10,8 @@ import type { RobotState } from "./robot";
 
 /**
  * A plan to carry the Exports to load from the stockpile to the Lander,
- * standing on a landing pad, which the Robot carries out as a Work Order in
- * plan order. The Exports it carries are the Exports to load: until it
+ * standing on a landing pad, which the Robot carries out before
+ * routine construction. The Exports it carries are the Exports to load: until it
  * loads them at the stockpile, the player can change them, and clearing
  * them cancels it.
  */

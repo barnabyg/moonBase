@@ -184,12 +184,10 @@ function missingComponents(
  * worked on now and that no other Robot's Work Order is in the way of (see
  * `isInTheWay`), leaving the Rover for an Expedition to the Robot going on
  * it. Maintenance comes first, in the order it was raised, then parking
- * Machines and Rovers before and during Night; then the Constructions,
- * dismantling, unloading and loading of the Lander and cables to
- * Structures cut off from power, in the order they were planned; then
- * parking them in a parking area's bays in the rest of Daylight, so that
- * tidying never holds up the base's work; and last, setting a Machine
- * digging. Each Construction's
+ * Machines and Rovers before and during Night, then unloading and loading
+ * the Lander. Constructions, dismantling and cables to Structures cut off
+ * from power follow in plan order. Parking in a parking area's bays
+ * during the rest of Daylight comes next, then digging. Each Construction's
  * current stage comes before laying its cable, which can be done at any
  * stage before Commissioning.
  */
@@ -229,6 +227,19 @@ export function claimWorkOrder(
     const workOrder = nextParking();
     if (workOrder !== undefined) return workOrder;
   }
+  const { unloading, exportLoading } = state;
+  if (
+    unloading !== undefined &&
+    free(unloading.landingPadId, "unload-lander")
+  ) {
+    return { structureId: unloading.landingPadId, kind: "unload-lander" };
+  }
+  if (
+    exportLoading !== undefined &&
+    free(exportLoading.landingPadId, "load-lander")
+  ) {
+    return { structureId: exportLoading.landingPadId, kind: "load-lander" };
+  }
   const plans = [
     ...state.constructions.map((construction) => ({
       planNumber: construction.planNumber,
@@ -248,32 +259,6 @@ export function claimWorkOrder(
         return free(dismantling.id, kind) ? kind : undefined;
       },
     })),
-    ...(state.unloading === undefined
-      ? []
-      : [
-          {
-            planNumber: state.unloading.planNumber,
-            structureId: state.unloading.landingPadId,
-            next: () =>
-              state.unloading !== undefined &&
-              free(state.unloading.landingPadId, "unload-lander")
-                ? ("unload-lander" as const)
-                : undefined,
-          },
-        ]),
-    ...(state.exportLoading === undefined
-      ? []
-      : [
-          {
-            planNumber: state.exportLoading.planNumber,
-            structureId: state.exportLoading.landingPadId,
-            next: () =>
-              state.exportLoading !== undefined &&
-              free(state.exportLoading.landingPadId, "load-lander")
-                ? ("load-lander" as const)
-                : undefined,
-          },
-        ]),
     ...state.reconnections.map((reconnection) => ({
       planNumber: reconnection.planNumber,
       structureId: reconnection.structureId,

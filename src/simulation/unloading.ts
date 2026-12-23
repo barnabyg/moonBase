@@ -9,7 +9,7 @@ import { addToStock } from "./stockpile";
 
 /**
  * A plan to carry the cargo of the Lander, landed on a landing pad, to the
- * stockpile, which the Robot carries out as a Work Order in plan order.
+ * stockpile, which the Robot carries out before routine construction.
  */
 export interface UnloadingState {
   /** The landing pad the Lander landed on, which the Work Order is for. */

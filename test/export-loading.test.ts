@@ -15,7 +15,7 @@ import { describeExportLoading } from "../src/ui/work-panel-text";
 import { formatReturnMass } from "../src/ui/launch-manifest-text";
 import { formatEvent } from "../src/ui/notifications-text";
 import { formatLander } from "../src/ui/status-panel-text";
-import { scenario, type Scenario } from "./scenario";
+import { scenario, scenarioOf, type Scenario } from "./scenario";
 import { saveWith, stockOf } from "./try-scenarios/save-editing";
 import { changed, worn } from "./worn";
 
@@ -341,6 +341,55 @@ describe("Exports to load with the Lander on a landing pad", () => {
 
     advanceUntil(campaign, aboard);
     expect(campaign.sendLander()).toEqual({ ok: true });
+  });
+
+  it("finishes the current Work Order then loads before the next build stage", () => {
+    const campaign = onPad(60);
+    const mast = campaign
+      .snapshot()
+      .structures.find((s) => s.structureTypeId === "light-mast");
+    expect(campaign.dismantleStructure(mast?.id ?? "").ok).toBe(true);
+    scenarioOf(campaign)
+      .plan("light-mast", { x: -20, y: -25 })
+      .advance({ minutes: 1 });
+    load(campaign, wafers(40));
+
+    advanceUntil(campaign, aboard);
+
+    const state = campaign.snapshot();
+    expect(state.constructions).toHaveLength(1);
+    expect(state.dismantlings[0]).toMatchObject({
+      stageProgress: 0,
+      stage: "returning-components",
+    });
+    expect(state.exports.aboard).toEqual(wafers(40));
+    send(campaign);
+    buildAll(scenarioOf(campaign));
+  });
+
+  it("gives one Robot the load and lets another work on the earlier build", () => {
+    const campaign = changed(onPad(60), (state) => {
+      const robot = state.robots[0];
+      if (!robot) throw new Error("expected a Robot");
+      state.robots.push({ ...robot, id: "robot-2" });
+    });
+    scenarioOf(campaign).plan("light-mast", { x: -20, y: -25 });
+    load(campaign, wafers(40));
+    campaign.advance(1);
+    const state = campaign.snapshot();
+    expect(state.robots[0]?.activity).toMatchObject({ purpose: "exports" });
+    expect(state.robots[1]?.activity).toMatchObject({
+      structureId: state.constructions[0]?.id,
+    });
+
+    const events = advanceUntil(campaign, aboard);
+    expect(
+      events.filter((event) => event.kind === "lander-loaded"),
+    ).toHaveLength(1);
+    expect(wafersInStock(campaign.snapshot())).toBe(20);
+    expect(campaign.snapshot().exports.aboard).toEqual(wafers(40));
+    send(campaign);
+    buildAll(scenarioOf(campaign));
   });
 
   it("come after Maintenance raised after them, as every Work Order does", () => {

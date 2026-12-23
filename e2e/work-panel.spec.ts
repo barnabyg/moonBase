@@ -1,5 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
+import { loadSample } from "../test/sample-saves";
+import { loadPausedCampaign } from "./paused-campaign";
 import { structureEntries } from "./base-panel";
 import { placeOnClearGround, planSolarArray } from "./placement";
 
@@ -44,6 +46,24 @@ test("work that can't go on is marked, listed below work under way and counted i
   await rows.nth(0).getByRole("button", { name: "Cancel" }).click();
   await expect(rows).toHaveText([/^Parking area/]);
   await expect(work.locator(".panel-section__count")).toHaveText("1");
+});
+
+test("the Work panel lists Lander cargo ahead of a ready Construction", async ({
+  page,
+}) => {
+  const campaign = loadSample("version-24.moonbase");
+  expect(
+    campaign.planConstruction({
+      structureTypeId: "light-mast",
+      position: { x: -30, y: 25 },
+    }).ok,
+  ).toBe(true);
+  await loadPausedCampaign(page, 445, campaign.save());
+  const work = page.getByRole("complementary", { name: "Work" });
+  await expect(work.getByRole("listitem")).toHaveText([
+    /^Loading the Lander/,
+    /^Light mast.*Waiting for the Robot/,
+  ]);
 });
 
 test("the Work panel folds away like the other sections, and stays folded", async ({

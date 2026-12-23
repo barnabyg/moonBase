@@ -5,9 +5,10 @@ Robots carry out Work Orders by themselves, in this order:
 1. Repairing themselves.
 2. Maintenance, in the order it was raised unless the player moves a repair to the front.
 3. Parking Machines and Rovers before and during Night.
-4. Everything else (Constructions, dismantling, unloading and loading the Lander) in the order you planned it.
-5. Taking Machines and Rovers with nothing else to do to a parking area's bays, in the rest of Daylight.
-6. Digging Regolith, only when there is nothing else to do.
+4. Unloading the Lander, then loading Exports onto it. Each transfer needs only one Robot. Other free Robots can keep working.
+5. Constructions, dismantling and reconnecting Structures to power, in the order you planned them.
+6. Taking Machines and Rovers with nothing else to do to a parking area's bays, in the rest of Daylight.
+7. Digging Regolith, only when there is nothing else to do.
 
 Except to repair itself, a Robot finishes the Work Order it is on before taking a higher-priority one. Below a low Condition, a Robot stops, collects spare Components and repairs itself where the Mission Director lives (the Habitat, or the Lander while they are aboard), then takes up its Work Order again. Short of spares it makes a makeshift repair and carries on slowly.
 
