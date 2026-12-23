@@ -19,6 +19,7 @@ import {
 } from "../src/ui/status-panel-expedition-text";
 import { warnsOfWornRover } from "../src/ui/status-warnings";
 import { freshSaveWith } from "./try-scenarios";
+import { stockOf } from "./try-scenarios/save-editing";
 import { changed, worn } from "./worn";
 
 // What an Expedition costs the Rover, and what a worn Rover costs an
@@ -79,12 +80,23 @@ function wornOutByTimeAwayAt(type: ExpeditionType): number {
  * Expedition's Design unlocked, the Rover worn to a Condition, and no spare
  * Components for the Robot to maintain it with.
  */
-function baseWithRoverAt(conditionPercent: number): Campaign {
+function baseWithRoverAt(
+  conditionPercent: number,
+  type?: ExpeditionType,
+): Campaign {
   const loaded = loadCampaign(
     freshSaveWith((state) => {
       state.unlockedDesignIds.push(
         ...new Set(types.flatMap(({ designId }) => designId ?? [])),
       );
+      if (type?.kind === "outpost") {
+        state.surveyedLandmarkIds.push(type.landmarkId);
+        for (const id of type.alsoNeedsDesignIds ?? [])
+          if (!state.unlockedDesignIds.includes(id))
+            state.unlockedDesignIds.push(id);
+        stockOf(state, "metals", type.metalsKg);
+        stockOf(state, "propellant", type.propellantKg);
+      }
     }),
   );
   if (!loaded.ok) throw new Error(loaded.message);
@@ -109,7 +121,8 @@ function forecastOf(
 /** The lowest whole Condition at which an Expedition of a type is started, from where the Rover first stands. */
 function lowestSent(type: ExpeditionType): number {
   for (let percent = 1; percent <= 100; percent++) {
-    if (baseWithRoverAt(percent).startExpedition(type.id).ok) return percent;
+    if (baseWithRoverAt(percent, type).startExpedition(type.id).ok)
+      return percent;
   }
   throw new Error(`${type.label} was never started.`);
 }
@@ -307,7 +320,7 @@ describe("starting an Expedition the Rover wouldn't come back from", () => {
       expect(lowest).toBeLessThan(byTimeAway + 5);
       // The refusal and the forecast are one answer, either side of it.
       for (const percent of [lowest - 1, lowest]) {
-        const campaign = baseWithRoverAt(percent);
+        const campaign = baseWithRoverAt(percent, type);
         const sent = percent === lowest;
         expect(forecastOf(campaign, type).comesBack).toBe(sent);
         expect(campaign.startExpedition(type.id).ok).toBe(sent);

@@ -69,6 +69,12 @@ export const rover: Catalogue["rover"] = {
 };
 
 export const expeditions: Catalogue["expeditions"] = {
+  resupply: {
+    metalsKg: 150,
+    propellantKg: 300,
+    awayEarthDays: 4,
+    periodEarthDays: 30,
+  },
   unloadingHours: 1,
   types: [
     // Three Earth Days away for enough ice to make more water than the
@@ -179,6 +185,49 @@ export const expeditions: Catalogue["expeditions"] = {
       awayEarthDays: 20,
       kind: "landmark",
       reward: { kind: "science", science: 400 },
+    },
+    {
+      kind: "outpost",
+      id: "remote-research-station",
+      label: "Remote research station",
+      description:
+        "A robotic Outpost studying the lava tube. No Crew or Field station needed.",
+      landmarkId: "lava-tube-skylight",
+      designId: "parts-machining",
+      alsoNeedsDesignIds: ["propellant-production"],
+      awayEarthDays: 6,
+      metalsKg: 1200,
+      propellantKg: 400,
+      commissioning: { science: 180, funding: 0 },
+      recurring: { science: 90, funding: 0 },
+    },
+    {
+      kind: "outpost",
+      id: "heritage-monitoring",
+      label: "Heritage monitoring Outpost",
+      description: "Monitor the condition of the old landing site.",
+      landmarkId: "old-landing-site",
+      designId: "parts-machining",
+      alsoNeedsDesignIds: ["propellant-production"],
+      awayEarthDays: 6,
+      metalsKg: 600,
+      propellantKg: 200,
+      commissioning: { science: 0, funding: 100 },
+      recurring: { science: 0, funding: 150 },
+    },
+    {
+      kind: "outpost",
+      id: "crater-mapping",
+      label: "Crater mapping Outpost",
+      description: "Map the far crater rim for research and navigation.",
+      landmarkId: "far-crater-rim",
+      designId: "parts-machining",
+      alsoNeedsDesignIds: ["propellant-production"],
+      awayEarthDays: 6,
+      metalsKg: 900,
+      propellantKg: 300,
+      commissioning: { science: 60, funding: 75 },
+      recurring: { science: 45, funding: 75 },
     },
   ],
   // A Survey also finds where the late telescopes do best (ADR-0009, #264): once

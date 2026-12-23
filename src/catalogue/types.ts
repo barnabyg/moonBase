@@ -942,6 +942,12 @@ export interface RoverType {
  * game-hour it is driven, there and back as on the map.
  */
 export interface ExpeditionRules {
+  readonly resupply: {
+    readonly metalsKg: number;
+    readonly propellantKg: number;
+    readonly awayEarthDays: number;
+    readonly periodEarthDays: number;
+  };
   /**
    * The types the player can choose from: water ice, always there, first.
    * Landmarks are types too, each surveyed once.
@@ -1074,8 +1080,24 @@ export interface LandmarkExpedition extends ExpeditionBasics {
   readonly reward: LandmarkReward;
 }
 
+/** One towed load per construction stage, outside ordinary Rover cargo. */
+export interface OutpostExpedition extends ExpeditionBasics {
+  readonly kind: "outpost";
+  readonly landmarkId: string;
+  readonly metalsKg: number;
+  readonly propellantKg: number;
+  readonly recurring: OutpostExpedition["commissioning"];
+  readonly commissioning: {
+    readonly science: number;
+    readonly funding: number;
+  };
+}
+
 export type ExpeditionType =
-  BulkResourceExpedition | ScienceExpedition | LandmarkExpedition;
+  | BulkResourceExpedition
+  | ScienceExpedition
+  | LandmarkExpedition
+  | OutpostExpedition;
 
 /** A bulk resource, such as Regolith, that the base keeps a stock of in kilograms. */
 export interface BulkResource {

@@ -1237,6 +1237,34 @@ export const migrations: readonly Migration[] = [
   (document) => ({ ...document }),
   // 66 to 67: no earlier Workshop orders.
   (document) => ({ ...document }),
+  // 67 to 68: keep all surveyed Landmarks, with no construction started.
+  (document) => {
+    const state = document["state"];
+    if (!isRecord(state)) return { ...document };
+    return { ...document, state: { ...state, outposts: [] } };
+  },
+  // 68 to 69: keep the unexpired part of the included 30 days. No back pay.
+  (document) => {
+    const state = document["state"];
+    if (!isRecord(state) || !Array.isArray(state["outposts"]))
+      return { ...document };
+    const now = state["elapsedMinutes"];
+    const outposts = state["outposts"].map((site: unknown) => {
+      if (
+        !isRecord(site) ||
+        !isWholeNumber(site["commissionedAtMinute"]) ||
+        !isWholeNumber(now)
+      )
+        return site;
+      const first = site["commissionedAtMinute"] + 30 * 1440;
+      return {
+        ...site,
+        nextPaymentMinute: first > now ? first : null,
+        reserve: false,
+      };
+    });
+    return { ...document, state: { ...state, outposts } };
+  },
 ];
 
 /**

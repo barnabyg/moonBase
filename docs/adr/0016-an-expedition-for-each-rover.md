@@ -17,9 +17,21 @@ A Rover can now be bought on the Launch manifest, 300 kg for $50M, behind a new 
 9. **Saves keep every Expedition under way** (format version 56). The migration from 55 turns the one `expedition` into the list, so an older save's one under way carries on as it was. Reading refuses as damaged a Rover or a Robot on two at once, and a Landmark gone to twice.
 10. **The reference Campaign and the long game have one Rover**, and buy none, so their play doesn't change but for one thing: with two Robots, the Robot that goes is now the one nearer the Rover, where it was the first in the list. The long game sends Expeditions with two Robots, so which one goes may change; nothing else does. The Design is exempt from `design-has-a-purpose` in `test/catalogue-rules.ts`, as the long game doesn't buy a Rover.
 
+## Outpost deliveries (#431)
+
+An Outpost trip reserves one Robot and one Rover by the usual forecast. Each facility can have just one trip from dispatch through unloading. The Expedition owns the towed package once dispatched, so reloading a save neither charges it again nor advances construction early.
+
+## Resupply (#432)
+
+Dispatch to a commissioned Outpost uses the shorter resupply forecast and records the load on the Expedition. That trip occupies the only reserve slot until unloading. Each Campaign minute settles any completed period before Robots unload. An early delivery stores one period, while delivery at or after expiry starts a period immediately. The Rover is free as soon as unloading finishes, independently of the next payment.
+
 ## Considered options
 
 - **A limit on Expeditions under way, beside the Rovers.** The Robots already limit it: each one sent is one fewer at work, and the screen says how many would be left.
 - **The player choosing the Rover.** A second button for each type and Rover, or a choice of Rover, for a choice that is nearly always the nearest sound one. Passing over a Broken or worn Rover covers the cases that matter.
 - **Forecasting for every free Rover.** Each row would grow with the Rovers, against the rule that rows keep their height. The Rover that would go is the one worth describing.
 - **Keeping the first Robot in the list as the one that goes.** It was the rule with one Rover, but with two Rovers apart from each other the first Robot may be the furthest from the one that goes, and decision 1 asks for the one that would reach it soonest.
+
+## Concurrent Outposts (#433)
+
+Each facility has a distinct Expedition type. Deliveries, supply coverage and receipts follow that type even when a later dispatch returns first. Two sites can use the fleet together. They compete for the same uncommitted stock at dispatch.

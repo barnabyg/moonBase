@@ -487,6 +487,10 @@ _Avoid_: node, vein, resource patch
 A named place beyond the map that a Robot can survey once, on an Expedition to it, such as the old landing site, the lava tube skylight or the far crater rim. It brings back Science or spare Components, and finds no Observing site or Deposit. It is not an Observing site or a Deposit, which are on the map.
 _Avoid_: destination, point of interest, site
 
+**Outpost**:
+A robotic facility built at a surveyed Landmark in three towed deliveries. A Robot and Rover make each trip. The Remote research station at the lava tube skylight earns Science on commissioning and after each supplied 30 Earth Days. The Heritage monitoring Outpost at the old landing site earns Funding. The Crater mapping Outpost at the far crater rim earns both Funding and Science. A resupply Expedition adds one period on unloading.
+_Avoid_: Field station, survey reward
+
 **Prospecting**:
 A type of Expedition that brings back metals or silicon from a site richer than the base's own Regolith. The first one back for a resource also finds that resource's Deposit. On further trips there without a geologist the Robot processes part of the load for spare Components or Science.
 _Avoid_: scanning, exploring

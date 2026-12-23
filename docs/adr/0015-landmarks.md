@@ -25,6 +25,10 @@ All three need Survey Expeditions as well. These are starting numbers, kept in t
 9. **Saves keep the Landmarks surveyed** as `surveyedLandmarkIds` (format version 54), and an Expedition under way to one as any other Expedition, by its `typeId`. Older saves load with none surveyed, and a Survey under way in one comes back as it would have.
 10. **The reference Campaign and the long game send none**, so their pacing doesn't move. Landmarks are held by a simulation test of each reward and the refusals (`test/landmarks.test.ts`) and by one end-to-end spec that sends a Robot to the old landing site from the Expeditions screen and sees it marked as surveyed (`e2e/landmarks.spec.ts`).
 
+## Follow-up work (#431)
+
+An Outpost has its own Expedition type referencing a Landmark. The surveyed mark unlocks construction without reopening the survey, including when loaded from an older Campaign. A completed delivery advances only that facility. It cannot grant another discovery, field evidence or the Landmark reward.
+
 ## Considered options
 
 - **Landmarks in a list of their own**, beside `expeditions.types`. Every place that reads the types, from starting one to the forecast, the save and the screen, would have had to read both lists, for what is otherwise an Expedition like any other.

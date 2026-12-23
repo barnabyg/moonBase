@@ -4,6 +4,8 @@ import {
   loadCampaign,
   type Campaign,
 } from "../../src/simulation";
+import { loadSample } from "../sample-saves";
+import { changed, worn } from "../worn";
 import { REFERENCE_SEED } from "../reference-campaign";
 import { toGameMinutes } from "../scenario";
 import {
@@ -270,7 +272,92 @@ export function industrySave(): string {
   });
 }
 
+export function outpostSave(): string {
+  return freshSaveWith((state) => {
+    state.unlockedDesignIds.push(
+      "parts-machining",
+      "propellant-production",
+      "survey-expeditions",
+      "buried-habitat",
+    );
+    state.surveyedLandmarkIds.push("lava-tube-skylight");
+    stockOf(state, "metals", 3600);
+    stockOf(state, "propellant", 1200);
+    fillStocks(state);
+  });
+}
+
+/** One day of coverage left and a newly maintained Rover. */
+export function resupplySave() {
+  const game = loadSample("version-68.moonbase");
+  const events = game.advance(toGameMinutes({ hours: 24 }));
+  const delivery = events.find((e) => e.kind === "outpost-delivered");
+  if (!delivery) throw Error("Missing commissioning receipt");
+  game.advance(
+    delivery.atMinute + 29 * 1440 - game.snapshot().clock.elapsedMinutes,
+  );
+  return saveWith(worn(game, "rover-1", 100), (state) => {
+    stockOf(state, "metals", 150);
+    stockOf(state, "propellant", 300);
+    fillStocks(state);
+  });
+}
+
+/** Two Rovers with stock for both builds and one supply run. */
+export function parallelOutpostsSave(): string {
+  const save = freshSaveWith((state) => {
+    state.unlockedDesignIds.push(
+      "parts-machining",
+      "propellant-production",
+      "survey-expeditions",
+      "cold-trap-mining",
+    );
+    state.surveyedLandmarkIds.push("old-landing-site", "far-crater-rim");
+    stockOf(state, "metals", 4650);
+    stockOf(state, "propellant", 1800);
+    fillStocks(state);
+  });
+  const loaded = loadCampaign(save);
+  if (!loaded.ok) throw Error(loaded.message);
+  return changed(loaded.campaign, (state) => {
+    const [rover] = state.rovers;
+    const [robot] = state.robots;
+    if (!rover || !robot) throw Error("Missing starting fleet");
+    state.rovers.push({ ...rover, id: "rover-2" });
+    state.robots.push({ ...robot, id: "robot-2" });
+  }).save();
+}
+
 export const baseScenarios: readonly TryScenario[] = [
+  {
+    id: "parallel-outposts",
+    title: "Two Rovers ready for heritage monitoring and crater mapping",
+    steps: [
+      "In Expeditions send a Foundation load to each site. Save and reload with both trips under way. Check Manage trips for both loads.",
+      "After both return, repeat for Installation and Commissioning. Look for $100M from heritage monitoring and $75M and 60 Science from crater mapping.",
+      "Resupply only crater mapping. After 30 days heritage monitoring falls idle and crater mapping continues for another 30 days.",
+    ],
+    save: parallelOutpostsSave,
+  },
+  {
+    id: "resupply",
+    title: "One day of research station coverage left and one resupply load",
+    steps: [
+      "In Expeditions check the next result, then resupply the Remote research station. Save and load while the Rover is away.",
+      "Skip to the 90 Science receipt. In Manage trip, check that the station is idle with supplies in transit. Skip to unloading and check the next result is due 30 Earth Days later.",
+    ],
+    save: resupplySave,
+  },
+  {
+    id: "outposts",
+    title:
+      "Surveyed lava tube skylight and three loads for the Remote research station",
+    steps: [
+      "Open Expeditions and choose Build Outpost at the skylight. Save and reload during the first trip.",
+      "Skip to the Foundation receipt. Send Installation, then Deploy remote research station. Look for 180 Science only on the final return.",
+    ],
+    save: outpostSave,
+  },
   {
     id: "industry",
     title:

@@ -7,6 +7,7 @@ import type { CampaignState } from "./campaign";
 import { findDeposit } from "./deposits";
 import type { Driven } from "./driven";
 import type { GameEvent } from "./events";
+import { unloadOutpost } from "./outposts";
 import {
   awayMinutes,
   bulkCargo,
@@ -162,6 +163,8 @@ export function goOnExpedition(
             message: "Recalled Rover home without cargo or field evidence.",
           },
         ];
+      if (type.kind === "outpost")
+        return [unloadOutpost(state, type, atMinute)];
       if (type.kind === "landmark") {
         // Surveyed once, finding no observing site and no Deposit.
         const { reward } = type;

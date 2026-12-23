@@ -28,6 +28,8 @@ import { warnsOfWornRover } from "./status-warnings";
  */
 export function describeExpeditionReward(reward: ExpeditionReward): string {
   switch (reward.kind) {
+    case "outpost":
+      return `a delivery to the ${reward.label}`;
     case "science":
       return `${reward.science} Science`;
     case "bulk-resource":

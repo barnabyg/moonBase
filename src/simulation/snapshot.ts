@@ -1,4 +1,5 @@
 import { readRefuelling } from "./orbital-refuelling";
+import { readOutposts } from "./outposts";
 import { readUndertakings } from "./undertakings";
 import { localFor } from "./fabrication";
 import { readCrew } from "./crew";
@@ -510,6 +511,7 @@ export interface Snapshot {
   readonly deposits: readonly DepositSnapshot[];
   /** The Landmarks surveyed, each once, in the order they were. */
   readonly surveyedLandmarkIds: readonly string[];
+  readonly outposts: ReturnType<typeof readOutposts>;
   /** Machines and Rovers being parked where they can plug in, or waiting for the Robot to park them. */
   readonly parking: readonly ParkingSnapshot[];
 }
@@ -677,6 +679,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
     observingSites: readObservingSites(state),
     deposits: readDeposits(state),
     surveyedLandmarkIds: [...state.surveyedLandmarkIds],
+    outposts: readOutposts(state),
   };
 }
 

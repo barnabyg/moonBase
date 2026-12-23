@@ -392,18 +392,29 @@ export function describeUnlocks(design: Design): string[] {
   const expeditionTypes = catalogue.expeditions.types.filter(
     (type) => type.designId === design.id,
   );
+  const facilities = expeditionTypes.filter((type) => type.kind === "outpost");
+  const [first] = facilities;
   return [
     ...structures.map(
       (type) => `Unlocks the ${type.label}. ${describeStructure(type)}`,
     ),
-    ...expeditionTypes.map((type) => {
-      const also = (type.alsoNeedsDesignIds ?? []).map(designLabel);
-      const needs =
-        also.length === 0 ? "" : `, with ${listInWords(also)} unlocked as well`;
-      return type.kind === "landmark"
-        ? `Offers an Expedition to a Landmark, surveyed once: the ${inSentence(type.label)}, away for ${type.awayEarthDays} Earth Days${needs}.`
-        : `Offers an Expedition: ${type.label}, away for ${type.awayEarthDays} Earth Days${needs}.`;
-    }),
+    ...(first
+      ? [
+          `With ${listInWords((first.alsoNeedsDesignIds ?? []).map(designLabel))}, build Outposts at surveyed Landmarks. Choose from ${listInWords(facilities.map((t) => t.label))}. Construction takes three trips per site, each ${first.awayEarthDays} Earth Days away. Resupply takes ${catalogue.expeditions.resupply.awayEarthDays} Earth Days away.`,
+        ]
+      : []),
+    ...expeditionTypes
+      .filter((type) => type.kind !== "outpost")
+      .map((type) => {
+        const also = (type.alsoNeedsDesignIds ?? []).map(designLabel);
+        const needs =
+          also.length === 0
+            ? ""
+            : `, with ${listInWords(also)} unlocked as well`;
+        return type.kind === "landmark"
+          ? `Offers an Expedition to a Landmark, surveyed once: the ${inSentence(type.label)}, away for ${type.awayEarthDays} Earth Days${needs}.`
+          : `Offers an Expedition: ${type.label}, away for ${type.awayEarthDays} Earth Days${needs}.`;
+      }),
     ...(items.length === 0
       ? []
       : [`On the Launch manifest: ${listInWords(items)}.`]),
