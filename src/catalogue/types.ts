@@ -942,6 +942,12 @@ export interface RoverType {
  * game-hour it is driven, there and back as on the map.
  */
 export interface ExpeditionRules {
+  readonly resupply: {
+    readonly metalsKg: number;
+    readonly propellantKg: number;
+    readonly awayEarthDays: number;
+    readonly periodEarthDays: number;
+  };
   /**
    * The types the player can choose from: water ice, always there, first.
    * Landmarks are types too, each surveyed once.
@@ -1080,6 +1086,7 @@ export interface OutpostExpedition extends ExpeditionBasics {
   readonly landmarkId: string;
   readonly metalsKg: number;
   readonly propellantKg: number;
+  readonly recurring: OutpostExpedition["commissioning"];
   readonly commissioning: {
     readonly science: number;
     readonly funding: number;

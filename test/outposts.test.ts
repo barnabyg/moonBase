@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { loadCampaign, type Campaign } from "../src/simulation";
 import { loadSample } from "./sample-saves";
-import { outpostSave } from "./try-scenarios/base";
+import { outpostSave, resupplySave } from "./try-scenarios/base";
 import { saveWith, stockOf } from "./try-scenarios/save-editing";
 import { changed } from "./worn";
 
@@ -210,4 +210,186 @@ it("loads the version 68 sample with Deployment en route", () => {
   const game = loadSample("version-68.moonbase");
   expect(offer(game)).toMatchObject({ delivered: 2, inTransit: true });
   expect(finish(game).science).toBe(180);
+});
+
+const period = 30 * day;
+
+it("pays once on the last minute of included coverage and remains idle", () => {
+  const game = loadSample("version-68.moonbase");
+  const before = game.snapshot().science;
+  const commission = finish(game);
+  expect(game.snapshot().science - before).toBe(180);
+  game.advance(period - 1);
+  expect(game.snapshot().science - before).toBe(180);
+  expect(game.advanceToNextEvent()).toContainEqual(
+    expect.objectContaining({
+      kind: "outpost-paid",
+      atMinute: commission.atMinute + period,
+      science: 90,
+      funding: 0,
+    }),
+  );
+  expect(offer(game)).toMatchObject({
+    idle: true,
+    reserve: false,
+    nextPaymentMinute: undefined,
+  });
+  const idle = load(game.save());
+  idle.advance(period);
+  expect(idle.snapshot().science - before).toBe(270);
+  expect(idle.snapshot().expeditions).toEqual([]);
+});
+
+it("keeps one inbound or stored period and pays both in order across a long advance", () => {
+  const game = loadSample("version-69.moonbase");
+  const start = offer(game).commissionedAtMinute;
+  if (start === undefined) throw Error("Missing commissioning minute");
+  const first = start + period;
+  expect(offer(game)).toMatchObject({
+    inTransit: true,
+    reserve: false,
+    nextPaymentMinute: first,
+    suppliedUntilMinute: first,
+    metals: { remaining: 0, free: 150 },
+    propellant: { remaining: 0, free: 300 },
+  });
+  expect(game.snapshot().expedition).toMatchObject({
+    resupply: true,
+    awayMinutes: 4 * day,
+  });
+  refused(game);
+  expect(finish(game)).toMatchObject({ stage: "Resupply", science: 0 });
+  const buffered = load(game.save());
+  expect(offer(buffered)).toMatchObject({
+    reserve: true,
+    inTransit: false,
+    nextPaymentMinute: first,
+    suppliedUntilMinute: first + period,
+  });
+  refused(buffered);
+  const until = first + period - buffered.snapshot().clock.elapsedMinutes;
+  const paid = buffered.advance(until).filter((e) => e.kind === "outpost-paid");
+  expect(paid).toMatchObject([
+    { atMinute: first, science: 90 },
+    { atMinute: first + period, science: 90 },
+  ]);
+  game.advance(until - period);
+  expect(offer(game)).toMatchObject({
+    reserve: false,
+    nextPaymentMinute: first + period,
+  });
+  game.advance(period);
+  expect(buffered.save()).toBe(game.save());
+  expect(offer(buffered).idle).toBe(true);
+});
+
+it("rechecks exact resupply stock and charges only the dispatched load", () => {
+  const game = load(resupplySave());
+  for (const [id, kg] of [
+    ["metals", 149],
+    ["propellant", 299],
+  ] as const) {
+    const short = load(
+      saveWith(game, (state) => {
+        stockOf(state, id, kg);
+      }),
+    );
+    expect(offer(short)[id].short).toBe(1);
+    refused(short);
+  }
+  expect(
+    game.snapshot().expeditionForecasts.find((t) => t.typeId === station),
+  ).toMatchObject({ comesBack: true, awayMinutes: 4 * day });
+  expect(game.startExpedition(station)).toEqual({ ok: true });
+  const inbound = load(game.save());
+  expect(offer(inbound)).toMatchObject({
+    metals: { free: 0 },
+    propellant: { free: 0 },
+    inTransit: true,
+  });
+  expect(inbound.advance(day)).toContainEqual(
+    expect.objectContaining({ kind: "outpost-paid", science: 90 }),
+  );
+  expect(offer(inbound)).toMatchObject({ idle: true, inTransit: true });
+  expect(inbound.snapshot().expedition?.awayMinutes).toBe(4 * day);
+  const delivery = finish(inbound);
+  expect(offer(inbound)).toMatchObject({
+    idle: false,
+    reserve: false,
+    nextPaymentMinute: delivery.atMinute + period,
+  });
+  expect(
+    inbound.advance(period).filter((e) => e.kind === "outpost-paid"),
+  ).toMatchObject([{ atMinute: delivery.atMinute + period, science: 90 }]);
+});
+
+function schedule(game: Campaign) {
+  return JSON.parse(game.save()) as {
+    version: number;
+    state: {
+      elapsedMinutes: number;
+      outposts: [
+        {
+          commissionedAtMinute: number;
+          nextPaymentMinute?: number;
+          reserve?: boolean;
+        },
+      ];
+      expeditions: [{ resupply?: boolean }];
+    };
+  };
+}
+
+it("settles a period even when supplies unload in the same minute", () => {
+  const game = load(resupplySave());
+  expect(game.startExpedition(station).ok).toBe(true);
+  const doc = schedule(game);
+  const unloading = finish(game).atMinute;
+  doc.state.outposts[0].commissionedAtMinute = unloading - period;
+  doc.state.outposts[0].nextPaymentMinute = unloading;
+  const exact = load(JSON.stringify(doc));
+  exact.advance(unloading - doc.state.elapsedMinutes - 1);
+  expect(exact.advanceToNextEvent()).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ kind: "outpost-paid", science: 90 }),
+      expect.objectContaining({ kind: "outpost-delivered", stage: "Resupply" }),
+    ]),
+  );
+  expect(offer(load(exact.save()))).toMatchObject({
+    nextPaymentMinute: unloading + period,
+    reserve: false,
+  });
+});
+
+it("migrates only unexpired included supplies from version 68", () => {
+  const game = load(resupplySave());
+  const doc = schedule(game);
+  doc.version = 68;
+  const site = doc.state.outposts[0];
+  delete site.nextPaymentMinute;
+  delete site.reserve;
+  const now = doc.state.elapsedMinutes;
+  for (const left of [-1, 0, 1]) {
+    site.commissionedAtMinute = now + left - period;
+    const migrated = load(JSON.stringify(doc));
+    expect(offer(migrated).idle).toBe(left <= 0);
+    expect(migrated.snapshot().science).toBe(game.snapshot().science);
+    migrated.advance(1);
+    expect(migrated.snapshot().science - game.snapshot().science).toBe(
+      left > 0 ? 90 : 0,
+    );
+  }
+});
+
+it("rejects an inbound load alongside a reserve, a mismatched trip and a shifted first payment", () => {
+  const doc = schedule(loadSample("version-69.moonbase"));
+  const site = doc.state.outposts[0];
+  site.reserve = true;
+  expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
+  site.reserve = false;
+  doc.state.expeditions[0].resupply = false;
+  expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
+  doc.state.expeditions[0].resupply = true;
+  site.nextPaymentMinute = doc.state.elapsedMinutes + 1;
+  expect(loadCampaign(JSON.stringify(doc)).ok).toBe(false);
 });

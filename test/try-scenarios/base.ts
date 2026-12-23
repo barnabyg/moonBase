@@ -4,6 +4,8 @@ import {
   loadCampaign,
   type Campaign,
 } from "../../src/simulation";
+import { loadSample } from "../sample-saves";
+import { worn } from "../worn";
 import { REFERENCE_SEED } from "../reference-campaign";
 import { toGameMinutes } from "../scenario";
 import {
@@ -285,7 +287,32 @@ export function outpostSave(): string {
   });
 }
 
+/** One day of coverage left and a newly maintained Rover. */
+export function resupplySave() {
+  const game = loadSample("version-68.moonbase");
+  const events = game.advance(toGameMinutes({ hours: 24 }));
+  const delivery = events.find((e) => e.kind === "outpost-delivered");
+  if (!delivery) throw Error("Missing commissioning receipt");
+  game.advance(
+    delivery.atMinute + 29 * 1440 - game.snapshot().clock.elapsedMinutes,
+  );
+  return saveWith(worn(game, "rover-1", 100), (state) => {
+    stockOf(state, "metals", 150);
+    stockOf(state, "propellant", 300);
+    fillStocks(state);
+  });
+}
+
 export const baseScenarios: readonly TryScenario[] = [
+  {
+    id: "resupply",
+    title: "One day of research station coverage left and one resupply load",
+    steps: [
+      "In Expeditions check the next result, then resupply the Remote research station. Save and load while the Rover is away.",
+      "Skip to the 90 Science receipt. In Manage trip, check that the station is idle with supplies in transit. Skip to unloading and check the next result is due 30 Earth Days later.",
+    ],
+    save: resupplySave,
+  },
   {
     id: "outposts",
     title:

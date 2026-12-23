@@ -40,6 +40,8 @@ Format version 64 adds optional `crew.university` records whether teaching and g
 
 Format version 68 adds `outposts`. Each record names the facility and number of stages delivered, with a commissioning minute only after the last stage. Its Expedition type identifies any paid load in transit. Duplicate facilities or trips, inconsistent stages and missing prerequisites are refused. Older Campaigns keep their surveyed Landmarks and start with no deliveries. The [version 68 sample](../test/saves/version-68.moonbase) has the third load away.
 
+Format version 69 adds the optional Expedition flag `resupply` and Outpost fields `nextPaymentMinute` and `reserve`. A commissioned facility without a payment date is idle. An inbound load and a stored reserve cannot coexist. Loading version 68 keeps the remaining time until the first payment, or leaves the facility idle if the first 30 Earth Days have elapsed. There is no back pay. The [version 69 sample](../test/saves/version-69.moonbase) has a resupply load away.
+
 ## Where save files go
 
 In the desktop app, the way to play, Save and Load open the operating system's save and open dialogs, filtered to `.moonbase` files and starting in the folder last used (kept as `save-folder.json` in the app's user-data folder, or Documents until a file has been saved or opened). In a browser, which only the end-to-end tests and development use (the dev server), Save downloads the file and Load opens a file picker. The file is the same either way, with the same name, format and version, so a save from one loads in the other, and older saves load through their migrations in both.

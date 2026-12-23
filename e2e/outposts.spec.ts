@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { outpostSave } from "../test/try-scenarios/base";
+import { expect, test, type Page } from "@playwright/test";
+import { outpostSave, resupplySave } from "../test/try-scenarios/base";
 import { loadCampaign } from "../src/simulation";
 import { loadPausedCampaign } from "./paused-campaign";
 
@@ -38,23 +38,36 @@ test("the third towed load survives a file round trip and pays on unloading", as
     .click();
   await expect(station).toContainText("Commissioning in transit");
   await screen.getByRole("button", { name: "Close" }).click();
+  await reload(page, button, info.outputPath("deployment.moonbase"));
+  await button("Manage trip").click();
+  await expect(station).toContainText("Commissioning in transit");
+  await screen.getByRole("button", { name: "Close" }).click();
+  await skipTo(
+    page,
+    button,
+    /Remote research station: Commissioning complete, earned 180 Science/,
+  );
+  await open.click();
+  await expect(station).toContainText(
+    "Delivered 3/3: 3600 kg metals and 1200 kg propellant",
+  );
+});
+
+type Button = Awaited<ReturnType<typeof loadPausedCampaign>>;
+async function reload(page: Page, button: Button, file: string) {
   const download = page.waitForEvent("download");
   await button("Save").click();
-  const file = info.outputPath("deployment.moonbase");
   await (await download).saveAs(file);
   await page.reload();
   await button("Pause").click();
   const chooser = page.waitForEvent("filechooser");
   await button("Load").click();
   await (await chooser).setFiles(file);
-  await button("Manage trip").click();
-  await expect(station).toContainText("Commissioning in transit");
-  await screen.getByRole("button", { name: "Close" }).click();
+}
+async function skipTo(page: Page, button: Button, message: RegExp) {
   const receipt = page
     .getByRole("log", { name: "Notifications" })
-    .getByText(
-      /Remote research station: Commissioning complete, earned 180 Science/,
-    );
+    .getByText(message);
   for (let i = 0; i < 100 && !(await receipt.isVisible()); i++) {
     await button("Skip to next event").click();
     await page.evaluate(
@@ -67,8 +80,48 @@ test("the third towed load survives a file round trip and pays on unloading", as
     );
   }
   await expect(receipt).toBeVisible();
+}
+
+test("a resupply file keeps the current result and restarts an idle station on unloading", async ({
+  page,
+}, info) => {
+  const button = await loadPausedCampaign(page, 432, resupplySave());
+  const open = page
+    .getByRole("complementary", { name: "Status panel" })
+    .getByRole("button", { name: "Expeditions" });
+  const screen = page.getByRole("dialog", { name: "Expeditions" });
+  const station = screen.getByRole("region", {
+    name: "Remote research station",
+  });
+  const close = screen.getByRole("button", { name: "Close" });
+  await open.click();
+  await expect(station).toContainText("Next result 90 Science at Earth Day 49");
+  await expect(station).toContainText(
+    "150 kg of metals (150 kg free, 0 kg left)",
+  );
+  await expect(station).toContainText(
+    "300 kg of propellant (300 kg free, 0 kg left)",
+  );
+  await expect(station).toContainText("away for 4 Earth Days");
+  await station
+    .getByRole("button", { name: "Resupply remote research station" })
+    .click();
+  await expect(station).toContainText("Resupply in transit");
+  await close.click();
+  await reload(page, button, info.outputPath("supplies.moonbase"));
+  await skipTo(page, button, /Remote research station earned 90 Science/);
+  await button("Manage trip").click();
+  await expect(station).toContainText("Idle.");
+  await expect(station).toContainText("Resupply in transit");
+  await close.click();
+  await skipTo(page, button, /Remote research station: Resupply complete/);
   await open.click();
   await expect(station).toContainText(
-    "Delivered 3/3: 3600 kg metals and 1200 kg propellant",
+    "Next result 90 Science at Earth Day 83, 02:45",
   );
+  await expect(station).toContainText("150 kg short");
+  await expect(station).toContainText("300 kg short");
+  await expect(
+    station.getByRole("button", { name: "Resupply remote research station" }),
+  ).toBeDisabled();
 });

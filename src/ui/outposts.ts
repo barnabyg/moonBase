@@ -1,7 +1,12 @@
-import { type OutpostExpedition, inSentence } from "../catalogue";
+import { catalogue, type OutpostExpedition, inSentence } from "../catalogue";
 import type { Snapshot } from "../simulation";
 import { setText } from "./dom";
-import { formatMillionDollars, formatScience, listInWords } from "./format";
+import {
+  formatMoment,
+  formatMillionDollars,
+  formatScience,
+  listInWords,
+} from "./format";
 import { describeRoverCost } from "./status-panel-expedition-text";
 
 type Offer = Snapshot["outposts"][number];
@@ -12,6 +17,25 @@ function stock(label: string, load: Offer["metals"]) {
     ? `${Math.ceil(load.short * 10) / 10} kg short`
     : `${kg(load.remaining)} left`;
   return `${load.required} kg of ${label} (${kg(load.free)} free, ${balance})`;
+}
+
+function reward({ science, funding }: OutpostExpedition["commissioning"]) {
+  return listInWords([
+    ...(funding ? [formatMillionDollars(funding)] : []),
+    ...(science ? [formatScience(science)] : []),
+  ]);
+}
+
+function operations(offer: Offer) {
+  if (
+    offer.nextPaymentMinute === undefined ||
+    offer.suppliedUntilMinute === undefined
+  )
+    return "Idle. Unload supplies to start a new period.";
+  const reserve = offer.reserve
+    ? "One period in reserve."
+    : "No period in reserve.";
+  return `Supplied until ${formatMoment(offer.suppliedUntilMinute)}. Next result ${reward(offer.recurring)} at ${formatMoment(offer.nextPaymentMinute)}. ${reserve}`;
 }
 
 /** Follow-up work at a known Landmark, separate from the one-time survey. */
@@ -30,11 +54,7 @@ export function createOutpost(type: OutpostExpedition, dispatch: () => void) {
   start.className = "screen__button";
   start.addEventListener("click", dispatch);
   row.append(heading, start, progress, cost, fleet);
-  const { science, funding } = type.commissioning;
-  const reward = listInWords([
-    ...(funding ? [formatMillionDollars(funding)] : []),
-    ...(science ? [formatScience(science)] : []),
-  ]);
+  const days = catalogue.expeditions.resupply.periodEarthDays;
   const totals = (loads: number) =>
     `${type.metalsKg * loads} kg metals and ${type.propellantKg * loads} kg propellant`;
   return {
@@ -55,36 +75,38 @@ export function createOutpost(type: OutpostExpedition, dispatch: () => void) {
       const complete = !stage;
       setText(
         heading,
-        `${type.label} · ${type.description} ${reward} on commissioning.`,
+        `${type.label} · ${type.description} ${reward(type.commissioning)} on commissioning. ${reward(offer.recurring)} per ${days} supplied Earth Days. First period included.`,
       );
       setText(
         progress,
-        `${stages.join(" → ")}. Delivered ${delivered}/${stages.length}: ${totals(delivered)}. Remaining: ${totals(stages.length - delivered)}.`,
+        `${stages.join(" → ")}. Delivered ${delivered}/${stages.length}: ${totals(delivered)}. Remaining: ${totals(stages.length - delivered)}.${complete ? " " + operations(offer) : ""}`,
       );
       setText(
         cost,
-        complete
-          ? "Commissioned."
+        offer.reserve
+          ? "Wait for the next result before sending more supplies."
           : missing.length
             ? (offer.refusal ?? "")
             : inTransit
-              ? `${stage} in transit. Counts after unloading.`
-              : `${stage} · Tow ${stock("metals", metals)} and ${stock("propellant", propellant)}.`,
+              ? `${stage ?? "Resupply"} in transit. Counts after unloading.`
+              : `${stage ?? "Resupply"} · Tow ${stock("metals", metals)} and ${stock("propellant", propellant)}.`,
       );
       cost.classList.toggle(
         "expeditions__cost--refused",
-        !!stage && !missing.length && !inTransit && !!offer.refusal,
+        !offer.reserve && !missing.length && !inTransit && !!offer.refusal,
       );
-      const preparing = !!stage && !inTransit && !missing.length;
+      const preparing = !offer.reserve && !inTransit && !missing.length;
       fleet.hidden = !preparing;
       start.hidden = !preparing;
       if (!preparing) return;
       setText(fleet, describeRoverCost(snapshot, type.id));
       setText(
         start,
-        stage === "Commissioning"
-          ? `Deploy ${inSentence(type.label)}`
-          : `Build Outpost: ${stage}`,
+        complete
+          ? `Resupply ${inSentence(type.label)}`
+          : stage === "Commissioning"
+            ? `Deploy ${inSentence(type.label)}`
+            : `Build Outpost: ${stage}`,
       );
       start.disabled =
         !!offer.refusal ||

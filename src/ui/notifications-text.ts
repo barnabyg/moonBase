@@ -216,11 +216,14 @@ export function formatEvent(
       return event.observingSiteKindId === undefined
         ? `Survey back, earning ${event.science} Science`
         : `Survey back, earning ${event.science} Science, and ${formatSiteFound(event.observingSiteKindId)}. The Expeditions screen shows it on the map`;
+    case "outpost-paid":
     case "outpost-delivered": {
       const paid = [
         ...(event.funding ? [formatMillionDollars(event.funding)] : []),
         ...(event.science ? [formatScience(event.science)] : []),
       ];
+      if (event.kind === "outpost-paid")
+        return `${event.label} earned ${listInWords(paid)} for a supplied period`;
       return `${event.label}: ${event.stage} complete${paid.length ? ", earned " + listInWords(paid) : ""}`;
     }
     case "landmark-surveyed": {

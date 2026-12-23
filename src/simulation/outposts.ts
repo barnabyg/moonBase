@@ -1,6 +1,7 @@
 import { catalogue, type OutpostExpedition } from "../catalogue";
 import { addBulk, bulkInStock } from "./bulk-resources";
 import type { CampaignState } from "./campaign";
+import { MINUTES_PER_EARTH_DAY } from "./clock";
 import type { GameEvent } from "./events";
 import { propellantKeptForTheLander } from "./exports";
 import { designLabel } from "./tech-tree";
@@ -10,11 +11,15 @@ export interface OutpostState {
   typeId: string;
   delivered: number;
   commissionedAtMinute?: number | undefined;
+  nextPaymentMinute?: number | undefined;
+  reserve?: boolean | undefined;
 }
 
 const facilities = catalogue.expeditions.types.filter(
   (t): t is OutpostExpedition => t.kind === "outpost",
 );
+const { resupply } = catalogue.expeditions;
+const period = resupply.periodEarthDays * MINUTES_PER_EARTH_DAY;
 const stages = ["Foundation", "Installation", "Commissioning"] as const;
 
 function prerequisites(state: CampaignState, type: OutpostExpedition) {
@@ -40,9 +45,13 @@ export function forecastOutpost(state: CampaignState, type: OutpostExpedition) {
   const current = state.outposts.find((p) => p.typeId === type.id);
   const delivered = current?.delivered ?? 0;
   const inTransit = state.expeditions.some((e) => e.typeId === type.id);
-  const metals = load(type.metalsKg, freeMetals(state));
+  const commissioned = current?.commissionedAtMinute !== undefined;
+  const nextPaymentMinute = current?.nextPaymentMinute;
+  const reserve = current?.reserve ?? false;
+  const freight = commissioned ? resupply : type;
+  const metals = load(freight.metalsKg, freeMetals(state));
   const propellant = load(
-    type.propellantKg,
+    freight.propellantKg,
     bulkInStock(state, catalogue.lander.propellant.resourceId) -
       propellantKeptForTheLander(state),
   );
@@ -52,8 +61,8 @@ export function forecastOutpost(state: CampaignState, type: OutpostExpedition) {
     ? "Needs " + missing.join(" and ") + "."
     : inTransit
       ? "A load is already on the way."
-      : !stage
-        ? "Already commissioned."
+      : reserve
+        ? "One period is already in reserve."
         : metals.short || propellant.short
           ? "Too little free stock for this load."
           : undefined;
@@ -63,6 +72,14 @@ export function forecastOutpost(state: CampaignState, type: OutpostExpedition) {
     stages,
     stage,
     commissionedAtMinute: current?.commissionedAtMinute,
+    nextPaymentMinute,
+    suppliedUntilMinute:
+      nextPaymentMinute === undefined
+        ? undefined
+        : nextPaymentMinute + (reserve ? period : 0),
+    reserve,
+    recurring: type.recurring,
+    idle: commissioned && nextPaymentMinute === undefined,
     inTransit,
     missing,
     metals,
@@ -76,9 +93,38 @@ export function readOutposts(state: CampaignState) {
 }
 
 /** Only after all stock and fleet checks. The Expedition owns this load until unloading. */
-export function towLoad(state: CampaignState, type: OutpostExpedition) {
-  addBulk(state, "metals", -type.metalsKg);
-  addBulk(state, catalogue.lander.propellant.resourceId, -type.propellantKg);
+export function towLoad(
+  state: CampaignState,
+  offer: ReturnType<typeof forecastOutpost>,
+) {
+  addBulk(state, "metals", -offer.metals.required);
+  addBulk(
+    state,
+    catalogue.lander.propellant.resourceId,
+    -offer.propellant.required,
+  );
+}
+
+export function settleOutposts(state: CampaignState, events: GameEvent[]) {
+  for (const site of state.outposts) {
+    if (site.nextPaymentMinute !== state.elapsedMinutes) continue;
+    const type = facilities.find((t) => t.id === site.typeId);
+    if (!type) throw Error("Unknown Outpost");
+    const { science, funding } = type.recurring;
+    state.science += science;
+    state.fundingMillionDollars += funding;
+    site.nextPaymentMinute = site.reserve
+      ? state.elapsedMinutes + period
+      : undefined;
+    site.reserve = false;
+    events.push({
+      kind: "outpost-paid",
+      atMinute: state.elapsedMinutes,
+      label: type.label,
+      science,
+      funding,
+    });
+  }
 }
 
 export function unloadOutpost(
@@ -91,11 +137,27 @@ export function unloadOutpost(
     site = { typeId: type.id, delivered: 0 };
     state.outposts.push(site);
   }
+  if (site.commissionedAtMinute !== undefined) {
+    if (site.nextPaymentMinute === undefined)
+      site.nextPaymentMinute = atMinute + period;
+    else site.reserve = true;
+    return {
+      kind: "outpost-delivered",
+      atMinute,
+      label: type.label,
+      stage: "Resupply",
+      science: 0,
+      funding: 0,
+    };
+  }
   const stage = stages[site.delivered];
-  if (!stage) throw Error("Outpost already commissioned");
+  if (!stage) throw Error("Missing Outpost stage");
   site.delivered++;
   const complete = site.delivered === stages.length;
-  if (complete) site.commissionedAtMinute = atMinute;
+  if (complete) {
+    site.commissionedAtMinute = atMinute;
+    site.nextPaymentMinute = atMinute + period;
+  }
   const { science, funding } = complete
     ? type.commissioning
     : { science: 0, funding: 0 };
@@ -111,7 +173,19 @@ export function unloadOutpost(
   };
 }
 
-/** A trip in progress is always the next undelivered stage of its own site. */
+/** A commissioned site always earns its included period unless it already expired. */
+function validSchedule(site: OutpostState, now: number) {
+  const { commissionedAtMinute: start, nextPaymentMinute: due, reserve } = site;
+  if (start === undefined) return due === undefined && !reserve;
+  if (start > now) return false;
+  const first = start + period;
+  if (now < first) return due === first;
+  return due === undefined
+    ? !reserve
+    : due > now && due <= now + period && due >= first + period;
+}
+
+/** Each facility has one freight slot, shared by a delivery in transit and a stored reserve. */
 export function validOutposts(state: CampaignState) {
   const saved = state.outposts;
   if (new Set(saved.map((p) => p.typeId)).size !== saved.length) return false;
@@ -124,12 +198,18 @@ export function validOutposts(state: CampaignState) {
       site.delivered > stages.length ||
       (site.delivered === stages.length) !==
         (site.commissionedAtMinute !== undefined) ||
-      (site.commissionedAtMinute !== undefined &&
-        site.commissionedAtMinute > state.elapsedMinutes)
+      !validSchedule(site, state.elapsedMinutes)
     )
       return false;
   }
+  if (
+    state.expeditions.some(
+      (e) => e.resupply && !facilities.some((t) => t.id === e.typeId),
+    )
+  )
+    return false;
   for (const type of facilities) {
+    const current = saved.find((p) => p.typeId === type.id);
     const trips = state.expeditions.filter((e) => e.typeId === type.id);
     const [trip] = trips;
     if (
@@ -138,9 +218,8 @@ export function validOutposts(state: CampaignState) {
         trip.recalled ||
         state.crew?.residents.some((p) => p.fieldRoverId === trip.roverId) ||
         prerequisites(state, type).length ||
-        saved.some(
-          (p) => p.typeId === type.id && p.commissionedAtMinute !== undefined,
-        ))
+        current?.reserve ||
+        !!trip.resupply !== (current?.commissionedAtMinute !== undefined))
     )
       return false;
   }

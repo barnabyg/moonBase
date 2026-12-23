@@ -69,6 +69,12 @@ export const rover: Catalogue["rover"] = {
 };
 
 export const expeditions: Catalogue["expeditions"] = {
+  resupply: {
+    metalsKg: 150,
+    propellantKg: 300,
+    awayEarthDays: 4,
+    periodEarthDays: 30,
+  },
   unloadingHours: 1,
   types: [
     // Three Earth Days away for enough ice to make more water than the
@@ -193,6 +199,7 @@ export const expeditions: Catalogue["expeditions"] = {
       metalsKg: 1200,
       propellantKg: 400,
       commissioning: { science: 180, funding: 0 },
+      recurring: { science: 90, funding: 0 },
     },
   ],
   // A Survey also finds where the late telescopes do best (ADR-0009, #264): once

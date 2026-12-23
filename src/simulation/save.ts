@@ -1471,6 +1471,7 @@ const simulationFields = object({
     object({
       robotId: text,
       roverId: text,
+      resupply: optional(boolean),
       processLoad: optional(boolean),
       stationFailed: optional(boolean),
       stationId: optional(text),
@@ -1512,6 +1513,8 @@ const simulationFields = object({
       typeId: expeditionTypeId,
       delivered: wholeNumber,
       commissionedAtMinute: optional(wholeNumber),
+      nextPaymentMinute: optional(wholeNumber),
+      reserve: optional(boolean),
     }),
   ),
   surveyedLandmarkIds: list(

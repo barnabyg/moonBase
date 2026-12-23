@@ -21,6 +21,10 @@ A Rover can now be bought on the Launch manifest, 300 kg for $50M, behind a new 
 
 An Outpost trip reserves one Robot and one Rover by the usual forecast. Each facility can have just one trip from dispatch through unloading. The Expedition owns the towed package once dispatched, so reloading a save neither charges it again nor advances construction early.
 
+## Resupply (#432)
+
+Dispatch to a commissioned Outpost uses the shorter resupply forecast and records the load on the Expedition. That trip occupies the only reserve slot until unloading. Each Campaign minute settles any completed period before Robots unload. An early delivery stores one period, while delivery at or after expiry starts a period immediately. The Rover is free as soon as unloading finishes, independently of the next payment.
+
 ## Considered options
 
 - **A limit on Expeditions under way, beside the Rovers.** The Robots already limit it: each one sent is one fewer at work, and the screen says how many would be left.

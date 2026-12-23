@@ -488,7 +488,7 @@ A named place beyond the map that a Robot can survey once, on an Expedition to i
 _Avoid_: destination, point of interest, site
 
 **Outpost**:
-A robotic facility built at a surveyed Landmark in three towed deliveries. A Robot and Rover make each trip. The Remote research station at the lava tube skylight earns Science on commissioning.
+A robotic facility built at a surveyed Landmark in three towed deliveries. A Robot and Rover make each trip. The Remote research station at the lava tube skylight earns Science on commissioning and after each supplied 30 Earth Days. A resupply Expedition adds one period on unloading.
 _Avoid_: Field station, survey reward
 
 **Prospecting**:

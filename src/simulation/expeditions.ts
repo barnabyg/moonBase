@@ -34,6 +34,7 @@ export type ExpeditionStage =
  * many under way at once as it has Rovers and Robots to spare (ADR-0016).
  */
 export interface ExpeditionState {
+  resupply?: boolean | undefined;
   /** Fixed when ordered, even if another Rover gets home first. */
   processLoad?: boolean | undefined;
   stationFailed?: boolean | undefined;
@@ -62,6 +63,7 @@ export interface ExpeditionState {
 }
 
 export interface ExpeditionSnapshot {
+  readonly resupply?: boolean | undefined;
   readonly recallMapMinute?: number | undefined;
   readonly stationFailed?: boolean | undefined;
   readonly stationId?: string | undefined;
@@ -225,14 +227,13 @@ export function startExpedition(
       `${type.label} needs the ${designLabel(locked)} Design unlocked first.`,
     );
   }
-  if (type.kind === "outpost") {
-    const offer = forecastOutpost(state, type);
-    if (offer.refusal)
-      return refuse(
-        offer.inTransit ? "under-way" : "outpost-unavailable",
-        offer.refusal,
-      );
-  }
+  const offer =
+    type.kind === "outpost" ? forecastOutpost(state, type) : undefined;
+  if (offer?.refusal)
+    return refuse(
+      offer.inTransit ? "under-way" : "outpost-unavailable",
+      offer.refusal,
+    );
   if (state.rovers.length === 0) {
     return refuse("no-rover", "The base has no Rover to go on an Expedition.");
   }
@@ -283,8 +284,9 @@ export function startExpedition(
       `The ${freeRovers.length === 1 ? "" : "nearest "}Rover wouldn't make it back: its Condition is ${wholePercent(rover.conditionPercent)}, and ${inWords(type)} would take more than that. Maintain it first.`,
     );
   }
-  if (type.kind === "outpost") towLoad(state, type);
+  if (offer) towLoad(state, offer);
   state.expeditions.push({
+    ...(offer?.commissionedAtMinute !== undefined && { resupply: true }),
     ...(!staffed &&
       canProcessLoad(type, state.deposits) && { processLoad: true }),
     robotId: robot.id,
@@ -531,10 +533,13 @@ export function isSurveyed(
 export function awayMinutesAt(
   type: ExpeditionType,
   conditionPercent: number,
+  resupply = false,
 ): number {
+  const days = resupply
+    ? catalogue.expeditions.resupply.awayEarthDays
+    : type.awayEarthDays;
   return Math.round(
-    (type.awayEarthDays * MINUTES_PER_EARTH_DAY) /
-      roverPerformance({ conditionPercent }),
+    (days * MINUTES_PER_EARTH_DAY) / roverPerformance({ conditionPercent }),
   );
 }
 
@@ -551,6 +556,7 @@ export function awayMinutes(
       expeditionTypeOf(expedition),
       // No lower than its wear stops, so that the time always has an end.
       Math.max(rover.conditionPercent, WEAR_FLOOR_PERCENT),
+      expedition.resupply,
     ) + (expedition.stationId ? MINUTES_PER_EARTH_DAY : 0)
   );
 }
@@ -684,7 +690,7 @@ function conditionAfterDrive(
  * Rover before it leaves the map, isn't forecast.
  */
 export function forecastExpeditions(
-  state: { readonly stockpile: { readonly position: GroundPosition } },
+  state: Pick<CampaignState, "stockpile" | "outposts">,
   rover: Pick<RoverState, "id" | "position" | "conditionPercent">,
   types: readonly ExpeditionType[],
 ): ExpeditionForecast[] {
@@ -703,7 +709,12 @@ export function forecastExpeditions(
       comesBack: false,
     } as const;
     if (leaving <= 0) return lost;
-    const away = awayMinutesAt(type, leaving);
+    const resupply =
+      type.kind === "outpost" &&
+      state.outposts.some(
+        (p) => p.typeId === type.id && p.commissionedAtMinute !== undefined,
+      );
+    const away = awayMinutesAt(type, leaving, resupply);
     // It wears for every game-minute away but the one it leaves in, which
     // the drive out has already counted.
     const comingBack = leaving - (away - 1) * wearPerMinute;
@@ -752,6 +763,7 @@ function readExpedition(
     ) && {
       recallMapMinute: recallMapMinute(expedition, state.elapsedMinutes),
     }),
+    ...(expedition.resupply && { resupply: true }),
     ...(expedition.stationFailed && { stationFailed: true }),
     ...(expedition.stationId && { stationId: expedition.stationId }),
     ...(expedition.recalled && { recalled: true }),

@@ -3,6 +3,7 @@ import {
   type RefuellingState,
   type RefuellingResult,
 } from "./orbital-refuelling";
+import { settleOutposts } from "./outposts";
 import { installStage, advanceUndertakings } from "./undertakings";
 import { startCourse, pauseCourse } from "./university";
 import { previewVisitor } from "./visitors";
@@ -1080,6 +1081,8 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   rechooseSolarArrays(state);
   events.push(...workMachines(state));
   idleRovers(state);
+  // Settle the outgoing period before a Robot can unload a new one this minute.
+  if (state.outposts.length) settleOutposts(state, events);
   for (const robot of state.robots) events.push(...workRobot(state, robot));
   planReconnections(state);
   supplyPower(state, partBefore === "daylight");
