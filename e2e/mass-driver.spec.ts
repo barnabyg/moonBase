@@ -3,6 +3,32 @@ import { expect, test } from "@playwright/test";
 import { massDriverSave } from "../test/try-scenarios/base";
 import { structureEntry, structurePopUp } from "./base-panel";
 import { loadPausedCampaign } from "./paused-campaign";
+import { placeOnClearGround } from "./placement";
+import { freshSaveWith } from "../test/try-scenarios/save-editing";
+
+test("the six starting spares cover three mass drivers before any imports", async ({
+  page,
+}) => {
+  await loadPausedCampaign(
+    page,
+    1,
+    freshSaveWith((state) => {
+      state.unlockedDesignIds.push("parts-machining", "propellant-production");
+    }),
+  );
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
+  const option = page
+    .getByRole("complementary", { name: "Build menu" })
+    .getByRole("button", { name: /^Mass driver/ });
+  await expect(option).toHaveAccessibleName("Mass driver 3 available");
+  await expect(option).toHaveAttribute(
+    "title",
+    /Built from 2 spare Components/i,
+  );
+  await option.click();
+  await placeOnClearGround(page);
+  await expect(option).toHaveAccessibleName("Mass driver 2 available");
+});
 
 test("mass driver sections, paused shipment and next order survive save files", async ({
   page,
