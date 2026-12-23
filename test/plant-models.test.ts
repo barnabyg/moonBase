@@ -185,3 +185,30 @@ describe("the cold-trap ice line's haul line", () => {
     expect(pickStructure(hits, undefined, [])).toBe("ice-line");
   });
 });
+
+it("turns the digger's wheel only while running and resumes where it stopped", () => {
+  const model = models.createStructureModel("bucket-wheel-digger");
+  model.setAssembled(1);
+  const wheel = partNamed(model.group, "Bucket wheel");
+  if (!wheel) throw new Error("missing bucket wheel");
+  expect(
+    partNamed(
+      models.createStructureModel("cold-trap-ice-line").group,
+      "Bucket wheel",
+    ),
+  ).toBeUndefined();
+  const bounds = boundsOf(wheel);
+  expect(bounds.min.y).toBeCloseTo(0, 1);
+  expect(bounds.max.y).toBeGreaterThan(3.5);
+  model.setRunning?.(true, 0);
+  model.setRunning?.(true, 1);
+  const angle = wheel.rotation.x;
+  expect(angle).toBeGreaterThan(0);
+  model.setRunning?.(false, 2);
+  model.setRunning?.(false, 7);
+  expect(wheel.rotation.x).toBe(angle);
+  model.setRunning?.(true, 9);
+  expect(wheel.rotation.x).toBe(angle);
+  model.setRunning?.(true, 10);
+  expect(wheel.rotation.x).toBeCloseTo(2 * angle);
+});
