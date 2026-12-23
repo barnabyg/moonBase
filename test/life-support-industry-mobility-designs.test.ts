@@ -50,6 +50,7 @@ describe.each(structures)("the $label", (type) => {
   it("passes the Design check after unlock, with every Component it needs shippable", () => {
     const { campaign } = scenarioWithScience();
     unlock(campaign, design.id);
+    for (const id of type.alsoNeedsDesignIds ?? []) unlock(campaign, id);
 
     // Each on its own: a dear Structure's whole kit needs more than the
     // Programme Grant, which is the point of it.
