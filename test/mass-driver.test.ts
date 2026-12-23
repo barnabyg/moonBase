@@ -68,6 +68,51 @@ function base(metals = 5500) {
   return load(JSON.stringify(doc));
 }
 
+it.each([0, 1, 2, 6])(
+  "plans a driver with %i spares but only builds with two",
+  (count) => {
+    const game = load(
+      saveWith(loadSample("version-22.moonbase"), (state) => {
+        state.unlockedDesignIds.push(
+          "parts-machining",
+          "propellant-production",
+        );
+        const spare = state.stockpile.components.find(
+          (c) => c.componentId === "spare-component",
+        );
+        if (!spare) throw Error("Missing spare Component stock");
+        spare.count = count;
+      }),
+    );
+    const spares = () =>
+      game
+        .snapshot()
+        .stockpile.components.find((c) => c.componentId === "spare-component")
+        ?.count;
+    const plan = { structureTypeId: "mass-driver", position: { x: 30, y: 35 } };
+    expect(game.planConstruction(plan).ok).toBe(true);
+    expect(spares()).toBe(count);
+    game.advance(2 * day);
+    const snapshot = game.snapshot();
+    if (count < 2) {
+      expect(snapshot.constructions).toMatchObject([
+        {
+          componentsTaken: false,
+          waiting: {
+            reason: "missing-components",
+            missing: [{ componentId: "spare-component", count: 2 - count }],
+          },
+        },
+      ]);
+      expect(snapshot.massDrivers).toHaveLength(0);
+      expect(spares()).toBe(count);
+    } else {
+      expect(snapshot.massDrivers).toMatchObject([{ sections: 0 }]);
+      expect(spares()).toBe(count - 2);
+    }
+  },
+);
+
 function complete(game: Campaign) {
   for (let sections = 1; sections <= 3; sections++) {
     expect(game.installMassDriverSection(driver)).toMatchObject({
