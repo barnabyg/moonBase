@@ -588,3 +588,39 @@ A vault section uses 650 kg of metals and 72 productive hours, enough time for t
 ## Mass driver (catalogue 145)
 
 Two spare Components and a printed foundation put construction within reach before a large stockpile exists. Three separate 1,500 kg sections let the player build up to the 4,500 kg commitment over time. The first payment takes 5,000 kg of metals in all and 960 kWh (20 kW × 48 productive hours). After that, each 500 kg earns $200M. Even with uninterrupted power, the ten Earth Days after payment limit the base to one shipment per twelve Earth Days. No Lander trip, propellant or Crew time is needed. At a smaller base those same metals might cover a tank shell or several vault sections sooner.
+
+## What the surplus buys in Acts 3 and 4 (#435, catalogue 145)
+
+**Keep the current prices and intervals.** In 30 Earth Days the larger base can bring both a Launch and Precision optics within reach while making two Components. It needs nearly ten tonnes of metals and has just 11 kg of propellant to spare at the second tanker. Selling to the first tanker instead leaves nothing for the station's first 400 kg load. A smaller base gets a useful Workshop order without needing a tanker or a Rover.
+
+### Reproduce the comparison
+
+From the repository root with dependencies installed, run `npm.cmd test -- test/mid-game test/crew-return.test.ts`. The two compressed saves in `test/act-*-industry.moonbase.gz` are checkpoints from the long-game guide at a94356a, seed 20261025. After the reference steps, run `keepTheBaseGoing` once and save at 1,025 and 1,325 elapsed Earth Days using `playOnUntil`. The guide actually held 17,007.7 kg of metals and 108 kg of propellant at the first checkpoint and 24,685.94 kg and 1,031 kg at the second.
+
+`test/mid-game.ts` prepares the same starting conditions for every branch of each comparison. Give Act 4 a second Robot for Maintenance and construct the bare mass driver. Let both bases run three days, mark the three Landmarks surveyed, turn on propellant production and set the stocks and budgets below. Neither has unlocked Large-scale Crew Habitats. Leave the existing Research Task running and the Lander parked. The only further commands are the choices in the table and affordability checks. This isolates the value of a decision near a purchase threshold. It doesn't predict when a typical player will reach that threshold.
+
+- **Act 3** starts with 700 kg of metals, 108 kg of propellant and $575M. One Plant holds only 450 kg. With no orders the base gains 790.8 kg of metals net and produces 342 kg of propellant before filling up. The shell uses 600 kg of metals and 96 kWh with no Rover time, Funding or Science gain. It saves one 480 kg, $60M Import and arrives in 60 hours, ahead of a ten-day Earth round trip. It leaves 962.8 kg of metals and 450 kg of propellant at day 30. The cooler still comes from Earth.
+- **Act 4** starts with 10,000 kg and 1,000 kg. A standard and a large Plant can make 4 kg of propellant per productive hour together, with 1,500 kg of storage including the tank. The base has $293M plus $282M of Exports already aboard, $75M short of a $500M vault section and the $150M Launch fee. It has 1,740 Science, 60 short of Precision optics. The unassisted Ascent load survey still has 83 days 15 hours left at the end.
+- Both intervals include 228 hours of Night and 492 hours of Daylight. Night starts after 12.5 days in Act 3 and 7.5 in Act 4. In the hourly replay the only net change between dusk and dawn is the third station load, 1,200 kg of metals and 400 kg of propellant. At full Daylight rates the two extraction plants could make 1,082.4 kg of metals. The measured idle gain is 790.8 kg after other industrial use and interruptions. The combined run replenishes 895.8 kg net of background use and makes 1,620 kg of propellant. Finite orders stop, so their Workshops also spend less on spare Components.
+
+### Act 4 results over 30 Earth Days
+
+Stocks are metals / propellant in kg. Spending includes installation. Energy is direct productive work, excluding upstream production and existing loads. Funding and Science are net gains. Local savings are avoided Imports and never credited as cash.
+
+| Choice                                          | First payoff   | Funding | Science |         Spent |       Stock left |   kWh | Earlier purchase or Import avoided                 |
+| ----------------------------------------------- | -------------- | ------: | ------: | ------------: | ---------------: | ----: | -------------------------------------------------- |
+| Ignore                                          | None           |      $0 |       0 |         0 / 0 | 10,790.8 / 1,500 |     0 | Neither threshold reached                          |
+| Tanker                                          | Immediately    |   $300M |       0 |     0 / 1,000 | 10,737.4 / 1,500 |     0 | Vault Launch                                       |
+| Mass driver                                     | 48 h           |   $200M |       0 |     5,000 / 0 |  5,790.8 / 1,500 |   960 | Vault Launch                                       |
+| Heritage monitoring                             | 20 d 5 h 8 min |   $100M |       0 |   1,800 / 600 |  8,975.6 / 1,500 |     0 | Vault Launch                                       |
+| Crater mapping                                  | 20 d 5 h 8 min |    $75M |      60 |   2,700 / 900 |    8,055 / 1,500 |     0 | Vault Launch and Precision optics                  |
+| Remote research station                         | 20 d 5 h 8 min |      $0 |     180 | 3,600 / 1,200 |  7,140.4 / 1,401 |     0 | Precision optics                                   |
+| Tank shell                                      | 71 h           |      $0 |       0 |       600 / 0 | 10,262.8 / 1,500 |    96 | One shell for a tank, 480 kg and $60M              |
+| Vault section                                   | 95 h           |      $0 |       0 |       650 / 0 | 10,212.8 / 1,500 |   144 | One section for a Buried Habitat, 500 kg and $500M |
+| Station, driver, both recipes and second tanker | 48 h           |   $500M |     180 | 9,850 / 2,200 |    1,045.8 / 420 | 1,200 | Both thresholds and two Imports, 980 kg and $560M  |
+
+Only the Outposts use a Rover. Dispatch on days 0, 7 and 14. The three receipts arrive 9,005, 19,039 and 29,108 minutes after the start, occupying one Robot and Rover for 18 days 16 hours 32 minutes including local travel and unloading. The first recurring result falls outside this comparison. The Workshop times include the unfinished spare Batch. The combined run orders one shipment and one unit per Workshop at the start, then refuels on day 24. Large advances and hourly play with a reload after 24 hours give the same receipts and final balances.
+
+The combined gain spends a stockpile much faster than these Plants replace it. The remaining 420 kg supports 310 kg of Return Mass. The idle Act 4 base can lift the full 400 kg. Neither orbital payment earns Earth sale credit or increases the 2,000 kg Payload Mass. The passenger test sends one person and 300 kg of metals after a Foundation and tanker take everything except the booked cargo and 600 kg of lift. All routes leave the queue at one minute of work per elapsed minute.
+
+For a browser check run `npm.cmd run try -- industry` from the repository root with dependencies installed. Order a vault section, confirm refuelling and save. Load the file. The fulfilled tanker must stay unavailable, the Workshop must still show one order and skipping through Night must deliver the eighth section once. The same flow runs in `e2e/vault-section.spec.ts`.

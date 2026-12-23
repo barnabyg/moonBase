@@ -155,3 +155,44 @@ it("returns one person on Earth fuel, releasing the berth only at lift-off and r
     exposure: { foodDebt: 10 },
   });
 });
+
+it("protects the last 300 kg of cargo and a passenger while spending both surpluses", () => {
+  const game = load(
+    saveWith(load(), (state) => {
+      // Start at an open window, ten days after the Crew flight.
+      delete (state as { orbitalRefuelling?: unknown }).orbitalRefuelling;
+      for (const id of [
+        "parts-machining",
+        "propellant-production",
+        "survey-expeditions",
+      ])
+        if (!state.unlockedDesignIds.includes(id))
+          state.unlockedDesignIds.push(id);
+      state.surveyedLandmarkIds = ["old-landing-site"];
+      stockOf(state, "metals", 900);
+      stockOf(state, "propellant", 1800);
+    }),
+  );
+  expect(game.setCrewReturn("scientist-0", true)).toEqual({ ok: true });
+  const cargo = [{ resourceId: "metals", kilograms: 300 }];
+  expect(game.loadExports(cargo)).toEqual({ ok: true });
+  expect(game.startExpedition("heritage-monitoring")).toEqual({ ok: true });
+  expect(game.refuelTanker().ok).toBe(true);
+  const resumed = load(game.save());
+  expect(resumed.snapshot().exports).toMatchObject({
+    toLoad: cargo,
+    passengerKilograms: 100,
+    propellantToBurnKilograms: 600,
+  });
+  expect(resumed.snapshot().orbitalRefuelling?.freeKilograms).toBe(0);
+  expect(resumed.refuelTanker().ok).toBe(false);
+  expect(resumed.sendLander()).toEqual({ ok: true });
+  resumed.advance(1);
+  const flight = resumed.snapshot();
+  expect(flight.exports.aboard).toEqual(cargo);
+  expect(flight.crew.returning.map((p) => p.id)).toEqual(["scientist-0"]);
+  for (const id of ["metals", "propellant"])
+    expect(
+      flight.bulkResources.find((r) => r.resourceId === id)?.kilograms,
+    ).toBe(0);
+});
