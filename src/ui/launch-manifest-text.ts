@@ -18,6 +18,7 @@ import { resourceLabel, stockLabel } from "./labels";
 
 /** A heading on the Imports tab and the Launch items under it. */
 export interface LaunchItemGroup {
+  readonly id: string;
   readonly label: string;
   readonly items: readonly LaunchItem[];
 }
@@ -47,28 +48,43 @@ function isSupply(item: LaunchItem): boolean {
   );
 }
 
-/**
- * Sorts Launch items into the groups the Imports tab lists them under, each
- * in the order given, with none left empty: first the Supplies the base keeps
- * on buying (oxygen, water and spare Components), then each of the Tech Tree's
- * categories, in its order, with the items of its Designs, so that an item is
- * found where the player unlocked it. The groups are in a fixed order, so one
- * unlocked later has its place waiting and the others keep theirs.
- */
+/** Shared components such as airlocks stay with their original Design. */
+function isScienceEquipment({ brings }: LaunchItem): boolean {
+  if (brings.kind !== "component") return false;
+  const uses = catalogue.structureTypes.filter((structure) =>
+    structure.components.some(
+      (part) => part.componentId === brings.componentId,
+    ),
+  );
+  return (
+    uses.length > 0 &&
+    uses.every((structure) => structure.listGroup === "science")
+  );
+}
+
+/** Keep catalogue order within each import category. */
 export function groupLaunchItems(
   items: readonly LaunchItem[],
 ): LaunchItemGroup[] {
   const categoryOf = (item: LaunchItem): string | undefined =>
-    catalogue.designs.find((design) => design.id === item.designId)?.category;
+    isSupply(item)
+      ? "supplies"
+      : isScienceEquipment(item)
+        ? "science"
+        : catalogue.designs.find((design) => design.id === item.designId)
+            ?.category;
+  const categories = new Map(items.map((item) => [item, categoryOf(item)]));
   return [
-    { label: "Supplies", items: items.filter(isSupply) },
-    ...catalogue.designCategories.map((category) => ({
-      label: category.label,
-      items: items.filter(
-        (item) => !isSupply(item) && categoryOf(item) === category.id,
-      ),
-    })),
-  ].filter((group) => group.items.length > 0);
+    { id: "supplies", label: "Supplies" },
+    ...catalogue.designCategories,
+    { id: "science", label: "Science" },
+  ]
+    .map(({ id, label }) => ({
+      id,
+      label,
+      items: items.filter((item) => categories.get(item) === id),
+    }))
+    .filter((group) => group.items.length > 0);
 }
 
 /**

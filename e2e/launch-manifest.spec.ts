@@ -360,6 +360,22 @@ test("at the start of a Campaign, the Imports tab lists its items in groups, wit
   // None of Protection's Designs is unlocked yet.
   await expect(screen.getByRole("region", { name: "Protection" })).toBeHidden();
   await expect(screen.getByRole("searchbox")).toBeHidden();
+  await expect(screen.getByRole("tab", { name: "Protection" })).toBeHidden();
+  const construction = screen.getByRole("tab", { name: "Construction" });
+  await construction.click();
+  await construction.press("ArrowRight");
+  await expect(
+    screen.getByRole("tab", { name: "Life Support" }),
+  ).toHaveAttribute("aria-selected", "true");
+  await screen.getByRole("button", { name: "Add one Habitat core" }).click();
+  await screen.getByRole("tab", { name: "Supplies" }).click();
+  await expect(
+    screen.getByRole("region", { name: "Life Support" }),
+  ).toBeHidden();
+  await screen.getByRole("tab", { name: "Life Support" }).click();
+  await expect(
+    screen.getByRole("button", { name: "Remove one Habitat core" }),
+  ).toBeEnabled();
 });
 
 test("on a catalogue of 100 Launch items, the player can find an item by what it is called or what it is for, with the bars still in sight", async ({
@@ -377,6 +393,15 @@ test("on a catalogue of 100 Launch items, the player can find an item by what it
   await expect(shown).toHaveText(`${CROWDED_LAUNCH_ITEMS} items`);
   const all = await rowsShown(screen);
   expect(all).toHaveLength(CROWDED_LAUNCH_ITEMS);
+
+  const science = screen.getByRole("tab", { name: "Science", exact: true });
+  await science.click();
+  await expect(screen.getByRole("region", { name: "Science" })).toBeVisible();
+  await expect(screen.getByRole("region", { name: "Industry" })).toBeHidden();
+  await science.press("ArrowRight");
+  await expect(
+    screen.getByRole("tab", { name: "All", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
 
   // Scrolled to the far end, the bars and the box are still in sight.
   const last = screen.locator(`tr[data-row="${all.at(-1) ?? ""}"]`);
@@ -409,7 +434,7 @@ test("on a catalogue of 100 Launch items, the player can find an item by what it
     screen.getByRole("row", { name: /^Telescope optics/ }),
   ).toContainText("140 kg, $18M");
   await expect(screen.getByRole("region", { name: "Power" })).toBeHidden();
-  await expect(screen.getByRole("region", { name: "Industry" })).toBeVisible();
+  await expect(screen.getByRole("region", { name: "Science" })).toBeVisible();
 
   // Chosen from what is left, which counts towards the bars as usual.
   await screen

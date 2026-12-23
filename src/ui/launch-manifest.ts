@@ -34,7 +34,7 @@ import {
   matchesItemFilter,
   offersItemFilter,
 } from "./launch-manifest-text";
-import { createGauge, createScreen } from "./screen";
+import { createGauge, createScreen, createTabs } from "./screen";
 
 export interface LaunchManifestScreen {
   open(target?: { kind: string; id: string }): void;
@@ -105,13 +105,36 @@ export function createLaunchManifestScreen(
   forecast.setAttribute("aria-label", "Food forecast");
   foodPlan.append(label, forecast);
   const find = createItemFinder();
+  const categories = groupLaunchItems(catalogue.launch.items);
+  const navigation = document.createElement("div");
+  navigation.className = "launch-manifest__categories";
   importsTab.panel.append(
-    createSummary(payloadMass.element, cost.element, find.element),
+    createSummary(payloadMass.element, cost.element, find.element, navigation),
     storageWarning,
     intro,
-    foodPlan,
-    crew.element,
   );
+  const tabs = createTabs(
+    navigation,
+    importsTab.panel,
+    "imports",
+    "Import categories",
+    [{ id: "all", label: "All" }, ...categories],
+    (id) => {
+      const selected = tabs.find((entry) => entry.id === id);
+      selected?.panel.append(content);
+      active = id;
+      showRows();
+      screen.body.scrollTop = 0;
+    },
+  );
+  const all = tabs[0];
+  if (!all) throw new Error("Missing All imports tab");
+  let active = all.id;
+  const content = document.createElement("div");
+  const crewPlan = document.createElement("div");
+  crewPlan.append(crew.element);
+  content.append(foodPlan, crewPlan);
+  all.panel.append(content);
 
   /** The manifest as of the latest snapshot. */
   let manifest: readonly ManifestLine[] = [];
@@ -136,7 +159,9 @@ export function createLaunchManifestScreen(
     screen.refuse(result.ok ? undefined : result.message);
   };
 
-  const groups = groupLaunchItems(catalogue.launch.items).map((group) => {
+  const groups = categories.map((group, index) => {
+    const category = tabs[index + 1];
+    if (!category) throw new Error("Missing import category");
     const section = document.createElement("section");
     section.className = "launch-manifest__group";
     section.setAttribute("aria-label", group.label);
@@ -151,13 +176,14 @@ export function createLaunchManifestScreen(
     ]);
     table.table.className = "launch-manifest__items";
     section.append(table.table);
-    importsTab.panel.append(section);
-    return { ...group, section, body: table.body };
+    content.append(section);
+    const entries = group.items.map((item) =>
+      createItemRow(item, group.label, table.body),
+    );
+    return { category, section, entries };
   });
 
-  const rows = groups.flatMap((group) =>
-    group.items.map((item) => createItemRow(item, group.label, group.body)),
-  );
+  const rows = groups.flatMap((group) => group.entries);
   function createItemRow(
     item: LaunchItem,
     groupLabel: string,
@@ -229,22 +255,34 @@ export function createLaunchManifestScreen(
    * being only ever hidden or shown.
    */
   const showRows = (): void => {
-    const listed = rows.filter(({ item }) => isListed(item));
-    const offered = offersItemFilter(listed.length);
+    const listed = new Set(rows.filter(({ item }) => isListed(item)));
+    const offered = offersItemFilter(listed.size);
     find.element.hidden = !offered;
     // A shorter list, from another Campaign loaded, has no box to clear it with.
     if (!offered) find.input.value = "";
+    crewPlan.hidden = active !== all.id;
+    foodPlan.hidden =
+      !foodAvailable || (active !== all.id && active !== "supplies");
     let shown = 0;
-    for (const { item, about, row } of rows) {
-      const match =
-        isListed(item) && matchesItemFilter(find.input.value, about);
-      row.hidden = !match;
-      if (match) shown++;
+    let total = 0;
+    for (const { section, category, entries } of groups) {
+      category.tab.hidden = !entries.some((entry) => listed.has(entry));
+      if (category.tab.hidden && active === category.id) {
+        all.tab.click();
+        return;
+      }
+      const visible = active === all.id || active === category.id;
+      const before = shown;
+      for (const entry of entries) {
+        const available = visible && listed.has(entry);
+        if (available) total++;
+        entry.row.hidden =
+          !available || !matchesItemFilter(find.input.value, entry.about);
+        if (!entry.row.hidden) shown++;
+      }
+      section.hidden = before === shown;
     }
-    for (const { section, body } of groups) {
-      section.hidden = [...body.rows].every((row) => row.hidden);
-    }
-    setText(find.shown, formatItemsShown(shown, listed.length));
+    setText(find.shown, formatItemsShown(shown, total));
     find.clear.disabled = find.input.value === "";
   };
   find.input.addEventListener("input", () => {
@@ -333,7 +371,9 @@ export function createLaunchManifestScreen(
       if (!target) return;
       const previous = importsTab.panel.hidden ? exportsTab : importsTab;
       const filter = find.input.value;
+      const previousCategory = tabs.find((entry) => entry.id === active);
       const scroll = screen.body.scrollTop;
+      if (target.kind !== "export") all.tab.click();
       let focus: HTMLElement | undefined;
       if (target.kind === "crew") {
         importsTab.tab.click();
@@ -357,6 +397,8 @@ export function createLaunchManifestScreen(
         () => {
           find.input.value = filter;
           showRows();
+          if (previousCategory && !previousCategory.tab.hidden)
+            previousCategory.tab.click();
           previous.tab.click();
           screen.body.scrollTop = scroll;
         },
@@ -387,7 +429,7 @@ export function createLaunchManifestScreen(
         projected = population;
         residents.value = String(population);
       }
-      foodPlan.hidden = !foodAvailable;
+
       if (foodAvailable)
         setText(
           forecast,
