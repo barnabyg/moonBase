@@ -31,3 +31,7 @@ Dispatch to a commissioned Outpost uses the shorter resupply forecast and record
 - **The player choosing the Rover.** A second button for each type and Rover, or a choice of Rover, for a choice that is nearly always the nearest sound one. Passing over a Broken or worn Rover covers the cases that matter.
 - **Forecasting for every free Rover.** Each row would grow with the Rovers, against the rule that rows keep their height. The Rover that would go is the one worth describing.
 - **Keeping the first Robot in the list as the one that goes.** It was the rule with one Rover, but with two Rovers apart from each other the first Robot may be the furthest from the one that goes, and decision 1 asks for the one that would reach it soonest.
+
+## Concurrent Outposts (#433)
+
+Each facility has a distinct Expedition type. Deliveries, supply coverage and receipts follow that type even when a later dispatch returns first. Two sites can use the fleet together. They compete for the same uncommitted stock at dispatch.

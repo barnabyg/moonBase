@@ -5,7 +5,7 @@ import {
   type Campaign,
 } from "../../src/simulation";
 import { loadSample } from "../sample-saves";
-import { worn } from "../worn";
+import { changed, worn } from "../worn";
 import { REFERENCE_SEED } from "../reference-campaign";
 import { toGameMinutes } from "../scenario";
 import {
@@ -303,7 +303,42 @@ export function resupplySave() {
   });
 }
 
+/** Two Rovers with stock for both builds and one supply run. */
+export function parallelOutpostsSave(): string {
+  const save = freshSaveWith((state) => {
+    state.unlockedDesignIds.push(
+      "parts-machining",
+      "propellant-production",
+      "survey-expeditions",
+      "cold-trap-mining",
+    );
+    state.surveyedLandmarkIds.push("old-landing-site", "far-crater-rim");
+    stockOf(state, "metals", 4650);
+    stockOf(state, "propellant", 1800);
+    fillStocks(state);
+  });
+  const loaded = loadCampaign(save);
+  if (!loaded.ok) throw Error(loaded.message);
+  return changed(loaded.campaign, (state) => {
+    const [rover] = state.rovers;
+    const [robot] = state.robots;
+    if (!rover || !robot) throw Error("Missing starting fleet");
+    state.rovers.push({ ...rover, id: "rover-2" });
+    state.robots.push({ ...robot, id: "robot-2" });
+  }).save();
+}
+
 export const baseScenarios: readonly TryScenario[] = [
+  {
+    id: "parallel-outposts",
+    title: "Two Rovers ready for heritage monitoring and crater mapping",
+    steps: [
+      "In Expeditions send a Foundation load to each site. Save and reload with both trips under way. Check Manage trips for both loads.",
+      "After both return, repeat for Installation and Commissioning. Look for $100M from heritage monitoring and $75M and 60 Science from crater mapping.",
+      "Resupply only crater mapping. After 30 days heritage monitoring falls idle and crater mapping continues for another 30 days.",
+    ],
+    save: parallelOutpostsSave,
+  },
   {
     id: "resupply",
     title: "One day of research station coverage left and one resupply load",

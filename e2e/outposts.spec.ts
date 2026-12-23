@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { outpostSave, resupplySave } from "../test/try-scenarios/base";
+import {
+  parallelOutpostsSave,
+  outpostSave,
+  resupplySave,
+} from "../test/try-scenarios/base";
 import { loadCampaign } from "../src/simulation";
 import { loadPausedCampaign } from "./paused-campaign";
 
@@ -124,4 +128,40 @@ test("a resupply file keeps the current result and restarts an idle station on u
   await expect(
     station.getByRole("button", { name: "Resupply remote research station" }),
   ).toBeDisabled();
+});
+
+test("two Rovers take separate packages and keep their destinations after a reload", async ({
+  page,
+}, info) => {
+  const button = await loadPausedCampaign(page, 433, parallelOutpostsSave());
+  await page
+    .getByRole("complementary", { name: "Status panel" })
+    .getByRole("button", { name: "Expeditions" })
+    .click();
+  const screen = page.getByRole("dialog", { name: "Expeditions" });
+  const heritage = screen.getByRole("region", {
+    name: "Heritage monitoring Outpost",
+  });
+  const crater = screen.getByRole("region", { name: "Crater mapping Outpost" });
+  await expect(heritage).toContainText("$100M");
+  await expect(crater).toContainText("$75M and 60 Science");
+  await heritage
+    .getByRole("button", { name: "Build Outpost: Foundation" })
+    .click();
+  await expect(heritage).toContainText("Foundation in transit");
+  await expect(crater).toContainText(
+    "900 kg of metals (4050 kg free, 3150 kg left)",
+  );
+  await expect(crater).toContainText(
+    "300 kg of propellant (1600 kg free, 1300 kg left)",
+  );
+  await crater
+    .getByRole("button", { name: "Build Outpost: Foundation" })
+    .click();
+  await expect(crater).toContainText("Foundation in transit");
+  await screen.getByRole("button", { name: "Close" }).click();
+  await reload(page, button, info.outputPath("two-trips.moonbase"));
+  await button("Manage trips").click();
+  for (const site of [heritage, crater])
+    await expect(site).toContainText("Foundation in transit");
 });
