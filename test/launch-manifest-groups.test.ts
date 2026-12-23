@@ -34,6 +34,7 @@ describe("how the Imports tab groups the Launch items", () => {
     expect(groups.map((group) => group.label)).toEqual([
       "Supplies",
       ...catalogue.designCategories.map((category) => category.label),
+      "Science",
     ]);
   });
 
@@ -41,6 +42,27 @@ describe("how the Imports tab groups the Launch items", () => {
     for (const id of ["oxygen", "water", "spare-component"]) {
       expect(groupOf(id)).toBe("Supplies");
     }
+  });
+
+  it("separates dedicated science equipment from industrial and shared parts", () => {
+    expect(
+      groups
+        .find((group) => group.label === "Science")
+        ?.items.map((item) => item.id),
+    ).toEqual([
+      "telescope-optics",
+      "telescope-mount",
+      "lab-module",
+      "experiment-rack",
+      "infrared-mirror-segment",
+      "infrared-camera",
+      "heavy-telescope-mount",
+      "antenna-tile",
+      "array-correlator",
+      "field-receiver",
+    ]);
+    expect(groupOf("machine-tool")).toBe("Industry");
+    expect(groupOf("airlock")).toBe("Life Support");
   });
 
   it("has anything else under the category of its Design, as the Tech Tree does", () => {

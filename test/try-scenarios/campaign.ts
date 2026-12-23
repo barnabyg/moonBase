@@ -955,10 +955,10 @@ export const campaignScenarios: readonly TryScenario[] = [
     id: "everything-unlocked",
     title: "An hour into a Campaign with every Design unlocked and $5,000M",
     steps: [
-      "Open the Launch manifest: every item the game has today is listed, under Supplies, then Power, Construction, Protection, Life Support, Industry and Mobility, with a box above them to find one.",
-      'Type "telescope" in the box: only the telescope\'s two parts stay, under Industry, and it says "Showing 2 of 67 items".',
+      "Open the Launch manifest. All shows every available import. Select Science to see lab, telescope and antenna parts together.",
+      'Type "telescope" in the box. Check that Telescope optics appears under Science.',
       "Press + on one of them: the bars and the box stay in sight, and the rows don't move.",
-      "Press Clear: all 67 come back, in the same order.",
+      "Press Clear to see all Science parts again, then select All to see every category.",
       "Close it. The build menu lists its Structures under the Base panel's groups, from Habitats to Science, and those with 0 beside them are dimmed with a dashed border. Each group's heading number is the sum of the numbers beside its Structures, leaving out those with a dash. Fold Power: it stays folded after a reload.",
     ],
     save: () => freshSaveWith(unlockEverything),

@@ -19,6 +19,20 @@
   border-bottom: 1px solid var(--panel-border);
 }
 
+.launch-manifest__categories {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.launch-manifest__categories .screen__tabs {
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+
+.launch-manifest__categories .screen__tab {
+  padding: 4px 8px;
+}
+
 /* Stays in sight with the bars, on a line of its own. */
 .launch-manifest__find {
   grid-column: 1 / -1;

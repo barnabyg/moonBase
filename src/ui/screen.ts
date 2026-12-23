@@ -190,7 +190,10 @@ export function createTabs(
         event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
       if (step === 0) return;
       event.preventDefault();
-      const next = (index + step + entries.length) % entries.length;
+      let next = index;
+      do {
+        next = (next + step + entries.length) % entries.length;
+      } while (next !== index && entries[next]?.tab.hidden);
       select(next, true);
     });
   }
