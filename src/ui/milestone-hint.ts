@@ -72,7 +72,11 @@ export function createMilestoneHint(): MilestoneHint {
   });
   // Its lines change with the panel's width, and it has none until its
   // section is opened.
-  new ResizeObserver(refresh).observe(text);
+  // A hidden Status tab has no measurable text. Keep the toggle as it
+  // was so showing the tab doesn't resize its row during layout.
+  new ResizeObserver(([entry]) => {
+    if (entry && entry.contentRect.width > 0) refresh();
+  }).observe(text);
   refresh();
 
   return {

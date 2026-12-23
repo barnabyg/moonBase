@@ -157,6 +157,7 @@ test("in fullscreen, Escape closes what it closes, and never leaves fullscreen",
   await expect(popUp).toBeHidden();
 
   // Placing a Structure from the build menu.
+  await window.getByRole("tab", { name: "Build", exact: true }).click();
   const solarArray = window
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Solar array/ });

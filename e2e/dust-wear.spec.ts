@@ -25,6 +25,7 @@ test("Dust wears a solar array down until a Maintenance Work Order is raised for
   const notifications = page.getByRole("log", { name: "Notifications" });
   const array = structureEntry(page, /^Solar array/);
 
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Solar array/ })

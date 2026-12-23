@@ -41,6 +41,7 @@ test("the Tech Tree offers a Vault cistern for all the Science a late base has, 
   page,
 }) => {
   await loadLateGame(page);
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await expect(buildButton(page, /^Vault cistern/)).toBeHidden();
 
   await page.getByRole("button", { name: "Tech Tree" }).click();
@@ -73,6 +74,7 @@ test("a growing hall, built on the late base, says what it is doing and earns it
 }) => {
   await loadLateGame(page);
 
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await buildButton(page, /^Growing hall/).click();
   // Far enough out for its wide footprint to find clear ground on the screen.
   const box = await page.locator("canvas").boundingBox();

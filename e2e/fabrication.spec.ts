@@ -16,6 +16,7 @@ test("staff fabrication and install a local thin-film panel alongside an import"
   await expect(jobs).toContainText("35 kg and $7M");
   await jobs.getByRole("button", { name: "Close" }).click();
   await button("20x").click();
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const array = page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /^Solar array/ });

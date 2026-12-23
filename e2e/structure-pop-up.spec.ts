@@ -192,6 +192,7 @@ test("clicking Regolith shielding over a Habitat opens the Habitat's pop-up, whi
     .getByRole("group", { name: "Game speed" })
     .getByRole("button", { name: "Pause" })
     .click();
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const buildMenu = page.getByRole("complementary", { name: "Build menu" });
   const skip = page.getByRole("button", { name: "Skip to next event" });
   const notifications = page.getByRole("log", { name: "Notifications" });

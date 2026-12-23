@@ -31,6 +31,7 @@ async function pausedGameUnderWay(page: Page): Promise<Locator> {
   await page.goto("/?seed=1");
   const panel = page.getByRole("complementary", { name: "Status panel" });
   await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const solarArray = page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Solar array/ });
@@ -38,6 +39,7 @@ async function pausedGameUnderWay(page: Page): Promise<Locator> {
     await solarArray.click();
     await placeOnClearGround(page);
   }
+  await page.getByRole("tab", { name: "Status", exact: true }).click();
   const commissioned = page
     .getByRole("log", { name: "Notifications" })
     .getByText("Solar array commissioned");

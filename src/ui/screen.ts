@@ -132,54 +132,68 @@ export function createScreen(
       setText(refusal, message ?? "");
     },
     addTabs(label, tabs) {
-      const list = document.createElement("div");
-      list.className = "screen__tabs";
-      list.setAttribute("role", "tablist");
-      list.setAttribute("aria-label", label);
-      header.append(list);
-      const entries = tabs.map(({ id, label: name }) => {
-        const tab = document.createElement("button");
-        tab.type = "button";
-        tab.className = "screen__tab";
-        tab.id = `${className}-tab-${id}`;
-        tab.setAttribute("role", "tab");
-        const text = document.createElement("span");
-        text.textContent = name;
-        tab.append(text);
-        const panel = document.createElement("div");
-        panel.id = `${className}-panel-${id}`;
-        panel.setAttribute("role", "tabpanel");
-        panel.setAttribute("aria-labelledby", tab.id);
-        tab.setAttribute("aria-controls", panel.id);
-        list.append(tab);
-        body.append(panel);
-        return { id, tab, panel };
-      });
-      const select = (index: number, focus: boolean): void => {
-        for (const [each, { tab, panel }] of entries.entries()) {
-          const selected = each === index;
-          tab.setAttribute("aria-selected", String(selected));
-          tab.tabIndex = selected ? 0 : -1;
-          panel.hidden = !selected;
-          if (selected && focus) tab.focus();
-        }
+      return createTabs(header, body, className, label, tabs, () => {
         body.scrollTop = 0;
-      };
-      for (const [index, { tab }] of entries.entries()) {
-        tab.addEventListener("click", () => {
-          select(index, false);
-        });
-        // Arrow keys move between the tabs, as in any tab list.
-        tab.addEventListener("keydown", (event) => {
-          const step =
-            event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-          if (step === 0) return;
-          event.preventDefault();
-          select((index + step + entries.length) % entries.length, true);
-        });
-      }
-      select(0, false);
-      return entries;
+      });
     },
   };
+}
+
+export function createTabs(
+  header: HTMLElement,
+  body: HTMLElement,
+  className: string,
+  label: string,
+  tabs: readonly { readonly id: string; readonly label: string }[],
+  onSelect: (id: string) => void,
+): readonly ScreenTab[] {
+  const list = document.createElement("div");
+  list.className = "screen__tabs";
+  list.setAttribute("role", "tablist");
+  list.setAttribute("aria-label", label);
+  header.append(list);
+  const entries = tabs.map(({ id, label: name }) => {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.className = "screen__tab";
+    tab.id = `${className}-tab-${id}`;
+    tab.setAttribute("role", "tab");
+    const text = document.createElement("span");
+    text.textContent = name;
+    tab.append(text);
+    const panel = document.createElement("div");
+    panel.id = `${className}-panel-${id}`;
+    panel.setAttribute("role", "tabpanel");
+    panel.setAttribute("aria-labelledby", tab.id);
+    tab.setAttribute("aria-controls", panel.id);
+    list.append(tab);
+    body.append(panel);
+    return { id, tab, panel };
+  });
+  const select = (index: number, focus: boolean, notify = true): void => {
+    for (const [each, { id, tab, panel }] of entries.entries()) {
+      const selected = each === index;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      panel.hidden = !selected;
+      if (selected && notify) onSelect(id);
+      if (selected && focus) tab.focus();
+    }
+  };
+  for (const [index, { tab }] of entries.entries()) {
+    tab.addEventListener("click", () => {
+      select(index, false);
+    });
+    // Arrow keys move between the tabs, as in any tab list.
+    tab.addEventListener("keydown", (event) => {
+      const step =
+        event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+      if (step === 0) return;
+      event.preventDefault();
+      const next = (index + step + entries.length) % entries.length;
+      select(next, true);
+    });
+  }
+  select(0, false, false);
+  return entries;
 }

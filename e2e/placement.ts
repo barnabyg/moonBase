@@ -59,6 +59,7 @@ export async function planSolarArray(page: Page): Promise<ScreenPoint> {
     .getByRole("group", { name: "Game speed" })
     .getByRole("button", { name: "Pause" })
     .click();
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Solar array/ })

@@ -89,6 +89,7 @@ test("a Greenhouse can be picked in the build menu, and the Guide says what it a
 }) => {
   await loadGreenhouseBase(page);
 
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const build = page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Greenhouse/ });

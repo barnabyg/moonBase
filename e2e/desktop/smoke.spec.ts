@@ -99,6 +99,7 @@ test("a Structure placed from the build menu is built", async ({
   consoleErrors,
 }) => {
   await window.goto(gameUrl("?seed=1"));
+  await window.getByRole("tab", { name: "Build", exact: true }).click();
   const solarArray = window
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Solar array/ });

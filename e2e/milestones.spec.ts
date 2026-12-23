@@ -32,11 +32,13 @@ test("a fresh game shows power storage as the current Milestone, and commissioni
   await expect(battery).toHaveAttribute("aria-pressed", "false");
   await page.keyboard.press("Escape");
   await expect(shortcut).toBeFocused();
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await battery.click();
   await placeOnClearGround(page);
   await expect(page.getByRole("status", { name: "Placement" })).toHaveText(
     "Battery bank planned. The Robot will carry out its Construction.",
   );
+  await page.getByRole("tab", { name: "Status", exact: true }).click();
 
   await page.getByRole("button", { name: "Find Skip" }).press("Enter");
   await expect(

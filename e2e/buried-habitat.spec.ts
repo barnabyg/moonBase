@@ -106,6 +106,7 @@ test("the Mission Director moves from behind a water wall into a Buried Habitat:
   );
   await expect(popUp.getByRole("button", { name: "Move here" })).toBeVisible();
   await page.keyboard.press("Escape");
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /^Regolith shielding/ })
@@ -123,6 +124,7 @@ test("the Mission Director moves from behind a water wall into a Buried Habitat:
   }
   await expect(placement).toHaveText(refusal);
   await page.keyboard.press("Escape");
+  await page.getByRole("tab", { name: "Status", exact: true }).click();
 
   await buried.getByRole("button", { name: "Move here" }).click();
 

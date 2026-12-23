@@ -30,6 +30,7 @@ import {
 } from "./build-menu-text";
 
 export interface BuildMenu {
+  cancelPlacement(): void;
   focus(id: string): void;
   update(snapshot: Snapshot): void;
   /** Whether the player is placing a Structure, so that a click on the map plans it. */
@@ -57,15 +58,13 @@ export function createBuildMenu(
   const panel = document.createElement("aside");
   panel.className = "build-menu";
   panel.setAttribute("aria-label", "Build menu");
-  const heading = document.createElement("h2");
-  heading.textContent = "Build";
   const options = document.createElement("div");
   options.className = "build-menu__groups";
   const hint = document.createElement("p");
   hint.className = "build-menu__hint";
   hint.setAttribute("role", "status");
   hint.setAttribute("aria-label", "Placement");
-  panel.append(heading, options, hint);
+  panel.append(options, hint);
   container.append(panel);
 
   let placing: StructureType | undefined;
@@ -389,6 +388,9 @@ export function createBuildMenu(
   }
 
   return {
+    cancelPlacement() {
+      if (placing) stopPlacing("");
+    },
     focus(id) {
       const group = groups.find((g) => g.types.some((t) => t.id === id));
       if (group) group.section.element.open = true;

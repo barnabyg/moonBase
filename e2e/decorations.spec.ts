@@ -6,6 +6,7 @@ test("a new Campaign's build menu offers the four Decorations last, and a rock g
   page,
 }) => {
   await page.goto("/?seed=1");
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const buildMenu = page.getByRole("complementary", { name: "Build menu" });
   const decoration = buildMenu.getByRole("group", { name: "Decoration" });
   // Its number is how many can be built from stock: none of the three made

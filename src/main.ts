@@ -5,6 +5,7 @@ import { createSaveFiles } from "./game/save-files";
 import { createRenderer, type Renderer } from "./render/renderer";
 import { createCampaign, MAX_SEED, type Snapshot } from "./simulation";
 import { createBasePanel } from "./ui/base-panel";
+import { createTabs } from "./ui/screen";
 import { createBuildMenu } from "./ui/build-menu";
 import { createCelebrationScreen } from "./ui/celebration";
 import { createWorkPanel } from "./ui/work-panel";
@@ -92,10 +93,7 @@ const saveFileStore = saveFileStoreFor(window);
 answerUnsavedProgressFor(window, saveFiles);
 const saveButtons = (showResult: (result: ChoiceResult) => void) =>
   createSaveButtons(saveFiles, saveFileStore, showResult);
-// The top bar across the screen; below it, the status panel above the build
-// menu on the left, and the Work and Base panels above the notifications on
-// the right. Each column scrolls its longest panel rather than running
-// under the next when it grows.
+// Status and Build share the left column. Work, Base and notifications sit on the right.
 const topBarSlot = document.createElement("div");
 topBarSlot.className = "top-bar-slot";
 const leftColumn = document.createElement("div");
@@ -179,8 +177,24 @@ const topBar = createTopBar(
   // fullscreen hides; a browser has no button.
   exitFor(window),
 );
+const renderer = startRenderer(container, campaign.snapshot());
+const [statusTab, buildTab] = renderer
+  ? createTabs(
+      leftColumn,
+      leftColumn,
+      "sidebar",
+      "Base controls",
+      [
+        { id: "status", label: "Status" },
+        { id: "build", label: "Build" },
+      ],
+      (id) => {
+        if (id === "status") buildMenu?.cancelPlacement();
+      },
+    )
+  : [];
 const statusPanel = createStatusPanel(
-  leftColumn,
+  statusTab?.panel ?? leftColumn,
   campaign,
   showResult,
   () => {
@@ -190,8 +204,10 @@ const statusPanel = createStatusPanel(
   (target) => {
     switch (target.kind) {
       case "build":
-        if (buildMenu) buildMenu.focus(target.id);
-        else
+        if (buildMenu && buildTab) {
+          buildTab.tab.click();
+          buildMenu.focus(target.id);
+        } else
           showResult({
             ok: false,
             message:
@@ -233,6 +249,7 @@ const statusPanel = createStatusPanel(
         break;
     }
   },
+  () => statusTab?.tab.click(),
 );
 // A new Campaign starts the page afresh, keeping any ?seed= in the address.
 const gameOver = createGameOverScreen(
@@ -242,12 +259,12 @@ const gameOver = createGameOverScreen(
   },
   saveButtons,
 );
-const renderer = startRenderer(container, campaign.snapshot());
+
 // Placing a Structure needs the 3D view to point at the map.
 const buildMenu =
-  renderer === undefined
+  renderer === undefined || !buildTab
     ? undefined
-    : createBuildMenu(leftColumn, campaign, renderer);
+    : createBuildMenu(buildTab.panel, campaign, renderer);
 // Clicking a Structure on the map, or its name in the Base panel, shows
 // what it is doing beside it.
 const structurePopUp = createStructurePopUp(

@@ -12,6 +12,7 @@ test("feed and entertain two full vaults, shed one load and reconnect it", async
   page,
 }) => {
   const button = await loadPausedCampaign(page, 1, communitySave());
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const build = page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Dining hall/ });
@@ -58,6 +59,7 @@ for (const [name, role] of [
   test("unlock, build and use " + name, async ({ page }) => {
     test.setTimeout(600000);
     const button = await loadPausedCampaign(page, 1, beforeCommunityDesign());
+    await page.getByRole("tab", { name: "Build", exact: true }).click();
     const build = page
       .getByRole("complementary", { name: "Build menu" })
       .getByRole("button", { name: new RegExp(name) });
@@ -74,6 +76,7 @@ for (const [name, role] of [
     await expect(build).toBeVisible();
     await build.click();
     await placeOnClearGround(page);
+    await page.getByRole("tab", { name: "Status", exact: true }).click();
     await button("20x").click();
     await expect(
       page.getByRole("log", { name: "Notifications" }),

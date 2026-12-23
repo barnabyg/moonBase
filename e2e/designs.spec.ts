@@ -40,6 +40,7 @@ test("Science from a Research Task unlocks a Design, whose Components then appea
     .click();
 
   // Neither the Components nor the Structure is offered before the Design is unlocked.
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await expect(
     buildMenu.getByRole("button", { name: /^Battery bank/ }),
   ).toBeVisible();

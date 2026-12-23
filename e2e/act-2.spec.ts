@@ -211,11 +211,13 @@ test("Act 2 from its start: unlock and ship a Workshop, sell metals beside circu
   await expect(section.current).toHaveText("Now Workshop running");
   await skipUntil(page, "Robot unloaded the Lander");
 
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Workshop/ })
     .click();
   await placeOnClearGround(page);
+  await page.getByRole("tab", { name: "Status", exact: true }).click();
   await skipUntil(page, "Milestone reached: Workshop running");
   await expect(section.current).toHaveText(
     "Now Self-sufficiency in spare Components",
