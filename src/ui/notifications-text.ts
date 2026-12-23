@@ -82,6 +82,8 @@ export function formatEvent(
       return "Daylight has come";
     case "lights-switched-off":
       return "Lights switching off to save power, so the battery banks carry the rest of the base through the Night";
+    case "workshop-unit-completed":
+      return `Workshop delivered 1 ${componentInSentence(event.componentId)} to the Stockpile. ${event.remaining ? `${event.remaining} left.` : "Order complete."}`;
     case "construction-completed":
       return `${structureLabel(event.structureTypeId)} commissioned`;
     case "structure-dismantled": {
@@ -246,6 +248,8 @@ export function formatEvent(
       return `${structureLabel(event.structureTypeId)}: ${RADIO_ROUND_LOST[event.reason]}. It starts a new one by itself`;
     case "observing-round-completed":
       return `${catalogue.observingProgramme.label}: a round of observing complete, earning ${formatScience(event.science)}`;
+    case "tanker-refuelled":
+      return `Orbital refuelling: sold ${formatKilogramAmount(event.kilograms)} kg of propellant for ${formatMillionDollars(event.earnedMillionDollars)}`;
     case "design-unlocked":
       return `${designLabel(event.designId)} unlocked, for ${formatScience(event.science)}`;
     case "self-sufficiency-gained":

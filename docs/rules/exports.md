@@ -9,6 +9,12 @@ Propellant raises the Return Mass. The Lander carries 100 kg on what it brings f
 - **At the landing site**, Exports stay in the base's stock until take-off, then go aboard (as much as is left).
 - **On a landing pad**, setting them raises a loading Work Order, and a Robot carries them aboard. Until it picks them up, changing the amounts changes what it carries and clearing them cancels the loading; once it has them, changes and sending the Lander are refused until they are aboard. You can then set more for another round of loading.
 
+## Orbital refuelling
+
+Unlock Propellant production and open Launch manifest → Exports. Under **Orbital refuelling**, a visiting tanker offers $300M for 1,000 kg of propellant including ascent fuel. The first offer opens at unlock, or on loading an older eligible Campaign. It closes exactly five Earth Days later. New windows open every 20 Earth Days from the first opening. You can ignore them without penalty.
+
+Check the opening, closing and next opening times. The free stock excludes propellant set to sell and fuel needed for passengers, Exports aboard and pending loading. The panel shows how much would remain free or how much more stock and tank capacity you need. With 600 kg reserved for lift you need 1,600 kg in stock. Choose **Confirm refuelling** for immediate payment once per window. The panel reads Fulfilled and Notifications records the receipt. This works while the Lander is away and leaves the manifest unchanged. Only deliveries to Earth count towards Export Milestones.
+
 ## Spacecraft works
 
 In Crew jobs, choose a commissioned Array works. Run Solar panels at 4 kW with metals and silicon. Assign an engineer to the Spacecraft works. The foundation takes an array mast and a spare Component, installation takes a solar panel and a spare Component, and commissioning takes two spare Components. A repeatable extension takes a solar panel and a spare Component. A locally made panel supplies 60 of the extension's 80 kg, exactly 75%.

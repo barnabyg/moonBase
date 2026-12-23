@@ -1,3 +1,4 @@
+import { createWorkshopControls } from "./workshop-controls";
 import { facility } from "../catalogue/community";
 import { createCropControls } from "./crop-controls";
 import { createVaultControls } from "./vault-controls";
@@ -58,7 +59,14 @@ export function createStructureControls(
       ? createVaultControls(structureId, campaign, showResult)
       : undefined;
   // The recipes of a Plant that has more than one, to choose from.
-  const recipes = findStructureType(structure.structureTypeId)?.recipes ?? [];
+  const workshop =
+    structure.structureTypeId === "workshop"
+      ? createWorkshopControls(structureId, campaign, showResult)
+      : undefined;
+  const recipes =
+    findStructureType(structure.structureTypeId)?.recipes?.filter(
+      (r) => !r.orderOnly,
+    ) ?? [];
   let recipe: HTMLElement | undefined;
   let showRecipe: ((id: string) => void) | undefined;
   const [first, second] = recipes;
@@ -173,6 +181,7 @@ export function createStructureControls(
     elements: [
       ...(recipe === undefined ? [] : [recipe]),
       ...(switcher === undefined ? [] : [switcher]),
+      ...(workshop ? [workshop.element] : []),
       ...(crops ? [crops.element] : []),
       ...(vault ? [vault.element] : []),
       ...(withDismantle ? [repair] : []),
@@ -181,6 +190,7 @@ export function createStructureControls(
     ],
     update(snapshot, current) {
       const toBeDismantled = isToBeDismantled(snapshot, current.id);
+      workshop?.update(current, toBeDismantled);
       if (crops) {
         crops.element.hidden = toBeDismantled || !snapshot.food.available;
         crops.update(snapshot, current);

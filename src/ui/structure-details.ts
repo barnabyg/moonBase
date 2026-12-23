@@ -223,6 +223,10 @@ export function structureDetails(
   const type = findStructureType(structureTypeId);
   if (type === undefined) return undefined;
   const structure = phase.kind === "commissioned" ? phase.structure : undefined;
+  const localParts =
+    phase.kind === "construction"
+      ? phase.construction.localComponents
+      : structure?.localComponents;
   return {
     structureId,
     structureTypeId,
@@ -237,20 +241,15 @@ export function structureDetails(
             : (designOf(type.designId)?.description ?? ""),
     lines: [
       stageLine(phase),
-      ...(type.solarArray &&
-      (snapshot.crew.furnaceBatch || snapshot.crew.availableLocal.length) &&
-      phase.kind !== "dismantling"
+      ...(localParts?.length ||
+      (type.solarArray &&
+        (snapshot.crew.furnaceBatch || snapshot.crew.availableLocal.length) &&
+        phase.kind !== "dismantling")
         ? [
             {
               label: phase.kind === "construction" ? "Allocated" : "Installed",
               stat: {
-                value: localShare(
-                  type,
-                  (phase.kind === "construction"
-                    ? phase.construction
-                    : phase.structure
-                  ).localComponents ?? [],
-                ),
+                value: localShare(type, localParts ?? []),
               },
             },
           ]
@@ -490,7 +489,13 @@ function plantLines(
       { label: "Output", stat: NOT_YET },
     ];
   }
-  const recipe = type.recipes?.find(({ id }) => id === structure.recipeId);
+  const recipe = type.recipes?.find(
+    ({ id }) =>
+      id ===
+      (structure.plant?.workshop
+        ? (structure.plant.batch?.recipeId ?? structure.recipeId)
+        : structure.recipeId),
+  );
   return [
     { label: "Recipe", stat: { value: recipe?.label ?? "–" } },
     {

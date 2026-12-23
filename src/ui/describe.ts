@@ -287,6 +287,11 @@ export function describeStructure(type: StructureType): string {
       : facts.length === 0
         ? "It needs no power."
         : `It ${listInWords(facts)}.`,
+    ...(type.id === "workshop"
+      ? [
+          "With Parts machining and the corresponding Import unlocked, open Order Components and enter a whole quantity. The current Batch finishes first. Each unit waits for free metals after planned Exports. Cancel unstarted units to keep only the current Batch. After the last unit, switch on again for spares. Order tank shells with Propellant production or vault sections with Buried Habitat. Import coolers, airlocks and deep life support cores as before.",
+        ]
+      : []),
     ...(type.recipes?.[0] === undefined
       ? []
       : [

@@ -1,3 +1,8 @@
+import {
+  refuelTanker,
+  type RefuellingState,
+  type RefuellingResult,
+} from "./orbital-refuelling";
 import { installStage, advanceUndertakings } from "./undertakings";
 import { startCourse, pauseCourse } from "./university";
 import { previewVisitor } from "./visitors";
@@ -368,6 +373,8 @@ export interface Campaign {
     manifest: readonly ManifestLine[],
     acceptRisk?: boolean,
   ): ManifestResult;
+  /** Immediately settles the current orbital offer, keeping flight stock intact. */
+  refuelTanker(): RefuellingResult;
   /**
    * Sets the kilograms of each Export the Lander is to carry when it next
    * takes off, in place of those set before, to be sold when it reaches
@@ -381,9 +388,14 @@ export interface Campaign {
    * Has a commissioned Plant run another of its recipes, from the next
    * game-minute on. It is a setting, not a Construction, so no Robot works
    * on it. It is refused for a Structure that isn't a commissioned Plant,
-   * or a recipe the Plant doesn't have.
+   * or a recipe the Plant doesn't have. A finite Workshop order needs a
+   * positive whole quantity. Selecting spares cancels unstarted units.
    */
-  setPlantRecipe(structureId: string, recipeId: string): SetRecipeResult;
+  setPlantRecipe(
+    structureId: string,
+    recipeId: string,
+    quantity?: number,
+  ): SetRecipeResult;
   /**
    * Switches a commissioned Plant off, so that it starts no new batch once
    * any it has started is finished, drawing no power and taking no inputs,
@@ -518,6 +530,7 @@ export interface CampaignState {
    * sold, such as samples, in catalogue order, leaving out any of none.
    */
   exportsSold: { resourceId: string; kilograms: number }[];
+  orbitalRefuelling?: RefuellingState | undefined;
   /** The base's Science, earned by completing Research Tasks. */
   science: number;
   /** The Research Task running, if any. */
@@ -662,6 +675,8 @@ export function loadCampaign(text: string): LoadResult {
 
 /** The Campaign that plays out from the given state, which it alone keeps. */
 function campaignFrom(state: CampaignState): Campaign {
+  if (state.unlockedDesignIds.includes(catalogue.orbitalRefuelling.designId))
+    state.orbitalRefuelling ??= { firstOpening: state.elapsedMinutes };
   return {
     advance(gameMinutes) {
       if (!Number.isSafeInteger(gameMinutes) || gameMinutes < 0) {
@@ -886,6 +901,11 @@ function campaignFrom(state: CampaignState): Campaign {
           : setLaunchManifest(state, manifest),
       );
     },
+    refuelTanker() {
+      if (state.ended !== undefined)
+        return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
+      return deepFreeze(refuelTanker(state));
+    },
     loadExports(exports) {
       if (state.ended !== undefined) {
         return deepFreeze({
@@ -898,7 +918,7 @@ function campaignFrom(state: CampaignState): Campaign {
       planExportLoading(state);
       return deepFreeze(result);
     },
-    setPlantRecipe(structureId, recipeId) {
+    setPlantRecipe(structureId, recipeId, quantity) {
       if (state.ended !== undefined) {
         return deepFreeze({
           ok: false,
@@ -906,7 +926,7 @@ function campaignFrom(state: CampaignState): Campaign {
           message: CAMPAIGN_OVER,
         });
       }
-      return deepFreeze(setPlantRecipe(state, structureId, recipeId));
+      return deepFreeze(setPlantRecipe(state, structureId, recipeId, quantity));
     },
     switchPlant(structureId, setting) {
       if (state.ended !== undefined) {
@@ -1083,7 +1103,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
     events.push(...runProjects(state, crewRates));
   advanceUndertakings(state, crewRates);
   runPayroll(state, events);
-  runPlants(state, crewRates);
+  runPlants(state, crewRates, events);
   events.push(...runGreenhouses(state, crewRates));
   events.push(...runInfraredTelescopes(state));
   events.push(...runRadioArrays(state));

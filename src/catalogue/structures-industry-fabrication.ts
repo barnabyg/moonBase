@@ -1,4 +1,4 @@
-import type { StructureType } from "./types";
+import type { PlantRecipe, StructureType } from "./types";
 
 // The Industry group's Plants that make parts: wafers, circuit boards, optics,
 // solar panels and spare Components. Those that refine Regolith are in
@@ -455,6 +455,29 @@ export const arrayWorks: StructureType = {
 // running one has little left over to sell. It draws 2 kW, well within what
 // two solar arrays spare beside an extraction plant, a vacuum fabrication
 // plant and a circuit board plant.
+// A finite Workshop recipe uses the Component id as its recipe id.
+function workshopRecipe(
+  componentId: string,
+  label: string,
+  metals: number,
+  batchHours: number,
+): PlantRecipe {
+  return {
+    id: componentId,
+    orderOnly: true,
+    label,
+    batchHours,
+    inputs: [
+      {
+        resource: { kind: "bulk-resource", resourceId: "metals" },
+        kilogramsPerHour: metals / batchHours,
+      },
+    ],
+    outputs: [{ componentId, count: 1 }],
+    drawKilowatts: 2,
+  };
+}
+
 export const workshop: StructureType = {
   id: "workshop",
   label: "Workshop",
@@ -503,5 +526,7 @@ export const workshop: StructureType = {
       outputs: [{ componentId: "spare-component", count: 1 }],
       drawKilowatts: 2,
     },
+    workshopRecipe("propellant-tank-shell", "Propellant tank shells", 600, 48),
+    workshopRecipe("vault-section", "Vault sections", 650, 72),
   ],
 };

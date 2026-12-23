@@ -125,6 +125,8 @@ export interface StructureState {
    * recipes in the data catalogue. Undefined for any other Structure.
    */
   recipeId: string | undefined;
+  /** Finite Workshop order, excluding the unit already under way. */
+  workshopRemaining?: number | undefined;
   /** The batch it has started and not finished, if it is a Plant. */
   batch: PlantBatch | undefined;
   /**

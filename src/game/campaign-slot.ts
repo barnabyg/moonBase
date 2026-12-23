@@ -52,9 +52,10 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
     cancelCrew: (id) => current.cancelCrew(id),
     setLaunchManifest: (manifest, accept) =>
       current.setLaunchManifest(manifest, accept),
+    refuelTanker: () => current.refuelTanker(),
     loadExports: (exports) => current.loadExports(exports),
-    setPlantRecipe: (structureId, recipeId) =>
-      current.setPlantRecipe(structureId, recipeId),
+    setPlantRecipe: (structureId, recipeId, quantity) =>
+      current.setPlantRecipe(structureId, recipeId, quantity),
     switchPlant: (structureId, setting) =>
       current.switchPlant(structureId, setting),
     recallFieldwork: (id) => current.recallFieldwork(id),

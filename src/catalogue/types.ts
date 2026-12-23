@@ -30,6 +30,13 @@ export interface Catalogue {
   };
   /** Bumped whenever the shape or meaning of the catalogue changes. */
   readonly version: number;
+  readonly orbitalRefuelling: {
+    readonly designId: string;
+    readonly kilograms: number;
+    readonly paymentMillionDollars: number;
+    readonly intervalDays: number;
+    readonly durationDays: number;
+  };
   readonly map: MapSize;
   readonly lander: {
     /** Radius of the ground the landed Lander stands on. */
@@ -1505,6 +1512,8 @@ export interface StockFill {
  * and a batch it has started waits through the Night for the next Daylight.
  */
 export interface PlantRecipe {
+  /** Requires a finite Workshop order. */
+  readonly orderOnly?: true;
   /** Unique among its Plant's recipes. */
   readonly id: string;
   /** How the player sees it, for example "Metals and silicon". */

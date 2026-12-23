@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { tryScenarios, type EditableSaveState } from "../test/try-scenarios";
 import { doing, structureEntry } from "./base-panel";
@@ -164,4 +165,43 @@ test("clicked on the map, a Workshop built from the build menu says in its pop-u
   await expect(
     popUp.getByRole("button", { name: /Switch (off|on)/ }),
   ).toBeVisible();
+});
+
+test("orders shells after the current spare, reloads the order and cancels unstarted units", async ({
+  page,
+}) => {
+  const save = JSON.parse(workshopScenarioSave()) as {
+    state: EditableSaveState;
+  };
+  save.state.unlockedDesignIds.push("propellant-production");
+  for (const stock of save.state.bulkResources)
+    if (stock.resourceId === "metals") stock.kilograms = 1199;
+  await loadWorkshopBase(page, JSON.stringify(save));
+  const workshop = structureEntry(page, "Workshop");
+  await workshop.getByText("Order Components", { exact: true }).click();
+  await expect(workshop).toContainText(
+    "600 kg metals · 48 h at full Condition · saves 480 kg Payload Mass and $60M",
+  );
+  await workshop.getByLabel("Quantity").fill("2");
+  await workshop
+    .getByRole("button", { name: "Order propellant tank shell" })
+    .click();
+  await expect(workshop).toContainText("2 queued");
+  await expect(workshop).toContainText("1 kg short");
+  await expect(doing(workshop)).toHaveAttribute(
+    "title",
+    /spare Component.*Propellant tank shells from the next batch/,
+  );
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await loadWorkshopBase(
+    page,
+    readFileSync(await (await download).path(), "utf8"),
+  );
+  await workshop.getByText(/2 queued/).click();
+  await workshop
+    .getByRole("button", { name: "Cancel unstarted units" })
+    .click();
+  await expect(workshop).toContainText("Order Components");
+  await expect(workshop).toContainText("its last batch before switching off");
 });

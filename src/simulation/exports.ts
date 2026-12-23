@@ -360,14 +360,14 @@ export function propellantKeptForTheLander(state: CampaignState): number {
       : massOf(
           state.exportsToLoad.filter((line) => line.resourceId === resourceId),
         );
-  const toBurn =
-    state.lander.trip !== undefined
-      ? 0
-      : propellantToLift(
-          massOf(state.exportsToLoad) +
-            massOf(state.lander.exports) +
-            passengerMass(state),
-        );
+  // Send sets the trip at once, but the fuel is still in stock until the next minute.
+  const toBurn = hasTakenOff(state)
+    ? 0
+    : propellantToLift(
+        massOf(state.exportsToLoad) +
+          massOf(state.lander.exports) +
+          passengerMass(state),
+      );
   return toSell + toBurn;
 }
 
@@ -528,9 +528,18 @@ function toLoadInStock(state: CampaignState): ExportLine[] {
   });
 }
 
+function hasTakenOff(state: CampaignState): boolean {
+  const { trip } = state.lander;
+  return (
+    trip !== undefined &&
+    (trip.leg !== "travelling-to-earth" ||
+      state.elapsedMinutes > trip.legStartedAtMinute)
+  );
+}
+
 export function readExports(state: CampaignState): ExportsSnapshot {
   // Once it has left, it has burned what it took to lift what is aboard.
-  const flying = state.lander.trip !== undefined;
+  const flying = hasTakenOff(state);
   const available = toLoadAsTaken(state);
   const passengers = passengerMass(state);
   return {

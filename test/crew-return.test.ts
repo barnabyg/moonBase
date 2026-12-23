@@ -1,6 +1,7 @@
 import { expect, it, beforeAll } from "vitest";
 import { loadCampaign } from "../src/simulation";
 import { crewResidentSave } from "./try-scenarios/campaign";
+import { saveWith, stockOf } from "./try-scenarios/save-editing";
 import { changed } from "./worn";
 
 let ready: string;
@@ -57,6 +58,24 @@ it("previews the displaced sale and Launch shortfall without silently changing E
     true,
   );
 });
+it("protects the four booked seats against an orbital sale", () => {
+  const game = load(
+    saveWith(load(), (state) => {
+      if (!state.unlockedDesignIds.includes("propellant-production"))
+        state.unlockedDesignIds.push("propellant-production");
+      stockOf(state, "propellant", 1599);
+    }),
+  );
+  for (const p of game.snapshot().crew.residents)
+    expect(game.setCrewReturn(p.id, true).ok).toBe(true);
+  expect(game.snapshot().orbitalRefuelling).toMatchObject({
+    reservedKilograms: 600,
+    shortfallKilograms: 1,
+  });
+  expect(game.refuelTanker().ok).toBe(false);
+  expect(game.snapshot().crew.returnIds).toHaveLength(4);
+});
+
 it("holds and burns 600 kg to fly four, rejecting all further cargo", () => {
   const game = changed(load(), (state) => {
     for (const line of state.bulkResources)

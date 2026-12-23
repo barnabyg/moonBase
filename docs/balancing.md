@@ -568,3 +568,13 @@ From 100, five passenger flights total 3,000 kg and $1,150M. Arrive at 120 on da
 ### Starting at 120
 
 All three direct branches reached all eight goals after 127,440 minutes (17 min 42 s at 20×). Garden 6 took 333 s, observatory 21 took 334 s, and spacecraft works 6 took 341 s to the next daily check. The first two made 880 spares against 257 and 261 used at the deadline. Spacecraft works turned locally made panels into three 60 kg shipments, the first reaching Earth on day 18. Waiting for Robot loading mattered. Fixed departure three days after ordering failed on a later flight. At day 89 Funding was $2,500M including $360M in sales, with 73,734 kg ice and 1.65 mSv Director dose. These bases begin with a fresh Director. The adjacent campaign trials above measure the separate risk of arriving late.
+
+## Orbital refuelling (catalogue 139)
+
+A 1,000 kg order pays $300M immediately every 20 Earth Days at most. That is $0.30M per kg against $1.20M for an Earth Export. Filling every order takes 50 kg per Earth Day on average, above the 24 kg a single standard Plant produces in uninterrupted operation. One Plant and a tank hold 1,050 kg, enough for a sale with little lift reserved. Keeping 600 kg for the Lander takes another tank. The unassisted Campaign sells nothing in orbit.
+
+## Workshop orders
+
+A tank shell trades 600 kg of surplus metals and 48 productive Workshop hours for 480 kg of Payload Mass and $60M saved, excluding any Launch fee. In that time the same Workshop could make two spare Components. The 120 kg cooler remains an Import. Passive Campaigns continue making spares until switched off.
+
+A vault section uses 650 kg of metals and 72 productive hours, enough time for three spare Components. Each replaces a 500 kg, $500M Import. Making all eight for a Buried Habitat takes 5,200 kg of metals and 24 productive Earth Days in one Workshop. The airlock and deep life support core still need 1,300 kg of Payload Mass.

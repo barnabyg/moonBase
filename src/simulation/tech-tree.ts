@@ -72,6 +72,8 @@ export function unlockDesign(
   }
   state.science -= design.scienceCost;
   state.unlockedDesignIds.push(design.id);
+  if (design.id === catalogue.orbitalRefuelling.designId)
+    state.orbitalRefuelling = { firstOpening: state.elapsedMinutes };
   return {
     ok: true,
     event: {

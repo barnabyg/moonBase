@@ -109,7 +109,6 @@ window.addEventListener("resize", () => {
   holds.startAfresh();
 });
 const showResult = createRefusal(container);
-const launchManifest = createLaunchManifestScreen(container, campaign);
 // Finds on the map what a panel lists. The panels are made before the map
 // and the pop-up it needs, so it asks for them only once it is used.
 const findOnMap: MapFinder = {
@@ -128,9 +127,14 @@ const report = createMissionDirectorReportScreen(container);
 const workPanel = createWorkPanel(rightColumn, campaign);
 const basePanel = createBasePanel(rightColumn, campaign, showResult, findOnMap);
 const notifications = createNotificationList(rightColumn, campaign);
-// A Design unlocking is the one notification that doesn't come from
-// advance(): the unlockDesign command returns it in its result, so the Tech
-// Tree screen passes it on here. Everything else the game loop hears.
+// Immediate commands send their notifications without waiting for advance().
+const launchManifest = createLaunchManifestScreen(
+  container,
+  campaign,
+  (event) => {
+    notifications.add([event]);
+  },
+);
 const techTree = createTechTreeScreen(container, campaign, (event) => {
   notifications.add([event]);
 });

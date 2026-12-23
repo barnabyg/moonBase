@@ -1233,6 +1233,10 @@ export const migrations: readonly Migration[] = [
   (document) => ({ ...document }),
   // 64 to 65: no three-Lunation history.
   (document) => ({ ...document }),
+  // 65 to 66: absent schedules open on resuming an eligible Campaign.
+  (document) => ({ ...document }),
+  // 66 to 67: no earlier Workshop orders.
+  (document) => ({ ...document }),
 ];
 
 /**

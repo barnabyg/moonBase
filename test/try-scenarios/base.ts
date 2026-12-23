@@ -22,7 +22,7 @@ import { findStructureType } from "../../src/simulation/construction";
  * Design unlocked and the Components of a second in stock. It plays only as
  * far as the Robot's building takes, on a save edited to have what it needs.
  */
-function workshopBaseSave(): string {
+export function workshopBaseSave(): string {
   const workshop = catalogue.structureTypes.find(({ id }) => id === "workshop");
   const array = catalogue.structureTypes.find(({ id }) => id === "solar-array");
   const loaded = loadCampaign(
@@ -228,7 +228,60 @@ export function splitNetworkSave(): string {
   return JSON.stringify(save, undefined, 2);
 }
 
+/** Enough imported parts to finish a Buried Habitat with one local section. */
+export function industrySave(): string {
+  const base = loadCampaign(workshopBaseSave());
+  if (!base.ok) throw new Error(base.message);
+  const tank = findStructureType("propellant-tank")?.components ?? [];
+  const loaded = loadCampaign(
+    saveWith(base.campaign, (state) => {
+      state.unlockedDesignIds.push("propellant-production", "buried-habitat");
+      addComponents(state, [
+        ...tank,
+        ...tank,
+        { componentId: "propellant-cooler", count: 1 },
+        { componentId: "vault-section", count: 7 },
+        { componentId: "deep-life-support-core", count: 1 },
+        { componentId: "airlock", count: 1 },
+        { componentId: catalogue.maintenance.spareComponentId, count: 30 },
+      ]);
+      fillStocks(state);
+    }),
+  );
+  if (!loaded.ok) throw new Error(loaded.message);
+  const { campaign } = loaded;
+  for (const position of [
+    { x: 60, y: 25 },
+    { x: 60, y: 35 },
+  ]) {
+    const plan = campaign.planConstruction({
+      structureTypeId: "propellant-tank",
+      position,
+    });
+    if (!plan.ok) throw new Error(plan.message);
+  }
+  for (let hours = 0; campaign.snapshot().constructions.length; hours++) {
+    if (hours > 72) throw new Error("The tanks were never finished.");
+    campaign.advance(60);
+  }
+  return saveWith(campaign, (state) => {
+    stockOf(state, "propellant", 1200);
+    stockOf(state, "metals", 3000);
+  });
+}
+
 export const baseScenarios: readonly TryScenario[] = [
+  {
+    id: "industry",
+    title:
+      "A Workshop, 3,000 kg of metals, two full propellant tanks and seven imported vault sections",
+    steps: [
+      "Open Launch manifest and find Orbital refuelling under Exports. Confirm once for $300M. Check that 200 kg of propellant remain.",
+      "In Base, order one vault section at the Workshop. Let the spare Component finish, then check that the Workshop takes 650 kg of metals. Save and reload during production.",
+      "Use Skip to next event through Night. The Workshop finishes the eighth section after Daylight returns. Plan a Buried Habitat with the seven imported sections and one local section. Order a tank shell to build another tank with the spare cooler.",
+    ],
+    save: industrySave,
+  },
   {
     id: "workshop",
     title:

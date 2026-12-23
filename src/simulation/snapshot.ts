@@ -1,3 +1,4 @@
+import { readRefuelling } from "./orbital-refuelling";
 import { readUndertakings } from "./undertakings";
 import { localFor } from "./fabrication";
 import { readCrew } from "./crew";
@@ -440,6 +441,7 @@ export interface Snapshot {
   readonly milestones: MilestonesSnapshot;
   /** The Exports to load onto the Lander, those aboard it, and what they come to. */
   readonly exports: ExportsSnapshot;
+  readonly orbitalRefuelling: ReturnType<typeof readRefuelling>;
   /**
    * Where the Lander's next take-off or landing will blast Plume Ejecta,
    * and how far it reaches, for placing Structures clear of it.
@@ -551,6 +553,7 @@ export function readSnapshot(state: CampaignState): Snapshot {
     unlockedDesignIds: [...state.unlockedDesignIds],
     milestones: readMilestones(state),
     exports: readExports(state),
+    orbitalRefuelling: readRefuelling(state),
     plumeEjecta: readPlumeEjecta(state),
     ended: copy(state.ended),
     robots: state.robots.map((robot) => ({
