@@ -527,5 +527,6 @@ export const workshop: StructureType = {
       drawKilowatts: 2,
     },
     workshopRecipe("propellant-tank-shell", "Propellant tank shells", 600, 48),
+    workshopRecipe("vault-section", "Vault sections", 650, 72),
   ],
 };

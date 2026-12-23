@@ -576,3 +576,5 @@ A 1,000 kg order pays $300M immediately every 20 Earth Days at most. That is $0.
 ## Workshop orders
 
 A tank shell trades 600 kg of surplus metals and 48 productive Workshop hours for 480 kg of Payload Mass and $60M saved, excluding any Launch fee. In that time the same Workshop could make two spare Components. The 120 kg cooler remains an Import. Passive Campaigns continue making spares until switched off.
+
+A vault section uses 650 kg of metals and 72 productive hours, enough time for three spare Components. Each replaces a 500 kg, $500M Import. Making all eight for a Buried Habitat takes 5,200 kg of metals and 24 productive Earth Days in one Workshop. The airlock and deep life support core still need 1,300 kg of Payload Mass.
