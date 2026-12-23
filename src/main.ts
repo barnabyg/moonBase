@@ -102,6 +102,14 @@ leftColumn.className = "left-column";
 const rightColumn = document.createElement("div");
 rightColumn.className = "right-column";
 container.append(topBarSlot, leftColumn, rightColumn);
+// Keep the columns and refusal below the controls when the top bar wraps.
+new ResizeObserver(([entry]) => {
+  if (entry)
+    container.style.setProperty(
+      "--top-bar-height",
+      `${entry.contentRect.height}px`,
+    );
+}).observe(topBarSlot);
 // Keeps the panels' lines from jumping as what they show changes. Lines
 // laid out at another width need other heights.
 const holds = createHolds(container);

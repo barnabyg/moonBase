@@ -17,8 +17,8 @@ export interface TopBar {
 
 /**
  * The bar across the top of the screen: the game clock and the part of the
- * Lunation, the game speed and skipping to the next event, the Funding
- * balance beside the button that opens the Launch manifest screen, the
+ * Lunation, the game speed and skipping to the next event, the Robot and
+ * human totals, the Funding balance beside the Launch manifest button, the
  * Science balance beside the buttons that open the Research Tasks and Tech
  * Tree screens, the buttons that open the Guide and the Mission Director's
  * Report, saving and loading, and,
@@ -99,6 +99,21 @@ export function createTopBar(
     }
   }
 
+  const population = document.createElement("div");
+  population.className = "top-bar__population";
+  function count(label: string): HTMLElement {
+    const caption = document.createElement("span");
+    caption.className = "top-bar__label";
+    caption.textContent = label;
+    const value = document.createElement("span");
+    value.setAttribute("role", "status");
+    value.setAttribute("aria-label", label);
+    population.append(caption, value);
+    return value;
+  }
+  const robots = count("Robots");
+  const humans = count("Humans");
+
   const funding = document.createElement("div");
   funding.className = "top-bar__funding";
   const fundingLabel = document.createElement("span");
@@ -159,7 +174,15 @@ export function createTopBar(
   help.className = "top-bar__help";
   help.append(guide, report);
 
-  bar.append(time, speedGroup, funding, science, help, saveButtons(showResult));
+  bar.append(
+    time,
+    speedGroup,
+    population,
+    funding,
+    science,
+    help,
+    saveButtons(showResult),
+  );
   if (fullScreen !== undefined) bar.append(fullScreenButton(fullScreen));
   if (exit !== undefined) bar.append(exitButton(exit));
   container.append(bar);
@@ -183,6 +206,14 @@ export function createTopBar(
       lunation.classList.toggle(
         "top-bar__lunation--night",
         snapshot.lunation.part !== "daylight",
+      );
+      setText(robots, String(snapshot.robots.length));
+      // The Mission Director has no entry in the Crew roster.
+      setText(
+        humans,
+        String(
+          1 + snapshot.crew.residents.length + snapshot.crew.stranded.length,
+        ),
       );
       setText(fundingValue, formatFunding(snapshot.fundingMillionDollars));
       setText(scienceValue, String(snapshot.science));
