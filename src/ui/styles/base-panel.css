@@ -178,3 +178,23 @@
   padding: 1px 7px;
   font-size: 0.75rem;
 }
+
+.entry__actions:has(.workshop-order:not([hidden])) {
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  justify-content: flex-end;
+}
+.workshop-order {
+  flex-basis: 100%;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.workshop-order summary {
+  cursor: pointer;
+}
+.workshop-order input {
+  width: 5rem;
+}
+.workshop-order p {
+  margin: 4px 0;
+}

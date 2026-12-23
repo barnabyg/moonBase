@@ -82,6 +82,8 @@ export function formatEvent(
       return "Daylight has come";
     case "lights-switched-off":
       return "Lights switching off to save power, so the battery banks carry the rest of the base through the Night";
+    case "workshop-unit-completed":
+      return `Workshop delivered 1 ${componentInSentence(event.componentId)} to the Stockpile. ${event.remaining ? `${event.remaining} left.` : "Order complete."}`;
     case "construction-completed":
       return `${structureLabel(event.structureTypeId)} commissioned`;
     case "structure-dismantled": {

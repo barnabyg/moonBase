@@ -548,6 +548,7 @@ const structure: Decoder<StructureState> = (() => {
     localComponents: optional(list(componentCount)),
     purified: optional(boolean),
     recipeId: optional(text),
+    workshopRemaining: optional(wholeNumber),
     batch: optional(
       object({
         recipeId: text,

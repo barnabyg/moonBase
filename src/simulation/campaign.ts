@@ -388,9 +388,14 @@ export interface Campaign {
    * Has a commissioned Plant run another of its recipes, from the next
    * game-minute on. It is a setting, not a Construction, so no Robot works
    * on it. It is refused for a Structure that isn't a commissioned Plant,
-   * or a recipe the Plant doesn't have.
+   * or a recipe the Plant doesn't have. A finite Workshop order needs a
+   * positive whole quantity. Selecting spares cancels unstarted units.
    */
-  setPlantRecipe(structureId: string, recipeId: string): SetRecipeResult;
+  setPlantRecipe(
+    structureId: string,
+    recipeId: string,
+    quantity?: number,
+  ): SetRecipeResult;
   /**
    * Switches a commissioned Plant off, so that it starts no new batch once
    * any it has started is finished, drawing no power and taking no inputs,
@@ -913,7 +918,7 @@ function campaignFrom(state: CampaignState): Campaign {
       planExportLoading(state);
       return deepFreeze(result);
     },
-    setPlantRecipe(structureId, recipeId) {
+    setPlantRecipe(structureId, recipeId, quantity) {
       if (state.ended !== undefined) {
         return deepFreeze({
           ok: false,
@@ -921,7 +926,7 @@ function campaignFrom(state: CampaignState): Campaign {
           message: CAMPAIGN_OVER,
         });
       }
-      return deepFreeze(setPlantRecipe(state, structureId, recipeId));
+      return deepFreeze(setPlantRecipe(state, structureId, recipeId, quantity));
     },
     switchPlant(structureId, setting) {
       if (state.ended !== undefined) {
@@ -1098,7 +1103,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
     events.push(...runProjects(state, crewRates));
   advanceUndertakings(state, crewRates);
   runPayroll(state, events);
-  runPlants(state, crewRates);
+  runPlants(state, crewRates, events);
   events.push(...runGreenhouses(state, crewRates));
   events.push(...runInfraredTelescopes(state));
   events.push(...runRadioArrays(state));

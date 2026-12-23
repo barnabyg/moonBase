@@ -186,7 +186,7 @@ A Structure there for how it looks and what it means, not for what it does: a fl
 _Avoid_: ornament, monument, cosmetic
 
 **Workshop**:
-A Plant that makes spare Components from metals at the base, so that they no longer need a Launch.
+A Plant that makes spare Components from metals by default and can take a finite order for heavy Components, including propellant tank shells.
 _Avoid_: factory, fabricator, printer
 
 **Domestic wastewater**:

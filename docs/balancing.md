@@ -572,3 +572,7 @@ All three direct branches reached all eight goals after 127,440 minutes (17 min 
 ## Orbital refuelling (catalogue 139)
 
 A 1,000 kg order pays $300M immediately every 20 Earth Days at most. That is $0.30M per kg against $1.20M for an Earth Export. Filling every order takes 50 kg per Earth Day on average, above the 24 kg a single standard Plant produces in uninterrupted operation. One Plant and a tank hold 1,050 kg, enough for a sale with little lift reserved. Keeping 600 kg for the Lander takes another tank. The unassisted Campaign sells nothing in orbit.
+
+## Workshop orders
+
+A tank shell trades 600 kg of surplus metals and 48 productive Workshop hours for 480 kg of Payload Mass and $60M saved, excluding any Launch fee. In that time the same Workshop could make two spare Components. The 120 kg cooler remains an Import. Passive Campaigns continue making spares until switched off.

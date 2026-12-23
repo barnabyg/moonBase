@@ -27,6 +27,12 @@ export type GameEvent =
       readonly earnedMillionDollars: number;
     }
   | {
+      readonly kind: "workshop-unit-completed";
+      readonly componentId: string;
+      readonly remaining: number;
+      readonly atMinute: number;
+    }
+  | {
       readonly kind: "food-harvested";
       readonly structureId: string;
       readonly atMinute: number;

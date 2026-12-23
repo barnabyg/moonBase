@@ -1,3 +1,10 @@
+import type { GameEvent } from "./events";
+import {
+  freeMetals,
+  orderProblem,
+  stopOrders,
+  workshopForecast,
+} from "./workshop";
 import { facility } from "../catalogue/community";
 import { fabricationProblem, recordProduction } from "./fabrication";
 import {
@@ -143,6 +150,7 @@ export type PlantStopSnapshot =
 
 /** Whether a Plant is running, why not if it isn't, and how far its batch has got. */
 export interface PlantSnapshot {
+  readonly workshop?: ReturnType<typeof workshopForecast>;
   /** Advanced filter fitted for subsequent batches. */
   readonly purified?: boolean;
   /** Whether it worked on a batch during the latest game-minute. */
@@ -258,6 +266,7 @@ export function setPlantRecipe(
   state: CampaignState,
   structureId: string,
   recipeId: string,
+  quantity?: number,
 ): SetRecipeResult {
   const structure = state.structures.find(
     (candidate) => candidate.id === structureId,
@@ -289,6 +298,16 @@ export function setPlantRecipe(
   if (recipeId === "thin-film-panels") {
     const problem = fabricationProblem(state);
     if (problem) return refuse("unknown-recipe", problem);
+  }
+  if (structure.structureTypeId === "workshop") {
+    if (recipeId !== "spare-components") {
+      const problem = orderProblem(state, structure, recipeId, quantity);
+      if (problem) return refuse("unknown-recipe", problem);
+      structure.workshopRemaining = quantity;
+      structure.switchedOff = false;
+    } else if (structure.workshopRemaining) {
+      stopOrders(structure);
+    }
   }
   structure.recipeId = recipeId;
   // Why it waited may not hold for the new recipe.
@@ -418,11 +437,22 @@ function spaceClaimKey(resource: ResourceRef): string {
 
 /**
  * How many kilograms of a resource a Plant may take as it starts a batch: all
- * there is of a bulk resource but propellant, of propellant what is above what the
+ * there is of an ordinary bulk resource, excluding pending metals Exports for
+ * Workshop orders. Of propellant, what is above what the
  * Lander needs for the Exports set to load (see `propellantKeptForTheLander`), and
  * of a life support stock what is above the Mission Director's reserve.
  */
-function amountToTake(state: CampaignState, resource: ResourceRef): number {
+function amountToTake(
+  state: CampaignState,
+  resource: ResourceRef,
+  recipe: PlantRecipe,
+): number {
+  if (
+    resource.kind === "bulk-resource" &&
+    resource.resourceId === "metals" &&
+    recipe.orderOnly
+  )
+    return freeMetals(state);
   if (resource.kind === "life-support") {
     return kilogramsAboveReserve(state, resource.stockId);
   }
@@ -442,7 +472,7 @@ function shortInput(
 ): ResourceRef | undefined {
   return recipe.inputs.find(
     (flow) =>
-      amountToTake(state, flow.resource) -
+      amountToTake(state, flow.resource, recipe) -
         (claims.get(claimKey(flow.resource)) ?? 0) <
       batchKilograms(recipe, flow) - AMOUNT_TOLERANCE,
   )?.resource;
@@ -595,6 +625,7 @@ export function plantDrawKilowatts(
 export function runPlants(
   state: CampaignState,
   crewRates: ReadonlyMap<string, number>,
+  events?: GameEvent[],
 ): void {
   for (const structure of state.structures) {
     if (!isPlant(structure) || !structure.powered) continue;
@@ -612,6 +643,11 @@ export function runPlants(
       }
       structure.batch = { recipeId: recipe.id, minutesWorked: 0 };
       if (structure.purified) structure.batch.purified = true;
+      // A paid Batch owns its recipe. Stop after it unless the player orders more.
+      if (structure.workshopRemaining !== undefined) {
+        structure.workshopRemaining -= 1;
+        if (structure.workshopRemaining === 0) stopOrders(structure);
+      }
     }
     const working = workingRecipeOf(structure);
     const minutes =
@@ -654,7 +690,18 @@ export function runPlants(
       working.id === "array-masts"
     )
       state.furnaceBatch = true;
-    if (structure.structureTypeId === "array-works")
+    const ordered = working.orderOnly;
+    if (ordered)
+      events?.push({
+        kind: "workshop-unit-completed",
+        componentId: working.id,
+        remaining:
+          structure.recipeId === working.id
+            ? (structure.workshopRemaining ?? 0)
+            : 0,
+        atMinute: state.elapsedMinutes,
+      });
+    if (ordered || structure.structureTypeId === "array-works")
       recordProduction(state, componentOutputs(working));
     addToStock(state, componentOutputs(working));
     recordSpareComponents(state, {
@@ -944,6 +991,9 @@ export function readPlant(
   const batch = readBatch(structure);
   const more = {
     ...readMakesMore(state, structure),
+    ...(structure.structureTypeId === "workshop"
+      ? { workshop: workshopForecast(state, structure) }
+      : {}),
     ...(structure.purified ? { purified: true } : {}),
   };
   // Switched off between batches, it starts no other: it says so at once.
@@ -1070,7 +1120,7 @@ function readStop(
     // A Plant later in the game-minute may have made enough since, for it
     // to start a batch in the next one.
     kilograms: Math.min(
-      Math.max(amountToTake(state, stop.resource), 0),
+      Math.max(amountToTake(state, stop.resource, recipe), 0),
       needed,
     ),
     kilogramsNeeded: needed,

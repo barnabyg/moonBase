@@ -1512,6 +1512,8 @@ export interface StockFill {
  * and a batch it has started waits through the Night for the next Daylight.
  */
 export interface PlantRecipe {
+  /** Requires a finite Workshop order. */
+  readonly orderOnly?: true;
   /** Unique among its Plant's recipes. */
   readonly id: string;
   /** How the player sees it, for example "Metals and silicon". */

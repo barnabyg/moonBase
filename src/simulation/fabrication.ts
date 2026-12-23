@@ -1,3 +1,4 @@
+import { availableImport, validWorkshop, workshopRecipes } from "./workshop";
 import { componentsFor, type ConstructionState } from "./construction";
 import { catalogue, projectComplete, type ComponentCount } from "../catalogue";
 import type { CampaignState } from "./campaign";
@@ -18,7 +19,7 @@ export function fabricationProblem(
     return "Unlock Thin-film solar cells in the Tech Tree first.";
   return undefined;
 }
-// Only the Array works makes these parts. Dismantling returns generic spares,
+// Dismantling returns generic spares,
 // so installation permanently removes a part from the available local supply.
 export interface Production {
   componentId: string;
@@ -98,6 +99,7 @@ export function discardUsed(
 }
 
 export function validProduction(state: CampaignState) {
+  if (!state.structures.every((s) => validWorkshop(state, s))) return false;
   const records = state.production ?? [];
   const ids = new Set(records.map((r) => r.componentId));
   if (ids.size !== records.length) return false;
@@ -139,6 +141,10 @@ export function validProduction(state: CampaignState) {
   }
   for (const { componentId, made, installed, discarded } of records) {
     if (
+      !(
+        workshopRecipes().some((r) => r.id === componentId) &&
+        availableImport(state, componentId)
+      ) &&
       !["solar-panel", "thin-film-solar-panel", "array-mast"].includes(
         componentId,
       )

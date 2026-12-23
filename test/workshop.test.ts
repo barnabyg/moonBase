@@ -21,6 +21,7 @@ import {
   summariseStock,
 } from "../src/ui/status-panel-text";
 import { formatPlant, formatPlantRates } from "../src/ui/structure-state";
+import { loadSample } from "./sample-saves";
 import { scenario } from "./scenario";
 import { changed, worn, type SavedState } from "./worn";
 
@@ -705,5 +706,117 @@ describe("the spare Components forecast with a Workshop", () => {
       state: { spareComponentsWarnedMinutes: number | null };
     };
     expect(document.state.spareComponentsWarnedMinutes).toBeNull();
+  });
+});
+
+describe("finite Workshop orders", () => {
+  const shell = "propellant-tank-shell";
+  function ready(stock = 1200) {
+    return changed(workshopBase(0), (state) => {
+      (state as EditedState).unlockedDesignIds.push("propellant-production");
+      for (const s of state.bulkResources)
+        if (s.resourceId === "metals") s.kilograms = stock;
+      for (const part of state.stockpile.components)
+        if (part.componentId === "propellant-cooler") part.count = 1;
+    });
+  }
+  function shells(game: Campaign) {
+    return game
+      .snapshot()
+      .stockpile.components.find((c) => c.componentId === shell)?.count;
+  }
+  it("refuses locked, invalid and duplicate orders without charging", () => {
+    const locked = workshopBase();
+    const { id } = workshopOf(locked.snapshot());
+    expect(locked.setPlantRecipe(id, shell, 1).ok).toBe(false);
+    const game = ready();
+    const before = game.save();
+    for (const quantity of [undefined, 0, -1, 1.5, Infinity])
+      expect(game.setPlantRecipe(id, shell, quantity).ok).toBe(false);
+    expect(game.save()).toBe(before);
+    expect(game.setPlantRecipe(id, shell, 2).ok).toBe(true);
+    const queued = game.save();
+    expect(game.setPlantRecipe(id, shell, 3).ok).toBe(false);
+    expect(game.save()).toBe(queued);
+  });
+  it("rejects an empty queue with an active order recipe", () => {
+    const game = ready();
+    game.setPlantRecipe(workshopOf(game.snapshot()).id, shell, 2);
+    const document = JSON.parse(game.save()) as {
+      state: { structures: { workshopRemaining?: number }[] };
+    };
+    for (const structure of document.state.structures)
+      if (structure.workshopRemaining) structure.workshopRemaining = 0;
+    expect(loadCampaign(JSON.stringify(document)).ok).toBe(false);
+  });
+  it("preserves a pending Export and starts the last Batch only once the metals are free", () => {
+    const game = ready();
+    const { id } = workshopOf(game.snapshot());
+    expect(game.setPlantRecipe(id, shell, 2).ok).toBe(true);
+    const resumed = changed(game, () => {});
+    resumed.advance(1);
+    expect(metals(resumed.snapshot())).toBe(600);
+    expect(
+      resumed.loadExports([{ resourceId: "metals", kilograms: 1 }]).ok,
+    ).toBe(true);
+    resumed.advance(48 * 60);
+    expect(shells(resumed)).toBe(1);
+    expect(workshopOf(resumed.snapshot()).plant?.stoppedFor).toMatchObject({
+      reason: "no-input",
+      kilograms: 599,
+      kilogramsNeeded: 600,
+    });
+    expect(resumed.loadExports([]).ok).toBe(true);
+    resumed.advance(1);
+    expect(metals(resumed.snapshot())).toBe(0);
+    const last = changed(resumed, () => {});
+    const events = last.advance(48 * 60);
+    expect(
+      events.filter((e) => e.kind === "workshop-unit-completed"),
+    ).toHaveLength(1);
+    expect(shells(last)).toBe(2);
+    expect(workshopOf(last.snapshot()).switchedOff).toBe(true);
+  });
+  it("resumes a paid Batch after damage without a second charge", () => {
+    const game = ready(600);
+    const { id } = workshopOf(game.snapshot());
+    game.setPlantRecipe(id, shell, 1);
+    game.advance(120);
+    const broken = worn(game, id, 0, 0);
+    broken.advance(100);
+    expect(workshopOf(broken.snapshot()).plant?.batch?.minutesLeft).toBe(
+      48 * 60 - 120,
+    );
+    const repaired = worn(broken, id, 100);
+    repaired.advance(48 * 60 - 120);
+    expect(shells(repaired)).toBe(1);
+    expect(metals(repaired.snapshot())).toBe(0);
+  });
+  it("cancels only queued units and installs a local shell with an imported cooler", () => {
+    const game = loadSample("version-67.moonbase");
+    const { id, plant } = workshopOf(game.snapshot());
+    expect(plant?.workshop?.unstarted).toBe(1);
+    expect(game.setPlantRecipe(id, "spare-components").ok).toBe(true);
+    const resumed = changed(game, () => {});
+    resumed.advance(79);
+    expect(shells(resumed)).toBe(0);
+    expect(resumed.advance(1)).toContainEqual(
+      expect.objectContaining({
+        kind: "workshop-unit-completed",
+        remaining: 0,
+      }),
+    );
+    expect(shells(resumed)).toBe(1);
+    plan(resumed, "propellant-tank", secondWorkshopSite);
+    buildAll(resumed);
+    const built = changed(resumed, () => {}).snapshot();
+    expect(
+      built.structures.find((s) => s.structureTypeId === "propellant-tank")
+        ?.localComponents,
+    ).toEqual([{ componentId: shell, count: 1 }]);
+    expect(
+      built.crew.availableLocal.find((c) => c.componentId === shell)?.count,
+    ).toBe(0);
+    expect(metals(built)).toBe(900);
   });
 });
