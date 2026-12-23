@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { addDiggingConveyor } from "./bucket-wheel";
 import {
   boxAt,
   detailParts,
@@ -52,6 +53,7 @@ interface PlantShape {
  * can be built, and the Robot and Rover can go, under or beside it.
  */
 export interface PlantHaulLine {
+  readonly kind: "ice" | "regolith";
   /** The vessel it starts from, across and front to back, as `PlantVessel.at`. */
   readonly from: readonly [number, number];
   /**
@@ -205,7 +207,7 @@ const COLD_TRAP_ICE_LINE: PlantShape = {
   feederAt: 1.6,
   // Straight back, so that a row of them side by side, as the long game
   // builds, lies in parallel lines rather than across one another.
-  haulLine: { from: [-1.5, 0], heading: 0, lengthMetres: 17 },
+  haulLine: { kind: "ice", from: [-1.5, 0], heading: 0, lengthMetres: 17 },
 };
 
 /**
@@ -217,13 +219,13 @@ const BUCKET_WHEEL_DIGGER: PlantShape = {
   name: "Bucket-wheel digger",
   plinth: [5, 3],
   vessels: [
-    { kind: "tank", at: [-1.5, 0], scale: 0.6 },
+    { kind: "hopper", at: [-1.5, 0], scale: 0.9 },
     { kind: "conveyor", at: [0.05, 0], scale: 0.7 },
   ],
   feederAt: 1.6,
   // Straight back, as a cold-trap ice line's, so that side by side they lie
   // in parallel lines.
-  haulLine: { from: [-1.5, 0], heading: 0, lengthMetres: 10 },
+  haulLine: { kind: "regolith", from: [-1.5, 0], heading: 0, lengthMetres: 10 },
 };
 
 /**
@@ -392,14 +394,11 @@ function plantPipes(shape: PlantShape, detail: DetailParts): void {
  * Drawn along -z from the vessel, then turned to its heading, in a group of
  * its own named `HAUL_LINE_NAME`.
  */
-function createHaulLine(
-  { from, heading, lengthMetres }: PlantHaulLine,
+function addIcePipe(
+  haulLine: THREE.Group,
+  lengthMetres: number,
   glow: THREE.Material,
-): THREE.Group {
-  const haulLine = new THREE.Group();
-  haulLine.name = HAUL_LINE_NAME;
-  haulLine.position.set(from[0], 0, from[1]);
-  haulLine.rotation.y = heading;
+): void {
   const y = HAUL_LINE_HEIGHT;
   const pipeEnd = lengthMetres - HAUL_LINE_HEAD_LENGTH;
   const intakeAt = lengthMetres - 0.45;
@@ -454,7 +453,6 @@ function createHaulLine(
   // A band round the pump house that glows while the Plant works.
   detail.add(glow, boxAt(1.34, 0.08, 1.0, [0, 1.1, -(pipeEnd + 0.7)]));
   haulLine.add(...detail.meshes());
-  return haulLine;
 }
 
 /**
@@ -575,8 +573,18 @@ export function createPlantModel(shape: PlantShape): StructureModel {
   }
   upper.add(fan);
   // It rises with the vessels during Assembly, as it is scaled with them.
+  let wheel: THREE.Group | undefined;
+  let lastTurn: number | undefined;
   if (shape.haulLine !== undefined) {
-    upper.add(createHaulLine(shape.haulLine, glow));
+    const { kind, from, heading, lengthMetres } = shape.haulLine;
+    const line = new THREE.Group();
+    line.name = HAUL_LINE_NAME;
+    line.position.set(from[0], 0, from[1]);
+    line.rotation.y = heading;
+    if (kind === "regolith")
+      wheel = addDiggingConveyor(line, lengthMetres, glow);
+    else addIcePipe(line, lengthMetres, glow);
+    upper.add(line);
   }
   plant.add(upper);
   return {
@@ -593,6 +601,12 @@ export function createPlantModel(shape: PlantShape): StructureModel {
     setCharge: () => undefined,
     setLit: () => undefined,
     setRunning(running, realSeconds) {
+      if (wheel) {
+        // One revolution in eight seconds, without jumping on restart.
+        if (running && lastTurn !== undefined)
+          wheel.rotation.x += ((realSeconds - lastTurn) * Math.PI) / 4;
+        lastTurn = running ? realSeconds : undefined;
+      }
       if (running) {
         fan.rotation.y = realSeconds * PLANT_FAN_TURNS_PER_SECOND * Math.PI * 2;
       }
