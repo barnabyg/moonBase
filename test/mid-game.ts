@@ -48,6 +48,16 @@ function prepare(act: 3 | 4) {
         "far-crater-rim",
         "lava-tube-skylight",
       ];
+      // Both builds lack just the part a Workshop can make.
+      const imports = new Map<string, number>([
+        [shell, 0],
+        ["propellant-cooler", 1],
+        [vault, 7],
+        ["deep-life-support-core", 1],
+        ["airlock", 1],
+      ] as const);
+      for (const stock of s.stockpile.components)
+        stock.count = imports.get(stock.componentId) ?? stock.count;
       if (act === 4) s.science = 1740;
       s.fundingMillionDollars = act === 4 ? 293 : 575;
       stockOf(s, "metals", act === 3 ? 700 : 10000);
@@ -105,12 +115,13 @@ export function play(
   const dispatches = [0, 7 * day, 14 * day];
   const tanker = 24 * day;
   const end = 30 * day;
-  const stops = [...dispatches, tanker, end];
+  const stops = [4 * day, ...dispatches.slice(1), tanker, end];
   let dusk: Snapshot | undefined;
   const events = [];
   for (let t = 0; t < end;) {
     if (site && dispatches.includes(t))
       succeed(game.startExpedition(site), site);
+    if (t === 4 * day) checkConstruction(game, route);
     if (all && t === tanker) {
       expect(kg(game.snapshot(), "propellant")).toBe(1011);
       succeed(game.refuelTanker(), "Late tanker");
@@ -193,5 +204,33 @@ function orderAtBase(game: Campaign, start: Snapshot, route: Route) {
     if (!shop) throw Error("Missing Workshop");
     succeed(game.setPlantRecipe(shop.id, recipe, 1), recipe);
     if (shop.switchedOff) succeed(game.switchPlant(shop.id, "on"), "Workshop");
+  }
+}
+
+function checkConstruction(game: Campaign, route: Route) {
+  // Probe separate copies so site work never changes the measured production.
+  for (const [structureTypeId, componentId] of [
+    ["propellant-tank", shell],
+    ["buried-habitat", vault],
+  ] as const) {
+    const copy = load(game.save());
+    const plan = copy.planConstruction({
+      structureTypeId,
+      position: { x: -18, y: 8 },
+    });
+    if (!plan.ok) throw Error(plan.message);
+    const site = copy
+      .snapshot()
+      .constructions.find((c) => c.id === plan.constructionId);
+    if (!site) throw Error("Missing Construction");
+    if (route === "combined" || route === componentId) {
+      expect(site.waiting).toBeUndefined();
+      expect(site.localComponents).toEqual([{ componentId, count: 1 }]);
+    } else {
+      expect(site.waiting).toMatchObject({
+        reason: "missing-components",
+        missing: [{ componentId, count: 1 }],
+      });
+    }
   }
 }
