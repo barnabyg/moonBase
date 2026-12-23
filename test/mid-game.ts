@@ -79,7 +79,12 @@ type Route =
   | "ignored"
   | "driver"
   | "tanker";
-export function play(act: 3 | 4, route: Route, hourly = false) {
+export function play(
+  act: 3 | 4,
+  route: Route,
+  replay: "large advances" | "hourly with reload" = "large advances",
+) {
+  const hourly = replay === "hourly with reload";
   const save = prepare(act);
   let game = load(save);
   const start = game.snapshot();

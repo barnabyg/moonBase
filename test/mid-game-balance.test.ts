@@ -19,10 +19,10 @@ it.each([
 );
 
 // A tanker pays immediately. Elapsed minutes below are for work finished on advance.
-it.each([false, true])(
-  "combining all four activities, hourly with reload = %s",
-  (hourly) => {
-    expect(play(4, "combined", hourly)).toEqual({
+it.each(["large advances", "hourly with reload"] as const)(
+  "combining all four activities, %s",
+  (replay) => {
+    expect(play(4, "combined", replay)).toEqual({
       funding: 500,
       science: 180,
       receipts: [2880, 4260, 5700, 9005, 19039, 29108],
