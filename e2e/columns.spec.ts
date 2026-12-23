@@ -23,6 +23,26 @@ test.describe("on the smallest window the game is laid out for", () => {
   test("the columns leave the map well over half of it", async ({ page }) => {
     expect(await mapShare(page)).toBeGreaterThan(0.55);
   });
+
+  test("the population and controls fit above the panels", async ({ page }) => {
+    await page.goto("/?seed=1");
+    const bar = page.getByRole("region", { name: "Game controls" });
+    for (const name of ["Robots", "Humans"]) {
+      const total = bar.getByRole("status", { name, exact: true });
+      await expect(total).toHaveText("1");
+      await expect(total).toBeInViewport({ ratio: 1 });
+    }
+    await expect(
+      bar.getByRole("button", { name: "Load", exact: true }),
+    ).toBeInViewport({ ratio: 1 });
+    const panel = page.getByRole("complementary", { name: "Status panel" });
+    const bottom = await bar.evaluate(
+      (el) => el.getBoundingClientRect().bottom,
+    );
+    expect(
+      await panel.evaluate((el) => el.getBoundingClientRect().top),
+    ).toBeGreaterThan(bottom);
+  });
 });
 
 test.describe("on a wide window", () => {

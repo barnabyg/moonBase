@@ -14,7 +14,8 @@
   --progress: #a7b4c4;
   --meter-track: rgb(255 255 255 / 10%);
   --gutter: 12px;
-  --top-bar-height: 52px;
+  --top-bar-min-height: 52px;
+  --top-bar-height: var(--top-bar-min-height);
   --left-column-width: 340px;
   --right-column-width: 300px;
 }

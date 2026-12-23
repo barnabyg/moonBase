@@ -37,8 +37,11 @@ test("a Rover bought on the Launch manifest lands, and with a second Robot two E
   await addRover.click();
   await manifest.getByRole("button", { name: "Add one Robot" }).click();
   await manifest.getByRole("button", { name: "Close" }).click();
+  const robots = page.getByRole("status", { name: "Robots", exact: true });
+  await expect(robots).toHaveText("1");
   await page.getByRole("button", { name: "Send the Lander" }).click();
   await skipUntil(page, /Lander landed with .*Rover/);
+  await expect(robots).toHaveText("2");
 
   await page.getByRole("button", { name: "Launch manifest" }).click();
   await expect(addRover).toBeDisabled();
@@ -92,6 +95,7 @@ test("a Rover bought on the Launch manifest lands, and with a second Robot two E
     await page.getByRole("button", { name: "Skip to next event" }).click();
   }
   await expect(line).toHaveText(/^Expedition 2 under way, next back in /);
+  await expect(robots).toHaveText("2");
   await skipUntil(page, /Expedition back with 200 kg of water ice/);
   await expect(send).toBeEnabled();
   await send.click();

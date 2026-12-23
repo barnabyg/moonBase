@@ -5,13 +5,24 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 18px;
-  min-height: var(--top-bar-height);
+  min-height: var(--top-bar-min-height);
+  max-width: 100%;
   padding: 6px 14px;
   font-variant-numeric: tabular-nums;
 }
 
 .top-bar p {
   margin: 0;
+}
+
+.top-bar__population {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 8px;
+  text-align: right;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .top-bar__clock {

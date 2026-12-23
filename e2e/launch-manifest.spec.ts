@@ -575,6 +575,8 @@ test("a return flight displaces Exports, frees a berth and brings the same candi
   const scenario = tryScenarios.find((s) => s.id === "crew-return");
   if (!scenario) throw Error("Expected crew-return");
   await loadSave(page, info, scenario.save());
+  const humans = page.getByRole("status", { name: "Humans" });
+  await expect(humans).toHaveText("5");
   const open = page.getByRole("button", { name: "Launch manifest" });
   await open.click();
   const screen = page.getByRole("dialog", { name: "Launch manifest" });
@@ -592,6 +594,7 @@ test("a return flight displaces Exports, frees a berth and brings the same candi
   await button("Close").click();
   await page.getByRole("button", { name: "Send the Lander" }).click();
   await skipUntil(page, "Lander reached Earth");
+  await expect(humans).toHaveText("4");
   await open.click();
   await expect(screen).toContainText("3 residents");
   await button("Book Nia Okafor").click();
@@ -626,10 +629,13 @@ test("named Crew can be edited before Earth departure and move in after a saved 
   await (await download).saveAs(file);
   await page.reload();
   await loadSave(page, info, readFileSync(file, "utf8"));
+  const humans = page.getByRole("status", { name: "Humans" });
+  await expect(humans).toHaveText("1");
   await open.click();
   await expect(button("Remove Nia Okafor")).toBeDisabled();
   await button("Close").click();
   await skipUntil(page, "Lander landed");
+  await expect(humans).toHaveText("5");
   await open.click();
   await expect(screen).toContainText("4 residents");
   await expect(screen).toContainText("Nia Okafor");
