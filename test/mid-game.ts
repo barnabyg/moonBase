@@ -97,13 +97,16 @@ export function play(act: 3 | 4, route: Route, hourly = false) {
     ? station
     : [station, crater, heritage].find((x) => x === route);
   orderAtBase(game, start, route);
+  const dispatches = [0, 7 * day, 14 * day];
+  const tanker = 24 * day;
   const end = 30 * day;
+  const stops = [...dispatches, tanker, end];
   let dusk: Snapshot | undefined;
   const events = [];
   for (let t = 0; t < end;) {
-    if (site && t % (7 * day) === 0 && t < 21 * day)
+    if (site && dispatches.includes(t))
       succeed(game.startExpedition(site), site);
-    if (all && t === 24 * day) {
+    if (all && t === tanker) {
       expect(kg(game.snapshot(), "propellant")).toBe(1011);
       succeed(game.refuelTanker(), "Late tanker");
       expect(game.refuelTanker().ok).toBe(false);
@@ -124,8 +127,7 @@ export function play(act: 3 | 4, route: Route, hourly = false) {
       expect(kg(dusk, "propellant") - kg(dawn, "propellant")).toBe(400);
       expect(kg(dusk, "metals") - kg(dawn, "metals")).toBeCloseTo(1200);
     }
-    const next =
-      [7, 14, 24, 30].map((d) => d * day).find((at) => at > t) ?? end;
+    const next = stops.find((at) => at > t) ?? end;
     const dt = hourly ? 60 : next - t;
     events.push(...game.advance(dt));
     t += dt;
