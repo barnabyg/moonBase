@@ -36,6 +36,7 @@ test("Large-scale Crew Habitats unlocks the infirmary in Life Support", async ({
     s.unlockedDesignIds.push("buried-habitat", "growing-halls");
   });
   const button = await loadPausedCampaign(page, 1, save);
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const build = page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Infirmary/ });
@@ -56,6 +57,7 @@ test("place and commission an infirmary, then staff both beds", async ({
   page,
 }) => {
   const button = await loadPausedCampaign(page, 1, beforeInfirmary().save());
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Infirmary/ })

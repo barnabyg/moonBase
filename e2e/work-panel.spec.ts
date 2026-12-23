@@ -11,6 +11,7 @@ test("work that can't go on is marked, listed below work under way and counted i
     .getByRole("group", { name: "Game speed" })
     .getByRole("button", { name: "Pause" })
     .click();
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const buildMenu = page.getByRole("complementary", { name: "Build menu" });
   // A parking area's Components aren't in the base's stock at the start,
   // and a solar array's are, so the one planned first waits for them.
@@ -106,6 +107,7 @@ test("in a window too short for the Work and Base panels, the Base panel scrolls
   );
   // Two Plants, and the row its two solar arrays share.
   await expect(structureEntries(page)).toHaveCount(3);
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Solar array/ })

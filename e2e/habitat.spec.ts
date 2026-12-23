@@ -15,11 +15,13 @@ test("the Mission Director moves from the Lander into a commissioned Habitat, wh
 
   // The Habitat needs power, so a solar array comes first and the Robot
   // cables the Habitat to it.
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const buildMenu = page.getByRole("complementary", { name: "Build menu" });
   await buildMenu.getByRole("button", { name: /Solar array/ }).click();
   await placeOnClearGround(page);
   await buildMenu.getByRole("button", { name: /Inflatable Habitat/ }).click();
   await placeOnClearGround(page);
+  await page.getByRole("tab", { name: "Status", exact: true }).click();
   const skip = page.getByRole("button", { name: "Skip to next event" });
   const notifications = page.getByRole("log", { name: "Notifications" });
   await skip.click();

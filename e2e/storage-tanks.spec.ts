@@ -77,11 +77,13 @@ test("a second water tank, picked from the build menu and commissioned, raises t
 }) => {
   // Early in the Daylight, as at Night the building takes half as long again.
   await loadTankBase(page, storageTanksSave({ nearNight: false }));
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Water tank/ })
     .click();
   const site = await placeOnClearGround(page);
+  await page.getByRole("tab", { name: "Status", exact: true }).click();
   await page.mouse.click(site.x, site.y);
   const popUp = page.getByRole("dialog", { name: "Water tank" });
   await expect(popUp).toContainText("under Construction");

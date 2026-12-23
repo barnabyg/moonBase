@@ -26,6 +26,7 @@ async function loadEverythingUnlocked(page: Page): Promise<void> {
     mimeType: "application/json",
     buffer: Buffer.from(scenario.save()),
   });
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
 }
 
 const offered = catalogue.structureTypes.filter(isInBuildMenu);
@@ -90,6 +91,7 @@ test("a new Campaign's build menu shows only the groups that offer something, in
   page,
 }) => {
   await page.goto("/?seed=1");
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const starting = new Set(
     catalogue.designs.filter(({ starting }) => starting).map(({ id }) => id),
   );
@@ -158,6 +160,7 @@ test("with every Design unlocked the build menu lists them by what they are for,
   ).toBeHidden();
 
   await page.reload();
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await expect(
     buildMenu.locator(".build-group > summary", { hasText: /^Power/ }),
   ).toBeVisible();
@@ -214,6 +217,7 @@ test("once Whipple shielding is unlocked, a tick in the Power group puts the nex
   page,
 }) => {
   await page.goto("/?seed=1");
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const buildMenu = page.getByRole("complementary", { name: "Build menu" });
   const shielded = buildMenu.getByRole("checkbox", {
     name: "Whipple-shielded cabinet",
@@ -255,4 +259,41 @@ test("once Whipple shielding is unlocked, a tick in the Power group puts the nex
   await expect(placement).toContainText(
     "Whipple-shielded large battery bank planned.",
   );
+});
+
+test("Status and Build share the left column and keep their scroll positions", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await loadEverythingUnlocked(page);
+  const build = page.getByRole("tab", { name: "Build", exact: true });
+  const status = page.getByRole("tab", { name: "Status", exact: true });
+  const menu = page.getByRole("complementary", { name: "Build menu" });
+  const info = page.getByRole("complementary", { name: "Status panel" });
+  await expect(info).toBeHidden();
+  await expect(
+    menu.getByRole("button", { name: /^Solar array/ }),
+  ).toBeVisible();
+  const height = await menu.evaluate((el) => el.clientHeight);
+  expect(height).toBeGreaterThan(550);
+  await menu.evaluate((el) => {
+    el.scrollTop = 100;
+  });
+  await build.press("ArrowLeft");
+  await expect(status).toBeFocused();
+  await expect(menu).toBeHidden();
+  expect(await info.evaluate((el) => el.clientHeight)).toBe(height);
+  await info.evaluate((el) => {
+    el.scrollTop = 80;
+  });
+  await status.press("ArrowRight");
+  await expect(build).toBeFocused();
+  await expect(menu).toHaveJSProperty("scrollTop", 100);
+  const array = menu.getByRole("button", { name: /^Solar array/ });
+  await array.click();
+  await expect(array).toHaveAttribute("aria-pressed", "true");
+  await status.click();
+  await expect(info).toHaveJSProperty("scrollTop", 80);
+  await build.click();
+  await expect(array).toHaveAttribute("aria-pressed", "false");
 });

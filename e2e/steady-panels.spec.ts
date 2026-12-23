@@ -375,11 +375,13 @@ test("at the fastest game speed, a Structure's pop-up keeps its lines in place w
 }) => {
   const popUp = (on: Page) => on.getByRole("dialog", { name: "Solar array" });
   const texts = await watchRows(page, undefined, popUp, async (on) => {
+    await on.getByRole("tab", { name: "Build", exact: true }).click();
     await on
       .getByRole("complementary", { name: "Build menu" })
       .getByRole("button", { name: /Solar array/ })
       .click();
     const site = await placeOnClearGround(on);
+    await on.getByRole("tab", { name: "Status", exact: true }).click();
     await on.mouse.click(site.x, site.y);
   });
 

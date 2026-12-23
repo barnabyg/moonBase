@@ -62,6 +62,7 @@ test("placing a radio telescope array by the base says which Plant within its qu
   page,
 }) => {
   await loadSave(page, arrayBaseSave());
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Radio telescope array/ })
@@ -158,6 +159,7 @@ test("an antenna field can only be placed beside a radio telescope array", async
   page,
 }) => {
   await loadSave(page, arrayBaseSave());
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Antenna field/ })

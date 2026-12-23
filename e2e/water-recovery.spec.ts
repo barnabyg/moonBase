@@ -61,6 +61,7 @@ test("finish Water recovery, build a plant and recover the first batch", async (
     "unlocked",
   );
   await button("Close").click();
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Water recovery plant/ })

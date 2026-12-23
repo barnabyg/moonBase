@@ -34,6 +34,7 @@ test("finish Carbon dioxide processing, build and recover breathable oxygen", as
     .getByRole("button", { name: "Unlock Carbon dioxide processing" })
     .click();
   await button("Close").click();
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Carbon dioxide processor/ })

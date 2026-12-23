@@ -45,6 +45,7 @@ test("Regolith shielding is printed over the Habitat the Mission Director lives 
     await expect(target).toBeVisible();
   };
 
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const shielding = buildMenu.getByRole("button", {
     name: /Regolith shielding/,
   });
@@ -70,9 +71,11 @@ test("Regolith shielding is printed over the Habitat the Mission Director lives 
     /^Inflatable Habitat Condition \d+% unshielded, the Mission Director's home/,
     /^Solar array/,
   ]);
+  await page.getByRole("tab", { name: "Status", exact: true }).click();
   await expect(radiationDose).toContainText(perDay(doseRates.habitat));
 
   // The only clear ground it can go on is the Habitat.
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await shielding.click();
   await placeOnClearGround(page);
   const work = page.getByRole("complementary", { name: "Work" });
@@ -84,5 +87,6 @@ test("Regolith shielding is printed over the Habitat the Mission Director lives 
     /^Regolith shielding Condition 100%(?! [a-z])/,
     /^Solar array/,
   ]);
+  await page.getByRole("tab", { name: "Status", exact: true }).click();
   await expect(radiationDose).toContainText(perDay(doseRates.shieldedHabitat));
 });

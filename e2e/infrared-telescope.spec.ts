@@ -53,6 +53,7 @@ test("placing an infrared telescope by the base says which lit Structure within 
   page,
 }) => {
   await loadTelescopeBase(page);
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Infrared telescope/ })

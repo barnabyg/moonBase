@@ -62,6 +62,7 @@ test("oxygen and water run down in the Habitat, warnings come without pausing th
     "Radiation 0.0 / 600 mSv · none aboard the Lander",
   );
 
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const buildMenu = page.getByRole("complementary", { name: "Build menu" });
   for (const structure of [
     /Solar array/,
@@ -71,6 +72,7 @@ test("oxygen and water run down in the Habitat, warnings come without pausing th
     await buildMenu.getByRole("button", { name: structure }).click();
     await placeOnClearGround(page);
   }
+  await page.getByRole("tab", { name: "Status", exact: true }).click();
   // Frames come slowly with software rendering in CI, so run at 20x to see
   // the clock move (as in startup.spec.ts).
   await twentyTimes.click();

@@ -527,6 +527,7 @@ test("a Design unlocked adds its group in its place, with every other row in the
   // What the next solar array will be is said where it is chosen: still a plain
   // one, built from the plain Components the base has.
   await screen.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await expect(
     page.getByRole("button", { name: /^Solar array/ }),
   ).toHaveAttribute("title", /The next one will be a solar array/);

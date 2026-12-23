@@ -6,6 +6,7 @@ test("the Robot carries out the Construction of a solar array placed on the map,
   page,
 }) => {
   await page.goto("/?seed=1");
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const buildMenu = page.getByRole("complementary", { name: "Build menu" });
   const solarArray = buildMenu.getByRole("button", { name: /Solar array/ });
   await expect(solarArray).toContainText("1 available");
@@ -36,6 +37,7 @@ test("the Robot carries out the Construction of a solar array placed on the map,
   await expect(structureEntries(page)).toHaveText([
     /^Solar array Condition 100% Dust coating \d+%(?!,)/,
   ]);
+  await page.getByRole("tab", { name: "Status", exact: true }).click();
   await expect(
     page.getByRole("status", { name: "Power", exact: true }),
   ).toHaveText(/^Power \+\d+\.\d kW · [1-9]\d*\.\d made, \d+\.\d used$/);
@@ -45,11 +47,13 @@ test("the Robot carries out the Construction of a solar array placed on the map,
   await expect(work).toContainText(
     "Waiting: 2 solar panels and 1 array mast aren't in the base's stock",
   );
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await expect(solarArray).toContainText("0 available");
 });
 
 test("a solar array can't be placed over the Lander", async ({ page }) => {
   await page.goto("/?seed=1");
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Solar array/ })

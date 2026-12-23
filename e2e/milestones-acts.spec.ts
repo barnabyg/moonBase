@@ -142,6 +142,7 @@ test("with several Acts, reaching the Milestone that closes one moves the panel 
     "Next Habitat commissioned, Mission Director moved in, in Act 2: Made-up",
   );
 
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Battery bank/ })
@@ -150,6 +151,7 @@ test("with several Acts, reaching the Milestone that closes one moves the panel 
   await expect(page.getByRole("status", { name: "Placement" })).toHaveText(
     "Battery bank planned. The Robot will carry out its Construction.",
   );
+  await page.getByRole("tab", { name: "Status", exact: true }).click();
 
   // Skip from event to event until the new Act starts, which stops the skip
   // there.

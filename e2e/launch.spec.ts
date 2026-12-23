@@ -46,11 +46,13 @@ test("the Lander brings a paid-for manifest from Earth, and its cargo joins the 
   page,
 }) => {
   await page.goto("/?seed=1");
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const buildMenu = page.getByRole("complementary", { name: "Build menu" });
   await buildMenu.getByRole("button", { name: /Solar array/ }).click();
   await placeOnClearGround(page);
   await buildMenu.getByRole("button", { name: /Inflatable Habitat/ }).click();
   await placeOnClearGround(page);
+  await page.getByRole("tab", { name: "Status", exact: true }).click();
   await skipUntil(page, "Inflatable Habitat commissioned");
 
   // The Habitat can't get through a Night with no battery bank built, and

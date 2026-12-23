@@ -22,22 +22,38 @@
   scrollbar-width: thin;
 }
 
-/* The status panel above it keeps the height it needs, up to its limit, and
-   the build menu gives way first, so that grouping the build menu's
-   Structures doesn't cut the status panel's figures short. */
-.left-column > .status-panel {
-  flex-shrink: 0;
-  max-height: 65%;
+.left-column > .screen__tabs {
+  flex: none;
+  margin: 0;
+  padding: 4px;
+  background: var(--panel-background);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
 }
 
-/* With every Design unlocked it is taller than the window has room for, so it
-   scrolls rather than push its last Structures off the bottom. */
-.build-menu {
-  flex: 0 1 auto;
+.left-column .screen__tab {
+  flex: 1;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.left-column .screen__tab[aria-selected="true"] {
+  color: var(--accent);
+}
+
+.left-column > [role="tabpanel"] {
+  flex: 1;
   min-height: 0;
-  max-height: 50%;
+}
+
+.left-column .status-panel,
+.build-menu {
+  height: 100%;
+}
+
+.build-menu {
   overflow-y: auto;
-  margin-top: auto;
+  scrollbar-width: thin;
   padding: 10px 12px;
 }
 
@@ -52,13 +68,4 @@
   padding: 8px 12px;
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
-}
-
-.build-menu h2 {
-  margin: 0 0 8px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
 }

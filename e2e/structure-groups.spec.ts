@@ -319,6 +319,7 @@ test("building a Structure puts it in its place in its group, folded or not, or 
   await headingOf(power).click();
   await expect(entriesOf(power).first()).toBeHidden();
 
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const buildMenu = page.getByRole("complementary", { name: "Build menu" });
   for (const name of [/Battery bank/, /Light mast/, /Solar array/]) {
     await buildMenu.getByRole("button", { name }).click();

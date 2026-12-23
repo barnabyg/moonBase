@@ -142,6 +142,7 @@ test("clicked on the map, a Workshop built from the build menu says in its pop-u
   page,
 }) => {
   await loadWorkshopBase(page);
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Workshop/ })

@@ -140,6 +140,7 @@ export function createStatusPanel(
   openExpeditions: () => void,
   map: MapFinder,
   navigate: (target: Destination) => void,
+  showStatus: () => void,
 ): StatusPanel {
   const panel = document.createElement("aside");
   panel.className = "status-panel";
@@ -240,6 +241,7 @@ export function createStatusPanel(
       !document.querySelector("dialog[open]")
     ) {
       returnToStep = false;
+      showStatus();
       shortcut.focus();
     }
   });

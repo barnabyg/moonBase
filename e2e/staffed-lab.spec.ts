@@ -68,6 +68,7 @@ test("start and staff an investigation after the last Research Task", async ({
     "unlocked",
   );
   await button("Close").click();
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /Insulated laboratory/ })

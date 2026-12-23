@@ -80,6 +80,7 @@ test("the build menu says what each Structure does", async ({ page }) => {
   await pause(page);
   const bank = structureType("battery-bank");
 
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   await expect(
     page
       .getByRole("complementary", { name: "Build menu" })
@@ -96,6 +97,7 @@ test("the build menu offers a parking area from the start, and says what its bay
   await pause(page);
   const area = structureType("parking-area");
 
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
   const button = page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /^Parking area/ });
