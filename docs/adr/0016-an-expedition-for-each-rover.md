@@ -17,6 +17,10 @@ A Rover can now be bought on the Launch manifest, 300 kg for $50M, behind a new 
 9. **Saves keep every Expedition under way** (format version 56). The migration from 55 turns the one `expedition` into the list, so an older save's one under way carries on as it was. Reading refuses as damaged a Rover or a Robot on two at once, and a Landmark gone to twice.
 10. **The reference Campaign and the long game have one Rover**, and buy none, so their play doesn't change but for one thing: with two Robots, the Robot that goes is now the one nearer the Rover, where it was the first in the list. The long game sends Expeditions with two Robots, so which one goes may change; nothing else does. The Design is exempt from `design-has-a-purpose` in `test/catalogue-rules.ts`, as the long game doesn't buy a Rover.
 
+## Outpost deliveries (#431)
+
+An Outpost trip reserves one Robot and one Rover by the usual forecast. Each facility can have just one trip from dispatch through unloading. The Expedition owns the towed package once dispatched, so reloading a save neither charges it again nor advances construction early.
+
 ## Considered options
 
 - **A limit on Expeditions under way, beside the Rovers.** The Robots already limit it: each one sent is one fewer at work, and the screen says how many would be left.

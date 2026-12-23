@@ -17,6 +17,7 @@ export type {
   ExpeditionRules,
   ExpeditionType,
   LandmarkExpedition,
+  OutpostExpedition,
   LandmarkReward,
   Export,
   GameSpeed,

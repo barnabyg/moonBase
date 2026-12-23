@@ -1,0 +1,96 @@
+import { type OutpostExpedition, inSentence } from "../catalogue";
+import type { Snapshot } from "../simulation";
+import { setText } from "./dom";
+import { formatMillionDollars, formatScience, listInWords } from "./format";
+import { describeRoverCost } from "./status-panel-expedition-text";
+
+type Offer = Snapshot["outposts"][number];
+
+function stock(label: string, load: Offer["metals"]) {
+  const kg = (amount: number) => `${Math.floor(amount * 10) / 10} kg`;
+  const balance = load.short
+    ? `${Math.ceil(load.short * 10) / 10} kg short`
+    : `${kg(load.remaining)} left`;
+  return `${load.required} kg of ${label} (${kg(load.free)} free, ${balance})`;
+}
+
+/** Follow-up work at a known Landmark, separate from the one-time survey. */
+export function createOutpost(type: OutpostExpedition, dispatch: () => void) {
+  const row = document.createElement("section");
+  row.className = "expeditions__type screen__card";
+  row.setAttribute("aria-label", type.label);
+  const heading = document.createElement("p");
+  const progress = document.createElement("p");
+  const cost = document.createElement("p");
+  const fleet = document.createElement("p");
+  for (const line of [progress, cost, fleet])
+    line.className = "expeditions__cost";
+  const start = document.createElement("button");
+  start.type = "button";
+  start.className = "screen__button";
+  start.addEventListener("click", dispatch);
+  row.append(heading, start, progress, cost, fleet);
+  const { science, funding } = type.commissioning;
+  const reward = listInWords([
+    ...(funding ? [formatMillionDollars(funding)] : []),
+    ...(science ? [formatScience(science)] : []),
+  ]);
+  const totals = (loads: number) =>
+    `${type.metalsKg * loads} kg metals and ${type.propellantKg * loads} kg propellant`;
+  return {
+    row,
+    update(snapshot: Snapshot, known: boolean, canSend: boolean) {
+      const offer = snapshot.outposts.find((o) => o.typeId === type.id);
+      row.hidden = !known || !offer;
+      if (!known || !offer) return;
+      const {
+        stages,
+        stage,
+        delivered,
+        inTransit,
+        missing,
+        metals,
+        propellant,
+      } = offer;
+      const complete = !stage;
+      setText(
+        heading,
+        `${type.label} · ${type.description} ${reward} on commissioning.`,
+      );
+      setText(
+        progress,
+        `${stages.join(" → ")}. Delivered ${delivered}/${stages.length}: ${totals(delivered)}. Remaining: ${totals(stages.length - delivered)}.`,
+      );
+      setText(
+        cost,
+        complete
+          ? "Commissioned."
+          : missing.length
+            ? (offer.refusal ?? "")
+            : inTransit
+              ? `${stage} in transit. Counts after unloading.`
+              : `${stage} · Tow ${stock("metals", metals)} and ${stock("propellant", propellant)}.`,
+      );
+      cost.classList.toggle(
+        "expeditions__cost--refused",
+        !!stage && !missing.length && !inTransit && !!offer.refusal,
+      );
+      const preparing = !!stage && !inTransit && !missing.length;
+      fleet.hidden = !preparing;
+      start.hidden = !preparing;
+      if (!preparing) return;
+      setText(fleet, describeRoverCost(snapshot, type.id));
+      setText(
+        start,
+        stage === "Commissioning"
+          ? `Deploy ${inSentence(type.label)}`
+          : `Build Outpost: ${stage}`,
+      );
+      start.disabled =
+        !!offer.refusal ||
+        !canSend ||
+        !snapshot.expeditionForecasts.find((f) => f.typeId === type.id)
+          ?.comesBack;
+    },
+  };
+}

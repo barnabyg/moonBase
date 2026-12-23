@@ -1,4 +1,5 @@
 import { recallMapMinute } from "./field-station";
+import { forecastOutpost, towLoad } from "./outposts";
 import {
   catalogue,
   inSentence,
@@ -97,6 +98,7 @@ export interface ExpeditionSnapshot {
  * Landmark, Components for the base's stock.
  */
 export type ExpeditionReward =
+  | { readonly kind: "outpost"; readonly label: string }
   | {
       readonly kind: "bulk-resource";
       readonly resourceId: string;
@@ -139,6 +141,7 @@ export type ExpeditionForecast =
     };
 
 export type StartExpeditionRefusal =
+  | "outpost-unavailable"
   /** A Landmark whose Expedition is under way. */
   | "under-way"
   /** Every Rover is on an Expedition. */
@@ -222,6 +225,14 @@ export function startExpedition(
       `${type.label} needs the ${designLabel(locked)} Design unlocked first.`,
     );
   }
+  if (type.kind === "outpost") {
+    const offer = forecastOutpost(state, type);
+    if (offer.refusal)
+      return refuse(
+        offer.inTransit ? "under-way" : "outpost-unavailable",
+        offer.refusal,
+      );
+  }
   if (state.rovers.length === 0) {
     return refuse("no-rover", "The base has no Rover to go on an Expedition.");
   }
@@ -272,6 +283,7 @@ export function startExpedition(
       `The ${freeRovers.length === 1 ? "" : "nearest "}Rover wouldn't make it back: its Condition is ${wholePercent(rover.conditionPercent)}, and ${inWords(type)} would take more than that. Maintain it first.`,
     );
   }
+  if (type.kind === "outpost") towLoad(state, type);
   state.expeditions.push({
     ...(!staffed &&
       canProcessLoad(type, state.deposits) && { processLoad: true }),
@@ -489,6 +501,8 @@ export function expeditionReward(
   processLoad = false,
 ): ExpeditionReward {
   switch (type.kind) {
+    case "outpost":
+      return { kind: "outpost", label: type.label };
     case "science":
       return { kind: "science", science: type.science };
     case "bulk-resource":
@@ -780,6 +794,7 @@ function wholePercent(conditionPercent: number): string {
  * ice", or "an Expedition to the old landing site".
  */
 function inWords(type: ExpeditionType): string {
+  if (type.kind === "outpost") return "an Outpost delivery";
   if (type.kind === "science") return `a ${type.label}`;
   if (type.kind === "landmark") {
     return `an Expedition to the ${inSentence(type.label)}`;

@@ -10,6 +10,7 @@ import { toGameMinutes } from "../scenario";
 
 /** The parts of a save's state that scenarios edit. */
 export interface EditableSaveState {
+  surveyedLandmarkIds: string[];
   unlockedDesignIds: string[];
   science: number;
   completedResearchTaskIds: string[];

@@ -502,6 +502,7 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
         describeMoreRovers(),
         describeDeposits(),
         describeLandmarks(),
+        "After surveying the lava tube skylight, unlock Parts machining and Propellant production. Choose Build Outpost in Expeditions for the robotic Remote research station. Each of three trips tows 1,200 kg of metals and 400 kg of propellant for six Earth Days away at full speed. Allow for local travel and unloading. Deploy remote research station on the third trip to earn 180 Science on return. You can wait between deliveries. The staffed Field station is separate.",
         "A technology changes only what can be bought from then on: arrays already built, and Components at the base or on a Lander, stay as they are. Each solar array is as good as the Components it is built from.",
         "The Technologies tab lists every Design and what unlocking it brings. The Tech Tree screen draws them as a tree, each below the Designs it needs first: click one there to see every Design still to unlock to reach it, in an order to unlock them, and what that all costs.",
       ],

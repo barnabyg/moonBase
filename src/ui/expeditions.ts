@@ -8,6 +8,7 @@ import {
   type Snapshot,
 } from "../simulation";
 import { createFieldwork } from "./fieldwork";
+import { createOutpost } from "./outposts";
 import { setText } from "./dom";
 import { listInWords, formatMoment } from "./format";
 import {
@@ -91,47 +92,72 @@ export function createExpeditionsScreen(
   // Each type, with what it brings back and what it costs the Rover. Its
   // button is disabled while every Rover is away. A Landmark's row, once it has
   // been surveyed, says so in place of the cost, and has no button.
-  const types = catalogue.expeditions.types.map((type: ExpeditionType) => {
-    const row = document.createElement("section");
-    row.className = "expeditions__type";
-    row.setAttribute("aria-label", type.label);
-    const about = document.createElement("p");
-    const brings = describeExpeditionReward(expeditionReward(type));
-    const original =
-      type.kind === "landmark"
-        ? `${type.label}, a Landmark: ${type.description} It comes back with ${brings}, and is surveyed only once.`
-        : `${type.label}: ${type.description} It comes back with ${brings}.`;
-    const repeat =
-      type.kind === "bulk-resource" && type.revisit
-        ? `${type.label}: At the known Deposit the Robot processes part of the load. It comes back with ${describeExpeditionReward(expeditionReward(type, true))}.`
-        : undefined;
-    about.textContent = original;
-    // The Rover's Condition now, how long it would be away at that Condition
-    // and the Condition it would come back at. It keeps the tallest height it
-    // has taken, so that the row holds still as its figures change.
-    const cost = document.createElement("p");
-    cost.className = "expeditions__cost";
-    cost.setAttribute("role", "status");
-    cost.setAttribute("aria-label", `${type.label}: what it costs the Rover`);
-    cost.setAttribute("aria-live", "off");
-    cost.dataset["row"] = `${type.label} cost`;
-    holdHeight(cost);
-    // What a Survey will find as well, once a telescope's Design is unlocked,
-    // or Prospecting, until it has found its Deposit.
-    const finds = document.createElement("p");
-    finds.className = "expeditions__note";
-    finds.hidden = true;
-    const start = document.createElement("button");
-    start.type = "button";
-    start.className = "screen__button";
-    start.textContent = `Start: ${type.label}`;
-    start.addEventListener("click", () => {
-      const result = campaign.startExpedition(type.id);
-      screen.refuse(result.ok ? undefined : result.message);
+  function dispatch(id: string) {
+    const result = campaign.startExpedition(id);
+    screen.refuse(result.ok ? undefined : result.message);
+  }
+  const types = catalogue.expeditions.types
+    .filter((type) => type.kind !== "outpost")
+    .map((type: ExpeditionType) => {
+      const row = document.createElement("section");
+      row.className = "expeditions__type";
+      row.setAttribute("aria-label", type.label);
+      const about = document.createElement("p");
+      const brings = describeExpeditionReward(expeditionReward(type));
+      const original =
+        type.kind === "landmark"
+          ? `${type.label}, a Landmark: ${type.description} It comes back with ${brings}, and is surveyed only once.`
+          : `${type.label}: ${type.description} It comes back with ${brings}.`;
+      const repeat =
+        type.kind === "bulk-resource" && type.revisit
+          ? `${type.label}: At the known Deposit the Robot processes part of the load. It comes back with ${describeExpeditionReward(expeditionReward(type, true))}.`
+          : undefined;
+      about.textContent = original;
+      // The Rover's Condition now, how long it would be away at that Condition
+      // and the Condition it would come back at. It keeps the tallest height it
+      // has taken, so that the row holds still as its figures change.
+      const cost = document.createElement("p");
+      cost.className = "expeditions__cost";
+      cost.setAttribute("role", "status");
+      cost.setAttribute("aria-label", `${type.label}: what it costs the Rover`);
+      cost.setAttribute("aria-live", "off");
+      cost.dataset["row"] = `${type.label} cost`;
+      holdHeight(cost);
+      // What a Survey will find as well, once a telescope's Design is unlocked,
+      // or Prospecting, until it has found its Deposit.
+      const finds = document.createElement("p");
+      finds.className = "expeditions__note";
+      finds.hidden = true;
+      const start = document.createElement("button");
+      start.type = "button";
+      start.className = "screen__button";
+      start.textContent = `Start: ${type.label}`;
+      start.addEventListener("click", () => {
+        dispatch(type.id);
+      });
+      const facility = catalogue.expeditions.types.find(
+        (t) => t.kind === "outpost" && t.landmarkId === type.id,
+      );
+      const outpost =
+        facility?.kind === "outpost"
+          ? createOutpost(facility, () => {
+              dispatch(facility.id);
+            })
+          : undefined;
+      row.append(about, cost, finds, start);
+      return {
+        type,
+        row,
+        start,
+        finds,
+        cost,
+        brings,
+        about,
+        original,
+        repeat,
+        outpost,
+      };
     });
-    row.append(about, cost, finds, start);
-    return { type, row, start, finds, cost, brings, about, original, repeat };
-  });
   // The Landmarks follow the types that can be sent again and again, under a
   // heading of their own while any is offered.
   const landmarksHeading = document.createElement("p");
@@ -171,7 +197,7 @@ export function createExpeditionsScreen(
     landmarksHeading,
     ...types
       .filter(({ type }) => type.kind === "landmark")
-      .map(({ row }) => row),
+      .flatMap(({ row, outpost }) => (outpost ? [row, outpost.row] : [row])),
     deposits.section,
     sites.section,
     actions,
@@ -244,6 +270,7 @@ export function createExpeditionsScreen(
         about,
         original,
         repeat,
+        outpost,
       } of types) {
         if (repeat)
           setText(
@@ -251,6 +278,7 @@ export function createExpeditionsScreen(
             canProcessLoad(type, snapshot.deposits) ? repeat : original,
           );
         row.hidden = !offered(type);
+        outpost?.update(snapshot, !row.hidden, canSend);
         const surveyed =
           type.kind === "landmark" &&
           snapshot.surveyedLandmarkIds.includes(type.id);

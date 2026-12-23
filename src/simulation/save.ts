@@ -1,4 +1,5 @@
 import { validRefuelling } from "./orbital-refuelling";
+import { validOutposts } from "./outposts";
 import { commissioned } from "./commissioning";
 import { validPresence } from "./presence";
 import { validUndertakings } from "./undertakings";
@@ -167,6 +168,7 @@ export function readSaveDocument(
   try {
     const { random, state } = saveDocument(document, "");
     const campaign = { random, ...state };
+    if (!validOutposts(campaign)) return damaged("invalid Outpost deliveries");
     if (!validRefuelling(campaign))
       return damaged("invalid orbital refuelling schedule");
     // Only Workshops produce recorded spares. Salvage and imports never enter this history.
@@ -1503,6 +1505,13 @@ const simulationFields = object({
         "kind of Deposit",
       ),
       position: groundPosition,
+    }),
+  ),
+  outposts: list(
+    object({
+      typeId: expeditionTypeId,
+      delivered: wholeNumber,
+      commissionedAtMinute: optional(wholeNumber),
     }),
   ),
   surveyedLandmarkIds: list(

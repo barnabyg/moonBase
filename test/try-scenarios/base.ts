@@ -270,7 +270,32 @@ export function industrySave(): string {
   });
 }
 
+export function outpostSave(): string {
+  return freshSaveWith((state) => {
+    state.unlockedDesignIds.push(
+      "parts-machining",
+      "propellant-production",
+      "survey-expeditions",
+      "buried-habitat",
+    );
+    state.surveyedLandmarkIds.push("lava-tube-skylight");
+    stockOf(state, "metals", 3600);
+    stockOf(state, "propellant", 1200);
+    fillStocks(state);
+  });
+}
+
 export const baseScenarios: readonly TryScenario[] = [
+  {
+    id: "outposts",
+    title:
+      "Surveyed lava tube skylight and three loads for the Remote research station",
+    steps: [
+      "Open Expeditions and choose Build Outpost at the skylight. Save and reload during the first trip.",
+      "Skip to the Foundation receipt. Send Installation, then Deploy remote research station. Look for 180 Science only on the final return.",
+    ],
+    save: outpostSave,
+  },
   {
     id: "industry",
     title:

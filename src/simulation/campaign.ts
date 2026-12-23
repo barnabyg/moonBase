@@ -584,6 +584,7 @@ export interface CampaignState {
   deposits: DepositState[];
   /** The Landmarks surveyed, each once, in the order they were. */
   surveyedLandmarkIds: string[];
+  outposts: import("./outposts").OutpostState[];
 }
 
 export function createCampaign(options: CampaignOptions): Campaign {
@@ -657,6 +658,7 @@ export function createCampaign(options: CampaignOptions): Campaign {
     observingSites: [],
     deposits: [],
     surveyedLandmarkIds: [],
+    outposts: [],
   });
 }
 

@@ -400,6 +400,8 @@ export function describeUnlocks(design: Design): string[] {
       const also = (type.alsoNeedsDesignIds ?? []).map(designLabel);
       const needs =
         also.length === 0 ? "" : `, with ${listInWords(also)} unlocked as well`;
+      if (type.kind === "outpost")
+        return `Offers the ${type.label} at a surveyed Landmark${needs}. Each load takes ${type.awayEarthDays} Earth Days away.`;
       return type.kind === "landmark"
         ? `Offers an Expedition to a Landmark, surveyed once: the ${inSentence(type.label)}, away for ${type.awayEarthDays} Earth Days${needs}.`
         : `Offers an Expedition: ${type.label}, away for ${type.awayEarthDays} Earth Days${needs}.`;

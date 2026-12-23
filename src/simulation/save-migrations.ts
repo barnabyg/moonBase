@@ -1237,6 +1237,12 @@ export const migrations: readonly Migration[] = [
   (document) => ({ ...document }),
   // 66 to 67: no earlier Workshop orders.
   (document) => ({ ...document }),
+  // 67 to 68: keep all surveyed Landmarks, with no construction started.
+  (document) => {
+    const state = document["state"];
+    if (!isRecord(state)) return { ...document };
+    return { ...document, state: { ...state, outposts: [] } };
+  },
 ];
 
 /**

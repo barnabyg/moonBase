@@ -1074,8 +1074,23 @@ export interface LandmarkExpedition extends ExpeditionBasics {
   readonly reward: LandmarkReward;
 }
 
+/** One towed load per construction stage, outside ordinary Rover cargo. */
+export interface OutpostExpedition extends ExpeditionBasics {
+  readonly kind: "outpost";
+  readonly landmarkId: string;
+  readonly metalsKg: number;
+  readonly propellantKg: number;
+  readonly commissioning: {
+    readonly science: number;
+    readonly funding: number;
+  };
+}
+
 export type ExpeditionType =
-  BulkResourceExpedition | ScienceExpedition | LandmarkExpedition;
+  | BulkResourceExpedition
+  | ScienceExpedition
+  | LandmarkExpedition
+  | OutpostExpedition;
 
 /** A bulk resource, such as Regolith, that the base keeps a stock of in kilograms. */
 export interface BulkResource {

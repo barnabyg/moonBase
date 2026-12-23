@@ -180,6 +180,20 @@ export const expeditions: Catalogue["expeditions"] = {
       kind: "landmark",
       reward: { kind: "science", science: 400 },
     },
+    {
+      kind: "outpost",
+      id: "remote-research-station",
+      label: "Remote research station",
+      description:
+        "A robotic Outpost studying the lava tube. No Crew or Field station needed.",
+      landmarkId: "lava-tube-skylight",
+      designId: "parts-machining",
+      alsoNeedsDesignIds: ["propellant-production"],
+      awayEarthDays: 6,
+      metalsKg: 1200,
+      propellantKg: 400,
+      commissioning: { science: 180, funding: 0 },
+    },
   ],
   // A Survey also finds where the late telescopes do best (ADR-0009, #264): once
   // a telescope's Design is unlocked, the next Survey back finds a site of its
