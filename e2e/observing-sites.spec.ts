@@ -54,4 +54,10 @@ test("the Expeditions screen lists the dark site a Survey found and shows it on 
 
   await expect(screen).toBeHidden();
   await expect(page.locator("canvas")).toHaveAttribute("data-marked", "dark");
+  const canvas = page.locator("canvas");
+  await canvas.hover();
+  const tooltip = page.getByRole("tooltip");
+  await expect(tooltip).toContainText("50% faster");
+  await page.getByRole("button", { name: "Load", exact: true }).hover();
+  await expect(tooltip).toBeHidden();
 });

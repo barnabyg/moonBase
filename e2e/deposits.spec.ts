@@ -62,4 +62,10 @@ test("the Expeditions screen lists the metals Deposit Prospecting found and show
 
   await expect(screen).toBeHidden();
   await expect(page.locator("canvas")).toHaveAttribute("data-marked", "metals");
+  const canvas = page.locator("canvas");
+  await canvas.hover();
+  const tooltip = page.getByRole("tooltip");
+  await expect(tooltip).toContainText("50% more metals");
+  await page.getByRole("button", { name: "Load", exact: true }).hover();
+  await expect(tooltip).toBeHidden();
 });

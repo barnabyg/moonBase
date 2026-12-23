@@ -18,6 +18,7 @@ import { createMissionDirectorReportScreen } from "./ui/mission-director-report"
 import { createHolds } from "./ui/hold";
 import { createLaunchManifestScreen } from "./ui/launch-manifest";
 import { createMapFinder, type MapFinder } from "./ui/map-finder";
+import { createPlaceTooltip } from "./ui/place-tooltip";
 import { createNotificationList } from "./ui/notifications";
 import { createRefusal, type ChoiceResult } from "./ui/refusal";
 import { createResearchTasksScreen } from "./ui/research-tasks";
@@ -275,6 +276,7 @@ const structurePopUp = createStructurePopUp(
   () => buildMenu?.isPlacing() ?? false,
 );
 const mapFinder = createMapFinder(renderer, structurePopUp);
+const placeTooltip = renderer && createPlaceTooltip(container, renderer);
 
 // `npm run try` starts the development server with a save to begin from (see
 // docs/trying-things.md). The production build leaves this out.
@@ -315,6 +317,7 @@ function frame(time: number): void {
   });
   // Beside where the Structure has just been drawn.
   structurePopUp.update(snapshot);
+  placeTooltip?.update(snapshot);
   // Once every panel and the pop-up have updated, so that it finds every
   // held line they show; their heights come once the page is laid out.
   holds.refresh();
