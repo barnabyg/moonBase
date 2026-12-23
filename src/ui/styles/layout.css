@@ -58,6 +58,30 @@ body {
   display: none !important;
 }
 
+.place-tooltip {
+  --offset-x: 16px;
+  --offset-y: 16px;
+  position: fixed;
+  translate: var(--offset-x) var(--offset-y);
+  pointer-events: none;
+  width: min(320px, 45vw);
+  padding: 10px 12px;
+  background: rgb(10 12 16 / 96%);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  z-index: 10;
+}
+
+.place-tooltip--left {
+  --offset-x: calc(-100% - 16px);
+}
+
+.place-tooltip--above {
+  --offset-y: calc(-100% - 16px);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
