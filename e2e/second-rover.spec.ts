@@ -38,7 +38,6 @@ test("a Rover bought on the Launch manifest lands, and with a second Robot two E
   await manifest.getByRole("button", { name: "Add one Robot" }).click();
   await manifest.getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Send the Lander" }).click();
-  await page.getByRole("button", { name: "Send empty" }).click();
   await skipUntil(page, /Lander landed with .*Rover/);
 
   await page.getByRole("button", { name: "Launch manifest" }).click();
@@ -102,7 +101,7 @@ test("a Rover bought on the Launch manifest lands, and with a second Robot two E
   ).toBeEnabled();
 });
 
-test("reviewing an empty departure keeps the Rover order and accepts a full mixed load", async ({
+test("the manifest keeps the Rover order and accepts a full mixed load", async ({
   page,
 }) => {
   const button = await loadPausedCampaign(page, 1, landerTradeSave());
@@ -110,8 +109,8 @@ test("reviewing an empty departure keeps the Rover order and accepts a full mixe
   const manifest = page.getByRole("dialog", { name: "Launch manifest" });
   await button("Add one Rover").click();
   await manifest.getByRole("button", { name: "Close" }).click();
-  await button("Send the Lander").click();
-  await button("Review Exports").click();
+  await button("Launch manifest").click();
+  await manifest.getByRole("tab", { name: "Exports" }).click();
   const boards = manifest.getByRole("spinbutton", {
     name: /Kilograms of Circuit boards to load/i,
   });

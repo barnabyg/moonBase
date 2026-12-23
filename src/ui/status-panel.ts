@@ -392,7 +392,7 @@ export function createStatusPanel(
     title: "Send the Lander empty?",
   });
   emptyFlight.lead.textContent =
-    "No Exports or passengers will travel to Earth. Imports come back on the return flight. Sending now means missing this chance to sell Exports.";
+    "No Exports, Imports or passengers are planned for this round trip.";
   emptyFlight.lead.id = "empty-flight-warning";
   emptyFlight.dialog.setAttribute("aria-describedby", emptyFlight.lead.id);
   const review = document.createElement("button");
@@ -413,12 +413,13 @@ export function createStatusPanel(
   });
   emptyFlight.body.append(review, sendEmpty);
   sendLander.addEventListener("click", () => {
-    const { lander, exports: load, crew } = campaign.snapshot();
+    const { lander, exports: load, crew, launchManifest } = campaign.snapshot();
     if (
       lander.state === "landed-free" &&
       !lander.cargo.length &&
       !crew.stranded.length &&
-      load.departureKilograms === 0
+      load.departureKilograms === 0 &&
+      launchManifest.payloadMassKilograms === 0
     ) {
       emptyFlight.open();
       review.focus();
