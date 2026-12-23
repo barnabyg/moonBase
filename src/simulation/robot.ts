@@ -210,7 +210,7 @@ export interface RobotState {
  * data catalogue's threshold, it repairs itself ahead of everything else;
  * then it works on its Work Order, and once it has none, it sets off on
  * any Expedition it is to go on, or else claims the next Work Order in
- * plan order. Returns any events.
+ * priority order. Returns any events.
  */
 export function workRobot(
   state: CampaignState,

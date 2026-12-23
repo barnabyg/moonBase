@@ -115,10 +115,8 @@ export function createWorkPanel(
 
   const rows = new Map<string, Row>();
   /**
-   * The rows' keys in the order Work Orders are claimed: Maintenance in
-   * the order it was raised, then parking, then the rest in the order they
-   * were planned. Rows are listed in this order, those held up below the
-   * rest, so that a row moves only as it is held up or freed.
+   * List Maintenance, parking and Lander cargo before routine work.
+   * Rows held up move below the rest until they are free again.
    */
   const order: string[] = [];
   /** The rows whose work is held up, as of the last update. */
@@ -186,6 +184,11 @@ export function createWorkPanel(
     const place = order.findIndex(before);
     order.splice(place === -1 ? order.length : place, 0, key);
   };
+  const isRoutineWork = (key: string) =>
+    !key.startsWith(MAINTENANCE_ROW) &&
+    !key.startsWith(PARKING_ROW) &&
+    key !== UNLOADING_ROW &&
+    key !== LOADING_ROW;
   /** Marks a row as held up, or not, as the update finds it. */
   const holdUp = (key: string, row: Row, held: boolean) => {
     if (held) heldUp.add(key);
@@ -323,7 +326,11 @@ export function createWorkPanel(
         let row = rowFor(UNLOADING_ROW);
         if (row === undefined) {
           row = createRow("Unloading the Lander", undefined);
-          keepRow(UNLOADING_ROW, row);
+          keepRow(
+            UNLOADING_ROW,
+            row,
+            (key) => key === LOADING_ROW || isRoutineWork(key),
+          );
         }
         showStage(
           row,
@@ -341,7 +348,7 @@ export function createWorkPanel(
         let row = rowFor(LOADING_ROW);
         if (row === undefined) {
           row = createRow("Loading the Lander", undefined);
-          keepRow(LOADING_ROW, row);
+          keepRow(LOADING_ROW, row, isRoutineWork);
         }
         showStage(
           row,

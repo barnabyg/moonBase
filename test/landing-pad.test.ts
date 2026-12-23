@@ -9,7 +9,7 @@ import {
   type StructureSnapshot,
 } from "../src/simulation";
 import { scenario, scenarioOf, type Scenario } from "./scenario";
-import { worn } from "./worn";
+import { changed, worn } from "./worn";
 
 // The Mission Director has to live in the Habitat through several round
 // trips, and the Funding has to pay for more than one Launch. A round trip
@@ -229,7 +229,7 @@ describe("the landing pad", () => {
     expect(game.campaign.sendLander()).toEqual({ ok: true });
   });
 
-  it("has unloading take its turn among the other Work Orders in plan order", () => {
+  it("finishes the current Work Order, unloads, then resumes the earlier build queue", () => {
     const { game, padId } = withPad();
     setManifest(game, [{ itemId: "mast-pole", count: 2 }]);
     send(game);
@@ -238,40 +238,66 @@ describe("the landing pad", () => {
       minutes:
         (game.state.lander.legEndsAtMinute ?? 0) -
         game.state.clock.elapsedMinutes -
-        30,
+        2,
     });
-    // Planned before the landing, so the Robot is busy with it when the Lander lands.
+    const mast = structure(game.state, "light-mast");
+    expect(game.campaign.dismantleStructure(mast.id).ok).toBe(true);
     game.plan("light-mast", { x: -20, y: -25 });
     skipUntil(game, "lander-landed");
-    // Planned after the landing, so it comes after the unloading.
-    game.plan("light-mast", { x: -30, y: -25 });
-    const [earlier, later] = game.state.constructions.map((c) => c.id);
-    const workingOn = () => {
-      const activity = game.state.robots[0]?.activity;
-      return activity !== undefined && "structureId" in activity
-        ? activity.structureId
-        : undefined;
-    };
-    expect(workingOn()).toBe(earlier);
+    expect(game.state.robots[0]?.activity).toMatchObject({
+      structureId: mast.id,
+    });
+    const before = inStock(game.state, "mast-pole");
 
-    const minutes: (string | undefined)[] = [];
-    let unloadedAt: number | undefined;
-    for (let minute = 0; game.state.constructions.length > 0; minute++) {
-      if (minute > 3 * 24 * 60)
-        throw new Error("The light masts were never built.");
-      const events = game.campaign.advance(1);
-      if (events.some((event) => event.kind === "lander-unloaded")) {
-        unloadedAt = minute;
-      }
-      minutes.push(workingOn());
-    }
+    const events = skipUntil(game, "lander-unloaded");
 
-    // It finishes the Work Order it has claimed for the earlier plan, then
-    // unloads, and only then starts on the later plan.
-    const firstOtherWork = minutes.findIndex((id) => id !== earlier);
-    expect(minutes[firstOtherWork]).toBe(padId);
-    expect(unloadedAt).toBeDefined();
-    expect(minutes.indexOf(later)).toBeGreaterThan(unloadedAt ?? Infinity);
+    expect(
+      events.filter((event) => event.kind === "lander-unloaded"),
+    ).toHaveLength(1);
+    expect(game.state.robots[0]?.activity).toMatchObject({
+      structureId: padId,
+    });
+    expect(inStock(game.state, "mast-pole")).toBe(before + 2);
+    expect(game.state.dismantlings[0]).toMatchObject({
+      stageProgress: 0,
+      stage: "returning-components",
+    });
+    expect(game.campaign.sendLander()).toEqual({ ok: true });
+    buildAll(game);
+    expect(game.state.dismantlings).toHaveLength(0);
+  });
+
+  it("unloads once while a second Robot starts an earlier Construction", () => {
+    const { game, padId } = withPad();
+    setManifest(game, [{ itemId: "solar-panel", count: 2 }]);
+    send(game);
+    skipUntil(game, "lander-left-earth");
+    game.advance({
+      minutes:
+        (game.state.lander.legEndsAtMinute ?? 0) -
+        game.state.clock.elapsedMinutes -
+        1,
+    });
+    const pair = scenarioOf(
+      changed(game.campaign, (state) => {
+        const robot = state.robots[0];
+        if (!robot) throw new Error("expected a Robot");
+        state.robots.push({ ...robot, id: "robot-2" });
+      }),
+    );
+    pair.plan("light-mast", { x: -20, y: -25 });
+    const before = inStock(pair.state, "solar-panel");
+    skipUntil(pair, "lander-landed");
+    expect(pair.state.robots[0]?.activity).toMatchObject({
+      structureId: padId,
+    });
+    expect(pair.state.robots[1]?.activity).toMatchObject({
+      structureId: pair.state.constructions[0]?.id,
+    });
+    skipUntil(pair, "lander-unloaded");
+    expect(inStock(pair.state, "solar-panel")).toBe(before + 2);
+    send(pair);
+    buildAll(pair);
   });
 
   it("is kept clear of Structures while the Lander stands on it, as the landing site is", () => {
