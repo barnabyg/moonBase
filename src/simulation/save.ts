@@ -1,3 +1,4 @@
+import { validRefuelling } from "./orbital-refuelling";
 import { commissioned } from "./commissioning";
 import { validPresence } from "./presence";
 import { validUndertakings } from "./undertakings";
@@ -166,6 +167,8 @@ export function readSaveDocument(
   try {
     const { random, state } = saveDocument(document, "");
     const campaign = { random, ...state };
+    if (!validRefuelling(campaign))
+      return damaged("invalid orbital refuelling schedule");
     // Only Workshops produce recorded spares. Salvage and imports never enter this history.
     const history = campaign.spareComponentSufficiency;
     if (
@@ -1300,6 +1303,9 @@ const simulationFields = object({
   launchFeePaidMillionDollars: optional(amount),
   exportsToLoad: list(exportLine),
   exportsSold: list(exportLine),
+  orbitalRefuelling: optional(
+    object({ firstOpening: wholeNumber, lastFulfilled: optional(wholeNumber) }),
+  ),
   science: wholeNumber,
   researchTask: optional(object({ researchTaskId, workedMinutes: amount })),
   researchQueue: list(researchTaskId),

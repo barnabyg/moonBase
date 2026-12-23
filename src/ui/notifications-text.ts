@@ -246,6 +246,8 @@ export function formatEvent(
       return `${structureLabel(event.structureTypeId)}: ${RADIO_ROUND_LOST[event.reason]}. It starts a new one by itself`;
     case "observing-round-completed":
       return `${catalogue.observingProgramme.label}: a round of observing complete, earning ${formatScience(event.science)}`;
+    case "tanker-refuelled":
+      return `Orbital refuelling: sold ${formatKilogramAmount(event.kilograms)} kg of propellant for ${formatMillionDollars(event.earnedMillionDollars)}`;
     case "design-unlocked":
       return `${designLabel(event.designId)} unlocked, for ${formatScience(event.science)}`;
     case "self-sufficiency-gained":

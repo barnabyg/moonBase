@@ -16,6 +16,7 @@ import { formatReturnMass } from "../src/ui/launch-manifest-text";
 import { formatEvent } from "../src/ui/notifications-text";
 import { formatLander } from "../src/ui/status-panel-text";
 import { scenario, type Scenario } from "./scenario";
+import { saveWith, stockOf } from "./try-scenarios/save-editing";
 import { changed, worn } from "./worn";
 
 // The Mission Director has to live in the Habitat through several round
@@ -181,6 +182,36 @@ function loadingOf(state: Snapshot): ExportLoadingSnapshot {
 
 const collected = (state: Snapshot) => state.exportLoading?.collected === true;
 const aboard = (state: Snapshot) => state.exportLoading === undefined;
+
+it("reserves a sale exactly once across pickup, loading and take-off", () => {
+  const saved = saveWith(onPad(0), (state) => {
+    state.unlockedDesignIds.push("propellant-production");
+    stockOf(state, "propellant", 2000);
+  });
+  const game = from(saved, 0);
+  load(game, [{ resourceId: "propellant", kilograms: 400 }]);
+  expect(game.snapshot().orbitalRefuelling).toMatchObject({
+    freeKilograms: 1000,
+    reservedKilograms: 1000,
+  });
+  advanceUntil(game, collected);
+  expect(game.snapshot().orbitalRefuelling).toMatchObject({
+    freeKilograms: 1000,
+    reservedKilograms: 600,
+  });
+  advanceUntil(game, aboard);
+  expect(game.snapshot().orbitalRefuelling).toMatchObject({
+    freeKilograms: 1000,
+    reservedKilograms: 600,
+  });
+  send(game);
+  expect(game.refuelTanker().ok).toBe(true);
+  game.advance(1);
+  expect(game.snapshot().orbitalRefuelling).toMatchObject({
+    freeKilograms: 0,
+    reservedKilograms: 0,
+  });
+});
 
 /** What the Robot is doing, in words for comparing: its activity, and where it is walking to. */
 function doing(activity: RobotActivity | undefined): string {

@@ -1,0 +1,1251 @@
+{
+  "format": "moonbase-save",
+  "version": 66,
+  "random": {
+    "a": -57306741,
+    "b": 2920052157,
+    "c": 176502171,
+    "d": 2291658350
+  },
+  "state": {
+    "elapsedMinutes": 11160,
+    "nextStructureNumber": 7,
+    "nextPlanNumber": 7,
+    "lander": {
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "trip": null,
+      "cargo": [],
+      "exports": []
+    },
+    "missionDirector": {
+      "residence": "lander"
+    },
+    "lifeSupport": [
+      {
+        "stockId": "oxygen",
+        "kilograms": 25
+      },
+      {
+        "stockId": "water",
+        "kilograms": 108
+      }
+    ],
+    "selfSufficiency": [
+      {
+        "stockId": "oxygen",
+        "current": {
+          "producedKilograms": 0,
+          "usedKilograms": 0
+        },
+        "records": [
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          }
+        ]
+      },
+      {
+        "stockId": "water",
+        "current": {
+          "producedKilograms": 0,
+          "usedKilograms": 0
+        },
+        "records": [
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          },
+          {
+            "producedKilograms": 0,
+            "usedKilograms": 0
+          }
+        ]
+      }
+    ],
+    "spareComponentSufficiency": {
+      "current": {
+        "made": 0,
+        "used": 0
+      },
+      "records": [
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        },
+        {
+          "made": 0,
+          "used": 0
+        }
+      ]
+    },
+    "radiationDoseMillisieverts": 0,
+    "solarParticleEvent": {
+      "warnsAtMinute": 27881,
+      "startsAtMinute": 28121,
+      "endsAtMinute": 29644
+    },
+    "micrometeorite": {
+      "strikesAtMinute": 20309
+    },
+    "spareComponentsWarnedMinutes": null,
+    "fundingMillionDollars": 950,
+    "launchManifest": [],
+    "launchFeePaidMillionDollars": null,
+    "exportsToLoad": [],
+    "exportsSold": [],
+    "science": 0,
+    "researchTask": null,
+    "researchQueue": [],
+    "completedResearchTaskIds": [],
+    "observingMinutes": 0,
+    "unlockedDesignIds": [
+      "solar-arrays",
+      "battery-banks",
+      "light-masts",
+      "maintenance-spares",
+      "decorations",
+      "regolith-shielding",
+      "inflatable-habitat",
+      "life-support-resupply",
+      "water-processing",
+      "regolith-extraction",
+      "vacuum-fabrication",
+      "circuit-board-fabrication",
+      "landing-pads",
+      "parking-areas",
+      "propellant-production"
+    ],
+    "reachedMilestoneIds": [
+      "power-storage",
+      "first-propellant"
+    ],
+    "ended": null,
+    "robots": [
+      {
+        "id": "robot-1",
+        "position": {
+          "x": 14.675885834296741,
+          "y": -13.466330294836373
+        },
+        "activity": {
+          "kind": "walking",
+          "machineId": "excavator-1",
+          "destination": "machine"
+        },
+        "carrying": [],
+        "workOrder": {
+          "machineId": "excavator-1",
+          "kind": "park-machine"
+        },
+        "conditionPercent": 87.59666666667795,
+        "selfRepair": null,
+        "arrival": null
+      }
+    ],
+    "machines": [
+      {
+        "id": "excavator-1",
+        "machineTypeId": "excavator",
+        "position": {
+          "x": 13.263626956427125,
+          "y": -14.737363284919027
+        },
+        "activity": {
+          "kind": "idle"
+        },
+        "assignment": null,
+        "digging": null,
+        "conditionPercent": 70.53666666669346,
+        "powered": false
+      },
+      {
+        "id": "regolith-printer-2",
+        "machineTypeId": "regolith-printer",
+        "position": {
+          "x": -11,
+          "y": 4.5
+        },
+        "activity": {
+          "kind": "idle"
+        },
+        "assignment": null,
+        "digging": null,
+        "conditionPercent": 100,
+        "powered": false
+      }
+    ],
+    "rovers": [
+      {
+        "id": "rover-1",
+        "position": {
+          "x": 0,
+          "y": 13
+        },
+        "activity": {
+          "kind": "idle"
+        },
+        "conditionPercent": 100,
+        "powered": false
+      }
+    ],
+    "stockpile": {
+      "position": {
+        "x": 9,
+        "y": -10
+      },
+      "components": [
+        {
+          "componentId": "solar-panel",
+          "count": 2
+        },
+        {
+          "componentId": "array-mast",
+          "count": 1
+        },
+        {
+          "componentId": "battery-module",
+          "count": 9
+        },
+        {
+          "componentId": "battery-cabinet",
+          "count": 3
+        },
+        {
+          "componentId": "mast-pole",
+          "count": 4
+        },
+        {
+          "componentId": "light-head",
+          "count": 4
+        },
+        {
+          "componentId": "habitat-core",
+          "count": 1
+        },
+        {
+          "componentId": "habitat-envelope",
+          "count": 1
+        },
+        {
+          "componentId": "airlock",
+          "count": 1
+        },
+        {
+          "componentId": "pad-panel",
+          "count": 0
+        },
+        {
+          "componentId": "pad-beacon",
+          "count": 0
+        },
+        {
+          "componentId": "spare-component",
+          "count": 36
+        },
+        {
+          "componentId": "extraction-reactor",
+          "count": 0
+        },
+        {
+          "componentId": "oxygen-separator",
+          "count": 0
+        },
+        {
+          "componentId": "ice-melter",
+          "count": 0
+        },
+        {
+          "componentId": "water-purifier",
+          "count": 0
+        },
+        {
+          "componentId": "crystal-furnace",
+          "count": 0
+        },
+        {
+          "componentId": "wafer-saw",
+          "count": 0
+        },
+        {
+          "componentId": "circuit-etcher",
+          "count": 0
+        },
+        {
+          "componentId": "reflow-oven",
+          "count": 0
+        },
+        {
+          "componentId": "large-battery-module",
+          "count": 0
+        },
+        {
+          "componentId": "large-battery-cabinet",
+          "count": 0
+        },
+        {
+          "componentId": "sealed-array-mast",
+          "count": 0
+        },
+        {
+          "componentId": "screened-solar-panel",
+          "count": 0
+        },
+        {
+          "componentId": "whipple-cabinet",
+          "count": 0
+        },
+        {
+          "componentId": "large-whipple-cabinet",
+          "count": 0
+        },
+        {
+          "componentId": "armoured-habitat-envelope",
+          "count": 0
+        },
+        {
+          "componentId": "thin-film-solar-panel",
+          "count": 0
+        },
+        {
+          "componentId": "tall-mast-pole",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "electrolyser-stack",
+          "count": 0
+        },
+        {
+          "componentId": "molten-regolith-cell",
+          "count": 0
+        },
+        {
+          "componentId": "board-assembly-line",
+          "count": 0
+        },
+        {
+          "componentId": "machine-tool",
+          "count": 0
+        },
+        {
+          "componentId": "casting-furnace",
+          "count": 0
+        },
+        {
+          "componentId": "landing-floodlight",
+          "count": 0
+        },
+        {
+          "componentId": "medical-kit",
+          "count": 0
+        },
+        {
+          "componentId": "vault-section",
+          "count": 0
+        },
+        {
+          "componentId": "deep-life-support-core",
+          "count": 0
+        },
+        {
+          "componentId": "heliostat-panel",
+          "count": 0
+        },
+        {
+          "componentId": "receiver-tower",
+          "count": 0
+        },
+        {
+          "componentId": "panel-line",
+          "count": 0
+        },
+        {
+          "componentId": "heat-store-core",
+          "count": 0
+        },
+        {
+          "componentId": "thermal-exchanger",
+          "count": 0
+        },
+        {
+          "componentId": "cold-trap-head",
+          "count": 0
+        },
+        {
+          "componentId": "ice-haul-line",
+          "count": 0
+        },
+        {
+          "componentId": "oxygen-liquefier",
+          "count": 0
+        },
+        {
+          "componentId": "cryogenic-tank",
+          "count": 0
+        },
+        {
+          "componentId": "propellant-reactor",
+          "count": 0
+        },
+        {
+          "componentId": "propellant-tank-shell",
+          "count": 1
+        },
+        {
+          "componentId": "bucket-wheel-head",
+          "count": 0
+        },
+        {
+          "componentId": "regolith-conveyor",
+          "count": 0
+        },
+        {
+          "componentId": "regolith-bin-walls",
+          "count": 0
+        },
+        {
+          "componentId": "propellant-cooler",
+          "count": 1
+        },
+        {
+          "componentId": "optical-grinder",
+          "count": 0
+        },
+        {
+          "componentId": "metrology-bench",
+          "count": 0
+        },
+        {
+          "componentId": "greenhouse-dome",
+          "count": 0
+        },
+        {
+          "componentId": "growing-rack",
+          "count": 0
+        },
+        {
+          "componentId": "hall-vault-section",
+          "count": 0
+        },
+        {
+          "componentId": "light-pipe",
+          "count": 0
+        },
+        {
+          "componentId": "cistern-cell",
+          "count": 0
+        },
+        {
+          "componentId": "water-wall-bladder",
+          "count": 0
+        },
+        {
+          "componentId": "water-tank-shell",
+          "count": 0
+        },
+        {
+          "componentId": "tank-heater",
+          "count": 0
+        },
+        {
+          "componentId": "oxygen-sphere",
+          "count": 0
+        },
+        {
+          "componentId": "tank-cooler",
+          "count": 0
+        },
+        {
+          "componentId": "bay-socket",
+          "count": 0
+        },
+        {
+          "componentId": "telescope-optics",
+          "count": 0
+        },
+        {
+          "componentId": "telescope-mount",
+          "count": 0
+        },
+        {
+          "componentId": "lab-module",
+          "count": 0
+        },
+        {
+          "componentId": "experiment-rack",
+          "count": 0
+        },
+        {
+          "componentId": "infrared-mirror-segment",
+          "count": 0
+        },
+        {
+          "componentId": "infrared-camera",
+          "count": 0
+        },
+        {
+          "componentId": "heavy-telescope-mount",
+          "count": 0
+        },
+        {
+          "componentId": "antenna-tile",
+          "count": 0
+        },
+        {
+          "componentId": "array-correlator",
+          "count": 0
+        },
+        {
+          "componentId": "field-receiver",
+          "count": 0
+        },
+        {
+          "componentId": "flag-kit",
+          "count": 0
+        },
+        {
+          "componentId": "memorial-plaque",
+          "count": 0
+        },
+        {
+          "componentId": "viewing-area-kit",
+          "count": 0
+        },
+        {
+          "componentId": "screened-thin-film-solar-panel",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-thin-film-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-dust-sealed-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-dust-screened-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-dust-sealed-thin-film-array-pack",
+          "count": 0
+        },
+        {
+          "componentId": "prefabricated-dust-screened-thin-film-array-pack",
+          "count": 0
+        }
+      ]
+    },
+    "bulkResources": [
+      {
+        "resourceId": "regolith",
+        "kilograms": 1500
+      },
+      {
+        "resourceId": "metals",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "silicon",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "wafers",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "circuit-boards",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "water-ice",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "propellant",
+        "kilograms": 47
+      },
+      {
+        "resourceId": "precision-optics",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "samples",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "assemblies",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "wastewater",
+        "kilograms": 0
+      },
+      {
+        "resourceId": "respiration",
+        "kilograms": 0
+      }
+    ],
+    "constructions": [],
+    "structures": [
+      {
+        "id": "structure-1",
+        "structureTypeId": "solar-array",
+        "position": {
+          "x": 40,
+          "y": 25
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 91.69416666667422,
+        "dustCoatingPercent": 16.611666666667798,
+        "recipeId": null,
+        "batch": null,
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      },
+      {
+        "id": "structure-2",
+        "structureTypeId": "solar-array",
+        "position": {
+          "x": 40,
+          "y": 13
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 92.58000000000675,
+        "dustCoatingPercent": 14.840000000001506,
+        "recipeId": null,
+        "batch": null,
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      },
+      {
+        "id": "structure-3",
+        "structureTypeId": "solar-array",
+        "position": {
+          "x": 40,
+          "y": 1
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 93.42916666667264,
+        "dustCoatingPercent": 13.141666666667907,
+        "recipeId": null,
+        "batch": null,
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      },
+      {
+        "id": "structure-4",
+        "structureTypeId": "battery-bank",
+        "position": {
+          "x": 40,
+          "y": 37
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 200,
+        "conditionPercent": 97.72933333335476,
+        "dustCoatingPercent": 0,
+        "recipeId": null,
+        "batch": null,
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      },
+      {
+        "id": "structure-5",
+        "structureTypeId": "propellant-plant",
+        "position": {
+          "x": 54,
+          "y": 25
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 97.11583333333596,
+        "dustCoatingPercent": 0,
+        "recipeId": "propellant",
+        "batch": {
+          "recipeId": "propellant",
+          "minutesWorked": 42
+        },
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      },
+      {
+        "id": "structure-6",
+        "structureTypeId": "propellant-tank",
+        "position": {
+          "x": 54,
+          "y": 37
+        },
+        "powered": true,
+        "lit": false,
+        "storedKilowattHours": 0,
+        "conditionPercent": 99.37816666664602,
+        "dustCoatingPercent": 0,
+        "recipeId": null,
+        "batch": null,
+        "plantStop": null,
+        "switchedOff": false,
+        "growingMinutes": 0,
+        "observedMinutes": 0,
+        "arrayId": null
+      }
+    ],
+    "dismantlings": [],
+    "unloading": null,
+    "exportLoading": null,
+    "cables": [
+      {
+        "fromStructureId": "structure-1",
+        "toStructureId": "structure-2",
+        "start": {
+          "x": 40,
+          "y": 22
+        },
+        "end": {
+          "x": 40,
+          "y": 16
+        },
+        "route": [
+          {
+            "x": 40,
+            "y": 22
+          },
+          {
+            "x": 40,
+            "y": 16
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "structure-1",
+        "toStructureId": "structure-3",
+        "start": {
+          "x": 40,
+          "y": 22
+        },
+        "end": {
+          "x": 40,
+          "y": 4
+        },
+        "route": [
+          {
+            "x": 40,
+            "y": 22
+          },
+          {
+            "x": 43.82156675293432,
+            "y": 13.411890338796018
+          },
+          {
+            "x": 43.41300293480815,
+            "y": 12.072832607957592
+          },
+          {
+            "x": 40,
+            "y": 4
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "structure-1",
+        "toStructureId": "structure-4",
+        "start": {
+          "x": 40,
+          "y": 28
+        },
+        "end": {
+          "x": 40,
+          "y": 35
+        },
+        "route": [
+          {
+            "x": 40,
+            "y": 28
+          },
+          {
+            "x": 40,
+            "y": 35
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "structure-1",
+        "toStructureId": "structure-5",
+        "start": {
+          "x": 43,
+          "y": 25
+        },
+        "end": {
+          "x": 50,
+          "y": 25
+        },
+        "route": [
+          {
+            "x": 43,
+            "y": 25
+          },
+          {
+            "x": 50,
+            "y": 25
+          }
+        ],
+        "complete": true
+      },
+      {
+        "fromStructureId": "structure-4",
+        "toStructureId": "structure-6",
+        "start": {
+          "x": 42,
+          "y": 37
+        },
+        "end": {
+          "x": 50.5,
+          "y": 37
+        },
+        "route": [
+          {
+            "x": 42,
+            "y": 37
+          },
+          {
+            "x": 50.5,
+            "y": 37
+          }
+        ],
+        "complete": true
+      }
+    ],
+    "reconnections": [],
+    "maintenance": [],
+    "parking": [
+      {
+        "target": {
+          "kind": "machine",
+          "machineId": "excavator-1"
+        },
+        "structureId": "structure-3",
+        "bayIndex": null,
+        "destination": {
+          "x": 34.743068068844856,
+          "y": -2.094295828003751
+        }
+      },
+      {
+        "target": {
+          "kind": "machine",
+          "machineId": "regolith-printer-2"
+        },
+        "structureId": "structure-3",
+        "bayIndex": null,
+        "destination": {
+          "x": 33.714783441106135,
+          "y": 1.4313383912966369
+        }
+      },
+      {
+        "target": {
+          "kind": "rover",
+          "roverId": "rover-1"
+        },
+        "structureId": "structure-2",
+        "bayIndex": null,
+        "destination": {
+          "x": 34,
+          "y": 13
+        }
+      }
+    ],
+    "expeditions": [],
+    "observingSites": [],
+    "deposits": [],
+    "surveyedLandmarkIds": [],
+    "orbitalRefuelling": {
+      "firstOpening": 11160,
+      "lastFulfilled": 11160
+    }
+  }
+}

@@ -6,6 +6,7 @@ import {
   launchItemLabel,
   type Campaign,
   type ExportLine,
+  type GameEvent,
   type ManifestLine,
   type Snapshot,
 } from "../simulation";
@@ -13,6 +14,7 @@ import { describeLaunchItemUse } from "./describe";
 import { setText } from "./dom";
 import {
   formatExportStock,
+  formatMoment,
   formatKilogramAmount,
   formatMillionDollars,
 } from "./format";
@@ -59,7 +61,12 @@ export interface LaunchManifestScreen {
  */
 export function createLaunchManifestScreen(
   container: HTMLElement,
-  campaign: Pick<Campaign, "setLaunchManifest" | "loadExports"> & CrewChoices,
+  campaign: Pick<
+    Campaign,
+    "setLaunchManifest" | "loadExports" | "refuelTanker"
+  > &
+    CrewChoices,
+  notify: (event: GameEvent) => void,
 ): LaunchManifestScreen {
   const screen = createScreen(container, {
     className: "launch-manifest",
@@ -308,10 +315,16 @@ export function createLaunchManifestScreen(
     "Price",
     "Kilograms to load",
   ]);
+  const refuelling = createRefuelling(() => {
+    const result = campaign.refuelTanker();
+    if (result.ok) notify(result.event);
+    else screen.refuse(result.message);
+  });
   exportsTab.panel.append(
     createSummary(returnMass.element, exportsValue.element),
     exportsIntro,
     exportsTable.table,
+    refuelling.element,
   );
 
   /** The Exports to load as of the latest snapshot. */
@@ -479,6 +492,7 @@ export function createLaunchManifestScreen(
       storageWarning.hidden = storage === undefined;
       setText(storageWarning, storage ?? "");
 
+      refuelling.update(snapshot);
       toLoad = snapshot.exports.toLoad;
       const away = snapshot.lander.legEndsAtMinute !== undefined;
       // Once the Robot has loaded them, they can't change until they're aboard.
@@ -612,4 +626,62 @@ function describeExports(snapshot: Snapshot): string {
   return snapshot.lander.landingPadId === undefined
     ? `Choose what the Lander carries off the Moon, to sell when it reaches Earth. It takes them from the base's stock as it takes off.${already}`
     : `Choose what the Lander carries off the Moon, to sell when it reaches Earth. On its landing pad, the Robot carries them from the stockpile to it.${already}`;
+}
+
+function createRefuelling(confirm: () => void) {
+  const element = document.createElement("section");
+  element.setAttribute("aria-label", "Orbital refuelling");
+  const title = document.createElement("h3");
+  title.textContent = "Orbital refuelling";
+  const terms = document.createElement("p");
+  const { kilograms, paymentMillionDollars } = catalogue.orbitalRefuelling;
+  terms.textContent = `A visiting tanker collects ${kilograms} kg of propellant including ascent fuel for ${formatMillionDollars(paymentMillionDollars)}. The Lander can be away.`;
+  const schedule = document.createElement("p");
+  const stock = document.createElement("p");
+  const button = document.createElement("button");
+  button.className = "screen__button";
+  button.textContent = "Confirm refuelling";
+  button.addEventListener("click", confirm);
+  element.append(title, terms, schedule, stock, button);
+  return {
+    element,
+    update(snapshot: Snapshot) {
+      const offer = snapshot.orbitalRefuelling;
+      element.hidden = !offer;
+      if (!offer) return;
+      const {
+        status,
+        opened,
+        closes,
+        nextOpening,
+        freeKilograms,
+        reservedKilograms,
+        remainingFreeKilograms,
+        shortfallKilograms,
+        capacityShortfallKilograms,
+      } = offer;
+      const label =
+        status === "fulfilled"
+          ? "Fulfilled"
+          : status === "closed"
+            ? "Closed"
+            : "Open";
+      setText(
+        schedule,
+        `${label} · ${formatMoment(opened)} to ${formatMoment(closes)}. Next offer opens ${formatMoment(nextOpening)}.`,
+      );
+      const forecast =
+        shortfallKilograms > 0
+          ? `Need ${formatKilogramAmount(shortfallKilograms)} kg more.` +
+            (capacityShortfallKilograms > 0
+              ? ` Add ${formatKilogramAmount(capacityShortfallKilograms)} kg of tank capacity.`
+              : "")
+          : `${formatKilogramAmount(remainingFreeKilograms)} kg free after sale.`;
+      setText(
+        stock,
+        `${formatKilogramAmount(freeKilograms)} kg free · ${formatKilogramAmount(reservedKilograms)} kg reserved for the Lander. ${status === "open" ? forecast : ""}`,
+      );
+      button.disabled = status !== "open" || shortfallKilograms > 0;
+    },
+  };
 }

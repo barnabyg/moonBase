@@ -1,3 +1,8 @@
+import {
+  refuelTanker,
+  type RefuellingState,
+  type RefuellingResult,
+} from "./orbital-refuelling";
 import { installStage, advanceUndertakings } from "./undertakings";
 import { startCourse, pauseCourse } from "./university";
 import { previewVisitor } from "./visitors";
@@ -368,6 +373,8 @@ export interface Campaign {
     manifest: readonly ManifestLine[],
     acceptRisk?: boolean,
   ): ManifestResult;
+  /** Immediately settles the current orbital offer, keeping flight stock intact. */
+  refuelTanker(): RefuellingResult;
   /**
    * Sets the kilograms of each Export the Lander is to carry when it next
    * takes off, in place of those set before, to be sold when it reaches
@@ -518,6 +525,7 @@ export interface CampaignState {
    * sold, such as samples, in catalogue order, leaving out any of none.
    */
   exportsSold: { resourceId: string; kilograms: number }[];
+  orbitalRefuelling?: RefuellingState | undefined;
   /** The base's Science, earned by completing Research Tasks. */
   science: number;
   /** The Research Task running, if any. */
@@ -662,6 +670,8 @@ export function loadCampaign(text: string): LoadResult {
 
 /** The Campaign that plays out from the given state, which it alone keeps. */
 function campaignFrom(state: CampaignState): Campaign {
+  if (state.unlockedDesignIds.includes(catalogue.orbitalRefuelling.designId))
+    state.orbitalRefuelling ??= { firstOpening: state.elapsedMinutes };
   return {
     advance(gameMinutes) {
       if (!Number.isSafeInteger(gameMinutes) || gameMinutes < 0) {
@@ -885,6 +895,11 @@ function campaignFrom(state: CampaignState): Campaign {
             )
           : setLaunchManifest(state, manifest),
       );
+    },
+    refuelTanker() {
+      if (state.ended !== undefined)
+        return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
+      return deepFreeze(refuelTanker(state));
     },
     loadExports(exports) {
       if (state.ended !== undefined) {

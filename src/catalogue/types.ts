@@ -30,6 +30,13 @@ export interface Catalogue {
   };
   /** Bumped whenever the shape or meaning of the catalogue changes. */
   readonly version: number;
+  readonly orbitalRefuelling: {
+    readonly designId: string;
+    readonly kilograms: number;
+    readonly paymentMillionDollars: number;
+    readonly intervalDays: number;
+    readonly durationDays: number;
+  };
   readonly map: MapSize;
   readonly lander: {
     /** Radius of the ground the landed Lander stands on. */
