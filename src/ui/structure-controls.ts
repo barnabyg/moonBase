@@ -1,3 +1,4 @@
+import { createMassDriverControls } from "./mass-driver-controls";
 import { createWorkshopControls } from "./workshop-controls";
 import { facility } from "../catalogue/community";
 import { createCropControls } from "./crop-controls";
@@ -22,6 +23,8 @@ export type StructureChoices = Pick<
   | "dismantleStructure"
   | "moveMissionDirectorIn"
   | "setPlantRecipe"
+  | "installMassDriverSection"
+  | "orderMassDriverShipment"
   | "switchPlant"
 >;
 
@@ -50,6 +53,16 @@ export function createStructureControls(
   { withDismantle }: { readonly withDismantle: boolean },
 ): StructureControls {
   const structureId = structure.id;
+  const type = findStructureType(structure.structureTypeId);
+  const driver = type?.massDriver
+    ? createMassDriverControls(
+        structureId,
+        type.massDriver,
+        type.power.drawKilowatts,
+        campaign,
+        showResult,
+      )
+    : undefined;
   const crops =
     withDismantle && findStructureType(structure.structureTypeId)?.growing
       ? createCropControls(structureId, campaign, showResult)
@@ -121,7 +134,7 @@ export function createStructureControls(
   let confirming = false;
   let switcher: HTMLButtonElement | undefined;
   const room = facility(structure.structureTypeId);
-  if (recipes.length > 0 || room) {
+  if (recipes.length > 0 || room || driver) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "panel-button";
@@ -173,7 +186,20 @@ export function createStructureControls(
     recovered === undefined
       ? "Have the Robot take it apart. It gives nothing back."
       : `Have the Robot take it apart and carry ${recovered} back into the base's stock.`;
+  let sectionsAtRisk = 0;
+  let confirmedSections: number | undefined;
   dismantle.addEventListener("click", () => {
+    if (sectionsAtRisk > 0 && confirmedSections !== sectionsAtRisk) {
+      confirmedSections = sectionsAtRisk;
+      dismantle.textContent = "Dismantle and lose sections";
+      showResult({
+        ok: false,
+        message:
+          "Dismantling loses all installed mass driver sections. Select again to confirm.",
+      });
+      return;
+    }
+    confirmedSections = undefined;
     showResult(campaign.dismantleStructure(structureId));
   });
 
@@ -181,6 +207,7 @@ export function createStructureControls(
     elements: [
       ...(recipe === undefined ? [] : [recipe]),
       ...(switcher === undefined ? [] : [switcher]),
+      ...(driver ? [driver.element] : []),
       ...(workshop ? [workshop.element] : []),
       ...(crops ? [crops.element] : []),
       ...(vault ? [vault.element] : []),
@@ -191,6 +218,18 @@ export function createStructureControls(
     update(snapshot, current) {
       const toBeDismantled = isToBeDismantled(snapshot, current.id);
       workshop?.update(current, toBeDismantled);
+      if (driver) {
+        const forecast = snapshot.massDrivers.find(
+          ({ structureId: id }) => id === structureId,
+        );
+        driver.update(forecast, snapshot.clock.elapsedMinutes);
+        dismantle.disabled = forecast?.shipmentMinutes !== undefined;
+        sectionsAtRisk = forecast?.sections ?? 0;
+        if (dismantle.disabled || confirmedSections !== sectionsAtRisk) {
+          confirmedSections = undefined;
+          dismantle.textContent = "Dismantle";
+        }
+      }
       if (crops) {
         crops.element.hidden = toBeDismantled || !snapshot.food.available;
         crops.update(snapshot, current);
@@ -211,6 +250,10 @@ export function createStructureControls(
           delete switcher.dataset["switchedOff"];
         }
         showSwitch(switcher, current.switchedOff);
+        if (driver)
+          switcher.title = current.switchedOff
+            ? "Resume shipments when power is available."
+            : "Pause the shipment and release power. Progress is kept.";
         if (room)
           switcher.title = current.switchedOff
             ? "Restore the service once power and staff are available."

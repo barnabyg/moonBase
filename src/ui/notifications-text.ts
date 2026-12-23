@@ -258,6 +258,12 @@ export function formatEvent(
       return `${structureLabel(event.structureTypeId)}: ${RADIO_ROUND_LOST[event.reason]}. It starts a new one by itself`;
     case "observing-round-completed":
       return `${catalogue.observingProgramme.label}: a round of observing complete, earning ${formatScience(event.science)}`;
+    case "mass-driver-section-installed":
+      return `Mass driver section ${event.sections} installed`;
+    case "mass-driver-shipment-ordered":
+      return `Mass driver shipment ordered · ${formatKilogramAmount(event.kilograms)} kg of metals for the orbital fabricator`;
+    case "mass-driver-shipment-paid":
+      return `Orbital fabricator paid ${formatMillionDollars(event.earnedMillionDollars)} for the mass driver shipment`;
     case "tanker-refuelled":
       return `Orbital refuelling: sold ${formatKilogramAmount(event.kilograms)} kg of propellant for ${formatMillionDollars(event.earnedMillionDollars)}`;
     case "design-unlocked":

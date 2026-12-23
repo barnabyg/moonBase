@@ -21,6 +21,24 @@ export type RadioRoundLoss = "power" | "plant";
  */
 export type GameEvent =
   | {
+      readonly kind: "mass-driver-section-installed";
+      readonly structureId: string;
+      readonly atMinute: number;
+      readonly sections: number;
+    }
+  | {
+      readonly kind: "mass-driver-shipment-ordered";
+      readonly structureId: string;
+      readonly atMinute: number;
+      readonly kilograms: number;
+    }
+  | {
+      readonly kind: "mass-driver-shipment-paid";
+      readonly structureId: string;
+      readonly atMinute: number;
+      readonly earnedMillionDollars: number;
+    }
+  | {
       readonly kind: "outpost-paid";
       readonly atMinute: number;
       readonly label: string;

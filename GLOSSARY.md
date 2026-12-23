@@ -94,12 +94,15 @@ _Avoid_: blueprint, recipe, tech
 Unpaid Crew wages after the Launch manifest takes priority. New hiring pauses until Funding clears the balance.
 
 **Funding**:
-The programme’s money for Launches and Crew pay. Exports, paid research and Orbital refuelling add to it.
+The programme’s money for Launches and Crew pay. Exports, paid research, Orbital refuelling and mass driver shipments add to it.
 _Avoid_: credits, cash, budget
 
 **Programme Grant**:
 The fixed lump of Funding the Mission Director starts the Campaign with, before income from Exports or paid research.
 _Avoid_: starting money, seed funding, budget
+
+**Mass driver**:
+A powered Structure that sends metals to an orbital fabricator for Funding. The Lander stays free for Earth traffic.
 
 **Orbital refuelling**:
 An optional sale of surplus propellant to a visiting tanker in lunar orbit. It pays Funding immediately without using the Lander's Return Mass.

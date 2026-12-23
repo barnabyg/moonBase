@@ -43,12 +43,13 @@ describe("the data catalogue", () => {
           item.brings.componentId === spareComponentId,
       ),
     ).toBe(true);
-    // No Structure is built from them.
-    for (const type of catalogue.structureTypes) {
-      expect(type.components.map((need) => need.componentId)).not.toContain(
-        spareComponentId,
-      );
-    }
+    expect(
+      catalogue.structureTypes
+        .filter((type) =>
+          type.components.some((need) => need.componentId === spareComponentId),
+        )
+        .map((type) => type.id),
+    ).toEqual(["mass-driver"]);
     expect(conditionPercentPerSpareComponent).toBeGreaterThan(0);
     expect(conditionPercentPerSpareComponent).toBeLessThanOrEqual(100);
     for (const hours of [loadingHours, workHours]) {

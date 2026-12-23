@@ -18,6 +18,7 @@ import { describeExpeditionReward } from "./status-panel-expedition-text";
 import {
   describeBuild,
   describeComponentUse,
+  describeMassDriver,
   describeStructure,
   describeUnlocks,
   designOf,
@@ -439,6 +440,13 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
       paragraphs: [
         `The Lander can fly to Earth and back once the Mission Director has moved into a Habitat. Each Launch costs a ${formatMillionDollars(launch.feeMillionDollars)} fee plus the price of what it brings, up to ${launch.payloadMassLimitKilograms} kg; choose it on the Launch manifest.`,
         `Funding starts with the ${formatMillionDollars(catalogue.programmeGrantMillionDollars)} Programme Grant. Exports, such as wafers, circuit boards, metals, propellant and precision optics, earn more: load them on the Launch manifest's Exports tab, and they sell as the Lander reaches Earth, before the next Launch is paid for. What the Exports aboard and to load will sell for counts towards what it can cost, so the Lander can't leave if they fall short of it. A landing pad stops it blasting Plume Ejecta over the base.`,
+        ...catalogue.structureTypes.flatMap((type) =>
+          type.massDriver === undefined
+            ? []
+            : [
+                `With Parts machining and Propellant production, build a mass driver under Industry. Connect it to a network with ${type.power.drawKilowatts} kW to spare. It ships metals without tying up the Lander or earning Export credit. ${describeMassDriver(type.massDriver)}`,
+              ],
+        ),
         `After Propellant production, see Orbital refuelling under Launch manifest → Exports. A tanker offers ${formatMillionDollars(catalogue.orbitalRefuelling.paymentMillionDollars)} for ${catalogue.orbitalRefuelling.kilograms} kg of free propellant, including ascent fuel, for ${catalogue.orbitalRefuelling.durationDays} Earth Days every ${catalogue.orbitalRefuelling.intervalDays} Earth Days from unlock. Confirm once for immediate Funding, even while the Lander is away. The offer protects lift fuel and planned sales. Skip it without penalty. Only Earth deliveries count towards Export Milestones.`,
         "For Spacecraft works, choose Solar panels at an Array works to make ordinary panels locally. Run it with 4 kW, silicon and metals. In Crew jobs assign an engineer and install the stages. A local panel and a spare Component make a 75% local extension. Each four engineer-hours converts a local panel into a spacecraft assembly. Enter 60 kg per assembly under Exports. That leaves 40 kg of standard lift after one. Send the Lander and wait for Earth arrival to earn $120M and a result per assembly.",
         ...catalogue.exports.flatMap((sold) => {

@@ -108,7 +108,11 @@ const holds = createHolds(container);
 window.addEventListener("resize", () => {
   holds.startAfresh();
 });
-const showResult = createRefusal(container);
+const showRefusal = createRefusal(container);
+function showResult(result: ChoiceResult): void {
+  showRefusal(result);
+  if (result.ok && result.event) notifications.add([result.event]);
+}
 // Finds on the map what a panel lists. The panels are made before the map
 // and the pop-up it needs, so it asks for them only once it is used.
 const findOnMap: MapFinder = {

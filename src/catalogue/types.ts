@@ -1210,6 +1210,15 @@ export interface StructureType {
   readonly designId: string;
   /** Any other Designs it needs unlocked, beside its own. */
   readonly alsoNeedsDesignIds?: readonly string[];
+  /** Permanent sections and one paid shipment to the orbital fabricator. */
+  readonly massDriver?: {
+    readonly sectionCount: number;
+    readonly sectionKilograms: number;
+    readonly shipmentKilograms: number;
+    readonly productiveHours: number;
+    readonly rewardMillions: number;
+    readonly cooldownEarthDays: number;
+  };
   /** The group the Base panel lists it in. */
   readonly listGroup: StructureListGroup;
   /**
@@ -1297,7 +1306,7 @@ export interface StructureType {
     readonly generationKilowatts: number;
     /** The energy it can store. */
     readonly storageKilowattHours: number;
-    /** The power it draws all the time, for its own controls and heaters. */
+    /** Continuous draw for controls and heaters, or operating draw during a mass driver shipment. */
     readonly drawKilowatts: number;
     /**
      * The extra power it draws at Night only, while it is on, if it is a

@@ -467,9 +467,12 @@ export function usesPower(structureTypeId: string): boolean {
  * from what is really stored.
  */
 export function plantConsumptionKilowatts(network: PowerNetwork): number {
-  return network.structures
-    .filter((structure) => isPlant(structure) && structure.powered)
-    .reduce((sum, structure) => sum + plantDrawKilowatts(structure), 0);
+  return network.structures.reduce((sum, structure) => {
+    if (!structure.powered) return sum;
+    if (structure.structureTypeId === "mass-driver")
+      return sum + powerOf(structure.structureTypeId).drawKilowatts;
+    return isPlant(structure) ? sum + plantDrawKilowatts(structure) : sum;
+  }, 0);
 }
 
 /**
@@ -574,6 +577,10 @@ function distribute(
         (structure) => !isPlant(structure) || drawsAsAStructure(structure),
       ),
     )) {
+      if (structure.structureTypeId === "mass-driver") {
+        structure.powered = false;
+        continue;
+      }
       // Its Night load, if it has one, comes later.
       const drawn = drawKilowatts(structure, daylight, false) / 60;
       structure.powered =
@@ -649,6 +656,17 @@ function distribute(
           });
     }
     if (lines === "preview") continue;
+    // Only a full minute of spare power buys a minute of shipment progress.
+    if (state.driverShipment) {
+      const driver = network.structures.find(
+        (s) => s.id === state.driverShipment?.structureId,
+      );
+      if (driver && !driver.switchedOff && !isBroken(driver)) {
+        const drawn = powerOf(driver.structureTypeId).drawKilowatts / 60;
+        driver.powered = spare >= drawn - ENERGY_TOLERANCE_KWH;
+        if (driver.powered) left = Math.max(0, left - drawn);
+      }
+    }
     const stored = Math.min(left, network.storageCapacityKilowattHours);
     // Charge only from energy that would otherwise spill on this network.
     let excess = left - stored;
@@ -1082,7 +1100,13 @@ function powerOf(structureTypeId: string): Power {
  * doesn't change until then.
  */
 function workingPower(structure: StructureState): Power {
-  if (isBroken(structure) || isIdle(structure)) return noPower;
+  // The mass driver competes for spare power only, outside fixed demand.
+  if (
+    structure.structureTypeId === "mass-driver" ||
+    isBroken(structure) ||
+    isIdle(structure)
+  )
+    return noPower;
   const power = powerOf(structure.structureTypeId);
   const vault = structure.vault;
   if (vault)

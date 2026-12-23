@@ -65,6 +65,7 @@ export {
   type RoverModel,
 } from "./rover-model";
 import { createPlantModel, PLANT_SHAPES } from "./plant-models";
+import { createMassDriverModel } from "./mass-driver-model";
 import { createRegolithBinModel } from "./regolith-bin-model";
 import { createCrewHabitatModel } from "./crew-habitat-model";
 import {
@@ -114,6 +115,8 @@ export function createStructureModel(
   structureTypeId: string,
   groundMaterial?: THREE.Material,
 ): StructureModel {
+  if (structureTypeId === "mass-driver")
+    return createMassDriverModel(groundMaterial);
   if (structureTypeId === "battery-bank") {
     return createBatteryBankModel(BATTERY_BANK);
   }

@@ -1,4 +1,10 @@
 import {
+  commitMetals,
+  runDriver,
+  type DriverShipment,
+  type DriverResult,
+} from "./mass-driver";
+import {
   refuelTanker,
   type RefuellingState,
   type RefuellingResult,
@@ -376,6 +382,8 @@ export interface Campaign {
   ): ManifestResult;
   /** Immediately settles the current orbital offer, keeping flight stock intact. */
   refuelTanker(): RefuellingResult;
+  installMassDriverSection(structureId: string): DriverResult;
+  orderMassDriverShipment(structureId: string): DriverResult;
   /**
    * Sets the kilograms of each Export the Lander is to carry when it next
    * takes off, in place of those set before, to be sold when it reaches
@@ -531,6 +539,8 @@ export interface CampaignState {
    * sold, such as samples, in catalogue order, leaving out any of none.
    */
   exportsSold: { resourceId: string; kilograms: number }[];
+  driverShipment?: DriverShipment | undefined;
+  driverPaidAt?: number | undefined;
   orbitalRefuelling?: RefuellingState | undefined;
   /** The base's Science, earned by completing Research Tasks. */
   science: number;
@@ -904,6 +914,16 @@ function campaignFrom(state: CampaignState): Campaign {
           : setLaunchManifest(state, manifest),
       );
     },
+    installMassDriverSection(id) {
+      if (state.ended !== undefined)
+        return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
+      return deepFreeze(commitMetals(state, id, "section"));
+    },
+    orderMassDriverShipment(id) {
+      if (state.ended !== undefined)
+        return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
+      return deepFreeze(commitMetals(state, id, "shipment"));
+    },
     refuelTanker() {
       if (state.ended !== undefined)
         return deepFreeze({ ok: false, message: CAMPAIGN_OVER });
@@ -1086,6 +1106,7 @@ function advanceOneTick(state: CampaignState, run: TickRun): GameEvent[] {
   for (const robot of state.robots) events.push(...workRobot(state, robot));
   planReconnections(state);
   supplyPower(state, partBefore === "daylight");
+  if (state.driverShipment) runDriver(state, events);
   if (state.expeditions.length) checkFieldStations(state, events);
   events.push(
     ...watchLights(state, partBefore === "night", nightLoadsSavingBefore),

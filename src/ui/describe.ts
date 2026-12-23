@@ -23,7 +23,12 @@ import {
   type Snapshot,
   findStructureType,
 } from "../simulation";
-import { formatScience, listInWords, plural } from "./format";
+import {
+  formatMillionDollars,
+  formatScience,
+  listInWords,
+  plural,
+} from "./format";
 import { describeKeepClear } from "./keep-clear-text";
 import {
   componentInSentence,
@@ -74,8 +79,10 @@ const drawsInDaylight = ({ power, speedsResearch }: StructureType) =>
   speedsResearch !== undefined
     ? `draws ${power.daylightDrawKilowatts ?? 0} kW in Daylight while it runs`
     : `draws ${power.daylightDrawKilowatts ?? 0} kW all through Daylight`;
-const drawsAllTheTime = (kilowatts: number) =>
-  `draws ${kilowatts} kW all the time`;
+const drawRating = ({ power, massDriver }: StructureType) =>
+  massDriver === undefined
+    ? `draws ${power.drawKilowatts} kW all the time`
+    : drawsWhileRunning(power.drawKilowatts);
 
 /**
  * What a Structure is rated to generate, store and draw, in the data
@@ -103,7 +110,7 @@ export function powerRatings(
     ...(recipe === undefined || recipe.drawKilowatts === 0
       ? []
       : [drawsWhileRunning(recipe.drawKilowatts)]),
-    ...(power.drawKilowatts > 0 ? [drawsAllTheTime(power.drawKilowatts)] : []),
+    ...(power.drawKilowatts > 0 ? [drawRating(type)] : []),
   ];
 }
 
@@ -273,7 +280,7 @@ export function describeStructure(type: StructureType): string {
       ? [drawsThroughNight(power.nightUpkeepKilowatts ?? 0)]
       : []),
     ...((power.daylightDrawKilowatts ?? 0) > 0 ? [drawsInDaylight(type)] : []),
-    ...(power.drawKilowatts > 0 ? [drawsAllTheTime(power.drawKilowatts)] : []),
+    ...(power.drawKilowatts > 0 ? [drawRating(type)] : []),
   ];
   const stage = type.stageMachines.assembly;
   return [
@@ -287,6 +294,9 @@ export function describeStructure(type: StructureType): string {
       : facts.length === 0
         ? "It needs no power."
         : `It ${listInWords(facts)}.`,
+    ...(type.massDriver === undefined
+      ? []
+      : [describeMassDriver(type.massDriver)]),
     ...(type.id === "workshop"
       ? [
           "With Parts machining and the corresponding Import unlocked, open Order Components and enter a whole quantity. The current Batch finishes first. Each unit waits for free metals after planned Exports. Cancel unstarted units to keep only the current Batch. After the last unit, switch on again for spares. Order tank shells with Propellant production or vault sections with Buried Habitat. Import coolers, airlocks and deep life support cores as before.",
@@ -337,6 +347,13 @@ export function describeStructure(type: StructureType): string {
       : [`The ${machineLabel(stage).toLowerCase()} builds it.`]),
     dismantledGives(type.id),
   ].join(" ");
+}
+
+/** The terms of a single shipment, shared by the Guide and build menu. */
+export function describeMassDriver(
+  driver: NonNullable<StructureType["massDriver"]>,
+): string {
+  return `In Base, confirm each of ${driver.sectionCount} sections at ${driver.sectionKilograms} kg of free metals apiece. Choose Order shipment to spend ${driver.shipmentKilograms} kg of metals. The orbital fabricator pays ${formatMillionDollars(driver.rewardMillions)} after ${driver.productiveHours} powered hours. Switching off, breaking down or losing power pauses the shipment. The base can take one order at a time and must wait ${driver.cooldownEarthDays} Earth Days after payment to order again. Dismantling loses the sections and must wait until any shipment finishes.`;
 }
 
 /** Says what a Structure is built from and how long the work takes. */
@@ -395,9 +412,11 @@ export function describeUnlocks(design: Design): string[] {
   const facilities = expeditionTypes.filter((type) => type.kind === "outpost");
   const [first] = facilities;
   return [
-    ...structures.map(
-      (type) => `Unlocks the ${type.label}. ${describeStructure(type)}`,
-    ),
+    ...structures.map((type) => {
+      const needs = (type.alsoNeedsDesignIds ?? []).map(designLabel);
+      const condition = needs.length === 0 ? "" : ` with ${listInWords(needs)}`;
+      return `Unlocks the ${type.label}${condition}. ${describeStructure(type)}`;
+    }),
     ...(first
       ? [
           `With ${listInWords((first.alsoNeedsDesignIds ?? []).map(designLabel))}, build Outposts at surveyed Landmarks. Choose from ${listInWords(facilities.map((t) => t.label))}. Construction takes three trips per site, each ${first.awayEarthDays} Earth Days away. Resupply takes ${catalogue.expeditions.resupply.awayEarthDays} Earth Days away.`,
@@ -436,7 +455,7 @@ export function describeComponentUse(componentId: string): string {
         ),
       ),
     );
-    return `Used up by Maintenance: each restores ${catalogue.maintenance.conditionPercentPerSpareComponent} percentage points of Condition.${
+    return `Used up by Maintenance: each restores ${catalogue.maintenance.conditionPercentPerSpareComponent} percentage points of Condition. Two go into a mass driver.${
       makers.length === 0
         ? ""
         : ` A ${listInWords(makers.map((type) => type.label))} makes them at the base.`

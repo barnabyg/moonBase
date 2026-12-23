@@ -89,6 +89,8 @@ export function structureStatus(
 ): string {
   if (toBeDismantled) return "to be dismantled";
   if (structure.conditionPercent <= 0) return "Broken";
+  if (structure.structureTypeId === "mass-driver")
+    return structure.switchedOff ? "switched off" : "commissioned";
   if (structure.switchedOff && facility(structure.structureTypeId))
     return "switched off";
   if (structure.plant === undefined) {

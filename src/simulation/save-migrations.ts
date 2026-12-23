@@ -1265,6 +1265,8 @@ export const migrations: readonly Migration[] = [
     });
     return { ...document, state: { ...state, outposts } };
   },
+  // 69 to 70: older bases have no drivers or fabricator commitments.
+  (document) => ({ ...document }),
 ];
 
 /**

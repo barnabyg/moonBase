@@ -1,3 +1,4 @@
+import { validDrivers } from "./mass-driver";
 import { validRefuelling } from "./orbital-refuelling";
 import { validOutposts } from "./outposts";
 import { commissioned } from "./commissioning";
@@ -168,6 +169,8 @@ export function readSaveDocument(
   try {
     const { random, state } = saveDocument(document, "");
     const campaign = { random, ...state };
+    if (!validDrivers(campaign))
+      return damaged("invalid Mass driver commitment");
     if (!validOutposts(campaign)) return damaged("invalid Outpost deliveries");
     if (!validRefuelling(campaign))
       return damaged("invalid orbital refuelling schedule");
@@ -570,6 +573,7 @@ const structure: Decoder<StructureState> = (() => {
     ),
     growingMinutes: amount,
     observedMinutes: amount,
+    driverSections: optional(wholeNumber),
     arrayId: optional(text),
   });
   return (value, path) => {
@@ -641,6 +645,7 @@ const structure: Decoder<StructureState> = (() => {
     if (
       recipes.length === 0 &&
       decoded.switchedOff &&
+      decoded.structureTypeId !== "mass-driver" &&
       !facility(decoded.structureTypeId)
     ) {
       throw refuse(
@@ -1306,6 +1311,10 @@ const simulationFields = object({
   launchFeePaidMillionDollars: optional(amount),
   exportsToLoad: list(exportLine),
   exportsSold: list(exportLine),
+  driverPaidAt: optional(wholeNumber),
+  driverShipment: optional(
+    object({ structureId: text, productiveMinutes: wholeNumber }),
+  ),
   orbitalRefuelling: optional(
     object({ firstOpening: wholeNumber, lastFulfilled: optional(wholeNumber) }),
   ),

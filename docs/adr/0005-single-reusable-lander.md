@@ -5,3 +5,5 @@ All traffic between Earth and the base goes through one reusable Lander. Its rou
 ## Orbital trade
 
 Orbital refuelling serves a customer in lunar orbit using its own tanker. All Earth traffic still goes through the Lander. The orbital payment adds Funding without counting as an Export or changing the Launch cadence.
+
+The mass driver sends only metals to a fabricator in lunar orbit. Local Construction, power and a wait between shipments limit this route. It leaves the Lander available, so orbital receipts affect Funding alone and give no credit for Earth sales or spacecraft assembly deliveries.

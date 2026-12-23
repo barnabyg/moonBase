@@ -61,6 +61,11 @@ export function dismantleStructure(
       message: `There is no commissioned Structure "${structureId}".`,
     };
   }
+  if (state.driverShipment?.structureId === structureId)
+    return {
+      ok: false,
+      message: "Finish the Mass driver shipment before dismantling.",
+    };
   if (isDueToBeDismantled(state, structureId)) {
     return { ok: false, message: "It is already being dismantled." };
   }

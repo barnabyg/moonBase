@@ -34,6 +34,7 @@ export function stacksInList(structureTypeId: string): boolean {
     !type.shieldsHabitat &&
     type.waterWall === undefined &&
     type.recipes === undefined &&
+    type.massDriver === undefined &&
     type.radioArray === undefined
   );
 }

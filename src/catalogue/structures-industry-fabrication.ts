@@ -530,3 +530,47 @@ export const workshop: StructureType = {
     workshopRecipe("vault-section", "Vault sections", 650, 72),
   ],
 };
+
+// The printer lays the foundations. The player adds the accelerator
+// sections separately, as metals become available.
+export const massDriver: StructureType = {
+  id: "mass-driver",
+  label: "Mass driver",
+  designId: "parts-machining",
+  alsoNeedsDesignIds: ["propellant-production"],
+  listGroup: "industry",
+  footprintRadiusMetres: 4,
+  components: [{ componentId: "spare-component", count: 2 }],
+  dismantlingSpareComponents: 1,
+  stageHours: {
+    sitePreparation: 8,
+    componentDelivery: 1,
+    assembly: 7,
+    commissioning: 2,
+  },
+  stageMachines: {
+    sitePreparation: "excavator",
+    assembly: "regolith-printer",
+  },
+  commissioningFailureChance: 0.2,
+  dustWearPercentPerHour: 0.03,
+  hazardMultipliers: { dustCoating: 1, micrometeorites: 1, plumeEjecta: 1 },
+  power: {
+    generationKilowatts: 0,
+    storageKilowattHours: 0,
+    drawKilowatts: 20,
+    nightDrawKilowatts: 0,
+  },
+  lightRadiusMetres: 0,
+  habitat: false,
+  shieldsHabitat: false,
+  landingPad: false,
+  massDriver: {
+    sectionCount: 3,
+    sectionKilograms: 1500,
+    shipmentKilograms: 500,
+    productiveHours: 48,
+    rewardMillions: 200,
+    cooldownEarthDays: 10,
+  },
+};

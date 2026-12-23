@@ -40,6 +40,8 @@ Format version 64 adds optional `crew.university` records whether teaching and g
 
 Format version 68 adds `outposts`. Each record names the facility and number of stages delivered, with a commissioning minute only after the last stage. Its Expedition type identifies any paid load in transit. Duplicate facilities or trips, inconsistent stages and missing prerequisites are refused. Older Campaigns keep their surveyed Landmarks and start with no deliveries. The [version 68 sample](../test/saves/version-68.moonbase) has the third load away.
 
+Format version 70 records installed `driverSections` on each Mass driver. The base keeps one optional `driverShipment` with its Structure id and paid-for productive minutes, and `driverPaidAt` dates the last payment even after dismantling. Earlier saves start with no commitments. The [version 70 sample](../test/saves/version-70.moonbase) has a shipment in progress.
+
 Format version 69 adds the optional Expedition flag `resupply` and Outpost fields `nextPaymentMinute` and `reserve`. A commissioned facility without a payment date is idle. An inbound load and a stored reserve cannot coexist. Loading version 68 keeps the remaining time until the first payment, or leaves the facility idle if the first 30 Earth Days have elapsed. There is no back pay. The [version 69 sample](../test/saves/version-69.moonbase) has a resupply load away.
 
 ## Where save files go
