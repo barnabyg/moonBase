@@ -101,6 +101,8 @@ const LATE_SCIENCE_PURCHASES: readonly Purchase[] = [
 ].map(([structureTypeId, site]) => ({
   structureTypeId: structureTypeId as string,
   site: site as GroundPosition,
+  // Supply the Greenhouse and its extra water plants before adding lab demand.
+  fromEarthDay: GREENHOUSE_EARTH_DAY,
   onceDesignId: "automated-experiments",
 }));
 
