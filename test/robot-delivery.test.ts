@@ -12,7 +12,8 @@ import { formatRobot } from "../src/ui/base-panel-text";
 import { robotLabel } from "../src/ui/labels";
 import { formatEvent } from "../src/ui/notifications-text";
 import { findDesign, unlock } from "./designs";
-import { scenario, type Scenario } from "./scenario";
+import { buildAll, skipUntil, scenario, type Scenario } from "./scenario";
+import { setManifest, send } from "./launch";
 
 // The Mission Director has to live in the Habitat through a couple of round
 // trips, longer than the starting stock keeps a Habitat powered or the dose
@@ -57,15 +58,6 @@ const padComponents: ManifestLine[] = padType.components.map((need) => ({
   count: need.count,
 }));
 
-/** Runs the game until the Robots have carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
-
 /**
  * The Mission Director living in a commissioned Habitat, so the Lander is
  * free to fly, and the Design that ships Robots unlocked.
@@ -80,26 +72,6 @@ function readyToShip(): Scenario {
   const movedIn = game.campaign.moveMissionDirectorIn(habitat?.id ?? "");
   if (!movedIn.ok) throw new Error(movedIn.message);
   return game;
-}
-
-function setManifest(game: Scenario, manifest: readonly ManifestLine[]): void {
-  const result = game.campaign.setLaunchManifest(manifest);
-  if (!result.ok) throw new Error(result.message);
-}
-
-function send(game: Scenario): void {
-  const result = game.campaign.sendLander();
-  if (!result.ok) throw new Error(result.message);
-}
-
-/** Skips from event to event until the event comes, returning every event on the way. */
-function skipUntil(game: Scenario, kind: GameEvent["kind"]): GameEvent[] {
-  const events: GameEvent[] = [];
-  for (let skips = 0; !events.some((event) => event.kind === kind); skips++) {
-    if (skips > 200) throw new Error(`No ${kind} event came.`);
-    events.push(...game.campaign.advanceToNextEvent());
-  }
-  return events;
 }
 
 /** Runs the game a game-minute at a time until a condition holds, returning the state after every minute. */

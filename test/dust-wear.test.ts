@@ -4,12 +4,11 @@ import {
   type Campaign,
   type GameEvent,
   type GroundPosition,
-  type Snapshot,
-  type StructureSnapshot,
 } from "../src/simulation";
-import { scenario, type Scenario } from "./scenario";
+import { buildAll, scenario } from "./scenario";
 import { worn } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
+import { structure } from "./snapshot-helpers";
 
 // The starting stock holds a landing pad's Components too, for a Structure
 // that has nothing to do with power. No Dust coats the solar arrays, so
@@ -44,21 +43,6 @@ const bankCapacity =
 
 function wearRate(structureTypeId: string): number {
   return findStructureType(structureTypeId)?.dustWearPercentPerHour ?? 0;
-}
-
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
-
-function structure(state: Snapshot, type: string): StructureSnapshot {
-  const found = state.structures.find((s) => s.structureTypeId === type);
-  if (found === undefined) throw new Error(`expected a ${type}`);
-  return found;
 }
 
 function condition(campaign: Campaign, type: string): number {

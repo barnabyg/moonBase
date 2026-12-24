@@ -15,7 +15,7 @@ import { describeExportLoading } from "../src/ui/work-panel-text";
 import { formatReturnMass } from "../src/ui/launch-manifest-text";
 import { formatEvent } from "../src/ui/notifications-text";
 import { formatLander } from "../src/ui/status-panel-text";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import { buildAll, scenario, scenarioOf } from "./scenario";
 import { saveWith, stockOf } from "./try-scenarios/save-editing";
 import { changed, worn } from "./worn";
 
@@ -53,15 +53,6 @@ const padComponents: ManifestLine[] = padType.components.map((need) => ({
   itemId: need.componentId,
   count: need.count,
 }));
-
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
 
 /** Skips from event to event until one of the kind happens, returning every event on the way. */
 function skipUntil(campaign: Campaign, kind: GameEvent["kind"]): GameEvent[] {

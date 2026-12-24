@@ -1,14 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { catalogue, type Catalogue } from "../src/catalogue";
-import type {
-  GameEvent,
-  GroundPosition,
-  PowerNetworkSnapshot,
-  Snapshot,
-  StructureSnapshot,
-} from "../src/simulation";
-import { scenario, type Scenario } from "./scenario";
+import type { GroundPosition } from "../src/simulation";
+import { runUntil, skipUntil, scenario, type Scenario } from "./scenario";
 import { findStructureType } from "../src/simulation/construction";
+import { networkOf, structure } from "./snapshot-helpers";
 
 // Landing pad lights are unlocked from the start, with a lit landing pad's
 // kit in the starting stock. The Habitat needs no power and keeps the
@@ -43,37 +38,6 @@ const batterySite: GroundPosition = { x: 36, y: 14 };
 const padSite: GroundPosition = { x: 45, y: 28 };
 const habitatSite: GroundPosition = { x: 60, y: -10 };
 
-function structureOf(state: Snapshot, typeId: string): StructureSnapshot {
-  const found = state.structures.find((s) => s.structureTypeId === typeId);
-  if (found === undefined) throw new Error(`expected a ${typeId}`);
-  return found;
-}
-
-function networkOf(state: Snapshot, structureId: string): PowerNetworkSnapshot {
-  const network = state.power.networks.find((candidate) =>
-    candidate.structureIds.includes(structureId),
-  );
-  if (network === undefined) throw new Error("expected a power network");
-  return network;
-}
-
-/** Skips from event to event until the event comes, returning every event on the way. */
-function skipUntil(game: Scenario, kind: GameEvent["kind"]): GameEvent[] {
-  const events: GameEvent[] = [];
-  for (let skips = 0; !events.some((event) => event.kind === kind); skips++) {
-    if (skips > 200) throw new Error(`No ${kind} event came.`);
-    events.push(...game.campaign.advanceToNextEvent());
-  }
-  return events;
-}
-
-/** Runs the game until the given part of the Lunation has just begun. */
-function runUntil(game: Scenario, part: "daylight" | "night"): void {
-  do {
-    game.advance({ minutes: game.state.lunation.minutesRemaining });
-  } while (game.state.lunation.part !== part);
-}
-
 /**
  * A solar array, a battery bank and a lit landing pad cabled to them, and
  * the Mission Director in a Habitat, all built in the first Daylight.
@@ -89,7 +53,7 @@ function litBase(): Scenario {
     game.advance({ hours: 1 });
   }
   const movedIn = game.campaign.moveMissionDirectorIn(
-    structureOf(game.state, "habitat").id,
+    structure(game.state, "habitat").id,
   );
   if (!movedIn.ok) throw new Error(movedIn.message);
   return game;
@@ -99,14 +63,14 @@ describe("a lit landing pad", () => {
   it("switches its lights on at Night, lighting as far round it as the data catalogue says and drawing their power, and off in Daylight", () => {
     const game = litBase();
     game.advance({ minutes: 1 });
-    expect(structureOf(game.state, padType.id)).toMatchObject({
+    expect(structure(game.state, padType.id)).toMatchObject({
       lit: false,
     });
 
     runUntil(game, "night");
     game.advance({ hours: 1 });
 
-    const pad = structureOf(game.state, padType.id);
+    const pad = structure(game.state, padType.id);
     expect(pad).toMatchObject({
       lit: true,
       powered: true,
@@ -122,12 +86,12 @@ describe("a lit landing pad", () => {
 
     runUntil(game, "daylight");
     game.advance({ minutes: 1 });
-    expect(structureOf(game.state, padType.id).lit).toBe(false);
+    expect(structure(game.state, padType.id).lit).toBe(false);
   });
 
   it("has the Lander land on it, and take off from it, with no Plume Ejecta, as a landing pad does", () => {
     const game = litBase();
-    const padId = structureOf(game.state, padType.id).id;
+    const padId = structure(game.state, padType.id).id;
     const sent = game.campaign.sendLander();
     if (!sent.ok) throw new Error(sent.message);
     // Its first take-off is from the landing site.

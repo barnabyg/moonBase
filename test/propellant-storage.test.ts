@@ -12,7 +12,13 @@ import { formatEvent } from "../src/ui/notifications-text";
 import { formatBulkResources } from "../src/ui/status-panel-bulk-text";
 import { structureDetails } from "../src/ui/structure-details";
 import { describeStructureEntry, formatPlant } from "../src/ui/structure-state";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import {
+  runUntil,
+  buildAll,
+  scenario,
+  scenarioOf,
+  type Scenario,
+} from "./scenario";
 import { changed, worn } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
 
@@ -104,27 +110,20 @@ function typed(state: Snapshot, typeId: string): StructureSnapshot {
   return found;
 }
 
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-}
-
 describe("the propellant limit", () => {
   it("is none at all to start with, and rises by what the data catalogue says for each Plant only once it is commissioned", () => {
     const game = scenario().plan("solar-array", solarSite);
-    runUntilBuilt(game);
+    buildAll(game);
     expect(limitOf(game.state, "propellant")).toBe(0);
 
     game.plan("propellant-plant", plantSite);
     game.advance({ minutes: 5 });
     expect(limitOf(game.state, "propellant")).toBe(0);
-    runUntilBuilt(game);
+    buildAll(game);
     expect(limitOf(game.state, "propellant")).toBe(PLANT_HOLDS);
 
     game.plan("large-propellant-plant", largePlantSite);
-    runUntilBuilt(game);
+    buildAll(game);
     expect(limitOf(game.state, "propellant")).toBe(2 * PLANT_HOLDS);
   });
 
@@ -132,11 +131,11 @@ describe("the propellant limit", () => {
     const game = scenario()
       .plan("solar-array", solarSite)
       .plan("propellant-plant", plantSite);
-    runUntilBuilt(game);
+    buildAll(game);
     game.plan("propellant-tank", tankSite);
     game.advance({ minutes: 5 });
     expect(limitOf(game.state, "propellant")).toBe(PLANT_HOLDS);
-    runUntilBuilt(game);
+    buildAll(game);
 
     expect(limitOf(game.state, "propellant")).toBe(PLANT_HOLDS + TANK_HOLDS);
     const tank = typed(game.state, "propellant-tank");
@@ -195,7 +194,7 @@ function plantBase(...more: readonly [string, GroundPosition][]): Scenario {
     .plan("solar-array", thirdSolarSite)
     .plan("propellant-plant", plantSite);
   for (const [typeId, site] of more) game.plan(typeId, site);
-  runUntilBuilt(game);
+  buildAll(game);
   return game;
 }
 
@@ -221,13 +220,6 @@ function plantNote(state: Snapshot, typeId = "propellant-plant") {
 function tankNote(state: Snapshot) {
   return describeStructureEntry(state, typed(state, "propellant-tank"), false)
     .note;
-}
-
-/** Runs the game until the given part of the Lunation has just begun. */
-function runUntil(game: Scenario, part: "daylight" | "night"): void {
-  do {
-    game.advance({ minutes: game.state.lunation.minutesRemaining });
-  } while (game.state.lunation.part !== part);
 }
 
 /** Plays a game-minute at a time until the thing has happened, with what came of it. */
@@ -455,9 +447,9 @@ describe("a propellant tank at Night", () => {
       stocked(
         (() => {
           const built = scenario().plan("solar-array", solarSite);
-          runUntilBuilt(built);
+          buildAll(built);
           built.plan("propellant-tank", tankSite);
-          runUntilBuilt(built);
+          buildAll(built);
           return built;
         })().campaign,
         100,
@@ -540,9 +532,9 @@ describe("a Broken propellant tank", () => {
 
   it("can lose the whole stock, as nothing keeps a reserve of propellant", () => {
     const built = scenario().plan("solar-array", solarSite);
-    runUntilBuilt(built);
+    buildAll(built);
     built.plan("propellant-tank", tankSite);
-    runUntilBuilt(built);
+    buildAll(built);
     const game = nearlyBroken(
       scenarioOf(stocked(built.campaign, 200)),
       "propellant-tank",

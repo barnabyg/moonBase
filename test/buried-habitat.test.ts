@@ -17,6 +17,7 @@ import {
 } from "./try-scenarios";
 import { changed, type SavedState } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
+import { plan } from "./scenario";
 
 // Oxygen and water last, so that a test can live in a Habitat for as long as
 // it runs, and nothing but the wear of ordinary work breaks anything or leaves
@@ -78,16 +79,6 @@ function runUntil(
     }
     campaign.advance(60);
   }
-}
-
-function plan(
-  campaign: Campaign,
-  structureTypeId: string,
-  position: GroundPosition,
-): string {
-  const result = campaign.planConstruction({ structureTypeId, position });
-  if (!result.ok) throw new Error(result.message);
-  return result.constructionId;
 }
 
 const sites = {

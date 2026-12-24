@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Catalogue, StructureType } from "../src/catalogue";
-import type { PowerNetworkSnapshot, Snapshot } from "../src/simulation";
+import type { Catalogue } from "../src/catalogue";
 import { unlock } from "./designs";
-import { scenario, type Scenario } from "./scenario";
-import { findStructureType } from "../src/simulation/construction";
+import { buildAll, scenario } from "./scenario";
+import { networkOf } from "./snapshot-helpers";
+import { structureType } from "./catalogue-helpers";
 
 // Dust neither wears down nor coats anything, so that Structures generate
 // and store just what the data catalogue sets, and no Machine draws power
@@ -26,29 +26,8 @@ vi.mock("../src/catalogue", async (importOriginal) => {
   };
 });
 
-function structureType(id: string): StructureType {
-  const type = findStructureType(id);
-  if (type === undefined) throw new Error(`expected a ${id}`);
-  return type;
-}
 const solarArray = structureType("solar-array");
 const largeBatteryBank = structureType("large-battery-bank");
-
-/** Runs the game until every planned Construction is commissioned. */
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 5 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-}
-
-function networkOf(state: Snapshot, structureId: string): PowerNetworkSnapshot {
-  const network = state.power.networks.find((candidate) =>
-    candidate.structureIds.includes(structureId),
-  );
-  if (network === undefined) throw new Error("expected a power network");
-  return network;
-}
 
 describe("a large battery bank", () => {
   it("once its Design is unlocked and it is built, stores as much as the data catalogue says, charging from a solar array's surplus in Daylight", () => {
@@ -57,7 +36,7 @@ describe("a large battery bank", () => {
     game
       .plan(solarArray.id, { x: 20, y: 12 })
       .plan(largeBatteryBank.id, { x: 30, y: 25 });
-    runUntilBuilt(game);
+    buildAll(game, 5);
     const batteryId =
       game.state.structures.find(
         (structure) => structure.structureTypeId === largeBatteryBank.id,

@@ -9,12 +9,12 @@ import {
   uncoveredIceStore,
   type Campaign,
   type GroundPosition,
-  type RobotSnapshot,
   type Snapshot,
 } from "../src/simulation";
 import { returnSpot } from "../src/simulation/expeditions";
 import { scenario, scenarioOf, type Scenario } from "./scenario";
 import { changed } from "./worn";
+import { robotOf } from "./snapshot-helpers";
 
 const { stockpile, landingSite, rover, robot: robotSpec } = catalogue;
 const stockpilePosition = landingSite.stockpilePosition;
@@ -35,12 +35,6 @@ function distanceBetween(a: GroundPosition, b: GroundPosition): number {
 
 function levelsAt(kilograms: number): readonly number[] {
   return iceStore(stockpilePosition, kilograms)?.containerLevels ?? [];
-}
-
-function robotOf(state: Snapshot): RobotSnapshot {
-  const [robot] = state.robots;
-  if (robot === undefined) throw new Error("expected a Robot");
-  return robot;
 }
 
 function runUntil(

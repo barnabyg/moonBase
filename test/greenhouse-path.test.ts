@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogue, type Catalogue } from "../src/catalogue";
+import { catalogue } from "../src/catalogue";
 import {
   reserveKilograms,
   type GameEvent,
@@ -8,7 +8,7 @@ import {
 } from "../src/simulation";
 import { describeStructureEntry } from "../src/ui/structure-state";
 import { structureDetails } from "../src/ui/structure-details";
-import { scenarioOf, scenario, type Scenario } from "./scenario";
+import { buildAll, scenarioOf, scenario, type Scenario } from "./scenario";
 import { changed, withFunding, withScience } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
 
@@ -16,17 +16,9 @@ import { findStructureType } from "../src/simulation/construction";
 // at the real prices and Science costs. The Habitat needs no power and keeps the
 // Mission Director safe, as a round trip takes longer than the starting stock keeps
 // one powered.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { safeHabitat } = await import("./safe-habitat");
-  return {
-    ...actual,
-    catalogue: safeHabitat(actual.catalogue, [
-      "power",
-      "radiation",
-      "solar-particle-events",
-    ]),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { habitatCatalogue } = await import("./catalogue-fixtures");
+  return habitatCatalogue(["power", "radiation", "solar-particle-events"]);
 });
 
 const habitatSite: GroundPosition = { x: 25, y: -20 };
@@ -44,13 +36,6 @@ function designsTo(designId: string): string[] {
   return [
     ...new Set([...design.prerequisiteDesignIds.flatMap(designsTo), designId]),
   ];
-}
-
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 5 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
 }
 
 function greenhouseOf(state: Snapshot) {
@@ -98,7 +83,7 @@ describe("from unlocking Lunar greenhouses to earning Science and losing a round
 
     // Then the Mission Director moves in, so that the Lander can fly.
     game.plan("solar-array", solarSite).plan("habitat", habitatSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
     const home = game.state.structures.find(
       ({ structureTypeId }) => structureTypeId === "habitat",
     );
@@ -120,7 +105,7 @@ describe("from unlocking Lunar greenhouses to earning Science and losing a round
     }
 
     game.plan("battery-bank", batterySite).plan("greenhouse", greenhouseSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
     const id = greenhouseOf(game.state).id;
     expect(
       game.state.cables.some(

@@ -3,7 +3,6 @@ import {
   catalogue,
   componentOutputs,
   resourceOutputs,
-  type Catalogue,
   type PlantRecipe,
 } from "../src/catalogue";
 import {
@@ -29,19 +28,12 @@ import { changed, worn, type SavedState } from "./worn";
 // them, or the whole path earns and ships them. Nothing strikes or freezes, the
 // Robot digs no Regolith, and the Mission Director comes to no harm in the
 // Habitat, so that only what a test does changes what is made and used.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { withoutDigging } = await import("./without-digging");
-  const { withoutMicrometeorites } = await import("./without-micrometeorites");
-  const { withoutCold } = await import("./without-cold");
-  const { safeHabitat } = await import("./safe-habitat");
-  return {
-    ...actual,
-    catalogue: safeHabitat(
-      withoutCold(withoutMicrometeorites(withoutDigging(actual.catalogue))),
-      ["power", "radiation", "life-support", "solar-particle-events"],
-    ),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { plantCatalogue } = await import("./catalogue-fixtures");
+  return plantCatalogue(
+    ["power", "radiation", "life-support", "solar-particle-events"],
+    { dust: true },
+  );
 });
 
 const type = catalogue.structureTypes.find(({ id }) => id === "workshop");

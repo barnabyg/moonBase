@@ -1,19 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogue, type Catalogue } from "../src/catalogue";
-import type {
-  GroundPosition,
-  MachineSnapshot,
-  RobotSnapshot,
-  Snapshot,
-} from "../src/simulation";
+import { catalogue } from "../src/catalogue";
+import type { GroundPosition, Snapshot } from "../src/simulation";
 import { scenario, type Scenario } from "./scenario";
+import { excavatorOf, robotOf } from "./snapshot-helpers";
 
 // The Robot and the excavator stand idle when no other Work Order wants
 // them, rather than digging Regolith.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { withoutDigging } = await import("./without-digging");
-  return { ...actual, catalogue: withoutDigging(actual.catalogue) };
+vi.mock("../src/catalogue", async () => {
+  const { constructionCatalogue } = await import("./catalogue-fixtures");
+  return constructionCatalogue();
 });
 
 const excavatorType = catalogue.machineTypes.find(
@@ -37,20 +32,6 @@ const otherSite: GroundPosition = { x: -20, y: -15 };
 
 function distanceBetween(a: GroundPosition, b: GroundPosition): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
-}
-
-function robotOf(state: Snapshot): RobotSnapshot {
-  const [robot] = state.robots;
-  if (robot === undefined) throw new Error("expected a Robot");
-  return robot;
-}
-
-function excavatorOf(state: Snapshot): MachineSnapshot {
-  const excavator = state.machines.find(
-    (machine) => machine.machineTypeId === "excavator",
-  );
-  if (excavator === undefined) throw new Error("expected an excavator");
-  return excavator;
 }
 
 /** Runs the game one game-minute at a time, returning the state after every minute. */

@@ -1,24 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogue, type Catalogue } from "../src/catalogue";
+import { catalogue } from "../src/catalogue";
 import { type GroundPosition, type Snapshot } from "../src/simulation";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import { buildAll, scenario, scenarioOf } from "./scenario";
 import { withFunding, withScience } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
 
 // The whole path, from a locked Design to a raised limit, at the real prices and
 // Science costs. The Habitat needs no power and keeps the Mission Director safe,
 // as a round trip takes longer than the starting stock keeps one powered.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { safeHabitat } = await import("./safe-habitat");
-  return {
-    ...actual,
-    catalogue: safeHabitat(actual.catalogue, [
-      "power",
-      "radiation",
-      "solar-particle-events",
-    ]),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { habitatCatalogue } = await import("./catalogue-fixtures");
+  return habitatCatalogue(["power", "radiation", "solar-particle-events"]);
 });
 
 const habitatSite: GroundPosition = { x: 25, y: -20 };
@@ -32,13 +24,6 @@ const componentsOf = (structureTypeId: string) =>
 function limit(state: Snapshot, stockId: string): number | undefined {
   return state.lifeSupport.find((line) => line.stockId === stockId)
     ?.limitKilograms;
-}
-
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 5 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
 }
 
 describe("from unlocking Bulk supply tanks to a raised limit", () => {
@@ -62,7 +47,7 @@ describe("from unlocking Bulk supply tanks to a raised limit", () => {
 
     // Then the Mission Director moves in, so that the Lander can fly.
     game.plan("solar-array", solarSite).plan("habitat", habitatSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
     const home = game.state.structures.find(
       ({ structureTypeId }) => structureTypeId === "habitat",
     );
@@ -85,7 +70,7 @@ describe("from unlocking Bulk supply tanks to a raised limit", () => {
     expect(limit(game.state, "oxygen")).toBe(100);
 
     game.plan("water-tank", waterTankSite).plan("oxygen-tank", oxygenTankSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
 
     expect(limit(game.state, "water")).toBe(1400);
     expect(limit(game.state, "oxygen")).toBe(400);

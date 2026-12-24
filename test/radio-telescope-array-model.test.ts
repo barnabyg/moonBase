@@ -1,39 +1,12 @@
 import * as THREE from "three";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { catalogue } from "../src/catalogue";
-
-// The materials draw their textures on a canvas when they load; under Node
-// there is none, so they fall back to plain colours, as in a browser that
-// can't draw on one.
-vi.stubGlobal("document", {
-  createElement: () => ({ getContext: () => null }),
-});
-
-let models: typeof import("../src/render/models");
-
-beforeAll(async () => {
-  models = await import("../src/render/models");
-});
-
-afterAll(() => {
-  vi.unstubAllGlobals();
-});
+import { boundsOf, models } from "./model-fixture";
 
 const array = catalogue.structureTypes.find(
   (type) => type.id === "radio-telescope-array",
 );
 if (array === undefined) throw new Error("expected a radio telescope array");
-
-function boundsOf(object: THREE.Object3D): THREE.Box3 {
-  object.updateMatrixWorld(true);
-  const box = new THREE.Box3();
-  object.traverseVisible((child) => {
-    if (child instanceof THREE.Mesh) {
-      box.union(new THREE.Box3().setFromObject(child, true));
-    }
-  });
-  return box;
-}
 
 function meshesOf(object: THREE.Object3D): number {
   let count = 0;

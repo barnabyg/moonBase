@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { catalogue, type Catalogue } from "../src/catalogue";
+import { catalogue } from "../src/catalogue";
 import {
   loadCampaign,
   type Campaign,
@@ -13,14 +13,9 @@ import { worn } from "./worn";
 
 // Nothing strikes at random, and the Robot digs no Regolith, so that it
 // has nothing to do but what a test gives it.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { withoutDigging } = await import("./without-digging");
-  const { withoutMicrometeorites } = await import("./without-micrometeorites");
-  return {
-    ...actual,
-    catalogue: withoutMicrometeorites(withoutDigging(actual.catalogue)),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { expeditionCatalogue } = await import("./catalogue-fixtures");
+  return expeditionCatalogue();
 });
 
 const { expeditions } = catalogue;

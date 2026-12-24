@@ -4,14 +4,13 @@ import {
   loadCampaign,
   type Campaign,
   type GroundPosition,
-  type MachineSnapshot,
-  type RobotSnapshot,
   type Snapshot,
 } from "../src/simulation";
 import { formatMachine } from "../src/ui/base-panel-text";
 import { formatBulkResources } from "../src/ui/status-panel-bulk-text";
 import { scenario, scenarioOf, type Scenario } from "./scenario";
 import { changed, worn } from "./worn";
+import { excavatorOf, robotOf } from "./snapshot-helpers";
 
 const { digging } = catalogue;
 const excavatorType = catalogue.machineTypes.find(
@@ -25,20 +24,6 @@ function regolith(state: Snapshot): number {
     state.bulkResources.find((stock) => stock.resourceId === "regolith")
       ?.kilograms ?? Number.NaN
   );
-}
-
-function robotOf(state: Snapshot): RobotSnapshot {
-  const [robot] = state.robots;
-  if (robot === undefined) throw new Error("expected a Robot");
-  return robot;
-}
-
-function excavatorOf(state: Snapshot): MachineSnapshot {
-  const excavator = state.machines.find(
-    (machine) => machine.machineTypeId === "excavator",
-  );
-  if (excavator === undefined) throw new Error("expected an excavator");
-  return excavator;
 }
 
 /** What the status panel's Regolith line says beside its amount. */

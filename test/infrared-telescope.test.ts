@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  catalogue,
-  type Catalogue,
-  type StructureType,
-} from "../src/catalogue";
+import { catalogue } from "../src/catalogue";
 import {
   loadCampaign,
   type GameEvent,
@@ -11,64 +7,29 @@ import {
   type Snapshot,
   type StructureSnapshot,
 } from "../src/simulation";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
-import { changed, worn } from "./worn";
-import { findStructureType } from "../src/simulation/construction";
+import {
+  runUntil,
+  buildAll,
+  scenario,
+  scenarioOf,
+  type Scenario,
+} from "./scenario";
+import { withStored, changed, worn } from "./worn";
+import { structureType } from "./catalogue-helpers";
 
 // An infrared telescope's Design is unlocked from the start, with its Components,
 // two large battery banks', a second solar array's and Light Masts' in the
 // starting stock. Nothing wears down by Dust or Micrometeorites, no Machine draws
 // power for a heater at Night, and the Habitat draws none, so that what the base's
 // stocks and battery banks do is the telescope's alone.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { withDesigns } = await import("./with-designs");
-  const { withoutDust } = await import("./without-dust");
-  const { withoutCold } = await import("./without-cold");
-  const { withoutMicrometeorites } = await import("./without-micrometeorites");
-  const { withoutDigging } = await import("./without-digging");
-  const { safeHabitat } = await import("./safe-habitat");
-  const componentsOf = (id: string) =>
-    actual.catalogue.structureTypes.find((type) => type.id === id)
-      ?.components ?? [];
-  const base = withDesigns(
-    withoutDigging(
-      withoutMicrometeorites(
-        withoutCold(
-          withoutDust(
-            safeHabitat(actual.catalogue, [
-              "power",
-              "radiation",
-              "solar-particle-events",
-            ]),
-          ),
-        ),
-      ),
-    ),
+vi.mock("../src/catalogue", async () => {
+  const { researchCatalogue } = await import("./catalogue-fixtures");
+  return researchCatalogue(
     ["infrared-astronomy", "large-battery-banks", "light-masts"],
+    ["large-battery-bank", "solar-array"],
   );
-  return {
-    ...actual,
-    catalogue: {
-      ...base,
-      startingStock: [
-        ...base.startingStock,
-        ...componentsOf("large-battery-bank"),
-        ...componentsOf("solar-array"),
-        {
-          componentId: actual.catalogue.maintenance.spareComponentId,
-          count: 30,
-        },
-      ],
-    },
-  };
 });
 
-function structureType(id: string): StructureType {
-  const type = findStructureType(id);
-  if (type === undefined) throw new Error(`expected a ${id}`);
-  return type;
-}
 const infrared = structureType("infrared-telescope");
 const { observingRounds, keepClear } = infrared;
 if (observingRounds === undefined || keepClear === undefined) {
@@ -87,19 +48,6 @@ const telescopeSite: GroundPosition = { x: 130, y: 25 };
 const baseLightSite: GroundPosition = { x: 40, y: 30 };
 // Within its dark radius.
 const nearLightSite: GroundPosition = { x: 100, y: 25 };
-
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-}
-
-function runUntil(game: Scenario, part: "daylight" | "night"): void {
-  do {
-    game.advance({ minutes: game.state.lunation.minutesRemaining });
-  } while (game.state.lunation.part !== part);
-}
 
 function telescopeOf(state: Snapshot): StructureSnapshot {
   const found = state.structures.find(
@@ -127,19 +75,6 @@ function withPropellant(game: Scenario, kilograms: number): Scenario {
   );
 }
 
-/** The Campaign as saved, but with so much energy stored in each battery bank. */
-function withStored(game: Scenario, kilowattHours: number): Scenario {
-  return scenarioOf(
-    changed(game.campaign, (saved) => {
-      for (const structure of saved.structures) {
-        if (structure.storedKilowattHours > 0) {
-          structure.storedKilowattHours = kilowattHours;
-        }
-      }
-    }),
-  );
-}
-
 /** Full battery banks, so that power is never short. */
 function charged(game: Scenario): Scenario {
   return withStored(
@@ -161,7 +96,7 @@ function telescopeBase(): Scenario {
     .plan("large-battery-bank", secondBatterySite)
     .plan("light-mast", baseLightSite)
     .plan(infrared.id, telescopeSite);
-  runUntilBuilt(game);
+  buildAll(game);
   return withPropellant(game, 500);
 }
 
@@ -309,7 +244,7 @@ describe("an infrared telescope's dark radius", () => {
     // A Light Mast within its dark radius, built in Daylight so as not to wait.
     const lit = telescopeBase();
     lit.plan("light-mast", nearLightSite);
-    runUntilBuilt(lit);
+    buildAll(lit);
     runUntil(lit, "night");
     const blocked = charged(withPropellant(lit, 500));
 

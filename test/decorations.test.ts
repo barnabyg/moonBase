@@ -8,7 +8,7 @@ import type { GroundPosition, StructureSnapshot } from "../src/simulation";
 import { describeStructure } from "../src/ui/describe";
 import { structureStatus } from "../src/ui/structure-state";
 import { shipped } from "./catalogue-helpers";
-import { scenario, type Scenario } from "./scenario";
+import { buildAll, scenario, type Scenario } from "./scenario";
 import { findStructureType } from "../src/simulation/construction";
 
 // Decorations, built from a starting stock that holds a kit for each, with the
@@ -181,13 +181,6 @@ const sites: Record<string, GroundPosition> = {
   "viewing-area": { x: 24, y: -14 },
 };
 
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-}
-
 function built(state: Scenario["state"], typeId: string): StructureSnapshot {
   const found = state.structures.find(
     ({ structureTypeId }) => structureTypeId === typeId,
@@ -200,7 +193,7 @@ describe("building Decorations", () => {
   it("builds each one from a new Campaign, standing commissioned with no cable, wearing slowly", () => {
     const game = scenario();
     for (const id of DECORATION_IDS) game.plan(id, sites[id] ?? { x: 0, y: 0 });
-    runUntilBuilt(game);
+    buildAll(game);
 
     for (const id of DECORATION_IDS) {
       const structure = built(game.state, id);

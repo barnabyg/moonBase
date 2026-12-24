@@ -1,17 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  catalogue,
-  type StructureType,
-  type Catalogue,
-} from "../src/catalogue";
+import { catalogue, type Catalogue } from "../src/catalogue";
 import type {
   GroundPosition,
-  PowerNetworkSnapshot,
   Snapshot,
   StructureSnapshot,
 } from "../src/simulation";
-import { scenario, type Scenario } from "./scenario";
-import { findStructureType } from "../src/simulation/construction";
+import {
+  runUntil,
+  buildMinuteByMinute,
+  scenario,
+  type Scenario,
+} from "./scenario";
+import { networkOf } from "./snapshot-helpers";
+import { structureType } from "./catalogue-helpers";
 
 // No Machine feels the cold or draws power for a heater at Night, and the
 // Robot never has to park one, so that power and time pass as the test
@@ -26,34 +27,12 @@ vi.mock("../src/catalogue", async (importOriginal) => {
   };
 });
 
-function structureType(id: string): StructureType {
-  const type = findStructureType(id);
-  if (type === undefined) throw new Error(`expected a ${id}`);
-  return type;
-}
 const lightMast = structureType("light-mast");
 const solarArray = structureType("solar-array");
 const batteryBank = structureType("battery-bank");
 const mastSite: GroundPosition = { x: 15, y: -10 };
 const solarSite: GroundPosition = { x: 20, y: 12 };
 const batterySite: GroundPosition = { x: 30, y: 25 };
-
-/** Runs the game until every planned Construction is commissioned. */
-function runUntilBuilt(game: Scenario): Snapshot[] {
-  const states: Snapshot[] = [];
-  for (let minute = 0; minute < 5 * 24 * 60; minute++) {
-    states.push(game.advance({ minutes: 1 }).state);
-    if (game.state.constructions.length === 0) return states;
-  }
-  throw new Error("The Constructions never finished.");
-}
-
-/** Runs the game until the given part of the Lunation has just begun. */
-function runUntil(game: Scenario, part: "daylight" | "night"): void {
-  do {
-    game.advance({ minutes: game.state.lunation.minutesRemaining });
-  } while (game.state.lunation.part !== part);
-}
 
 function mastOf(state: Snapshot): StructureSnapshot {
   const mast = state.structures.find(
@@ -63,21 +42,13 @@ function mastOf(state: Snapshot): StructureSnapshot {
   return mast;
 }
 
-function networkOf(state: Snapshot, structureId: string): PowerNetworkSnapshot {
-  const network = state.power.networks.find((candidate) =>
-    candidate.structureIds.includes(structureId),
-  );
-  if (network === undefined) throw new Error("expected a power network");
-  return network;
-}
-
 /** A solar array, a battery bank and a Light Mast, all commissioned and joined by cable. */
 function litBase(): Scenario {
   const game = scenario()
     .plan("solar-array", solarSite)
     .plan("battery-bank", batterySite)
     .plan("light-mast", mastSite);
-  runUntilBuilt(game);
+  buildMinuteByMinute(game);
   return game;
 }
 
@@ -98,7 +69,7 @@ describe("a Light Mast", () => {
   it("can be planned and goes through all four stages of Construction", () => {
     const game = scenario().plan("light-mast", mastSite);
 
-    const stages = runUntilBuilt(game)
+    const stages = buildMinuteByMinute(game)
       .flatMap((state) => state.constructions.map((c) => c.stage))
       .filter((stage, index, all) => stage !== all[index - 1]);
 
@@ -161,7 +132,7 @@ describe("a Light Mast", () => {
     ]) {
       game.plan("light-mast", site);
     }
-    runUntilBuilt(game);
+    buildMinuteByMinute(game);
     const mastId = mastOf(game.state).id;
     runUntil(game, "night");
     game.advance({ minutes: 1 });
@@ -188,7 +159,7 @@ describe("a Light Mast", () => {
 
   it("stays dark at Night without power", () => {
     const game = scenario().plan("light-mast", mastSite);
-    runUntilBuilt(game);
+    buildMinuteByMinute(game);
 
     runUntil(game, "night");
     game.advance({ hours: 1 });
@@ -205,7 +176,7 @@ describe("work at Night", () => {
   } {
     const game = scenario();
     wait(game);
-    const states = runUntilBuilt(game.plan("solar-array", solarSite));
+    const states = buildMinuteByMinute(game.plan("solar-array", solarSite));
     return {
       minutes: states.length,
       lunation: states.map((state) => state.lunation.part),

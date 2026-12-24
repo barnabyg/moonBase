@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  catalogue,
-  type Catalogue,
-  type ExpeditionType,
-} from "../src/catalogue";
+import { catalogue, type ExpeditionType } from "../src/catalogue";
 import {
   loadCampaign,
   type Campaign,
@@ -25,14 +21,9 @@ import { changed, worn } from "./worn";
 // What an Expedition costs the Rover, and what a worn Rover costs an
 // Expedition (#353). Nothing strikes at random, and the Robot digs no
 // Regolith, so that only the Expedition wears the Rover.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { withoutDigging } = await import("./without-digging");
-  const { withoutMicrometeorites } = await import("./without-micrometeorites");
-  return {
-    ...actual,
-    catalogue: withoutMicrometeorites(withoutDigging(actual.catalogue)),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { expeditionCatalogue } = await import("./catalogue-fixtures");
+  return expeditionCatalogue();
 });
 
 const { types } = catalogue.expeditions;

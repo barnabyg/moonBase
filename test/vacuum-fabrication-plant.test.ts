@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  type Catalogue,
-  type PlantRecipe,
-  resourceOutputs,
-} from "../src/catalogue";
+import { type PlantRecipe, resourceOutputs } from "../src/catalogue";
 import {
   type Campaign,
   type GroundPosition,
@@ -15,22 +11,13 @@ import { formatPlant, formatPlantRates } from "../src/ui/structure-state";
 import { buildBase } from "./build-base";
 import { changed } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
+import { bulk } from "./snapshot-helpers";
 
 // Nothing wears down at random or in the cold, the Robot digs no Regolith,
 // and the Mission Director comes to no harm in the Habitat from radiation.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { withoutDigging } = await import("./without-digging");
-  const { withoutMicrometeorites } = await import("./without-micrometeorites");
-  const { withoutCold } = await import("./without-cold");
-  const { safeHabitat } = await import("./safe-habitat");
-  return {
-    ...actual,
-    catalogue: safeHabitat(
-      withoutCold(withoutMicrometeorites(withoutDigging(actual.catalogue))),
-      ["radiation", "solar-particle-events"],
-    ),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { plantCatalogue } = await import("./catalogue-fixtures");
+  return plantCatalogue(["radiation", "solar-particle-events"], { dust: true });
 });
 
 /** A Plant's recipe: the one given, or its default. */
@@ -55,13 +42,6 @@ const extractionSite: GroundPosition = { x: 32, y: 36 };
 
 function fail(): never {
   throw new Error("expected a Plant");
-}
-
-function bulk(state: Snapshot, resourceId: string): number {
-  return (
-    state.bulkResources.find((stock) => stock.resourceId === resourceId)
-      ?.kilograms ?? Number.NaN
-  );
 }
 
 function plantOf(

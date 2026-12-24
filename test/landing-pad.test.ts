@@ -2,14 +2,20 @@ import { describe, expect, it, vi } from "vitest";
 import { catalogue, type Catalogue } from "../src/catalogue";
 import {
   loadCampaign,
-  type GameEvent,
   type GroundPosition,
   type ManifestLine,
   type Snapshot,
-  type StructureSnapshot,
 } from "../src/simulation";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import {
+  buildAll,
+  skipUntil,
+  scenario,
+  scenarioOf,
+  type Scenario,
+} from "./scenario";
 import { changed, worn } from "./worn";
+import { structure } from "./snapshot-helpers";
+import { setManifest, send } from "./launch";
 
 // The Mission Director has to live in the Habitat through several round
 // trips, and the Funding has to pay for more than one Launch. A round trip
@@ -49,41 +55,6 @@ const padComponents: ManifestLine[] = padType.components.map((need) => ({
   itemId: need.componentId,
   count: need.count,
 }));
-
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
-
-function setManifest(game: Scenario, manifest: readonly ManifestLine[]): void {
-  const result = game.campaign.setLaunchManifest(manifest);
-  if (!result.ok) throw new Error(result.message);
-}
-
-function send(game: Scenario): void {
-  const result = game.campaign.sendLander();
-  if (!result.ok) throw new Error(result.message);
-}
-
-/** Skips from event to event until the event comes, returning every event on the way. */
-function skipUntil(game: Scenario, kind: GameEvent["kind"]): GameEvent[] {
-  const events: GameEvent[] = [];
-  for (let skips = 0; !events.some((event) => event.kind === kind); skips++) {
-    if (skips > 200) throw new Error(`No ${kind} event came.`);
-    events.push(...game.campaign.advanceToNextEvent());
-  }
-  return events;
-}
-
-function structure(state: Snapshot, type: string): StructureSnapshot {
-  const found = state.structures.find((s) => s.structureTypeId === type);
-  if (found === undefined) throw new Error(`expected a ${type}`);
-  return found;
-}
 
 function inStock(state: Snapshot, componentId: string): number {
   return (

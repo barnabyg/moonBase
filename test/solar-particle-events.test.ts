@@ -1,17 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogue, type Catalogue } from "../src/catalogue";
+import { catalogue } from "../src/catalogue";
 import type { GameEvent, GroundPosition } from "../src/simulation";
-import { scenario, type Scenario } from "./scenario";
+import { buildAll, scenario, type Scenario } from "./scenario";
 
 // The Habitat needs no power and its oxygen and water last, so that the
 // Mission Director can live in it through Nights until an event comes.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { safeHabitat } = await import("./safe-habitat");
-  return {
-    ...actual,
-    catalogue: safeHabitat(actual.catalogue, ["power", "life-support"]),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { habitatCatalogue } = await import("./catalogue-fixtures");
+  return habitatCatalogue(["power", "life-support"]);
 });
 
 const rules = catalogue.solarParticleEvents;
@@ -209,15 +205,6 @@ function skipTo<Kind extends SolarParticleEventKind>(
     if (found !== undefined) return { found, events };
   }
   throw new Error(`No ${kind} came.`);
-}
-
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
 }
 
 /**

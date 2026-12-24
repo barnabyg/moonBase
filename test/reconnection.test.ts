@@ -3,10 +3,10 @@ import { catalogue } from "../src/catalogue";
 import type {
   CableSnapshot,
   GroundPosition,
-  PowerNetworkSnapshot,
   Snapshot,
 } from "../src/simulation";
 import { scenario, type Scenario } from "./scenario";
+import { networkOf } from "./snapshot-helpers";
 
 // The starting stock holds one solar array's Components, and dismantling it
 // gives back none of them, so these scenarios start with enough for a second
@@ -77,14 +77,6 @@ function cableTo(state: Snapshot, structureId: string): CableSnapshot {
   if (cable === undefined)
     throw new Error(`expected a cable to ${structureId}`);
   return cable;
-}
-
-function networkOf(state: Snapshot, structureId: string): PowerNetworkSnapshot {
-  const network = state.power.networks.find((candidate) =>
-    candidate.structureIds.includes(structureId),
-  );
-  if (network === undefined) throw new Error("expected a power network");
-  return network;
 }
 
 function cableLength(route: readonly GroundPosition[]): number {

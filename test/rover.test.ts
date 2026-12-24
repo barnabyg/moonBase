@@ -7,7 +7,7 @@ import {
   type GroundPosition,
   type RoverSnapshot,
 } from "../src/simulation";
-import { scenario, type Scenario } from "./scenario";
+import { buildAll, scenario, type Scenario } from "./scenario";
 import { worn } from "./worn";
 
 // Only the cold and Maintenance change the Rover's Condition, and the Robot
@@ -33,15 +33,6 @@ function roverOf(campaign: Campaign): RoverSnapshot {
   const [rover] = campaign.snapshot().rovers;
   if (rover === undefined) throw new Error("expected a Rover");
   return rover;
-}
-
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
 }
 
 /** A solar array and a battery bank cabled to it, built in the first Daylight. */

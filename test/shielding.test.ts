@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogue, type Catalogue } from "../src/catalogue";
+import { catalogue } from "../src/catalogue";
 import {
   loadCampaign,
   type GroundPosition,
@@ -10,10 +10,9 @@ import { scenario, scenarioOf, type Scenario } from "./scenario";
 
 // The Robot and the excavator stand idle when no other Work Order wants
 // them, rather than digging Regolith.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { withoutDigging } = await import("./without-digging");
-  return { ...actual, catalogue: withoutDigging(actual.catalogue) };
+vi.mock("../src/catalogue", async () => {
+  const { constructionCatalogue } = await import("./catalogue-fixtures");
+  return constructionCatalogue();
 });
 
 const habitatSite: GroundPosition = { x: 25, y: -20 };

@@ -5,7 +5,7 @@ import type {
   GroundPosition,
   StructureSnapshot,
 } from "../src/simulation";
-import { scenario, type Scenario } from "./scenario";
+import { buildAll, scenario, type Scenario } from "./scenario";
 
 // The Mission Director can live in a Habitat through a round trip of the
 // Lander, and only Plume Ejecta wears anything down. The Hardened Habitat
@@ -37,15 +37,6 @@ const nearSites: readonly GroundPosition[] = [
   { x: -6, y: 18 },
 ];
 const farSite: GroundPosition = { x: 60, y: 0 };
-
-/** Runs the game until every planned Construction is commissioned. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
 
 function structure(game: Scenario, type: string): StructureSnapshot {
   const found = game.state.structures.find((s) => s.structureTypeId === type);

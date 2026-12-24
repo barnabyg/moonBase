@@ -4,10 +4,10 @@ import {
   loadCampaign,
   type GameEvent,
   type GroundPosition,
-  type Snapshot,
-  type StructureSnapshot,
 } from "../src/simulation";
-import { scenario, type Scenario } from "./scenario";
+import { buildAll, scenario, type Scenario } from "./scenario";
+import { structure } from "./snapshot-helpers";
+import { send } from "./launch";
 
 // The Mission Director has to live in the Habitat for whole round trips.
 // Each take-off and landing takes half a Structure's Condition, so that one
@@ -44,15 +44,6 @@ const near = (dx: number, dy: number): GroundPosition => ({
 const far: GroundPosition = { x: lander.x + radiusMetres + 30, y: lander.y };
 const habitatSite = far;
 
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
-
 /** A Habitat with the Mission Director in it, and the given Structures built too. */
 function base(plans: readonly [string, GroundPosition][]): Scenario {
   const game = scenario();
@@ -66,11 +57,6 @@ function base(plans: readonly [string, GroundPosition][]): Scenario {
   return game;
 }
 
-function send(game: Scenario): void {
-  const result = game.campaign.sendLander();
-  if (!result.ok) throw new Error(result.message);
-}
-
 /** Skips from event to event until the event comes, returning every event on the way. */
 function skipUntil(game: Scenario, kind: GameEvent["kind"]): GameEvent[] {
   const events: GameEvent[] = [];
@@ -79,12 +65,6 @@ function skipUntil(game: Scenario, kind: GameEvent["kind"]): GameEvent[] {
     events.push(...game.campaign.advanceToNextEvent());
   }
   return events;
-}
-
-function structure(state: Snapshot, type: string): StructureSnapshot {
-  const found = state.structures.find((s) => s.structureTypeId === type);
-  if (found === undefined) throw new Error(`expected a ${type}`);
-  return found;
 }
 
 describe("Condition", () => {

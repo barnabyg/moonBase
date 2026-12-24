@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  catalogue,
-  type Catalogue,
-  type StructureType,
-} from "../src/catalogue";
+import { catalogue, type Catalogue } from "../src/catalogue";
 import {
   loadCampaign,
   reserveKilograms,
@@ -13,9 +9,15 @@ import {
   type StructureSnapshot,
 } from "../src/simulation";
 import { formatEvent } from "../src/ui/notifications-text";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
-import { changed, worn } from "./worn";
-import { findStructureType } from "../src/simulation/construction";
+import {
+  runUntil,
+  buildAll,
+  scenario,
+  scenarioOf,
+  type Scenario,
+} from "./scenario";
+import { withStored, changed, worn } from "./worn";
+import { structureType } from "./catalogue-helpers";
 
 // A Greenhouse's Design is unlocked from the start, with two Greenhouses'
 // Components and a large battery bank's in the starting stock. Nothing wears down
@@ -83,11 +85,6 @@ vi.mock("../src/catalogue", async (importOriginal) => {
   };
 });
 
-function structureType(id: string): StructureType {
-  const type = findStructureType(id);
-  if (type === undefined) throw new Error(`expected a ${id}`);
-  return type;
-}
 const greenhouse = structureType("greenhouse");
 const { growing } = greenhouse;
 if (growing === undefined) throw new Error("expected rounds of growing");
@@ -104,19 +101,6 @@ const habitatSite: GroundPosition = { x: 25, y: -20 };
 const plantSite: GroundPosition = { x: 46, y: 28 };
 const secondPlantSite: GroundPosition = { x: 56, y: 28 };
 const tankSite: GroundPosition = { x: 60, y: 14 };
-
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 8 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-}
-
-function runUntil(game: Scenario, part: "daylight" | "night"): void {
-  do {
-    game.advance({ minutes: game.state.lunation.minutesRemaining });
-  } while (game.state.lunation.part !== part);
-}
 
 function greenhousesOf(state: Snapshot): StructureSnapshot[] {
   return state.structures.filter(
@@ -150,19 +134,6 @@ function withWater(game: Scenario, kilograms: number): Scenario {
     changed(game.campaign, (saved) => {
       for (const stock of saved.lifeSupport) {
         if (stock.stockId === "water") stock.kilograms = kilograms;
-      }
-    }),
-  );
-}
-
-/** The Campaign as saved, but with so much energy stored in each battery bank. */
-function withStored(game: Scenario, kilowattHours: number): Scenario {
-  return scenarioOf(
-    changed(game.campaign, (saved) => {
-      for (const structure of saved.structures) {
-        if (structure.storedKilowattHours > 0) {
-          structure.storedKilowattHours = kilowattHours;
-        }
       }
     }),
   );
@@ -206,14 +177,14 @@ function greenhouseBase(): Scenario {
     .plan("solar-array", secondSolarSite)
     .plan("large-battery-bank", batterySite)
     .plan(greenhouse.id, greenhouseSite);
-  runUntilBuilt(game);
+  buildAll(game, 8);
   return game;
 }
 
 /** `greenhouseBase`, with the Mission Director moved in to a Habitat that draws nothing, drinking the base's water. */
 function livedIn(game: Scenario): Scenario {
   game.plan("habitat", habitatSite);
-  runUntilBuilt(game);
+  buildAll(game, 8);
   const home = game.state.structures.find(
     ({ structureTypeId }) => structureTypeId === "habitat",
   );
@@ -299,7 +270,7 @@ describe("a Greenhouse", () => {
 
   it("earns twice as fast with two, each growing its own round", () => {
     const game = greenhouseBase().plan(greenhouse.id, secondGreenhouseSite);
-    runUntilBuilt(game);
+    buildAll(game, 8);
     const refilled = withWater(game, 400);
     const science = refilled.state.science;
 
@@ -415,7 +386,7 @@ describe("a Greenhouse short of power", () => {
     const game = scenario()
       .plan("solar-array", solarSite)
       .plan(greenhouse.id, greenhouseSite);
-    runUntilBuilt(game);
+    buildAll(game, 8);
     const wet = withWater(game, 390);
     wet.advance({ hours: 2 });
     expect(greenhousesOf(wet.state)[0]?.plant).toMatchObject({ running: true });
@@ -564,7 +535,7 @@ describe("the water forecast with a Greenhouse", () => {
     const game = livedIn(
       greenhouseBase().plan("water-processing-plant", plantSite),
     );
-    runUntilBuilt(game);
+    buildAll(game, 8);
     runUntil(game, "night");
     // Plants hold it at the reserve at dusk, and the Mission Director drinks that.
     // It lasts to Daylight, so only knowing that the Plant has no ice brings the
@@ -589,7 +560,7 @@ describe("the water forecast with a Greenhouse", () => {
     const game = livedIn(
       greenhouseBase().plan("water-processing-plant", plantSite),
     );
-    runUntilBuilt(game);
+    buildAll(game, 8);
     const iced = scenarioOf(
       changed(game.campaign, (saved) => {
         for (const stock of saved.bulkResources) {
@@ -620,7 +591,7 @@ describe("the water forecast with a Greenhouse", () => {
         .plan("water-processing-plant", plantSite)
         .plan("water-processing-plant", secondPlantSite),
     );
-    runUntilBuilt(game);
+    buildAll(game, 8);
     const iced = scenarioOf(
       changed(game.campaign, (saved) => {
         for (const stock of saved.bulkResources) {
@@ -658,7 +629,7 @@ describe("what a Greenhouse asks of a base", () => {
   ): { science: number; lost: number } {
     const game = greenhouseBase();
     for (const site of plants) game.plan("water-processing-plant", site);
-    runUntilBuilt(game);
+    buildAll(game, 8);
     const home = livedIn(game);
     const skipped = minutesUntilDawn(home.state);
     const iced = scenarioOf(
@@ -732,7 +703,7 @@ describe("what a Greenhouse asks of a base", () => {
     const game = greenhouseBase();
     if (greenhouses > 1) game.plan(greenhouse.id, secondGreenhouseSite);
     if (withTank) game.plan("water-tank", tankSite);
-    runUntilBuilt(game);
+    buildAll(game, 8);
     const home = livedIn(game);
     // It is still the first Daylight: the starting water lasts to its end.
     expect(home.state.lunation.part).toBe("daylight");

@@ -1,11 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import {
-  catalogue,
-  type Catalogue,
-  type PlantRecipe,
-  resourceOutputs,
-} from "../src/catalogue";
+import { catalogue, type PlantRecipe, resourceOutputs } from "../src/catalogue";
 import {
   createCampaign,
   loadCampaign,
@@ -20,26 +15,17 @@ import { formatPlantRates } from "../src/ui/structure-state";
 import { DEFAULT_SEED } from "./scenario";
 import { changed } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
+import { bulk } from "./snapshot-helpers";
 
 // Only the Plants and the Mission Director change the oxygen and water:
 // nothing wears down, the Robot digs no Regolith, and the Habitat needs no
 // power and keeps the Mission Director alive for as long as a test runs.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { withoutDigging } = await import("./without-digging");
-  const { withoutDust } = await import("./without-dust");
-  const { withoutMicrometeorites } = await import("./without-micrometeorites");
-  const { withoutCold } = await import("./without-cold");
-  const { safeHabitat } = await import("./safe-habitat");
-  return {
-    ...actual,
-    catalogue: safeHabitat(
-      withoutCold(
-        withoutMicrometeorites(withoutDust(withoutDigging(actual.catalogue))),
-      ),
-      ["power", "radiation", "life-support", "solar-particle-events"],
-    ),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { plantCatalogue } = await import("./catalogue-fixtures");
+  return plantCatalogue(
+    ["power", "radiation", "life-support", "solar-particle-events"],
+    { dust: false },
+  );
 });
 
 function recipesOf(structureTypeId: string): readonly PlantRecipe[] {
@@ -185,13 +171,6 @@ function running(): Campaign {
     }
     campaign.advance(60);
   }
-}
-
-function bulk(state: Snapshot, resourceId: string): number {
-  return (
-    state.bulkResources.find((stock) => stock.resourceId === resourceId)
-      ?.kilograms ?? Number.NaN
-  );
 }
 
 function lifeSupport(state: Snapshot, stockId: string): number {

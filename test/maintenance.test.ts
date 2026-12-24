@@ -6,12 +6,12 @@ import {
   type GameEvent,
   type GroundPosition,
   type Snapshot,
-  type StructureSnapshot,
 } from "../src/simulation";
 import { formatMaintenanceWait } from "../src/ui/work-panel-text";
 import { formatEvent } from "../src/ui/notifications-text";
-import { scenario, type Scenario } from "./scenario";
+import { buildAll, advanceUntil, scenario } from "./scenario";
 import { worn } from "./worn";
+import { structure } from "./snapshot-helpers";
 
 // The Mission Director has to live in the Habitat for a whole round trip of
 // the Lander, for Plume Ejecta to wear Structures down. Dust wears nothing
@@ -40,21 +40,6 @@ const arraySite: GroundPosition = { x: 20, y: 12 };
 const mastSite: GroundPosition = { x: 20, y: -20 };
 const bankSite: GroundPosition = { x: -30, y: 4 };
 
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
-
-function structure(state: Snapshot, type: string): StructureSnapshot {
-  const found = state.structures.find((s) => s.structureTypeId === type);
-  if (found === undefined) throw new Error(`expected a ${type}`);
-  return found;
-}
-
 function spareComponents(state: Snapshot): number {
   return (
     state.stockpile.components.find((s) => s.componentId === spareComponentId)
@@ -71,20 +56,6 @@ function wornArray(conditionPercent: number, spares?: number): Campaign {
     conditionPercent,
     spares,
   );
-}
-
-/** Advances a game-minute at a time until an event comes, returning every event on the way. */
-function advanceUntil(
-  campaign: Campaign,
-  kind: GameEvent["kind"],
-  limitHours = 48,
-): GameEvent[] {
-  const events: GameEvent[] = [];
-  for (let minutes = 0; !events.some((event) => event.kind === kind);) {
-    if (minutes++ > limitHours * 60) throw new Error(`No ${kind} event came.`);
-    events.push(...campaign.advance(1));
-  }
-  return events;
 }
 
 describe("a Maintenance Work Order", () => {
