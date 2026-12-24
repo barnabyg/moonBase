@@ -259,6 +259,41 @@ test("once Whipple shielding is unlocked, a tick in the Power group puts the nex
   await expect(placement).toContainText(
     "Whipple-shielded large battery bank planned.",
   );
+
+  await page
+    .getByRole("complementary", { name: "Work" })
+    .getByRole("button", { name: "Import for construction" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Launch manifest" });
+  const picker = dialog.getByRole("combobox", { name: "Structure to supply" });
+  await expect(picker.locator("option:checked")).toContainText(
+    "Whipple-shielded large battery bank",
+  );
+  const add = dialog.getByRole("button", { name: "Add missing components" });
+  await expect(dialog.getByText("Launch total: 960 kg, $203M.")).toBeVisible();
+  await add.click();
+  await expect(add).toBeDisabled();
+  await expect(
+    dialog.getByRole("status", { name: "Payload Mass" }),
+  ).toContainText("960");
+  await expect(
+    dialog
+      .locator(".launch-manifest__items tr")
+      .filter({ hasText: "Large Whipple-shielded cabinet" })
+      .locator(".launch-manifest__count"),
+  ).toHaveText("1");
+  await expect(
+    dialog
+      .locator(".launch-manifest__items tr")
+      .filter({ hasText: "Large battery module" })
+      .locator(".launch-manifest__count"),
+  ).toHaveText("4");
+  await picker.selectOption({ label: "Large battery bank" });
+  await expect(dialog.getByText(/Launch total: 1800 kg/)).toBeVisible();
+  await add.click();
+  await picker.selectOption({ label: "Whipple-shielded large battery bank" });
+  await expect(dialog.getByText(/Over the payload limit/)).toBeVisible();
+  await expect(add).toBeDisabled();
 });
 
 test("Status and Build share the left column and keep their scroll positions", async ({

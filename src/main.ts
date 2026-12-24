@@ -136,7 +136,9 @@ const researchTasks = createResearchTasksScreen(container, campaign, () => {
 });
 const guide = createGuideScreen(container);
 const report = createMissionDirectorReportScreen(container);
-const workPanel = createWorkPanel(rightColumn, campaign);
+const workPanel = createWorkPanel(rightColumn, campaign, (id) => {
+  launchManifest.open({ kind: "construction", id });
+});
 const basePanel = createBasePanel(rightColumn, campaign, showResult, findOnMap);
 const notifications = createNotificationList(rightColumn, campaign);
 // Immediate commands send their notifications without waiting for advance().
