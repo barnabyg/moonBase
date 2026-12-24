@@ -1,9 +1,14 @@
 import { catalogue, projectComplete } from "../catalogue";
 import type { Campaign, Snapshot } from "../simulation";
+import {
+  formatScientistDays,
+  laboratoryAvailability,
+  type LaboratoryAvailability,
+} from "./laboratories";
 import { setText } from "./dom";
 import { formatMoment, formatDuration, plural } from "./format";
 
-const { projects, shiftMinutes, laboratoryCapacity } = catalogue.crew;
+const { projects, laboratoryCapacity } = catalogue.crew;
 const briefs = projects.filter((spec) => "sponsor" in spec);
 type Lab = Snapshot["crew"]["labs"][number];
 
@@ -62,7 +67,10 @@ export function createContracts(
     card.append(heading, detail, toggle);
     section.append(card);
     const choices = new Map<string, HTMLElement>();
-    return (snapshot: Snapshot) => {
+    return (
+      snapshot: Snapshot,
+      { idle, contractHint: hint }: LaboratoryAvailability,
+    ) => {
       const {
         crew,
         clock: { elapsedMinutes: now },
@@ -73,22 +81,10 @@ export function createContracts(
       if (active) detail.hidden = false;
       const due = project?.deadlineMinute ?? now + spec.deadlineMinutes;
       const lab = crew.labs.find((l) => l.id === project?.labId);
-      const idle = crew.labs.filter(
-        (l) =>
-          crew.university.course?.labId !== l.id &&
-          !crew.projects.some((p) => p.labId === l.id),
-      );
       const stock = Math.floor(
         snapshot.bulkResources.find((b) => b.resourceId === "regolith")
           ?.kilograms ?? 0,
       );
-      const hint = !crew.residents.length
-        ? "Bring a scientist on the next Launch."
-        : !idle.length
-          ? "Finish a project or build a staffed laboratory."
-          : crew.university.course
-            ? "Pause teaching in Crew jobs to free the university laboratory."
-            : "Choose an idle laboratory.";
       const last = !project
         ? ""
         : projectComplete(spec, project)
@@ -97,7 +93,7 @@ export function createContracts(
       setText(
         status,
         active
-          ? `Due ${formatMoment(due)} · ${Number((project.workedMinutes / shiftMinutes).toFixed(3))} / ${spec.personDays} scientist-days. ${lab ? estimate(lab, now, due) : hint}`
+          ? `Due ${formatMoment(due)} · ${formatScientistDays(project.workedMinutes)} / ${spec.personDays} scientist-days. ${lab ? estimate(lab, now, due) : hint}`
           : `${last}${stock} kg in stock. ${stock < spec.regolithKilograms ? "Dig more Regolith with the excavator." : hint}`,
       );
       for (const [id, row] of choices) {
@@ -148,7 +144,8 @@ export function createContracts(
   return {
     section,
     update(snapshot: Snapshot) {
-      for (const update of cards) update(snapshot);
+      const availability = laboratoryAvailability(snapshot.crew);
+      for (const update of cards) update(snapshot, availability);
     },
   };
 }
