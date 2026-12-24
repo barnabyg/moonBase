@@ -1,3 +1,4 @@
+import { findStructureType } from "../src/simulation/construction";
 import {
   catalogue,
   type GroundPosition,
@@ -58,4 +59,10 @@ export function isOnMap(position: GroundPosition, margin = 0): boolean {
     Math.abs(position.x) + margin <= halfWidth &&
     Math.abs(position.y) + margin <= halfDepth
   );
+}
+
+export function structureType(id: string): StructureType {
+  const type = findStructureType(id);
+  if (type === undefined) throw new Error(`expected a ${id}`);
+  return type;
 }

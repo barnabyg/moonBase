@@ -8,9 +8,10 @@ import {
   type Snapshot,
   type StructureSnapshot,
 } from "../src/simulation";
-import { scenario, type Scenario } from "./scenario";
+import { buildAll, scenario } from "./scenario";
 import { changed, coated, worn } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
+import { structure } from "./snapshot-helpers";
 
 // Dust coats solar arrays but wears nothing down, so that output changes
 // only with the coating, or with a Condition a test sets; no Machine draws
@@ -37,21 +38,6 @@ const {
   cleaningThresholdPercent,
 } = catalogue.dustCoating;
 const { spareComponentId } = catalogue.maintenance;
-
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
-
-function structure(state: Snapshot, type: string): StructureSnapshot {
-  const found = state.structures.find((s) => s.structureTypeId === type);
-  if (found === undefined) throw new Error(`expected a ${type}`);
-  return found;
-}
 
 function array(campaign: Campaign): StructureSnapshot {
   return structure(campaign.snapshot(), "solar-array");

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogue, type StructureType } from "../src/catalogue";
+import { catalogue } from "../src/catalogue";
 import {
   loadCampaign,
   reserveKilograms,
@@ -12,9 +12,15 @@ import {
   formatResearchRate,
   formatResearchTask,
 } from "../src/ui/status-panel-research-text";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
-import { changed, worn } from "./worn";
-import { findStructureType } from "../src/simulation/construction";
+import {
+  runUntil,
+  buildAll,
+  scenario,
+  scenarioOf,
+  type Scenario,
+} from "./scenario";
+import { withStored, changed, worn } from "./worn";
+import { structureType } from "./catalogue-helpers";
 
 // An automated experiments lab's Design is unlocked from the start, with two labs'
 // Components, two large battery banks' and a second solar array's in the starting
@@ -30,11 +36,6 @@ vi.mock("../src/catalogue", async () => {
   );
 });
 
-function structureType(id: string): StructureType {
-  const type = findStructureType(id);
-  if (type === undefined) throw new Error(`expected a ${id}`);
-  return type;
-}
 const lab = structureType("experiments-lab");
 const { speedsResearch } = lab;
 if (speedsResearch === undefined) throw new Error("expected a speed-up");
@@ -59,19 +60,6 @@ const batterySite: GroundPosition = { x: 30, y: 25 };
 const secondBatterySite: GroundPosition = { x: 30, y: 36 };
 const labSite: GroundPosition = { x: 36, y: 8 };
 const secondLabSite: GroundPosition = { x: 46, y: 40 };
-
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 8 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-}
-
-function runUntil(game: Scenario, part: "daylight" | "night"): void {
-  do {
-    game.advance({ minutes: game.state.lunation.minutesRemaining });
-  } while (game.state.lunation.part !== part);
-}
 
 function labsOf(state: Snapshot): StructureSnapshot[] {
   return state.structures.filter(
@@ -101,19 +89,6 @@ function withStocks(
   );
 }
 
-/** The Campaign as saved, but with so much energy stored in each battery bank. */
-function withStored(game: Scenario, kilowattHours: number): Scenario {
-  return scenarioOf(
-    changed(game.campaign, (saved) => {
-      for (const structure of saved.structures) {
-        if (structure.storedKilowattHours > 0) {
-          structure.storedKilowattHours = kilowattHours;
-        }
-      }
-    }),
-  );
-}
-
 /** Two solar arrays, two large battery banks and a lab, all commissioned and cabled. */
 function labBase(): Scenario {
   const game = scenario()
@@ -122,7 +97,7 @@ function labBase(): Scenario {
     .plan("large-battery-bank", batterySite)
     .plan("large-battery-bank", secondBatterySite)
     .plan(lab.id, labSite);
-  runUntilBuilt(game);
+  buildAll(game, 8);
   return game;
 }
 
@@ -174,7 +149,7 @@ describe("an automated experiments lab", () => {
 
   it("adds its speed-up to a second lab's", () => {
     const game = labBase().plan(lab.id, secondLabSite);
-    runUntilBuilt(game);
+    buildAll(game, 8);
     const both = running(game);
     const before = minutesLeft(both.state);
 
@@ -349,7 +324,7 @@ describe("an automated experiments lab short of power", () => {
     const game = scenario()
       .plan("solar-array", solarSite)
       .plan(lab.id, labSite);
-    runUntilBuilt(game);
+    buildAll(game, 8);
     const supplied = running(game);
     supplied.advance({ hours: 1 });
     expect(supplied.state.researchTask?.rate).toBe(withOne);

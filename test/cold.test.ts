@@ -8,13 +8,17 @@ import {
   type MachineSnapshot,
   type PlantSnapshot,
   type RobotActivity,
-  type Snapshot,
-  type StructureSnapshot,
 } from "../src/simulation";
 import { formatPlant, formatPlantRates } from "../src/ui/structure-state";
-import { scenario, type Scenario } from "./scenario";
+import {
+  buildAll,
+  untilBeforeNight,
+  scenario,
+  type Scenario,
+} from "./scenario";
 import { changed, worn } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
+import { structure } from "./snapshot-helpers";
 
 // Dust wears nothing down, so that only the cold changes a Machine's
 // Condition.
@@ -39,15 +43,6 @@ const heaters = catalogue.machineTypes.reduce(
   0,
 );
 
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
-
 /** A solar array and a battery bank cabled to it, built in the first Daylight. */
 function poweredBase(): Scenario {
   return buildAll(
@@ -55,21 +50,8 @@ function poweredBase(): Scenario {
   );
 }
 
-function structure(state: Snapshot, type: string): StructureSnapshot {
-  const found = state.structures.find((s) => s.structureTypeId === type);
-  if (found === undefined) throw new Error(`expected a ${type}`);
-  return found;
-}
-
 function machines(campaign: Campaign): readonly MachineSnapshot[] {
   return campaign.snapshot().machines;
-}
-
-/** Advances to the given number of game-minutes before Night falls. */
-function untilBeforeNight(campaign: Campaign, minutes: number): void {
-  const { lunation } = campaign.snapshot();
-  if (lunation.part !== "daylight") throw new Error("expected Daylight");
-  campaign.advance(lunation.minutesRemaining - minutes);
 }
 
 /** Advances to the first game-minute of Night, and one more, so that its power has been supplied. */

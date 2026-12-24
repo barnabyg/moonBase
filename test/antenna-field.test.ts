@@ -10,9 +10,9 @@ import { describeStructure } from "../src/ui/describe";
 import { structureDetails } from "../src/ui/structure-details";
 import { describeStructureEntry } from "../src/ui/structure-state";
 import { loadSample } from "./sample-saves";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import { buildAll, scenario, scenarioOf, type Scenario } from "./scenario";
 import { changed, worn } from "./worn";
-import { findStructureType } from "../src/simulation/construction";
+import { structureType } from "./catalogue-helpers";
 
 // A radio telescope array's Design is unlocked from the start, with its
 // Components, three antenna fields', two large battery banks', a second solar
@@ -37,11 +37,6 @@ vi.mock("../src/catalogue", async () => {
   );
 });
 
-function structureType(id: string): StructureType {
-  const type = findStructureType(id);
-  if (type === undefined) throw new Error(`expected a ${id}`);
-  return type;
-}
 const array = structureType("radio-telescope-array");
 const field = structureType("antenna-field");
 const { radioArray } = array;
@@ -58,13 +53,6 @@ const secondFieldSite: GroundPosition = { x: 170, y: 65 };
 const nearPlantFieldSite: GroundPosition = { x: 150, y: 25 };
 // Beside nothing.
 const farSite: GroundPosition = { x: 170, y: 110 };
-
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 15 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-}
 
 function runUntilDismantled(game: Scenario): void {
   for (let hours = 0; game.state.dismantlings.length > 0; hours++) {
@@ -117,7 +105,7 @@ function arrayBase(): Scenario {
     .plan("large-battery-bank", { x: 30, y: 36 })
     .plan(plant, { x: 40, y: 12 })
     .plan(array.id, arraySite);
-  runUntilBuilt(game);
+  buildAll(game, 15);
   return charged(game);
 }
 
@@ -125,7 +113,7 @@ function arrayBase(): Scenario {
 function withFields(...sites: GroundPosition[]): Scenario {
   const game = arrayBase();
   for (const site of sites) game.plan(field.id, site);
-  runUntilBuilt(game);
+  buildAll(game, 15);
   return charged(game);
 }
 

@@ -10,7 +10,13 @@ import {
 import { describeStructure, powerRatings } from "../src/ui/describe";
 import { formatEvent } from "../src/ui/notifications-text";
 import { describeStructureEntry } from "../src/ui/structure-state";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import {
+  runUntil,
+  buildAll,
+  scenario,
+  scenarioOf,
+  type Scenario,
+} from "./scenario";
 import { changed, worn } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
 
@@ -101,20 +107,6 @@ function typed(state: Snapshot, typeId: string): StructureSnapshot {
   return tank;
 }
 
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 5 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-}
-
-/** Runs the game until the given part of the Lunation has just begun. */
-function runUntil(game: Scenario, part: "daylight" | "night"): void {
-  do {
-    game.advance({ minutes: game.state.lunation.minutesRemaining });
-  } while (game.state.lunation.part !== part);
-}
-
 /** Tanks on a network with a solar array and a battery bank. */
 function tankFarm(): Scenario {
   const game = scenario()
@@ -122,16 +114,16 @@ function tankFarm(): Scenario {
     .plan("battery-bank", batterySite)
     .plan("water-tank", waterTankSite)
     .plan("oxygen-tank", oxygenTankSite);
-  runUntilBuilt(game);
+  buildAll(game, 5);
   return game;
 }
 
 /** A tank alone with a solar array, so with no power at Night. */
 function unpoweredAtNight(typeId: string, site: GroundPosition): Scenario {
   const game = scenario().plan("solar-array", solarSite);
-  runUntilBuilt(game);
+  buildAll(game, 5);
   game.plan(typeId, site);
-  runUntilBuilt(game);
+  buildAll(game, 5);
   return game;
 }
 
@@ -189,13 +181,13 @@ function untilTakenApart(game: Scenario, typeId: string) {
 describe("a commissioned storage tank", () => {
   it("raises its stock's limit by what the data catalogue says, and only once it is commissioned", () => {
     const game = scenario().plan("solar-array", solarSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
     expect(stock(game.state, "water").limitKilograms).toBe(WATER_LIMIT);
 
     game.plan("water-tank", waterTankSite);
     game.advance({ minutes: 5 });
     expect(stock(game.state, "water").limitKilograms).toBe(WATER_LIMIT);
-    runUntilBuilt(game);
+    buildAll(game, 5);
 
     expect(stock(game.state, "water").limitKilograms).toBe(
       WATER_LIMIT + WATER_TANK_KILOGRAMS,
@@ -204,7 +196,7 @@ describe("a commissioned storage tank", () => {
 
     game.plan("oxygen-tank", oxygenTankSite);
     game.plan("water-tank", secondWaterTankSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
     expect(stock(game.state, "water").limitKilograms).toBe(
       WATER_LIMIT + 2 * WATER_TANK_KILOGRAMS,
     );
@@ -239,7 +231,7 @@ describe("a commissioned storage tank", () => {
 
   it("makes room on a Launch manifest for what the base's own tanks wouldn't hold", () => {
     const game = scenario().plan("solar-array", solarSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
     const set = game.campaign.setLaunchManifest([
       { itemId: "water", count: 8 },
     ]);
@@ -247,7 +239,7 @@ describe("a commissioned storage tank", () => {
     expect(game.state.launchManifest.overLimits).toHaveLength(1);
 
     game.plan("water-tank", waterTankSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
 
     expect(game.state.launchManifest.overLimits).toHaveLength(0);
   });
@@ -286,7 +278,7 @@ describe("a storage tank at Night", () => {
     const without = scenario()
       .plan("solar-array", solarSite)
       .plan("battery-bank", batterySite);
-    runUntilBuilt(without);
+    buildAll(without, 5);
     const empties = (game: Scenario) =>
       game.campaign.forecasts().power.minutesUntilEmpty ?? Infinity;
 
@@ -494,7 +486,7 @@ describe("a tank that is another entry in the data catalogue", () => {
       .plan("solar-array", solarSite)
       .plan("battery-bank", batterySite)
       .plan("made-up-tank", waterTankSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
 
     expect(stock(game.state, "oxygen").limitKilograms).toBe(OXYGEN_LIMIT + 50);
     expect(typed(game.state, "made-up-tank").tank).toMatchObject({

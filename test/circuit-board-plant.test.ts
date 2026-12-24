@@ -13,6 +13,7 @@ import { formatPlant } from "../src/ui/structure-state";
 import { buildBase } from "./build-base";
 import { changed } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
+import { bulk } from "./snapshot-helpers";
 
 // Nothing wears down at random or in the cold, the Robot digs no Regolith,
 // and the Mission Director comes to no harm in the Habitat, which draws no
@@ -52,13 +53,6 @@ const boardPrice =
 const arraySite: GroundPosition = { x: 20, y: 12 };
 const plantSite: GroundPosition = { x: 30, y: 22 };
 const habitatSite: GroundPosition = { x: 25, y: -20 };
-
-function bulk(state: Snapshot, resourceId: string): number {
-  return (
-    state.bulkResources.find((stock) => stock.resourceId === resourceId)
-      ?.kilograms ?? Number.NaN
-  );
-}
 
 function plantOf(state: Snapshot): StructureSnapshot {
   const plant = state.structures.find(

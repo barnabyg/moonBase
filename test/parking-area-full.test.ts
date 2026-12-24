@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { catalogue, type Catalogue } from "../src/catalogue";
 import type { GroundPosition, Snapshot } from "../src/simulation";
-import { scenario, type Scenario } from "./scenario";
+import { buildAll, scenario, type Scenario } from "./scenario";
 
 // A parking area with a single bay, so that it is full once one Machine or
 // Rover is parked in it. Dust wears nothing down, and the starting stock
@@ -34,15 +34,6 @@ const arraySite: GroundPosition = { x: 20, y: 12 };
 const bankSite: GroundPosition = { x: -30, y: 4 };
 const parkingSite: GroundPosition = { x: -20, y: -20 };
 const { parkingLeadHours } = catalogue.cold;
-
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
 
 /** Runs the game into the game-minute the park Work Orders for the Night are raised. */
 function untilParkingStarts(game: Scenario): Snapshot {

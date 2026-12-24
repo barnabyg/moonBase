@@ -1,3 +1,4 @@
+import { scenarioOf, type Scenario } from "./scenario";
 import { catalogue } from "../src/catalogue";
 import { loadCampaign, type Campaign } from "../src/simulation";
 
@@ -109,4 +110,17 @@ export function coated(
       }
     }
   });
+}
+
+/** Set the stored energy of every battery bank that already holds a charge. */
+export function withStored(game: Scenario, kilowattHours: number): Scenario {
+  return scenarioOf(
+    changed(game.campaign, (saved) => {
+      for (const structure of saved.structures) {
+        if (structure.storedKilowattHours > 0) {
+          structure.storedKilowattHours = kilowattHours;
+        }
+      }
+    }),
+  );
 }

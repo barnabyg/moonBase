@@ -7,9 +7,10 @@ import {
   type ManifestLine,
   type Snapshot,
 } from "../src/simulation";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import { buildAll, scenario, scenarioOf, type Scenario } from "./scenario";
 import { saveWith, unlockEverything } from "./try-scenarios/save-editing";
 import { changed, withFunding } from "./worn";
+import { setManifest, send } from "./launch";
 
 // The Mission Director has to live in the Habitat for a whole round trip,
 // longer than the starting stock keeps a Habitat powered or the dose low.
@@ -21,15 +22,6 @@ vi.mock("../src/catalogue", async () => {
 const habitatSite: GroundPosition = { x: 25, y: -20 };
 const { launch, programmeGrantMillionDollars: programmeGrant } = catalogue;
 
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
-
 /** The Mission Director living in a commissioned Habitat, so the Lander is free to fly. */
 function landerFree(): Scenario {
   const game = buildAll(scenario().plan("habitat", habitatSite));
@@ -38,16 +30,6 @@ function landerFree(): Scenario {
   );
   if (!movedIn.ok) throw new Error(movedIn.message);
   return game;
-}
-
-function setManifest(game: Scenario, manifest: readonly ManifestLine[]): void {
-  const result = game.campaign.setLaunchManifest(manifest);
-  if (!result.ok) throw new Error(result.message);
-}
-
-function send(game: Scenario): void {
-  const result = game.campaign.sendLander();
-  if (!result.ok) throw new Error(result.message);
 }
 
 /** Skips from event to event until the Lander is in the given state, returning every event on the way. */

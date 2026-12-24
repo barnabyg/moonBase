@@ -1,15 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Catalogue, StructureType } from "../src/catalogue";
 import type {
-  GameEvent,
   GroundPosition,
   MachineSnapshot,
   Snapshot,
-  StructureSnapshot,
 } from "../src/simulation";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import { skipUntil, scenario, scenarioOf, type Scenario } from "./scenario";
 import { changed } from "./worn";
-import { findStructureType } from "../src/simulation/construction";
+import { structure } from "./snapshot-helpers";
+import { structureType } from "./catalogue-helpers";
 
 // The Construction Designs are unlocked from the start, with a kit for each
 // of their Structures in the starting stock. The Mission Director needs no
@@ -35,11 +34,6 @@ vi.mock("../src/catalogue", async (importOriginal) => {
   };
 });
 
-function structureType(id: string): StructureType {
-  const type = findStructureType(id);
-  if (type === undefined) throw new Error(`expected a ${id}`);
-  return type;
-}
 const sinteredPad = structureType("sintered-landing-pad");
 const sinteredShielding = structureType("sintered-regolith-shielding");
 const prefabricated = structureType("prefabricated-solar-array");
@@ -64,22 +58,6 @@ function machineOf(state: Snapshot, machineTypeId: string): MachineSnapshot {
   );
   if (machine === undefined) throw new Error(`expected a ${machineTypeId}`);
   return machine;
-}
-
-function structureOf(state: Snapshot, typeId: string): StructureSnapshot {
-  const found = state.structures.find((s) => s.structureTypeId === typeId);
-  if (found === undefined) throw new Error(`expected a ${typeId}`);
-  return found;
-}
-
-/** Skips from event to event until the event comes, returning every event on the way. */
-function skipUntil(game: Scenario, kind: GameEvent["kind"]): GameEvent[] {
-  const events: GameEvent[] = [];
-  for (let skips = 0; !events.some((event) => event.kind === kind); skips++) {
-    if (skips > 200) throw new Error(`No ${kind} event came.`);
-    events.push(...game.campaign.advanceToNextEvent());
-  }
-  return events;
 }
 
 describe("a sintered landing pad", () => {
@@ -110,7 +88,7 @@ describe("a sintered landing pad", () => {
       ),
     ).toBe(false);
     expect(game.state.stockpile.components).toEqual(stock);
-    expect(structureOf(game.state, sinteredPad.id).position).toEqual(padSite);
+    expect(structure(game.state, sinteredPad.id).position).toEqual(padSite);
   });
 
   it("has the Lander land on it, and take off from it, without blasting Plume Ejecta", () => {
@@ -119,10 +97,10 @@ describe("a sintered landing pad", () => {
       .plan(sinteredPad.id, padSite);
     runUntilBuilt(game);
     const movedIn = game.campaign.moveMissionDirectorIn(
-      structureOf(game.state, "habitat").id,
+      structure(game.state, "habitat").id,
     );
     if (!movedIn.ok) throw new Error(movedIn.message);
-    const padId = structureOf(game.state, sinteredPad.id).id;
+    const padId = structure(game.state, sinteredPad.id).id;
 
     const sent = game.campaign.sendLander();
     if (!sent.ok) throw new Error(sent.message);
@@ -148,7 +126,7 @@ describe("sintered Regolith shielding", () => {
   it("is printed over a commissioned Habitat by the regolith printer in the hours the data catalogue gives, and shields it", () => {
     const game = scenario().plan("habitat", habitatSite);
     runUntilBuilt(game);
-    const habitat = structureOf(game.state, "habitat");
+    const habitat = structure(game.state, "habitat");
     expect(habitat.shielded).toBe(false);
 
     const states = runUntilBuilt(game.plan(sinteredShielding.id, habitatSite));
@@ -159,10 +137,10 @@ describe("sintered Regolith shielding", () => {
           machineOf(state, "regolith-printer").activity.kind === "working",
       ),
     ).toHaveLength(sinteredShielding.stageHours.assembly * 60);
-    expect(structureOf(game.state, sinteredShielding.id).position).toEqual(
+    expect(structure(game.state, sinteredShielding.id).position).toEqual(
       habitatSite,
     );
-    expect(structureOf(game.state, "habitat").shielded).toBe(true);
+    expect(structure(game.state, "habitat").shielded).toBe(true);
   });
 
   it("shields a Habitat sooner than Regolith shielding, by the hours its stages save", () => {
@@ -271,7 +249,7 @@ describe("a prefabricated solar array", () => {
     expect(robotMinutes("commissioning")).toBe(stageHours.commissioning * 60);
 
     game.advance({ minutes: 1 });
-    const array = structureOf(game.state, prefabricated.id);
+    const array = structure(game.state, prefabricated.id);
     expect(game.state.lunation.part).toBe("daylight");
     expect(
       game.state.power.networks.find((network) =>

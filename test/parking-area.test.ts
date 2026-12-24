@@ -8,7 +8,14 @@ import {
   type StructureSnapshot,
 } from "../src/simulation";
 import { describeParking, formatParkingPlace } from "../src/ui/work-panel-text";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import {
+  buildAll,
+  untilBeforeNight,
+  scenario,
+  scenarioOf,
+  type Scenario,
+} from "./scenario";
+import { structure } from "./snapshot-helpers";
 
 // Dust wears nothing down, so that only parking moves the Machines and the
 // Rover about, and the starting stock holds a parking area's bay sockets.
@@ -41,28 +48,6 @@ if (parkingArea?.parking === undefined) {
   throw new Error("expected a parking area with bays");
 }
 const { bayOffsets } = parkingArea.parking;
-
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
-
-/** Advances to the given number of game-minutes before Night falls. */
-function untilBeforeNight(campaign: Campaign, minutes: number): void {
-  const { lunation } = campaign.snapshot();
-  if (lunation.part !== "daylight") throw new Error("expected Daylight");
-  campaign.advance(lunation.minutesRemaining - minutes);
-}
-
-function structure(state: Snapshot, type: string): StructureSnapshot {
-  const found = state.structures.find((s) => s.structureTypeId === type);
-  if (found === undefined) throw new Error(`expected a ${type}`);
-  return found;
-}
 
 /** Where the bays of a parking area are, in the order the data catalogue has them. */
 function baysOf(area: StructureSnapshot): GroundPosition[] {

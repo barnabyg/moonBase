@@ -8,7 +8,7 @@ import {
 import { describeStructure } from "../src/ui/describe";
 import { structureDetails } from "../src/ui/structure-details";
 import { formatPlant, formatTank } from "../src/ui/structure-state";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import { buildAll, scenario, scenarioOf, type Scenario } from "./scenario";
 import { changed } from "./worn";
 
 // A bucket-wheel digger and a Regolith bin, built from the starting stock, with
@@ -73,13 +73,6 @@ function typed(state: Snapshot, typeId: string): StructureSnapshot {
   return found;
 }
 
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-}
-
 /** The base as it stands, with this much Regolith in stock. */
 function withRegolith(game: Scenario, kilograms: number): Scenario {
   return scenarioOf(
@@ -107,7 +100,7 @@ describe("a Regolith bin", () => {
     game.plan("regolith-bin", binSite);
     game.advance({ minutes: 5 });
     expect(regolithOf(game.state).limitKilograms).toBe(HEAP_HOLDS);
-    runUntilBuilt(game);
+    buildAll(game);
     expect(regolithOf(game.state).limitKilograms).toBe(HEAP_HOLDS + BIN_HOLDS);
     const bin = typed(game.state, "regolith-bin");
     expect(
@@ -135,7 +128,7 @@ describe("a Regolith bin", () => {
 
   it("starts digging as far below the raised limit as the data catalogue's level is below the heap's", () => {
     const built = scenario().plan("regolith-bin", binSite);
-    runUntilBuilt(built);
+    buildAll(built);
     const { refillBelowKilograms } = catalogue.digging;
 
     // Above the heap's own level, but short of the bin's.
@@ -152,7 +145,7 @@ describe("a Regolith bin", () => {
     const built = scenario()
       .plan("regolith-bin", binSite)
       .plan("regolith-bin", secondBinSite);
-    runUntilBuilt(built);
+    buildAll(built);
     const game = withRegolith(built, 4000);
     game.advance({ minutes: 1 });
     const bin = typed(game.state, "regolith-bin");
@@ -196,7 +189,7 @@ describe("a bucket-wheel digger", () => {
       .plan("solar-array", solarSite)
       .plan("solar-array", secondSolarSite)
       .plan("bucket-wheel-digger", diggerSite);
-    runUntilBuilt(game);
+    buildAll(game);
     const full = withRegolith(game, HEAP_HOLDS - 10);
     for (
       let hours = 0;
@@ -220,7 +213,7 @@ describe("a bucket-wheel digger", () => {
       .plan("battery-bank", batterySite)
       .plan("battery-bank", secondBatterySite)
       .plan("bucket-wheel-digger", diggerSite);
-    runUntilBuilt(built);
+    buildAll(built);
     for (let hours = 0; built.state.lunation.part !== "night"; hours++) {
       if (hours > 30 * 24) throw new Error("Night never came.");
       built.advance({ hours: 1 });

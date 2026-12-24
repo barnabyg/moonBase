@@ -15,6 +15,7 @@ import { formatPlantRates } from "../src/ui/structure-state";
 import { DEFAULT_SEED } from "./scenario";
 import { changed } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
+import { bulk } from "./snapshot-helpers";
 
 // Only the Plants and the Mission Director change the oxygen and water:
 // nothing wears down, the Robot digs no Regolith, and the Habitat needs no
@@ -170,13 +171,6 @@ function running(): Campaign {
     }
     campaign.advance(60);
   }
-}
-
-function bulk(state: Snapshot, resourceId: string): number {
-  return (
-    state.bulkResources.find((stock) => stock.resourceId === resourceId)
-      ?.kilograms ?? Number.NaN
-  );
 }
 
 function lifeSupport(state: Snapshot, stockId: string): number {

@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-
 import type { Campaign, Snapshot } from "../src/simulation";
 import { formatReturnMass } from "../src/ui/launch-manifest-text";
 import { scenario } from "./scenario";

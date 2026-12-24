@@ -6,11 +6,10 @@ import {
   type GameEvent,
   type GroundPosition,
   type RobotSnapshot,
-  type Snapshot,
-  type StructureSnapshot,
 } from "../src/simulation";
-import { scenario, type Scenario } from "./scenario";
+import { buildAll, advanceUntil, scenario } from "./scenario";
 import { worn } from "./worn";
+import { structure } from "./snapshot-helpers";
 
 // Dust wears down the Robot only, and nothing feels the cold, so that only
 // the Robot's work changes its Condition and nothing else needs Maintenance.
@@ -44,24 +43,9 @@ const {
 const { spareComponentId, conditionPercentPerSpareComponent } =
   catalogue.maintenance;
 
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
-
 function robot(campaign: Campaign): RobotSnapshot {
   const found = campaign.snapshot().robots[0];
   if (found === undefined) throw new Error("expected a Robot");
-  return found;
-}
-
-function structure(state: Snapshot, type: string): StructureSnapshot {
-  const found = state.structures.find((s) => s.structureTypeId === type);
-  if (found === undefined) throw new Error(`expected a ${type}`);
   return found;
 }
 
@@ -72,20 +56,6 @@ function stock(campaign: Campaign, componentId: string): number {
       .stockpile.components.find((s) => s.componentId === componentId)?.count ??
     0
   );
-}
-
-/** Advances a game-minute at a time until an event comes, returning every event on the way. */
-function advanceUntil(
-  campaign: Campaign,
-  kind: GameEvent["kind"],
-  limitHours = 48,
-): GameEvent[] {
-  const events: GameEvent[] = [];
-  for (let minutes = 0; !events.some((event) => event.kind === kind);) {
-    if (minutes++ > limitHours * 60) throw new Error(`No ${kind} event came.`);
-    events.push(...campaign.advance(1));
-  }
-  return events;
 }
 
 /** Each thing the Robot did, in order, as it went for its repair. */

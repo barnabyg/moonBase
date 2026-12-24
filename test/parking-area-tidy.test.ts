@@ -2,12 +2,17 @@ import { describe, expect, it, vi } from "vitest";
 import { catalogue, type Catalogue } from "../src/catalogue";
 import {
   loadCampaign,
-  type Campaign,
   type GroundPosition,
   type Snapshot,
-  type StructureSnapshot,
 } from "../src/simulation";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import {
+  buildAll,
+  untilBeforeNight,
+  scenario,
+  scenarioOf,
+  type Scenario,
+} from "./scenario";
+import { structure } from "./snapshot-helpers";
 
 // Dust wears nothing down and nothing is dug, so that the Machines stand
 // idle wherever their last work left them, and the starting stock holds a
@@ -43,27 +48,6 @@ const { parkingLeadHours } = catalogue.cold;
 const bayOffsets =
   catalogue.structureTypes.find((type) => type.id === "parking-area")?.parking
     ?.bayOffsets ?? [];
-
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
-
-function untilBeforeNight(campaign: Campaign, minutes: number): void {
-  const { lunation } = campaign.snapshot();
-  if (lunation.part !== "daylight") throw new Error("expected Daylight");
-  campaign.advance(lunation.minutesRemaining - minutes);
-}
-
-function structure(state: Snapshot, type: string): StructureSnapshot {
-  const found = state.structures.find((s) => s.structureTypeId === type);
-  if (found === undefined) throw new Error(`expected a ${type}`);
-  return found;
-}
 
 /** The index of the bay something stands in, or undefined if it stands in none. */
 function bayAt(state: Snapshot, position: GroundPosition): number | undefined {

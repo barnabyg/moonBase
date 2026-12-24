@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { catalogue } from "../src/catalogue";
 import { type GroundPosition, type Snapshot } from "../src/simulation";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import { buildAll, scenario, scenarioOf, type Scenario } from "./scenario";
 import { withFunding, withScience } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
 
@@ -25,13 +25,6 @@ function propellantLine(state: Snapshot) {
   return state.bulkResources.find(
     ({ resourceId }) => resourceId === "propellant",
   );
-}
-
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 5 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
 }
 
 /** Unlocks each Design in turn, as the Science given allows. */
@@ -80,7 +73,7 @@ describe("from unlocking Propellant production to a raised limit", () => {
 
     // Then the Mission Director moves in, so that the Lander can fly.
     game.plan("solar-array", solarSite).plan("habitat", habitatSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
     const home = game.state.structures.find(
       ({ structureTypeId }) => structureTypeId === "habitat",
     );
@@ -103,11 +96,11 @@ describe("from unlocking Propellant production to a raised limit", () => {
     }
 
     game.plan("propellant-plant", plantSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
     expect(propellantLine(game.state)?.limitKilograms).toBe(450);
 
     game.plan("propellant-tank", tankSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
     expect(propellantLine(game.state)?.limitKilograms).toBe(1050);
     const tank = game.state.structures.find(
       ({ structureTypeId }) => structureTypeId === "propellant-tank",

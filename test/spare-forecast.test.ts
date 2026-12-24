@@ -11,7 +11,7 @@ import {
   forecastSpareComponents,
   watchSpareComponents,
 } from "../src/simulation/spare-forecast";
-import { scenario, type Scenario } from "./scenario";
+import { buildAll, scenario } from "./scenario";
 import { changed, withSpares } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
 
@@ -42,15 +42,6 @@ const farArraySite: GroundPosition = { x: 40, y: 25 };
 const { conditionPercentPerSpareComponent } = catalogue.maintenance;
 const wear = (structureTypeId: string) =>
   findStructureType(structureTypeId)?.dustWearPercentPerHour ?? 0;
-
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
 
 function forecast(campaign: Campaign) {
   return campaign.forecasts().spareComponents;

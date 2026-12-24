@@ -5,7 +5,7 @@ import {
   type GameEvent,
   type GroundPosition,
 } from "../src/simulation";
-import { scenario, toGameMinutes, type Scenario } from "./scenario";
+import { buildAll, scenario, toGameMinutes, type Scenario } from "./scenario";
 
 // The Mission Director has to live in the Habitat for a whole round trip,
 // longer than the starting stock keeps a Habitat powered or the dose low.
@@ -21,15 +21,6 @@ const legMinutes = {
   turnaround: toGameMinutes({ earthDays: roundTripEarthDays.turnaround }),
   toMoon: toGameMinutes({ earthDays: roundTripEarthDays.toMoon }),
 };
-
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
 
 /** The Mission Director living in a commissioned Habitat, so the Lander is free to fly. */
 function landerFree(): Scenario {

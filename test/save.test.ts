@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-
 import {
   loadCampaign,
   type Campaign,
@@ -8,7 +7,7 @@ import {
 } from "../src/simulation";
 import { readSaveDocument } from "../src/simulation/save";
 import type { Migration } from "../src/simulation/save-migrations";
-import { scenario, type Scenario } from "./scenario";
+import { buildAll, scenario, type Scenario } from "./scenario";
 
 // The Habitat needs no power and its oxygen and water last, so that the
 // Mission Director can live in it until a Solar Particle Event comes.
@@ -18,15 +17,6 @@ vi.mock("../src/catalogue", async () => {
 });
 
 const habitatSite: GroundPosition = { x: 25, y: -20 };
-
-/** Runs the game until the Robot has carried out every planned Construction. */
-function buildAll(game: Scenario): Scenario {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-  return game;
-}
 
 /**
  * The Mission Director in a shielded Habitat, with a Solar Particle Event's

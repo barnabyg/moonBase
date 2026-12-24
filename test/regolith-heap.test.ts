@@ -6,12 +6,11 @@ import {
   uncoveredRegolithHeap,
   type Campaign,
   type GroundPosition,
-  type MachineSnapshot,
-  type RobotSnapshot,
   type Snapshot,
 } from "../src/simulation";
 import { scenario, scenarioOf, type Scenario } from "./scenario";
 import { changed, worn } from "./worn";
+import { excavatorOf, robotOf } from "./snapshot-helpers";
 
 const { digging, stockpile, landingSite } = catalogue;
 const stockpilePosition = landingSite.stockpilePosition;
@@ -42,20 +41,6 @@ function sizeAt(kilograms: number): {
 /** A cone's volume, in cubic metres. */
 function volume(heap: { radiusMetres: number; heightMetres: number }): number {
   return (Math.PI * heap.radiusMetres ** 2 * heap.heightMetres) / 3;
-}
-
-function excavatorOf(state: Snapshot): MachineSnapshot {
-  const excavator = state.machines.find(
-    (machine) => machine.machineTypeId === "excavator",
-  );
-  if (excavator === undefined) throw new Error("expected an excavator");
-  return excavator;
-}
-
-function robotOf(state: Snapshot): RobotSnapshot {
-  const [robot] = state.robots;
-  if (robot === undefined) throw new Error("expected a Robot");
-  return robot;
 }
 
 /** Runs the game a game-minute at a time until the condition holds, returning the state it holds in. */

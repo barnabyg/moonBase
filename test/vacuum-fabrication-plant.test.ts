@@ -11,6 +11,7 @@ import { formatPlant, formatPlantRates } from "../src/ui/structure-state";
 import { buildBase } from "./build-base";
 import { changed } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
+import { bulk } from "./snapshot-helpers";
 
 // Nothing wears down at random or in the cold, the Robot digs no Regolith,
 // and the Mission Director comes to no harm in the Habitat from radiation.
@@ -41,13 +42,6 @@ const extractionSite: GroundPosition = { x: 32, y: 36 };
 
 function fail(): never {
   throw new Error("expected a Plant");
-}
-
-function bulk(state: Snapshot, resourceId: string): number {
-  return (
-    state.bulkResources.find((stock) => stock.resourceId === resourceId)
-      ?.kilograms ?? Number.NaN
-  );
 }
 
 function plantOf(

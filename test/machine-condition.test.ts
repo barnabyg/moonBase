@@ -3,11 +3,10 @@ import { catalogue, type Catalogue } from "../src/catalogue";
 import {
   loadCampaign,
   type Campaign,
-  type GameEvent,
   type GroundPosition,
   type MachineSnapshot,
 } from "../src/simulation";
-import { scenario, type Scenario } from "./scenario";
+import { advanceUntil, scenario, type Scenario } from "./scenario";
 import { changed, withSpares, worn } from "./worn";
 
 // Dust wears down the Machines only, so that no Structure needs Maintenance.
@@ -47,20 +46,6 @@ function spareComponents(campaign: Campaign): number {
       .stockpile.components.find((s) => s.componentId === spareComponentId)
       ?.count ?? 0
   );
-}
-
-/** Advances a game-minute at a time until an event comes, returning every event on the way. */
-function advanceUntil(
-  campaign: Campaign,
-  kind: GameEvent["kind"],
-  limitHours = 48,
-): GameEvent[] {
-  const events: GameEvent[] = [];
-  for (let minutes = 0; !events.some((event) => event.kind === kind);) {
-    if (minutes++ > limitHours * 60) throw new Error(`No ${kind} event came.`);
-    events.push(...campaign.advance(1));
-  }
-  return events;
 }
 
 /**

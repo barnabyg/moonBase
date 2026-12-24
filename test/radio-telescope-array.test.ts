@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogue, type StructureType } from "../src/catalogue";
+import { catalogue } from "../src/catalogue";
 import {
   loadCampaign,
   type GameEvent,
@@ -12,9 +12,15 @@ import { formatRadioSurvey } from "../src/ui/status-panel-research-text";
 import { structureDetails } from "../src/ui/structure-details";
 import { describeStructureEntry } from "../src/ui/structure-state";
 import { loadSample } from "./sample-saves";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import {
+  runUntil,
+  buildAll,
+  scenario,
+  scenarioOf,
+  type Scenario,
+} from "./scenario";
 import { changed, worn } from "./worn";
-import { findStructureType } from "../src/simulation/construction";
+import { structureType } from "./catalogue-helpers";
 
 // A radio telescope array's Design is unlocked from the start, with its
 // Components, two large battery banks', a second solar array's and a water-
@@ -35,11 +41,6 @@ vi.mock("../src/catalogue", async () => {
   );
 });
 
-function structureType(id: string): StructureType {
-  const type = findStructureType(id);
-  if (type === undefined) throw new Error(`expected a ${id}`);
-  return type;
-}
 const array = structureType("radio-telescope-array");
 const { radioArray, keepClear } = array;
 if (radioArray === undefined || keepClear === undefined) {
@@ -57,19 +58,6 @@ const plantSite: GroundPosition = { x: 40, y: 12 };
 const arraySite: GroundPosition = { x: 170, y: 25 };
 // Within its quiet radius.
 const nearPlantSite: GroundPosition = { x: 100, y: 25 };
-
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-}
-
-function runUntil(game: Scenario, part: "daylight" | "night"): void {
-  do {
-    game.advance({ minutes: game.state.lunation.minutesRemaining });
-  } while (game.state.lunation.part !== part);
-}
 
 function arrayOf(state: Snapshot): StructureSnapshot {
   const found = state.structures.find(
@@ -129,7 +117,7 @@ function arrayBase(): Scenario {
     .plan("large-battery-bank", secondBatterySite)
     .plan(plant, plantSite)
     .plan(array.id, arraySite);
-  runUntilBuilt(game);
+  buildAll(game);
   return afresh(charged(game));
 }
 
@@ -344,7 +332,7 @@ describe("a radio telescope array's quiet radius", () => {
   it("isn't stopped by another radio telescope array, which is no Plant", () => {
     const game = arrayBase();
     game.plan(array.id, { x: arraySite.x, y: arraySite.y + 30 });
-    runUntilBuilt(game);
+    buildAll(game);
     const both = afresh(charged(game));
 
     both.advance({ hours: 2 });

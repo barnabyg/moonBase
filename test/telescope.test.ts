@@ -1,10 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import {
-  catalogue,
-  type Catalogue,
-  type StructureType,
-} from "../src/catalogue";
+import { catalogue, type Catalogue } from "../src/catalogue";
 import {
   loadCampaign,
   type GameEvent,
@@ -13,9 +9,15 @@ import {
   type StructureSnapshot,
 } from "../src/simulation";
 import { formatEvent } from "../src/ui/notifications-text";
-import { scenario, scenarioOf, type Scenario } from "./scenario";
+import {
+  runUntil,
+  buildAll,
+  scenario,
+  scenarioOf,
+  type Scenario,
+} from "./scenario";
 import { changed, worn } from "./worn";
-import { findStructureType } from "../src/simulation/construction";
+import { structureType } from "./catalogue-helpers";
 
 // The telescope's Design is unlocked from the start, with a telescope's
 // Components in the starting stock. Nothing wears down by Dust or
@@ -48,11 +50,6 @@ vi.mock("../src/catalogue", async (importOriginal) => {
   };
 });
 
-function structureType(id: string): StructureType {
-  const type = findStructureType(id);
-  if (type === undefined) throw new Error(`expected a ${id}`);
-  return type;
-}
 const telescope = structureType("telescope");
 const programme = catalogue.observingProgramme;
 const roundMinutes = programme.lengthHours * 60;
@@ -60,21 +57,6 @@ const solarSite: GroundPosition = { x: 20, y: 12 };
 const batterySite: GroundPosition = { x: 30, y: 25 };
 const telescopeSite: GroundPosition = { x: 32, y: 12 };
 const secondTelescopeSite: GroundPosition = { x: 38, y: 18 };
-
-/** Runs the game until every planned Construction is commissioned. */
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 5 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-}
-
-/** Runs the game until the given part of the Lunation has just begun. */
-function runUntil(game: Scenario, part: "daylight" | "night"): void {
-  do {
-    game.advance({ minutes: game.state.lunation.minutesRemaining });
-  } while (game.state.lunation.part !== part);
-}
 
 function telescopesOf(state: Snapshot): StructureSnapshot[] {
   return state.structures.filter(
@@ -92,7 +74,7 @@ function observatory(): Scenario {
     .plan("solar-array", solarSite)
     .plan("battery-bank", batterySite)
     .plan(telescope.id, telescopeSite);
-  runUntilBuilt(game);
+  buildAll(game, 5);
   return game;
 }
 
@@ -154,7 +136,7 @@ describe("a telescope without power", () => {
     const game = scenario()
       .plan("solar-array", solarSite)
       .plan(telescope.id, telescopeSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
     runUntil(game, "night");
 
     const events = game.campaign.advance(roundMinutes);
@@ -322,7 +304,7 @@ describe("the observing programme", () => {
 
   it("goes twice as fast with two telescopes observing", () => {
     const game = observatory().plan(telescope.id, secondTelescopeSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
     runUntil(game, "night");
 
     game.advance({ hours: 3 });

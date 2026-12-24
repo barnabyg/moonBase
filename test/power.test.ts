@@ -1,16 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  catalogue,
-  type Catalogue,
-  type StructureType,
-} from "../src/catalogue";
-import type {
-  GroundPosition,
-  PowerNetworkSnapshot,
-  Snapshot,
-} from "../src/simulation";
-import { scenario, type Scenario } from "./scenario";
-import { findStructureType } from "../src/simulation/construction";
+import { catalogue, type Catalogue } from "../src/catalogue";
+import type { GroundPosition, Snapshot } from "../src/simulation";
+import { buildMinuteByMinute, scenario, type Scenario } from "./scenario";
+import { networkOf } from "./snapshot-helpers";
+import { structureType } from "./catalogue-helpers";
 
 // Dust neither wears down nor coats anything, so that Structures generate
 // and store just what the data catalogue sets, and no Machine draws power
@@ -25,40 +18,17 @@ vi.mock("../src/catalogue", async (importOriginal) => {
   };
 });
 
-function structureType(id: string): StructureType {
-  const type = findStructureType(id);
-  if (type === undefined) throw new Error(`expected a ${id}`);
-  return type;
-}
 const solarArray = structureType("solar-array");
 const batteryBank = structureType("battery-bank");
 const solarSite: GroundPosition = { x: 20, y: 12 };
 const batterySite: GroundPosition = { x: 30, y: 25 };
 const metresPerMinute = catalogue.robot.cableLayingSpeedMetresPerHour / 60;
 
-/** Runs the game until every planned Construction is commissioned. */
-function runUntilBuilt(game: Scenario): Snapshot[] {
-  const states: Snapshot[] = [];
-  for (let minute = 0; minute < 5 * 24 * 60; minute++) {
-    states.push(game.advance({ minutes: 1 }).state);
-    if (game.state.constructions.length === 0) return states;
-  }
-  throw new Error("The Constructions never finished.");
-}
-
 /** Runs the game until Night falls. */
 function runUntilNight(game: Scenario): void {
   while (game.state.lunation.part !== "night") {
     game.advance({ minutes: game.state.lunation.minutesRemaining });
   }
-}
-
-function networkOf(state: Snapshot, structureId: string): PowerNetworkSnapshot {
-  const network = state.power.networks.find((candidate) =>
-    candidate.structureIds.includes(structureId),
-  );
-  if (network === undefined) throw new Error("expected a power network");
-  return network;
 }
 
 function cableLength(route: readonly GroundPosition[]): number {
@@ -80,7 +50,7 @@ function poweredBase(): Scenario {
   const game = scenario()
     .plan("solar-array", solarSite)
     .plan("battery-bank", batterySite);
-  runUntilBuilt(game);
+  buildMinuteByMinute(game);
   return game;
 }
 
@@ -88,7 +58,7 @@ describe("a battery bank", () => {
   it("can be planned and goes through all four stages of Construction", () => {
     const game = scenario().plan("battery-bank", batterySite);
 
-    const stages = runUntilBuilt(game)
+    const stages = buildMinuteByMinute(game)
       .flatMap((state) => state.constructions.map((c) => c.stage))
       .filter((stage, index, all) => stage !== all[index - 1]);
 
@@ -111,7 +81,7 @@ describe("laying cable", () => {
   it("isn't needed for the first Structure, as there is nothing powered to lay it from", () => {
     const game = scenario().plan("solar-array", solarSite);
 
-    const states = runUntilBuilt(game);
+    const states = buildMinuteByMinute(game);
 
     expect(game.state.cables).toEqual([]);
     expect(
@@ -125,7 +95,7 @@ describe("laying cable", () => {
       .plan("battery-bank", batterySite);
     const [solarId, batteryId] = game.state.constructions.map((c) => c.id);
 
-    const states = runUntilBuilt(game);
+    const states = buildMinuteByMinute(game);
 
     expect(game.state.cables).toEqual([
       expect.objectContaining({
@@ -157,7 +127,7 @@ describe("laying cable", () => {
       const game = scenario()
         .plan("solar-array", solarSite)
         .plan("battery-bank", site);
-      const states = runUntilBuilt(game);
+      const states = buildMinuteByMinute(game);
       return {
         minutes: states.filter(
           (state) => state.robots[0]?.activity.kind === "laying-cable",
@@ -183,7 +153,7 @@ describe("laying cable", () => {
       .plan("battery-bank", batterySite);
     const batteryId = game.state.constructions[1]?.id;
 
-    const states = runUntilBuilt(game);
+    const states = buildMinuteByMinute(game);
 
     const grading = states.filter((state) =>
       state.machines.some(
@@ -229,7 +199,7 @@ describe("the power network", () => {
     const game = scenario()
       .plan("solar-array", solarSite)
       .plan("battery-bank", batterySite);
-    for (const state of runUntilBuilt(game)) {
+    for (const state of buildMinuteByMinute(game)) {
       expect(networks(state)).toEqual(joinedByCable(state));
     }
     const arrayId =
@@ -331,7 +301,7 @@ describe("the power network", () => {
       game.state.structures.find((structure) => structure.id === batteryId),
     ).toMatchObject({ powered: false });
 
-    runUntilBuilt(game);
+    buildMinuteByMinute(game);
     game.advance({ hours: 1 });
 
     expect(game.state.cables).toEqual([
@@ -358,7 +328,7 @@ describe("the power forecast", () => {
       // A Habitat draws enough to empty the battery bank before Daylight
       // comes back.
       const game = poweredBase().plan("habitat", { x: -25, y: -25 });
-      runUntilBuilt(game);
+      buildMinuteByMinute(game);
       if (part === "night") runUntilNight(game);
       const batteryId = game.state.structures[1]?.id ?? "";
 
@@ -382,7 +352,7 @@ describe("the power forecast", () => {
 
   it("says nothing runs out where nothing is stored", () => {
     const game = scenario().plan("solar-array", solarSite);
-    runUntilBuilt(game);
+    buildMinuteByMinute(game);
 
     expect(game.campaign.forecasts().power).toEqual({
       minutesUntilEmpty: undefined,

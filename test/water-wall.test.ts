@@ -13,7 +13,7 @@ import {
   type StructureSnapshot,
 } from "../src/simulation";
 import { unlock } from "./designs";
-import { DEFAULT_SEED } from "./scenario";
+import { plan, DEFAULT_SEED } from "./scenario";
 import { changed, worn, type SavedState } from "./worn";
 
 // The Habitat needs no power and no Solar Particle Event comes, so that the
@@ -63,16 +63,6 @@ function runUntil(
     if (hours > limitHours) throw new Error("It never happened.");
     campaign.advance(60);
   }
-}
-
-function plan(
-  campaign: Campaign,
-  structureTypeId: string,
-  position: GroundPosition,
-): string {
-  const result = campaign.planConstruction({ structureTypeId, position });
-  if (!result.ok) throw new Error(result.message);
-  return result.constructionId;
 }
 
 function waterInStock(state: Snapshot): number {

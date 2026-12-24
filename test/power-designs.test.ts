@@ -1,13 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Catalogue, StructureType } from "../src/catalogue";
-import type {
-  GroundPosition,
-  PowerNetworkSnapshot,
-  Snapshot,
-  StructureSnapshot,
-} from "../src/simulation";
-import { scenario, type Scenario } from "./scenario";
-import { findStructureType } from "../src/simulation/construction";
+import type { Catalogue } from "../src/catalogue";
+import type { GroundPosition } from "../src/simulation";
+import { runUntil, buildAll, scenario, type Scenario } from "./scenario";
+import { networkOf, structure } from "./snapshot-helpers";
+import { structureType } from "./catalogue-helpers";
 
 // The Power Designs are unlocked from the start, with a kit for each of
 // their Structures in the starting stock. Dust neither wears down nor
@@ -27,11 +23,6 @@ vi.mock("../src/catalogue", async (importOriginal) => {
   };
 });
 
-function structureType(id: string): StructureType {
-  const type = findStructureType(id);
-  if (type === undefined) throw new Error(`expected a ${id}`);
-  return type;
-}
 const thinFilm = structureType("thin-film-solar-array");
 const tallMast = structureType("tall-light-mast");
 const solarArray = structureType("solar-array");
@@ -40,44 +31,15 @@ const solarSite: GroundPosition = { x: 20, y: 12 };
 const batterySite: GroundPosition = { x: 30, y: 25 };
 const mastSite: GroundPosition = { x: 15, y: -10 };
 
-/** Runs the game until every planned Construction is commissioned. */
-function runUntilBuilt(game: Scenario): void {
-  for (let hours = 0; game.state.constructions.length > 0; hours++) {
-    if (hours > 5 * 24) throw new Error("The Constructions never finished.");
-    game.advance({ hours: 1 });
-  }
-}
-
-/** Runs the game until the given part of the Lunation has just begun. */
-function runUntil(game: Scenario, part: "daylight" | "night"): void {
-  do {
-    game.advance({ minutes: game.state.lunation.minutesRemaining });
-  } while (game.state.lunation.part !== part);
-}
-
-function structureOf(state: Snapshot, typeId: string): StructureSnapshot {
-  const found = state.structures.find((s) => s.structureTypeId === typeId);
-  if (found === undefined) throw new Error(`expected a ${typeId}`);
-  return found;
-}
-
-function networkOf(state: Snapshot, structureId: string): PowerNetworkSnapshot {
-  const network = state.power.networks.find((candidate) =>
-    candidate.structureIds.includes(structureId),
-  );
-  if (network === undefined) throw new Error("expected a power network");
-  return network;
-}
-
 describe("a thin-film solar array", () => {
   it("generates as much as the data catalogue says in Daylight, more than a solar array", () => {
     const game = scenario()
       .plan(thinFilm.id, solarSite)
       .plan("battery-bank", batterySite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
     game.advance({ minutes: 1 });
 
-    const array = structureOf(game.state, thinFilm.id);
+    const array = structure(game.state, thinFilm.id);
     expect(game.state.lunation.part).toBe("daylight");
     expect(array.powered).toBe(true);
     expect(networkOf(game.state, array.id).generationKilowatts).toBeCloseTo(
@@ -96,14 +58,14 @@ describe("a tall Light Mast", () => {
       .plan(thinFilm.id, solarSite)
       .plan("battery-bank", batterySite)
       .plan(tallMast.id, mastSite);
-    runUntilBuilt(game);
+    buildAll(game, 5);
     return game;
   }
 
   it("switches on at Night, lighting as far round it as the data catalogue says and drawing its power, and off in Daylight", () => {
     const game = litBase();
     game.advance({ minutes: 1 });
-    expect(structureOf(game.state, tallMast.id)).toMatchObject({
+    expect(structure(game.state, tallMast.id)).toMatchObject({
       lit: false,
       powered: true,
     });
@@ -111,7 +73,7 @@ describe("a tall Light Mast", () => {
     runUntil(game, "night");
     game.advance({ hours: 1 });
 
-    const mast = structureOf(game.state, tallMast.id);
+    const mast = structure(game.state, tallMast.id);
     expect(mast).toMatchObject({
       lit: true,
       powered: true,
@@ -128,6 +90,6 @@ describe("a tall Light Mast", () => {
 
     runUntil(game, "daylight");
     game.advance({ minutes: 1 });
-    expect(structureOf(game.state, tallMast.id).lit).toBe(false);
+    expect(structure(game.state, tallMast.id).lit).toBe(false);
   });
 });

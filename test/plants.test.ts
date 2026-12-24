@@ -11,6 +11,7 @@ import {
 import { formatPlant } from "../src/ui/structure-state";
 import { scenario } from "./scenario";
 import { changed, worn } from "./worn";
+import { bulk } from "./snapshot-helpers";
 
 // Nothing but the Plant wears its Condition down, the Robot digs no
 // Regolith unless a test asks, and the Mission Director comes to no harm
@@ -46,13 +47,6 @@ function perHour(
         : kind === "life-support" && flow.resource.stockId === id,
     )
     .reduce((sum, flow) => sum + flow.kilogramsPerHour, 0);
-}
-
-function bulk(state: Snapshot, resourceId: string): number {
-  return (
-    state.bulkResources.find((stock) => stock.resourceId === resourceId)
-      ?.kilograms ?? Number.NaN
-  );
 }
 
 function lifeSupport(state: Snapshot, stockId: string): number {
