@@ -320,7 +320,7 @@ function canBeWorkedOn(
  * something to do with power, and it has a cable under way, or none yet and
  * there is a powered Structure to lay one from.
  */
-export function needsCable(state: CampaignState, target: CableTarget): boolean {
+function needsCable(state: CampaignState, target: CableTarget): boolean {
   if (
     !usesPower(target.structureTypeId) &&
     !("vault" in target && target.vault)

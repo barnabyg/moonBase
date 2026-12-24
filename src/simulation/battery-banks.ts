@@ -8,7 +8,7 @@ import { isPlannedAsItself } from "./solar-arrays";
  */
 
 /** Whether every Design a type of Structure needs is unlocked. */
-export function hasDesignsFor(
+function hasDesignsFor(
   type: StructureType,
   unlockedDesignIds: readonly string[],
 ): boolean {

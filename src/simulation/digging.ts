@@ -34,7 +34,7 @@ export interface MachineDigging {
  * fills it to that, and each level that starts digging is as far below it as
  * the data catalogue's is below what the heap alone holds.
  */
-export function diggingFullKilograms(state: CampaignState): number {
+function diggingFullKilograms(state: CampaignState): number {
   const { resourceId, fullKilograms } = catalogue.digging;
   return (
     storageLimitKilograms(state, { kind: "bulk-resource", resourceId }) ??
@@ -69,7 +69,7 @@ export function needsDigging(state: CampaignState): boolean {
  * Machines are parked for Night: from that many hours before parking starts
  * until it does.
  */
-export function isTopUpTime(state: CampaignState): boolean {
+function isTopUpTime(state: CampaignState): boolean {
   const lunation = readLunation(state.elapsedMinutes, catalogue.lunation);
   if (lunation.part !== "daylight") return false;
   const untilParking =
@@ -143,7 +143,7 @@ function isShort(state: CampaignState): boolean {
  * carrying out a stage of Construction, Broken, undergoing Maintenance or
  * being parked. Digging always gives way to these.
  */
-export function canDig(state: CampaignState, machine: MachineState): boolean {
+function canDig(state: CampaignState, machine: MachineState): boolean {
   return (
     machine.machineTypeId === catalogue.digging.machineTypeId &&
     whatKeepsFromDigging(state, machine) === undefined

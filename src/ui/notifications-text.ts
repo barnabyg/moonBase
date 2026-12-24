@@ -298,7 +298,7 @@ export function formatEvent(
  * Lists what a Launch brings the way a sentence would, for example "2 ×
  * Solar panel and 1 × Oxygen, 25 kg".
  */
-export function formatManifestLines(lines: readonly ManifestLine[]): string {
+function formatManifestLines(lines: readonly ManifestLine[]): string {
   return listInWords(
     lines.map(({ itemId, count }) => {
       const item = catalogue.launch.items.find(

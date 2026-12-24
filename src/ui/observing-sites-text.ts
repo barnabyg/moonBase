@@ -23,7 +23,7 @@ export function formatSiteSpeedUp(): string {
  * "an infrared telescope": those that earn by rounds and are kept clear of what
  * the site is clear of.
  */
-export function telescopesSuited(kindId: string): string {
+function telescopesSuited(kindId: string): string {
   const names = catalogue.structureTypes
     .filter((type) => observingSiteKindFor(type.id)?.id === kindId)
     .map((type) => withArticle(inSentence(structureLabel(type.id))));

@@ -9,7 +9,7 @@ import {
 } from "./materials";
 
 /** The way the Lander's hatch and ladder face, as for Object3D.rotation.y: towards the starting view. */
-export const LANDER_HATCH_ANGLE = Math.PI / 4;
+const LANDER_HATCH_ANGLE = Math.PI / 4;
 
 /** Where the foot of the Lander's ladder meets the ground, on the hatch side, from its centre. */
 export function landerLadderFoot(footprintRadius: number): THREE.Vector3 {

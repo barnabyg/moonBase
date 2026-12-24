@@ -69,7 +69,7 @@ export async function saveWithDialog(
  * Opens the open dialog over `window`, in the folder last used and filtered
  * to save files, and reads the file chosen.
  */
-export async function openWithDialog(
+async function openWithDialog(
   window: BrowserWindow | undefined,
   lastFolder: LastFolder,
 ): Promise<OpenSaveFileResult> {

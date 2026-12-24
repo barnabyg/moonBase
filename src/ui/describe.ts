@@ -538,7 +538,7 @@ export function nextDesigns(
  * player could unlock next that cost more than the Science they have, but
  * no more than that and the Science earned.
  */
-export function designsBroughtWithinReach(
+function designsBroughtWithinReach(
   snapshot: Pick<Snapshot, "unlockedDesignIds" | "science"> &
     Partial<Pick<Snapshot, "crew">>,
   earned: number,

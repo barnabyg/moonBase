@@ -79,7 +79,7 @@ export function rescueSeats(state: CampaignState) {
   );
 }
 
-export function returnCount(state: CampaignState) {
+function returnCount(state: CampaignState) {
   const crew = state.crew;
   return (
     (crew?.returnIds?.length ?? 0) +

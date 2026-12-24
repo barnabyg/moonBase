@@ -138,7 +138,7 @@ export function drivenPerformance(driven: Driven): number {
  * Takes Condition off a Machine or Rover, in percentage points (see
  * `damageMachine` and `damageRover`). Returns the event if it broke.
  */
-export function damageDriven(
+function damageDriven(
   state: CampaignState,
   driven: Driven,
   percent: number,

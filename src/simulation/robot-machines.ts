@@ -100,7 +100,7 @@ export function setDigging(
  * Condition allows, then climbs down and activates it from beside it,
  * doing each with the activity given for it.
  */
-export function setGoing(
+function setGoing(
   state: CampaignState,
   robot: RobotState,
   machine: MachineState,

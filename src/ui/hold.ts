@@ -4,7 +4,7 @@
  * Order can come and go in a couple of real seconds, so its row holds
  * still through it rather than jumping up and down.
  */
-export const HOLD_MS = 5000;
+const HOLD_MS = 5000;
 
 /** How much taller a line has to be, in pixels, to count as growing. */
 const TOLERANCE_PX = 0.5;
@@ -70,7 +70,7 @@ export type WatchSizes = (
  * which took 9 ms a frame on a large base (docs/rendering-performance.md).
  * A line not shown has no box, and is reported as no height.
  */
-export const watchSizes: WatchSizes = (report) => {
+const watchSizes: WatchSizes = (report) => {
   const observer = new ResizeObserver((entries) => {
     report(
       entries.map((entry) => {

@@ -134,7 +134,7 @@ export function formatRobot(
  * waits for it: from walking to the Rover until it has unloaded what it
  * brought back.
  */
-export function isOnExpedition(
+function isOnExpedition(
   robotId: string,
   expeditions: readonly ExpeditionSnapshot[],
 ): boolean {

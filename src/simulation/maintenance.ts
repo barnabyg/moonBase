@@ -203,10 +203,7 @@ export function findMaintenance(
   );
 }
 
-export function isSameTarget(
-  a: MaintenanceTarget,
-  b: MaintenanceTarget,
-): boolean {
+function isSameTarget(a: MaintenanceTarget, b: MaintenanceTarget): boolean {
   if (a.kind === "structure") {
     return b.kind === "structure" && a.structureId === b.structureId;
   }
@@ -381,7 +378,7 @@ function missingSpareComponents(
  * each takes, in game-minutes: loading spare Components and restoring
  * Condition only if it uses some, and cleaning only if it cleans.
  */
-export function visitSteps(
+function visitSteps(
   visit: MaintenanceVisit,
 ): { step: MaintenanceStep; minutes: number }[] {
   const minutes = (hours: number) => Math.round(hours * 60);

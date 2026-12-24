@@ -113,9 +113,7 @@ export function structureStatus(
 }
 
 /** The rounds of growing a type of Structure has, if it is a Greenhouse. */
-export function growingRoundsOf(
-  structureTypeId: string,
-): GrowingRounds | undefined {
+function growingRoundsOf(structureTypeId: string): GrowingRounds | undefined {
   return findStructureType(structureTypeId)?.growing;
 }
 
@@ -159,7 +157,7 @@ export function formatGreenhouse(
  * this round", or why it isn't. Its batches of propellant are its own business: it
  * is the round that the player has at stake.
  */
-export function formatInfraredTelescope(
+function formatInfraredTelescope(
   structure: Pick<
     StructureSnapshot,
     | "structureTypeId"
@@ -204,7 +202,7 @@ export function formatInfraredTelescope(
  * this round", or why it isn't, for example "can't work: a Plant is within its
  * quiet radius".
  */
-export function formatRadioArray(
+function formatRadioArray(
   structure: Pick<StructureSnapshot, "structureTypeId">,
   array: Pick<RadioArraySnapshot, "stoppedFor" | "minutesLeft">,
 ): string {
@@ -552,7 +550,7 @@ function formatBatchLeft(minutes: number): string {
 }
 
 /** Says how thickly Dust coats a solar array, for example "Dust coating 12%"; undefined for anything else. */
-export function formatDustCoating(
+function formatDustCoating(
   structure: Pick<StructureSnapshot, "structureTypeId" | "dustCoatingPercent">,
 ): string | undefined {
   const generates =

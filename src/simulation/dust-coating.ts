@@ -7,7 +7,7 @@ import {
 } from "./construction";
 
 /** Whether Dust coats a type of Structure: only solar arrays, those that generate power. */
-export function isCoatedByDust(structureTypeId: string): boolean {
+function isCoatedByDust(structureTypeId: string): boolean {
   return (
     (findStructureType(structureTypeId)?.power.generationKilowatts ?? 0) > 0
   );
