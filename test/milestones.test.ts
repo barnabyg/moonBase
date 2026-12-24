@@ -2,12 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { catalogue, type Catalogue } from "../src/catalogue";
 import {
   loadCampaign,
-  type Campaign,
   type GameEvent,
   type GroundPosition,
   type Snapshot,
 } from "../src/simulation";
-import { scenario, toGameMinutes, type Scenario } from "./scenario";
+import { scenario, scenarioOf, type Scenario } from "./scenario";
 import { changed } from "./worn";
 
 // A Habitat on a single solar array can't get through a Night, and these
@@ -349,7 +348,7 @@ function withStock(
   game: Scenario,
   counts: readonly (readonly [string, number])[],
 ): Scenario {
-  return fromCampaign(
+  return scenarioOf(
     changed(game.campaign, (state) => {
       for (const [componentId, count] of counts) {
         const stock = state.stockpile.components.find(
@@ -364,7 +363,7 @@ function withStock(
 
 /** The game as saved, with wafers in the base's stock, as if its Plants had made them. */
 function withWafers(game: Scenario, kilograms: number): Scenario {
-  return fromCampaign(
+  return scenarioOf(
     changed(game.campaign, (state) => {
       const wafers = state.bulkResources.find(
         (stock) => stock.resourceId === "wafers",
@@ -385,25 +384,5 @@ function withAllReached(game: Scenario): Scenario {
   );
   const loaded = loadCampaign(JSON.stringify(document));
   if (!loaded.ok) throw new Error(loaded.message);
-  return fromCampaign(loaded.campaign);
-}
-
-function fromCampaign(campaign: Campaign): Scenario {
-  const self: Scenario = {
-    campaign,
-    advance(duration) {
-      campaign.advance(toGameMinutes(duration));
-      return self;
-    },
-    plan(structureTypeId, position) {
-      const result = campaign.planConstruction({ structureTypeId, position });
-      if (!result.ok)
-        throw new Error(`Planning was refused: ${result.message}`);
-      return self;
-    },
-    get state() {
-      return campaign.snapshot();
-    },
-  };
-  return self;
+  return scenarioOf(loaded.campaign);
 }
