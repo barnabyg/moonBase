@@ -138,11 +138,9 @@ export function createGreenhouseModel(): StructureModel {
       racks.visible = f >= GREENHOUSE_RIBS_SHARE;
       panes.visible = f >= GREENHOUSE_RACKS_SHARE;
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
-    setCharge: () => undefined,
     setLit(on) {
       lampMaterial.color.set(on ? 0xfff4dc : 0x222222);
       lampMaterial.emissive.set(on ? LAMP_LIGHT_COLOUR : 0x000000);

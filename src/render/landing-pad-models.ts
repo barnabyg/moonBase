@@ -144,11 +144,9 @@ export function createLandingPadModel(shape: LandingPadShape): StructureModel {
       beacon.visible = f > PAD_PANELS_SHARE;
       padLights.visible = f > PAD_PANELS_SHARE;
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
-    setCharge: () => undefined,
     setLit(on) {
       lightMaterial.color.set(on ? 0xfff4dc : 0x222222);
       lightMaterial.emissive.set(on ? 0xfff0d0 : 0x000000);
@@ -261,12 +259,9 @@ export function createParkingAreaModel(
       markings.visible = f >= 1;
       statusPost.visible = f > 0;
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
-    setCharge: () => undefined,
-    setLit: () => undefined,
   };
 }
 
@@ -347,12 +342,9 @@ export function createSinteredLandingPadModel(): StructureModel {
       lip.visible = f >= 1;
       statusLight.visible = f >= 1;
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
-    setCharge: () => undefined,
-    setLit: () => undefined,
   };
 }
 

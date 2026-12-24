@@ -4,11 +4,7 @@ import * as THREE from "three";
 import { findStructureType } from "../simulation";
 // In the order they were first written, so that the materials they make at load
 // keep their ids, which the renderer sorts by when it draws.
-import {
-  createSolarArrayModel,
-  SOLAR_ARRAY,
-  SOLAR_ARRAY_SHAPES,
-} from "./solar-array-model";
+import { createSolarArrayModel, SOLAR_ARRAY_SHAPES } from "./solar-array-model";
 export { createPlumeModel, type PlumeModel } from "./plume-model";
 import {
   createLightMastModel,
@@ -86,13 +82,13 @@ export interface StructureModel {
   /** From 0, nothing assembled, to 1, complete. */
   setAssembled(fraction: number): void;
   /** Turns any sun-tracking part to face the given direction (radians, as for Object3D.rotation.y). */
-  setFacing(angle: number): void;
+  setFacing?(angle: number): void;
   /** The light on the base: off, amber while Commissioning, green once commissioned and powered. */
   setStatusLight(state: "off" | "testing" | "on"): void;
   /** Shows how full any storage is, from 0 to 1. */
-  setCharge(fraction: number): void;
+  setCharge?(fraction: number): void;
   /** Switches any light on or off. */
-  setLit(on: boolean): void;
+  setLit?(on: boolean): void;
   /** Adjusts the model's appearance at Night without lighting its surroundings. */
   setNight?(night: boolean): void;
   /**
@@ -221,21 +217,5 @@ export function createStructureModel(
   }
   const plant = PLANT_SHAPES[structureTypeId];
   if (plant !== undefined) return createPlantModel(plant);
-  const array = createSolarArrayModel(
-    SOLAR_ARRAY_SHAPES[structureTypeId] ?? SOLAR_ARRAY,
-  );
-  return {
-    group: array.group,
-    setAssembled: (fraction) => {
-      array.setUnfolded(fraction);
-    },
-    setFacing: (angle) => {
-      array.setFacing(angle);
-    },
-    setStatusLight: (state) => {
-      array.setStatusLight(state);
-    },
-    setCharge: () => undefined,
-    setLit: () => undefined,
-  };
+  return createSolarArrayModel(SOLAR_ARRAY_SHAPES[structureTypeId]);
 }

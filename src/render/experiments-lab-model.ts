@@ -100,12 +100,9 @@ export function createExperimentsLabModel(): StructureModel {
       modules.scale.y = Math.max(Math.min(f / LAB_MODULES_SHARE, 1), 0.01);
       fittings.visible = f >= LAB_MODULES_SHARE;
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
-    setCharge: () => undefined,
-    setLit: () => undefined,
     setRunning(running) {
       portMaterial.emissive.set(running ? PORT_LIGHT_COLOUR : 0x000000);
       portMaterial.emissiveIntensity = running ? 0.9 : 0;

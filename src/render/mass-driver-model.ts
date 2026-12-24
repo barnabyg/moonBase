@@ -68,8 +68,5 @@ export function createMassDriverModel(
     setStatusLight: (state) => {
       setStatusLight(light, state);
     },
-    setFacing: () => undefined,
-    setCharge: () => undefined,
-    setLit: () => undefined,
   };
 }

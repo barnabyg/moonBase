@@ -243,7 +243,6 @@ export function createBatteryBankModel(
       cabinet.visible = closed > 0;
       cabinet.scale.y = THREE.MathUtils.clamp(closed, 0.01, 1);
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
@@ -255,7 +254,6 @@ export function createBatteryBankModel(
         light(material, index < lit);
       }
     },
-    setLit: () => undefined,
   };
 }
 

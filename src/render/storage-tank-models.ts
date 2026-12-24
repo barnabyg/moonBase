@@ -140,7 +140,6 @@ export function createStorageTankModel(
       vessel.visible = lowered > 0;
       vessel.scale.setScalar(THREE.MathUtils.clamp(lowered, 0.01, 1));
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
@@ -157,7 +156,6 @@ export function createStorageTankModel(
         material.emissive.copy(source.emissive);
       }
     },
-    setLit: () => undefined,
   };
 }
 

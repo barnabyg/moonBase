@@ -129,7 +129,7 @@ export function createConstructionViews(
           progressOf(frame, construction, frame.previous?.constructions),
           realSeconds,
         );
-        if (sunFacing !== undefined) view.model.setFacing(sunFacing);
+        if (sunFacing !== undefined) view.model.setFacing?.(sunFacing);
       }
       for (const structure of frame.current.structures) {
         seen.add(structure.id);
@@ -160,14 +160,14 @@ export function createConstructionViews(
         );
         view.model.setOccupied?.(structure.id === occupiedHabitatId);
         showLit(view, structure.lit, structure.lightRadiusMetres);
-        view.model.setCharge(
+        view.model.setCharge?.(
           structure.tank !== undefined
             ? structure.tank.heldKilograms / structure.tank.addsKilograms
             : view.storageKilowattHours === 0
               ? 0
               : structure.storedKilowattHours / view.storageKilowattHours,
         );
-        if (sunFacing !== undefined) view.model.setFacing(sunFacing);
+        if (sunFacing !== undefined) view.model.setFacing?.(sunFacing);
       }
       for (const dismantling of frame.current.dismantlings) {
         // Until the Robot starts taking it apart, it is drawn as a Structure.
@@ -294,7 +294,7 @@ function showLit(
   lit: boolean,
   lightRadiusMetres = 0,
 ): void {
-  view.model.setLit(lit);
+  view.model.setLit?.(lit);
   if (view.light !== undefined) {
     view.light.intensity = lit ? view.lightIntensity : 0;
     if (lit) {

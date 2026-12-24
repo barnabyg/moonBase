@@ -100,6 +100,20 @@ describe.each(newStructures)("the %s's model", (id, name) => {
   });
 });
 
+it("unfolds the solar array and turns the panel to track the sun", () => {
+  const model = models.createStructureModel("solar-array");
+  const size = () => boundsOf(model.group).getSize(new THREE.Vector3());
+  model.setAssembled(0);
+  const folded = size();
+  model.setAssembled(1);
+  const open = size();
+  expect(open.y).toBeGreaterThan(folded.y);
+  model.setFacing?.(Math.PI / 2);
+  const turned = size();
+  expect(turned.z).toBeGreaterThan(open.z);
+  expect(turned.x).toBeLessThan(open.x);
+});
+
 describe("the concentrator tower's mirrors", () => {
   it("turn to follow the sun", () => {
     const model = models.createStructureModel("concentrator-tower");
@@ -113,7 +127,7 @@ describe("the concentrator tower's mirrors", () => {
       });
       return angles;
     };
-    model.setFacing(1.2);
+    model.setFacing?.(1.2);
     expect(faces()).toContain(1.2);
   });
 });

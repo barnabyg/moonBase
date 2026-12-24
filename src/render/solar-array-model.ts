@@ -1,24 +1,10 @@
 import { catalogue } from "../catalogue";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import type { StructureModel } from "./models";
 import { boxAt, materials, part, rod, setStatusLight } from "./materials";
 
 // The solar arrays, in each of the Structure types that look different.
-
-/**
- * A solar array for the lunar south pole: the sun stays near the horizon, so
- * the panel stands upright on a mast and turns to face it. During Assembly
- * the mast rises and the folded panel opens out up it.
- */
-export interface SolarArrayModel {
-  readonly group: THREE.Group;
-  /** From 0, packed on its base, to 1, fully unfolded. */
-  setUnfolded(fraction: number): void;
-  /** Turns the panel to face the given direction on the ground (radians, as for Object3D.rotation.y). */
-  setFacing(angle: number): void;
-  /** The light on the base: off, amber while Commissioning, green once commissioned. */
-  setStatusLight(state: "off" | "testing" | "on"): void;
-}
 
 const PANEL_WIDTH = 2.6;
 const PANEL_HEIGHT = 4.2;
@@ -54,7 +40,7 @@ interface SolarArrayShape {
   readonly skid: boolean;
 }
 
-export const SOLAR_ARRAY: SolarArrayShape = {
+const SOLAR_ARRAY: SolarArrayShape = {
   name: "Solar array",
   sealed: false,
   dustScreen: false,
@@ -84,9 +70,14 @@ const SKID_SIZE = [2.8, 1.8] as const;
 /** Across each fold of a dust screen's panel, how far up each electrode runs, as a share of the fold. */
 const ELECTRODES_AT = [0.15, 0.38, 0.62, 0.85];
 
+/**
+ * A solar array for the lunar south pole: the sun stays near the horizon, so
+ * the panel stands upright on a mast and turns to face it. During Assembly
+ * the mast rises and the folded panel opens out up it.
+ */
 export function createSolarArrayModel(
   shape: SolarArrayShape = SOLAR_ARRAY,
-): SolarArrayModel {
+): StructureModel {
   const array = new THREE.Group();
   array.name = shape.name;
 
@@ -227,7 +218,7 @@ export function createSolarArrayModel(
 
   return {
     group: array,
-    setUnfolded(fraction) {
+    setAssembled(fraction) {
       const f = THREE.MathUtils.clamp(fraction, 0, 1);
       // First the mast rises, then the panel unfolds up it.
       const mastF = THREE.MathUtils.smoothstep(f, 0, 0.35);
