@@ -4,11 +4,7 @@ import * as THREE from "three";
 import { findStructureType } from "../simulation";
 // In the order they were first written, so that the materials they make at load
 // keep their ids, which the renderer sorts by when it draws.
-import {
-  createSolarArrayModel,
-  SOLAR_ARRAY,
-  SOLAR_ARRAY_SHAPES,
-} from "./solar-array-model";
+import { createSolarArrayModel, SOLAR_ARRAY_SHAPES } from "./solar-array-model";
 export { createPlumeModel, type PlumeModel } from "./plume-model";
 import {
   createLightMastModel,
@@ -221,19 +217,5 @@ export function createStructureModel(
   }
   const plant = PLANT_SHAPES[structureTypeId];
   if (plant !== undefined) return createPlantModel(plant);
-  const array = createSolarArrayModel(
-    SOLAR_ARRAY_SHAPES[structureTypeId] ?? SOLAR_ARRAY,
-  );
-  return {
-    group: array.group,
-    setAssembled: (fraction) => {
-      array.setUnfolded(fraction);
-    },
-    setFacing: (angle) => {
-      array.setFacing(angle);
-    },
-    setStatusLight: (state) => {
-      array.setStatusLight(state);
-    },
-  };
+  return createSolarArrayModel(SOLAR_ARRAY_SHAPES[structureTypeId]);
 }
