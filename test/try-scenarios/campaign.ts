@@ -708,6 +708,18 @@ export function landerTradeSave() {
   });
 }
 
+export function coldTrapSave() {
+  return saveWith(loadSample("version-42.moonbase"), (state) => {
+    state.unlockedDesignIds.push(
+      "water-electrolysis",
+      "molten-regolith-electrolysis",
+      "parts-machining",
+    );
+    state.science = 600;
+    state.fundingMillionDollars = 3150;
+  });
+}
+
 export const campaignScenarios: readonly TryScenario[] = [
   {
     id: "university",
@@ -938,6 +950,16 @@ export const campaignScenarios: readonly TryScenario[] = [
       "Skip to next event until Earth departure. The manifest locks. Save and load, then skip to landing. Check the Crew vault for four occupants drawing 2 kW.",
     ],
     save: crewLaunchSave,
+  },
+  {
+    id: "cold-trap",
+    title:
+      "A base with 600 Science, a free Lander and the prerequisites for Cold-trap mining",
+    steps: [
+      "Open the Tech Tree. Unlock Cold-trap mining under Life Support. Science falls to zero.",
+      "Check that Propellant production now needs only Science. In Launch manifest add one Cold-trap head and five Ice haul lines. The imports fill 2,000 kg and cost $3,150M including the flight.",
+    ],
+    save: coldTrapSave,
   },
   {
     id: "lander-trade",

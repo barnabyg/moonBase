@@ -2,6 +2,10 @@
 
 What the long-game play guide played at each data catalogue version, and what the maintainer's playtests found, moved here from [`docs/balancing.md`](balancing.md) unedited, apart from links into it. Each section names the part of `docs/balancing.md` it came from, which "above" and "below" in it refer to. `docs/balancing.md` keeps the targets, the decisions behind the numbers and the latest play; each figure here is from the version its section names, so measure again before relying on one. The last section came from [`docs/adding-content.md`](adding-content.md) instead.
 
+## Act 2 Science, through version 145
+
+**Act 2: Science.** Nine Research Tasks add 495.5 Earth Days, and 3,095 Science, paying less for each hour the longer they run, down to about 0.25. None can be started in the reference Campaign: each needs a Design it never unlocks, or runs longer than the longest it gets to. Four Designs cost 500, 600, 800 and 1,050 Science. Played, the last Design is unlocked on Earth Day 864, and the last Research Task completed on 901.
+
 ## Types of Expedition, through version 137
 
 Prospecting is held below what the base can make for itself, because a cheap source of metals or silicon would undo the Plant chain that Act 1 is built round. One extraction plant set to metals and silicon makes 0.6 and 0.4 kg an hour in Daylight, or about 7.2 and 4.8 kg an Earth Day over a Lunation. Prospecting without a pause brings 5 kg of metals or 3.3 kg of silicon an Earth Day. Its Design comes after Robots, 50 Science in with what it needs, so that it can be had before the second Launch brings the first extraction plant, and past the Design that ships a second Robot, as it takes one away (see [Prospecting before the Plants](#the-larger-changes-and-why)): it bridges a base to its Plants, but needs Science first, so it can't be how a base starts. A load of metals sells for $30M, a fifth of the Launch fee, so it can't pay for a Launch. What it offers is a top-up that needs no power and goes on through a Night, for six Earth Days without a Robot. `test/expedition-types.test.ts` holds these limits.

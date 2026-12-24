@@ -249,8 +249,8 @@ export const researchTasks: Catalogue["researchTasks"] = [
     lengthHours: 576,
     science: 172,
   },
-  // Act 3's, offered only once Act 2's last Design is unlocked, and Act 4's after
-  // them, so that neither shortens the Act before. Each is long and pays little.
+  // The Ascent margin study opens with Cold-trap mining, even if the base
+  // hasn't yet unlocked Thermal storage.
   {
     id: "ascent-margin-study",
     label: "Ascent margin study",
@@ -737,8 +737,8 @@ export const designs: Catalogue["designs"] = [
     scienceCost: 180,
     prerequisiteDesignIds: ["life-support-resupply", "water-electrolysis"],
   },
-  // The last of what ties the base to Expeditions, and the dearest Design there
-  // is: what it brings is a convenience a base can get by without.
+  // Price the ice line alongside Concentrator towers, before Thermal storage,
+  // so a base can work towards a larger Return Mass while saving for its parts.
   {
     id: "cold-trap-mining",
     label: "Cold-trap mining",
@@ -746,7 +746,7 @@ export const designs: Catalogue["designs"] = [
       "A heated line out to the shadowed crater, which brings water ice in all through the Daylight, so that a Robot no longer has to go off the map for it.",
     category: "life-support",
     starting: false,
-    scienceCost: 1050,
+    scienceCost: 600,
     prerequisiteDesignIds: ["water-electrolysis", "parts-machining"],
   },
   // Act 3's way to spend water for Science. Past Cold-trap mining, as it wants more
