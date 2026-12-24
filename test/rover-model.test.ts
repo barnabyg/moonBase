@@ -1,24 +1,12 @@
 import * as THREE from "three";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { catalogue } from "../src/catalogue";
+import { models } from "./model-fixture";
 
-// The materials draw their textures on a canvas when they load; under Node
-// there is none, so they fall back to plain colours, as in a browser that
-// can't draw on one.
-vi.stubGlobal("document", {
-  createElement: () => ({ getContext: () => null }),
-});
-
-let models: typeof import("../src/render/models");
 let robots: typeof import("../src/render/robot-model");
 
 beforeAll(async () => {
-  models = await import("../src/render/models");
   robots = await import("../src/render/robot-model");
-});
-
-afterAll(() => {
-  vi.unstubAllGlobals();
 });
 
 /** The box round everything in a model, in the model's own frame. */

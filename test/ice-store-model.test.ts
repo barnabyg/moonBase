@@ -1,23 +1,7 @@
 import * as THREE from "three";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { catalogue } from "../src/catalogue";
-
-// The materials draw their textures on a canvas when they load; under Node
-// there is none, so they fall back to plain colours, as in a browser that
-// can't draw on one.
-vi.stubGlobal("document", {
-  createElement: () => ({ getContext: () => null }),
-});
-
-let models: typeof import("../src/render/models");
-
-beforeAll(async () => {
-  models = await import("../src/render/models");
-});
-
-afterAll(() => {
-  vi.unstubAllGlobals();
-});
+import { models } from "./model-fixture";
 
 const { containers, radiusMetres } = catalogue.stockpile.iceStore;
 

@@ -1,28 +1,16 @@
 import * as THREE from "three";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { catalogue, type GroundPosition } from "../src/catalogue";
 import { toScene } from "../src/render/interpolation";
 import { footprintRadius } from "../src/simulation/construction";
-
-// The materials draw their textures on a canvas when they load; under Node
-// there is none, so they fall back to plain colours, as in a browser that
-// can't draw on one.
-vi.stubGlobal("document", {
-  createElement: () => ({ getContext: () => null }),
-});
+import { models } from "./model-fixture";
 
 let walking: typeof import("../src/render/mission-director-walk");
 let landerModel: typeof import("../src/render/lander-model");
-let models: typeof import("../src/render/models");
 
 beforeAll(async () => {
   walking = await import("../src/render/mission-director-walk");
   landerModel = await import("../src/render/lander-model");
-  models = await import("../src/render/models");
-});
-
-afterAll(() => {
-  vi.unstubAllGlobals();
 });
 
 interface Footing {
