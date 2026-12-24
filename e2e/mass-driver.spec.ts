@@ -6,6 +6,26 @@ import { loadPausedCampaign } from "./paused-campaign";
 import { placeOnClearGround } from "./placement";
 import { freshSaveWith } from "../test/try-scenarios/save-editing";
 
+test("Parts machining alone offers the Workshop but excludes the Mass driver from Industry", async ({
+  page,
+}) => {
+  await loadPausedCampaign(
+    page,
+    1,
+    freshSaveWith((state) => {
+      state.unlockedDesignIds.push("parts-machining");
+    }),
+  );
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
+  const industry = page.getByRole("group", { name: "Industry", exact: true });
+  await expect(
+    industry.getByRole("button", { name: /^Workshop/ }),
+  ).toBeVisible();
+  await expect(
+    industry.getByRole("button", { name: /^Mass driver/ }),
+  ).toHaveCount(0);
+});
+
 test("the six starting spares cover three mass drivers before any imports", async ({
   page,
 }) => {
@@ -20,14 +40,18 @@ test("the six starting spares cover three mass drivers before any imports", asyn
   const option = page
     .getByRole("complementary", { name: "Build menu" })
     .getByRole("button", { name: /^Mass driver/ });
-  await expect(option).toHaveAccessibleName("Mass driver 3 available");
+  await expect(option).toHaveAccessibleName("Mass driver 3 from shared spares");
   await expect(option).toHaveAttribute(
     "title",
     /Built from 2 spare Components/i,
   );
+  await expect(option.locator(".build-menu__stock")).toHaveText(
+    "3 from shared spares",
+    { useInnerText: true },
+  );
   await option.click();
   await placeOnClearGround(page);
-  await expect(option).toHaveAccessibleName("Mass driver 2 available");
+  await expect(option).toHaveAccessibleName("Mass driver 2 from shared spares");
 });
 
 test("mass driver sections, paused shipment and next order survive save files", async ({

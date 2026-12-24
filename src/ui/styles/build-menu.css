@@ -63,6 +63,12 @@
   border-color: var(--accent);
 }
 
+.build-menu__options button.build-menu__option--driver {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
 .build-menu__stock {
   flex: none;
   min-width: 1.6em;

@@ -6,6 +6,7 @@ import type { Renderer } from "../render/renderer";
 import {
   batteryBankKind,
   canShieldBatteryBanks,
+  hasDesignsFor,
   isInBuildMenu,
   nextSolarArray,
   SOLAR_ARRAY_ID,
@@ -137,13 +138,13 @@ export function createBuildMenu(
         .join(" ");
       const name = document.createElement("span");
       name.textContent = type.label;
-      // How many the stock can supply, as a badge; the words are for screen
-      // readers.
+      // Show the source when the stock is shared with repairs.
       const stock = document.createElement("span");
       stock.className = "build-menu__stock";
       const count = document.createElement("span");
       const meaning = document.createElement("span");
-      meaning.className = "visually-hidden";
+      if (type.massDriver) button.classList.add("build-menu__option--driver");
+      else meaning.className = "visually-hidden";
       stock.append(count, meaning);
       button.append(name, " ", stock);
       button.addEventListener("click", () => {
@@ -313,9 +314,10 @@ export function createBuildMenu(
     latest = snapshot;
     ({ plumeEjecta, structures, observingSites, deposits } = snapshot);
     shielding.hidden = !canShieldBatteryBanks(snapshot.unlockedDesignIds);
+    const unlocked = (type: StructureType) =>
+      hasDesignsFor(type, snapshot.unlockedDesignIds);
     for (const { type, button, stock, count, meaning } of buttons) {
-      // Not offered until its Design is unlocked.
-      button.hidden = !snapshot.unlockedDesignIds.includes(type.designId);
+      button.hidden = !unlocked(type);
       const kind = kindOf(type);
       const sets =
         type.id === SOLAR_ARRAY_ID
@@ -361,20 +363,19 @@ export function createBuildMenu(
       // One made from Regolith alone never runs short.
       const unlimited = type.components.length === 0;
       setText(count, unlimited ? "–" : String(sets));
-      setText(meaning, unlimited ? " no Components needed" : " available");
+      const source = type.massDriver ? " from shared spares" : " available";
+      setText(meaning, unlimited ? " no Components needed" : source);
       // Dimmed, while the badge's "0" says so in words.
       const short = !unlimited && sets === 0;
       stock.classList.toggle("build-menu__stock--none", short);
       button.classList.toggle("build-menu__option--short", short);
-      stock.title = unlimited ? "No Components needed" : `${sets} available`;
+      stock.title = unlimited ? "No Components needed" : `${sets}${source}`;
       stocks.set(type.id, { sets, unlimited });
     }
     // A group shows only while it offers something, and its heading says how
     // many of those the base's stock could build now.
     for (const { section, types } of groups) {
-      const shown = types.filter((type) =>
-        snapshot.unlockedDesignIds.includes(type.designId),
-      );
+      const shown = types.filter(unlocked);
       section.element.hidden = shown.length === 0;
       section.count(
         buildableNow(
