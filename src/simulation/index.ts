@@ -37,6 +37,7 @@ export type {
   InfraredStop,
   InfraredTelescopeSnapshot,
 } from "./infrared-telescopes";
+export { isSameResource } from "./storage-limits";
 export {
   depositFactor,
   depositKind,

@@ -14,6 +14,7 @@ import {
   isExperimentsLab,
   isInfraredTelescope,
   isGreenhouse,
+  isSameResource,
   isTelescope,
   recipeOf,
   workingRecipeOf,
@@ -470,16 +471,10 @@ export function formatPlantRates(
     kilogramsPerHour:
       flow.kilogramsPerHour *
       (plant.makesMore?.find(({ resource }) =>
-        isSameResourceRef(resource, flow.resource),
+        isSameResource(resource, flow.resource),
       )?.times ?? 1),
   }));
   return `making ${flows(made, performance)} an hour from ${from}${next}`;
-}
-
-function isSameResourceRef(a: ResourceRef, b: ResourceRef): boolean {
-  return a.kind === "bulk-resource"
-    ? b.kind === "bulk-resource" && a.resourceId === b.resourceId
-    : b.kind === "life-support" && a.stockId === b.stockId;
 }
 
 /** Kilograms a Plant takes in or puts out, to the hundredth of one, for example "0.35". */
