@@ -27,13 +27,6 @@ import {
 // `observedMinutes`. An antenna field is a Structure of its own that joins the
 // array it was placed beside (`arrayId`), and adds its work once commissioned.
 
-/** Whether a Structure is a radio telescope array. */
-export function isRadioArray(
-  structure: Pick<StructureState, "structureTypeId">,
-): boolean {
-  return findStructureType(structure.structureTypeId)?.radioArray !== undefined;
-}
-
 /** The commissioned antenna fields that join a radio telescope array. */
 function fieldsOf(
   state: Pick<CampaignState, "structures">,

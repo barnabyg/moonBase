@@ -25,7 +25,7 @@ const { autoUpdater } = electronUpdater;
  * never downloads, or installs on quit, a newer release than the build it
  * tests.
  */
-export const noUpdateCheckSwitch = "moonbase-no-update-check";
+const noUpdateCheckSwitch = "moonbase-no-update-check";
 
 /** Whether this run checks for updates: an installed game, unless told not to. */
 export function checksForUpdates(): boolean {

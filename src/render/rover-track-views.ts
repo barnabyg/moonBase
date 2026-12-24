@@ -54,7 +54,7 @@ export interface RoverTrackViews {
  * four-cornered strip with its strength as how dark it is. Returns how many
  * pieces it wrote, which is no more than the buffers hold.
  */
-export function writeRuts(
+function writeRuts(
   pieces: readonly TrackPiece[],
   positions: Float32Array,
   colours: Float32Array,

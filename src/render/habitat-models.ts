@@ -15,6 +15,19 @@ import {
   shieldingRadiusAt,
 } from "./regolith-shielding-surface";
 
+function createOccupancyHandler(
+  glass: typeof windowGlass,
+  hatchLamp: typeof materials.statusOff,
+  flag: THREE.Group,
+) {
+  return (occupied: boolean) => {
+    lightWindow(glass, occupied);
+    hatchLamp.color.set(occupied ? 0xfff4dc : 0x222222);
+    hatchLamp.emissive.set(occupied ? 0xfff0d0 : 0x000000);
+    flag.visible = occupied;
+  };
+}
+
 // The Habitats, and what shields them: Regolith shielding and the water wall.
 
 /** The share of Assembly spent standing up the rigid core, before the envelope inflates. */
@@ -406,12 +419,7 @@ export function createHabitatModel(shape: HabitatShape): StructureModel {
     },
     setCharge: () => undefined,
     setLit: () => undefined,
-    setOccupied(occupied) {
-      lightWindow(glass, occupied);
-      hatchLamp.color.set(occupied ? 0xfff4dc : 0x222222);
-      hatchLamp.emissive.set(occupied ? 0xfff0d0 : 0x000000);
-      flag.visible = occupied;
-    },
+    setOccupied: createOccupancyHandler(glass, hatchLamp, flag),
   };
 }
 
@@ -601,12 +609,7 @@ export function createBuriedHabitatModel(
     },
     setCharge: () => undefined,
     setLit: () => undefined,
-    setOccupied(occupied) {
-      lightWindow(glass, occupied);
-      hatchLamp.color.set(occupied ? 0xfff4dc : 0x222222);
-      hatchLamp.emissive.set(occupied ? 0xfff0d0 : 0x000000);
-      flag.visible = occupied;
-    },
+    setOccupied: createOccupancyHandler(glass, hatchLamp, flag),
   };
 }
 

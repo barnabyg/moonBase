@@ -110,7 +110,7 @@ export interface AstronautModel {
  * axis: a helmet with a gold sun visor, a life-support backpack, and an
  * orange stripe on each arm so they can be told from the Robot.
  */
-export function createAstronautModel(): AstronautModel {
+function createAstronautModel(): AstronautModel {
   const astronaut = new THREE.Group();
   astronaut.name = "Mission Director";
   const suit = new THREE.MeshStandardMaterial({

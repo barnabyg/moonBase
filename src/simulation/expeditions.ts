@@ -516,7 +516,7 @@ export function expeditionReward(
 }
 
 /** Whether a type of Expedition goes to a Landmark that has been surveyed already. */
-export function isSurveyed(
+function isSurveyed(
   state: Pick<CampaignState, "surveyedLandmarkIds">,
   type: ExpeditionType,
 ): boolean {
@@ -531,7 +531,7 @@ export function isSurveyed(
  * as much longer as the Rover's performance has fallen, so twice as long at
  * half. Without end for a Broken Rover.
  */
-export function awayMinutesAt(
+function awayMinutesAt(
   type: ExpeditionType,
   conditionPercent: number,
   resupply = false,
@@ -690,7 +690,7 @@ function conditionAfterDrive(
  * Condition. A Structure to drive round, or anything else that wears the
  * Rover before it leaves the map, isn't forecast.
  */
-export function forecastExpeditions(
+function forecastExpeditions(
   state: Pick<CampaignState, "stockpile" | "outposts">,
   rover: Pick<RoverState, "id" | "position" | "conditionPercent">,
   types: readonly ExpeditionType[],

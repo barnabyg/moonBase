@@ -37,7 +37,7 @@ export interface Undertaking {
 function countOf(parts: readonly ComponentCount[], id: string) {
   return parts.find((p) => p.componentId === id)?.count ?? 0;
 }
-export function freeParts(state: CampaignState, id: string) {
+function freeParts(state: CampaignState, id: string) {
   return Math.max(
     0,
     inStock(state, id) -

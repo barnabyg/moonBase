@@ -196,6 +196,14 @@ function poseFor(
   const carrying =
     robot.carrying.length > 0 || robot.carryingExports.length > 0;
   const work = Math.sin(workCycles * Math.PI * 2);
+  const driving = (): RobotPose => ({
+    legSwing: 0,
+    seated: true,
+    leftArm: 0.9 + work * 0.1,
+    rightArm: 0.9 - work * 0.1,
+    lean: 0.1,
+    carrying,
+  });
   const poses: Record<RobotActivity["kind"], () => RobotPose> = {
     idle: () => still(carrying),
     walking: () => {
@@ -221,24 +229,8 @@ function poseFor(
         carrying: true,
       };
     },
-    // Sitting at the controls, steering.
-    "driving-machine": () => ({
-      legSwing: 0,
-      seated: true,
-      leftArm: 0.9 + work * 0.1,
-      rightArm: 0.9 - work * 0.1,
-      lean: 0.1,
-      carrying,
-    }),
-    // Sitting at the Rover's controls, steering.
-    "driving-rover": () => ({
-      legSwing: 0,
-      seated: true,
-      leftArm: 0.9 + work * 0.1,
-      rightArm: 0.9 - work * 0.1,
-      lean: 0.1,
-      carrying,
-    }),
+    "driving-machine": driving,
+    "driving-rover": driving,
     // Reaching up to the Machine's controls to programme it and set it going.
     "activating-machine": () => ({
       legSwing: 0,

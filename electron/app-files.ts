@@ -2,7 +2,7 @@ import { isAbsolute, join, relative, resolve } from "node:path";
 
 /** The scheme and host the production build is served from (app-protocol.ts). */
 export const appScheme = "app";
-export const appHost = "moonbase";
+const appHost = "moonbase";
 export const appUrl = `${appScheme}://${appHost}/`;
 
 /**

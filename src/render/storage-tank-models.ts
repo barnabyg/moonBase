@@ -29,7 +29,7 @@ interface StorageTankShape {
 }
 
 /** A long capsule in pale insulation, lying on two saddles. */
-export const WATER_TANK: StorageTankShape = {
+const WATER_TANK: StorageTankShape = {
   name: "Water tank",
   vessel: { kind: "capsule", radius: 1.1, length: 2.8 },
   skin: "waterBladder",
@@ -42,7 +42,7 @@ export const WATER_TANK: StorageTankShape = {
  * The large insulated sphere with a cooler that a lunar base should have: gold
  * foil on a ring of legs, with the cooler's white radiator standing on top.
  */
-export const OXYGEN_TANK: StorageTankShape = {
+const OXYGEN_TANK: StorageTankShape = {
   name: "Oxygen tank",
   vessel: { kind: "sphere", radius: 1.9 },
   skin: "foil",
@@ -55,7 +55,7 @@ export const OXYGEN_TANK: StorageTankShape = {
  * A fat capsule in silver foil, standing high on two saddles, with the cooler's
  * two radiators on top: as cold as the oxygen tank, and not to be taken for either.
  */
-export const PROPELLANT_TANK: StorageTankShape = {
+const PROPELLANT_TANK: StorageTankShape = {
   name: "Propellant tank",
   vessel: { kind: "capsule", radius: 1.5, length: 3.2 },
   skin: "silverFoil",

@@ -49,7 +49,7 @@ export function summariseBulkResources(
  * Says why the resource the excavator digs isn't being dug though the base
  * needs it, for example "not dug while the excavator is parked for Night".
  */
-export function formatDiggingHold(hold: DiggingHold): string {
+function formatDiggingHold(hold: DiggingHold): string {
   const machine = inSentence(machineLabel(catalogue.digging.machineTypeId));
   const why =
     hold === "parked-for-night"

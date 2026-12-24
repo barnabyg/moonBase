@@ -11,7 +11,6 @@ export {
 export {
   batteryBankKind,
   canShieldBatteryBanks,
-  hasDesignsFor,
   isInBuildMenu,
 } from "./battery-banks";
 export { removalDose, medicalRemoval, bonusPercent } from "./careers";
@@ -38,7 +37,7 @@ export type {
   InfraredStop,
   InfraredTelescopeSnapshot,
 } from "./infrared-telescopes";
-export { isRadioArray } from "./radio-telescope-arrays";
+export { isSameResource } from "./storage-limits";
 export {
   depositFactor,
   depositKind,

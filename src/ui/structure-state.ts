@@ -14,6 +14,7 @@ import {
   isExperimentsLab,
   isInfraredTelescope,
   isGreenhouse,
+  isSameResource,
   isTelescope,
   recipeOf,
   workingRecipeOf,
@@ -113,9 +114,7 @@ export function structureStatus(
 }
 
 /** The rounds of growing a type of Structure has, if it is a Greenhouse. */
-export function growingRoundsOf(
-  structureTypeId: string,
-): GrowingRounds | undefined {
+function growingRoundsOf(structureTypeId: string): GrowingRounds | undefined {
   return findStructureType(structureTypeId)?.growing;
 }
 
@@ -159,7 +158,7 @@ export function formatGreenhouse(
  * this round", or why it isn't. Its batches of propellant are its own business: it
  * is the round that the player has at stake.
  */
-export function formatInfraredTelescope(
+function formatInfraredTelescope(
   structure: Pick<
     StructureSnapshot,
     | "structureTypeId"
@@ -204,7 +203,7 @@ export function formatInfraredTelescope(
  * this round", or why it isn't, for example "can't work: a Plant is within its
  * quiet radius".
  */
-export function formatRadioArray(
+function formatRadioArray(
   structure: Pick<StructureSnapshot, "structureTypeId">,
   array: Pick<RadioArraySnapshot, "stoppedFor" | "minutesLeft">,
 ): string {
@@ -472,16 +471,10 @@ export function formatPlantRates(
     kilogramsPerHour:
       flow.kilogramsPerHour *
       (plant.makesMore?.find(({ resource }) =>
-        isSameResourceRef(resource, flow.resource),
+        isSameResource(resource, flow.resource),
       )?.times ?? 1),
   }));
   return `making ${flows(made, performance)} an hour from ${from}${next}`;
-}
-
-function isSameResourceRef(a: ResourceRef, b: ResourceRef): boolean {
-  return a.kind === "bulk-resource"
-    ? b.kind === "bulk-resource" && a.resourceId === b.resourceId
-    : b.kind === "life-support" && a.stockId === b.stockId;
 }
 
 /** Kilograms a Plant takes in or puts out, to the hundredth of one, for example "0.35". */
@@ -552,7 +545,7 @@ function formatBatchLeft(minutes: number): string {
 }
 
 /** Says how thickly Dust coats a solar array, for example "Dust coating 12%"; undefined for anything else. */
-export function formatDustCoating(
+function formatDustCoating(
   structure: Pick<StructureSnapshot, "structureTypeId" | "dustCoatingPercent">,
 ): string | undefined {
   const generates =

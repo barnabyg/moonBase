@@ -954,7 +954,7 @@ export function isHeldFull(
  * set to, and isn't Broken or switched off, whether or not it ran during
  * the latest game-minute.
  */
-export function isMadeByPlants(
+function isMadeByPlants(
   state: Pick<CampaignState, "structures">,
   resource: ResourceRef,
 ): boolean {

@@ -134,7 +134,7 @@ function alert(state: CampaignState, message: string): GameEvent {
   return { kind: "crew-danger", atMinute: state.elapsedMinutes, message };
 }
 
-export function recordCasualty(
+function recordCasualty(
   state: CampaignState,
   person: Resident,
   cause: string,
