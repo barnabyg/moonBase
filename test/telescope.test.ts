@@ -290,6 +290,7 @@ describe("the observing programme", () => {
   it("completes a round every so often through a Night, and keeps the part of a round left over through Daylight for the next Night", () => {
     const game = observatory();
     runUntil(game, "night");
+    const forecast = game.campaign.forecasts().science.perEarthDay;
     const nightMinutes = game.state.lunation.minutesRemaining;
     const science = game.state.science;
 
@@ -309,6 +310,14 @@ describe("the observing programme", () => {
     expect(rounds(day)).toEqual([]);
     expect(game.state.observingProgramme.progress).toBeCloseTo(leftOver);
     expect(game.state.observingProgramme.stoppedFor).toBe("daylight");
+
+    // The forecast includes the share carried over to the next Night.
+    const { daylightEarthDays, nightEarthDays } = catalogue.lunation;
+    const banked = game.state.science - science;
+    expect(programme.science).toBe(12);
+    expect(banked + leftOver * programme.science).toBeCloseTo(
+      forecast * (daylightEarthDays + nightEarthDays),
+    );
   });
 
   it("goes twice as fast with two telescopes observing", () => {

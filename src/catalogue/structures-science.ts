@@ -124,7 +124,7 @@ export const experimentsLab: StructureType = {
 // Act 4: a 2 m segmented mirror on a heavy mount, its near-infrared camera cooled by
 // boiling off the base's propellant (ADR-0009). It is a new Structure: the optical
 // telescope is unchanged. It observes only at Night, on rounds of its own Deep
-// infrared survey, each round 48 hours of Night paying 24 Science, four times the
+// infrared survey, each round 48 hours of Night paying 24 Science, twice the
 // Night-sky survey's, so one observing all through the 228 hours of a Night earns
 // 4.75 rounds, 114 Science a Lunation, about a Greenhouse's 118. It boils off 2 kg
 // of propellant an hour while it observes, 456 kg a Lunation, a small propellant

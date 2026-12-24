@@ -419,16 +419,12 @@ export const researchTasks: Catalogue["researchTasks"] = [
   },
 ];
 
-// A round takes two Earth Days of a telescope's observing at Night and
-// earns 6 Science, so one telescope earns some 28 Science a Lunation,
-// through its 228 hours of Night: about an eighth of what Research Tasks
-// run back to back pay in a Lunation. A second telescope doubles it, for
-// its price and its power through the Night. The telescope's Design
-// pays for itself in about two Lunations of observing.
+// Each 228-hour Night gives 4.75 rounds per telescope, averaging 57 Science
+// a Lunation. A fifth round repays the Design early in the second Night.
 export const observingProgramme: Catalogue["observingProgramme"] = {
   label: "Night-sky survey",
   lengthHours: 48,
-  science: 6,
+  science: 12,
 };
 
 export const designCategories: Catalogue["designCategories"] = [
@@ -750,7 +746,7 @@ export const designs: Catalogue["designs"] = [
   },
   // Act 3's way to spend water for Science. Past Cold-trap mining, as it wants more
   // ice than a base has any other reason to find. It costs what a Greenhouse earns
-  // in about two Lunations, as a telescope's Design does, and its own Research Task
+  // in about two Lunations, and its own Research Task
   // pays most of that: see the Greenhouse in docs/balancing.md.
   {
     id: "lunar-greenhouses",
@@ -911,13 +907,12 @@ export const designs: Catalogue["designs"] = [
   // An Industry Design, as the Plants' are: a Structure that, once
   // commissioned, makes something by itself, here Science from the
   // Night sky. In the first rank, needing only battery banks to carry it
-  // through the Night, and leading to nothing else: it adds Science, and
-  // the base needs it for nothing.
+  // through the Night. Both later astronomy Designs build on it.
   {
     id: "optical-telescopes",
     label: "Optical telescopes",
     description:
-      "A telescope that observes the sky at Night for the base's standing observing programme, earning a little Science with every round it completes.",
+      "A telescope that observes the sky at Night for the base's standing observing programme, earning Science with every round it completes.",
     category: "industry",
     starting: false,
     scienceCost: 60,
@@ -952,7 +947,7 @@ export const designs: Catalogue["designs"] = [
     id: "infrared-astronomy",
     label: "Infrared astronomy",
     description:
-      "An infrared telescope: a 2 m segmented mirror whose camera is cooled by boiling off the base's propellant. It observes at Night for a survey of its own, paying several times the Night-sky survey, but only far from any light, at the end of a long cable.",
+      "An infrared telescope: a 2 m segmented mirror whose camera is cooled by boiling off the base's propellant. It observes at Night for a survey of its own, paying twice as much as the Night-sky survey, but only far from any light, at the end of a long cable.",
     category: "industry",
     starting: false,
     scienceCost: 2,

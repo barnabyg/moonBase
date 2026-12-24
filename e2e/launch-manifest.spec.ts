@@ -430,9 +430,15 @@ test("on a catalogue of 100 Launch items, the player can find an item by what it
 
   // With its mass and price, and a group with nothing to show goes.
   await find.fill("telescope");
+  const optics = catalogue.launch.items.find(
+    (item) => item.id === "telescope-optics",
+  );
+  if (!optics) throw new Error("Missing Telescope optics");
   await expect(
     screen.getByRole("row", { name: /^Telescope optics/ }),
-  ).toContainText("140 kg, $18M");
+  ).toContainText(
+    `${optics.massKilograms} kg, $${optics.priceMillionDollars}M`,
+  );
   await expect(screen.getByRole("region", { name: "Power" })).toBeHidden();
   await expect(screen.getByRole("region", { name: "Science" })).toBeVisible();
 
@@ -440,7 +446,9 @@ test("on a catalogue of 100 Launch items, the player can find an item by what it
   await screen
     .getByRole("button", { name: "Add one Telescope optics" })
     .click();
-  await expect(payloadMass).toHaveText(`Payload Mass: 140 of ${limit} kg`);
+  await expect(payloadMass).toHaveText(
+    `Payload Mass: ${optics.massKilograms} of ${limit} kg`,
+  );
 
   // By the name of a group.
   await find.fill("supplies");
