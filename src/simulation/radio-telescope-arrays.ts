@@ -49,14 +49,16 @@ function isAdding(field: StructureState): boolean {
  * commissioned antenna field's that joins it, unless that field is Broken or
  * without power.
  */
-function rateOf(state: CampaignState, array: StructureState): number {
+function rateOf(
+  state: CampaignState,
+  array: StructureState,
+  activeFields: readonly StructureState[],
+): number {
   return (
-    fieldsOf(state, array)
-      .filter(isAdding)
-      .reduce(
-        (rate, field) => rate + structurePerformance(field),
-        structurePerformance(array),
-      ) * siteRoundsFactor(state, array)
+    activeFields.reduce(
+      (rate, field) => rate + structurePerformance(field),
+      structurePerformance(array),
+    ) * siteRoundsFactor(state, array)
   );
 }
 
@@ -68,9 +70,10 @@ function rateOf(state: CampaignState, array: StructureState): number {
 export function plantsInTheWay(
   state: Pick<CampaignState, "structures">,
   array: StructureState,
+  fields = fieldsOf(state, array),
 ): StructureState[] {
   const found = new Set(
-    [array, ...fieldsOf(state, array)].flatMap((part) =>
+    [array, ...fields].flatMap((part) =>
       structuresInTheWay(
         part.structureTypeId,
         part.position,
@@ -94,8 +97,9 @@ export function runRadioArrays(state: CampaignState): GameEvent[] {
   return state.structures.flatMap((structure): GameEvent[] => {
     const rounds = findStructureType(structure.structureTypeId)?.radioArray;
     if (rounds === undefined || isBroken(structure)) return [];
+    const fields = fieldsOf(state, structure);
     const reason: RadioRoundLoss | undefined =
-      plantsInTheWay(state, structure).length > 0
+      plantsInTheWay(state, structure, fields).length > 0
         ? "plant"
         : structure.powered
           ? undefined
@@ -106,7 +110,7 @@ export function runRadioArrays(state: CampaignState): GameEvent[] {
         structure,
         rounds,
         "observedMinutes",
-        rateOf(state, structure),
+        rateOf(state, structure, fields.filter(isAdding)),
       );
       return completed
         ? [
@@ -186,8 +190,11 @@ export function readRadioArrays(state: CampaignState): RadioArraySnapshot[] {
   return state.structures.flatMap((structure) => {
     const rounds = findStructureType(structure.structureTypeId)?.radioArray;
     if (rounds === undefined) return [];
-    const inTheWay = plantsInTheWay(state, structure).map((other) => other.id);
     const fields = fieldsOf(state, structure);
+    const activeFields = fields.filter(isAdding);
+    const inTheWay = plantsInTheWay(state, structure, fields).map(
+      (other) => other.id,
+    );
     const stoppedFor: RadioArrayStop | undefined = isBroken(structure)
       ? "broken"
       : inTheWay.length > 0
@@ -195,7 +202,7 @@ export function readRadioArrays(state: CampaignState): RadioArraySnapshot[] {
         : structure.powered
           ? undefined
           : "power";
-    const rate = rateOf(state, structure);
+    const rate = rateOf(state, structure, activeFields);
     return [
       {
         structureId: structure.id,
@@ -205,8 +212,7 @@ export function readRadioArrays(state: CampaignState): RadioArraySnapshot[] {
         stoppedFor,
         inTheWay,
         antennaFields: 1 + fields.length,
-        antennaFieldsAddingNothing: fields.filter((field) => !isAdding(field))
-          .length,
+        antennaFieldsAddingNothing: fields.length - activeFields.length,
         fieldIds: fields.map((field) => field.id),
         sciencePerLunation:
           (rounds.science * rate * lunationHours) / rounds.lengthHours,
