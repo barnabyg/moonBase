@@ -104,11 +104,8 @@ export function createRadioTelescopeArrayModel(
         tile.visible = f >= (index + 1) / tiles.length;
       }
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
-    setCharge: () => undefined,
-    setLit: () => undefined,
   };
 }

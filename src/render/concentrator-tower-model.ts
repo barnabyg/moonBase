@@ -315,7 +315,5 @@ export function createConcentratorTowerModel(): StructureModel {
       receiverGlow.color.copy(receiver.color);
       receiverGlow.emissive.copy(receiver.emissive);
     },
-    setCharge: () => undefined,
-    setLit: () => undefined,
   };
 }

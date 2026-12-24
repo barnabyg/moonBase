@@ -112,9 +112,9 @@ describe("a storage tank's model", () => {
     const model = models.createStructureModel("propellant-tank");
     model.setAssembled(1);
 
-    model.setCharge(0.5);
+    model.setCharge?.(0.5);
     expect(lightsLit(model.group)).toBe(4);
-    model.setCharge(1);
+    model.setCharge?.(1);
     expect(lightsLit(model.group)).toBe(8);
   });
 
@@ -140,16 +140,16 @@ describe("a storage tank's model", () => {
     const model = models.createStructureModel("water-tank");
     model.setAssembled(1);
 
-    model.setCharge(0);
+    model.setCharge?.(0);
     expect(lightsLit(model.group)).toBe(0);
 
-    model.setCharge(0.5);
+    model.setCharge?.(0.5);
     expect(lightsLit(model.group)).toBe(3);
 
-    model.setCharge(1);
+    model.setCharge?.(1);
     expect(lightsLit(model.group)).toBe(6);
 
-    model.setCharge(1.7);
+    model.setCharge?.(1.7);
     expect(lightsLit(model.group)).toBe(6);
   });
 });
@@ -168,11 +168,11 @@ describe("a Regolith bin's model", () => {
     if (walls === undefined) throw new Error("expected its walls");
     const top = boundsOf(walls).max.y;
 
-    model.setCharge(0);
+    model.setCharge?.(0);
     const empty = fillOf(model);
-    model.setCharge(0.5);
+    model.setCharge?.(0.5);
     const half = fillOf(model);
-    model.setCharge(1);
+    model.setCharge?.(1);
     const full = fillOf(model);
 
     expect(empty).toBeLessThan(0.1);

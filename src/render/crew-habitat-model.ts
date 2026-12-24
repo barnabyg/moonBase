@@ -129,11 +129,8 @@ export function createCrewHabitatModel(): StructureModel {
       airlocks.visible = f >= VAULTS_SHARE;
       radiators.visible = f >= VAULTS_SHARE;
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
-    setCharge: () => undefined,
-    setLit: () => undefined,
   };
 }

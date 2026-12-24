@@ -71,7 +71,7 @@ describe.each(detailed.map((type) => [type.id, type] as const))(
     it("stands on the ground within its footprint", () => {
       const model = models.createStructureModel(type.id);
       model.setAssembled(1);
-      model.setFacing(0.7);
+      model.setFacing?.(0.7);
 
       const box = boundsOf(model.group, plants.HAUL_LINE_NAME);
       expect(box.min.y).toBeCloseTo(0, 1);

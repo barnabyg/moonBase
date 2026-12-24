@@ -123,11 +123,9 @@ export function createGrowingHallModel(): StructureModel {
       vault.visible = f >= HALL_RACKS_SHARE;
       pipes.visible = f >= HALL_VAULT_SHARE;
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
-    setCharge: () => undefined,
     setLit(on) {
       vaultMaterial.emissive.set(on ? LAMP_LIGHT_COLOUR : 0x000000);
       vaultMaterial.emissiveIntensity = on ? 0.9 : 0;

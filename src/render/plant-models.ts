@@ -594,12 +594,9 @@ export function createPlantModel(shape: PlantShape): StructureModel {
       upper.visible = f > 0;
       upper.scale.y = Math.max(f, 0.01);
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
-    setCharge: () => undefined,
-    setLit: () => undefined,
     setRunning(running, realSeconds) {
       if (wheel) {
         // One revolution in eight seconds, without jumping on restart.

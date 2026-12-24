@@ -86,13 +86,13 @@ export interface StructureModel {
   /** From 0, nothing assembled, to 1, complete. */
   setAssembled(fraction: number): void;
   /** Turns any sun-tracking part to face the given direction (radians, as for Object3D.rotation.y). */
-  setFacing(angle: number): void;
+  setFacing?(angle: number): void;
   /** The light on the base: off, amber while Commissioning, green once commissioned and powered. */
   setStatusLight(state: "off" | "testing" | "on"): void;
   /** Shows how full any storage is, from 0 to 1. */
-  setCharge(fraction: number): void;
+  setCharge?(fraction: number): void;
   /** Switches any light on or off. */
-  setLit(on: boolean): void;
+  setLit?(on: boolean): void;
   /** Adjusts the model's appearance at Night without lighting its surroundings. */
   setNight?(night: boolean): void;
   /**
@@ -235,7 +235,5 @@ export function createStructureModel(
     setStatusLight: (state) => {
       array.setStatusLight(state);
     },
-    setCharge: () => undefined,
-    setLit: () => undefined,
   };
 }

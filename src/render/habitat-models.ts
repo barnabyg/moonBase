@@ -413,12 +413,9 @@ export function createHabitatModel(shape: HabitatShape): StructureModel {
       );
       airlock.visible = f >= INFLATED_SHARE;
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
-    setCharge: () => undefined,
-    setLit: () => undefined,
     setOccupied: createOccupancyHandler(glass, hatchLamp, flag),
   };
 }
@@ -603,12 +600,9 @@ export function createBuriedHabitatModel(
       mound.scale.set(0.85 + heaped * 0.15, heaped, 0.85 + heaped * 0.15);
       airlock.visible = f >= INFLATED_SHARE;
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
-    setCharge: () => undefined,
-    setLit: () => undefined,
     setOccupied: createOccupancyHandler(glass, hatchLamp, flag),
   };
 }
@@ -665,11 +659,8 @@ export function createRegolithShieldingModel(
         layer.scale.y = Math.max(done, 0.01);
       }
     },
-    setFacing: () => undefined,
     // A mound of Regolith has no status light: the Habitat's shows through.
     setStatusLight: () => undefined,
-    setCharge: () => undefined,
-    setLit: () => undefined,
   };
 }
 
@@ -752,11 +743,8 @@ export function createWaterWallModel(): StructureModel {
       }
       for (const strap of straps) strap.visible = laid >= WATER_WALL_BLADDERS;
     },
-    setFacing: () => undefined,
     // Like the shielding under it, it has no status light of its own.
     setStatusLight: () => undefined,
-    setCharge: () => undefined,
-    setLit: () => undefined,
   };
 }
 
@@ -797,10 +785,7 @@ export function createVaultCisternModel(): StructureModel {
         cell.visible = laid > index;
       }
     },
-    setFacing: () => undefined,
     // Like the Regolith over it, it has no status light of its own.
     setStatusLight: () => undefined,
-    setCharge: () => undefined,
-    setLit: () => undefined,
   };
 }

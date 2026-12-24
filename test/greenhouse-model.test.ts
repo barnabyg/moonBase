@@ -77,7 +77,7 @@ describe("the Greenhouse's model", () => {
     model.setAssembled(1);
     expect(glowOf(model.group)).toBe(0);
 
-    model.setLit(true);
+    model.setLit?.(true);
 
     const panes = partOf(model.group, "Panes") as THREE.Mesh;
     const material = panes.material as THREE.MeshStandardMaterial;
@@ -86,7 +86,7 @@ describe("the Greenhouse's model", () => {
     // The panes, the three lamps and the six trays of crop.
     expect(glowOf(model.group)).toBeGreaterThan(0.5 + 3);
 
-    model.setLit(false);
+    model.setLit?.(false);
     expect(glowOf(model.group)).toBe(0);
   });
 

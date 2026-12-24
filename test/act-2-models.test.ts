@@ -113,7 +113,7 @@ describe("the concentrator tower's mirrors", () => {
       });
       return angles;
     };
-    model.setFacing(1.2);
+    model.setFacing?.(1.2);
     expect(faces()).toContain(1.2);
   });
 });

@@ -93,11 +93,9 @@ export function createRegolithBinModel(
       regolith.visible = share >= 1;
       statusLight.visible = share >= 1;
     },
-    setFacing: () => undefined,
     setStatusLight: (state) => {
       setStatusLight(statusLightMaterial, state);
     },
     setCharge: showFill,
-    setLit: () => undefined,
   };
 }

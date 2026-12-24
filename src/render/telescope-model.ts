@@ -194,12 +194,9 @@ export function createTelescopeModel(): StructureModel {
       mount.visible = f > TELESCOPE_PIER_SHARE;
       tube.visible = f > TELESCOPE_MOUNT_SHARE;
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
-    setCharge: () => undefined,
-    setLit: () => undefined,
     setNight(night) {
       baseMetal.emissive.setHex(night ? 0x34465b : 0);
       column.emissive.setHex(night ? 0x637e99 : 0);

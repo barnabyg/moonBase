@@ -60,10 +60,7 @@ function standing(
     setAssembled: (fraction) => {
       setAssembled(THREE.MathUtils.clamp(fraction, 0, 1));
     },
-    setFacing: () => undefined,
     setStatusLight: () => undefined,
-    setCharge: () => undefined,
-    setLit: () => undefined,
   };
 }
 

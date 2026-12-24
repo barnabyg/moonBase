@@ -153,11 +153,9 @@ export function createLightMastModel(shape: LightMastShape): StructureModel {
       head.visible = f > POLE_SHARE;
       guys.visible = f > POLE_SHARE;
     },
-    setFacing: () => undefined,
     setStatusLight(state) {
       setStatusLight(statusLightMaterial, state);
     },
-    setCharge: () => undefined,
     setLit(on) {
       lightMaterial.color.set(on ? 0xfff4dc : 0x222222);
       lightMaterial.emissive.set(on ? 0xfff0d0 : 0x000000);
