@@ -65,6 +65,17 @@ describe("how the Imports tab groups the Launch items", () => {
     expect(groupOf("airlock")).toBe("Life Support");
   });
 
+  it("groups shielded cabinets and every prefabricated array pack under Power", () => {
+    expect(groupOf("whipple-cabinet")).toBe("Power");
+    expect(groupOf("large-whipple-cabinet")).toBe("Power");
+    const packs = catalogue.launch.items.filter((item) =>
+      item.id.endsWith("array-pack"),
+    );
+    expect(packs.length).toBeGreaterThan(0);
+    for (const pack of packs) expect(groupOf(pack.id)).toBe("Power");
+    expect(groupOf("sealed-array-mast")).toBe("Protection");
+  });
+
   it("has anything else under the category of its Design, as the Tech Tree does", () => {
     expect(groupOf("solar-panel")).toBe("Power");
     expect(groupOf("habitat-core")).toBe("Life Support");
