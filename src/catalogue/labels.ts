@@ -1,5 +1,12 @@
 import { catalogue } from "./catalogue";
 
+export function resourceLabel(resourceId: string): string {
+  return (
+    catalogue.bulkResources.find((resource) => resource.id === resourceId)
+      ?.label ?? resourceId
+  );
+}
+
 /**
  * Lowercases a name, except one, such as the Rover or a Workshop, that the
  * glossary always capitalises, and the surname Whipple within one.

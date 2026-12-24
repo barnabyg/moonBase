@@ -9,6 +9,16 @@ import type { GameEvent } from "./events";
 import { usesPower } from "./power";
 
 /**
+ * Formats a Condition to the whole percent, for example "73%". Only a
+ * Broken one shows as 0%, and one that has worn down at all shows below
+ * 100% once it is half a percentage point down.
+ */
+export function formatCondition(conditionPercent: number): string {
+  if (conditionPercent <= 0) return "0%";
+  return `${Math.min(Math.max(Math.round(conditionPercent), 1), 100)}%`;
+}
+
+/**
  * How well something works at a Condition, from 1 down to 0: fully at or
  * above the curve's threshold, falling along the curve below it, and not at
  * all once Broken.

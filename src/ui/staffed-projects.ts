@@ -1,5 +1,10 @@
 import { projectComplete, catalogue } from "../catalogue";
 import type { Campaign, Snapshot } from "../simulation";
+import {
+  formatScientistDays,
+  laboratoryAvailability,
+  type LaboratoryAvailability,
+} from "./laboratories";
 import { setText } from "./dom";
 import { formatDuration, plural } from "./format";
 
@@ -225,7 +230,10 @@ export function createProjects(
     }
     section.append(card);
     let key = "";
-    return (snapshot: Snapshot) => {
+    return (
+      snapshot: Snapshot,
+      { idle, projectHint }: LaboratoryAvailability,
+    ) => {
       const { crew } = snapshot;
       const project = crew.projects.find((p) => p.id === spec.id);
       const done = projectComplete(spec, project);
@@ -277,34 +285,15 @@ export function createProjects(
         setText(balance, waterBalance(snapshot));
       if (spec.id === "oxygen-recovery")
         setText(balance, oxygenBalance(snapshot));
-      const effort = Number(
-        ((project?.workedMinutes ?? 0) / shiftMinutes).toFixed(3),
-      );
+      const effort = formatScientistDays(project?.workedMinutes ?? 0);
       const where = project?.labId
         ? laboratoryStatus(snapshot, project.labId)
-        : !crew.labs.length
-          ? "Build a staffed laboratory."
-          : !crew.residents.length
-            ? "Bring a scientist on the next Launch."
-            : crew.labs.every((l) =>
-                  crew.projects.some((p) => p.labId === l.id),
-                )
-              ? "Finish a project or build another staffed laboratory."
-              : crew.university.course
-                ? "Pause teaching in Crew jobs to free the university laboratory."
-                : "Choose an idle laboratory.";
+        : projectHint;
       setText(
         progress,
         `${effort} / ${spec.personDays} person-days. ${done ? "" : where}`,
       );
-      const choices =
-        done && !spec.repeatable
-          ? []
-          : crew.labs.filter(
-              (l) =>
-                crew.university.course?.labId !== l.id &&
-                !crew.projects.some((p) => p.labId === l.id),
-            );
+      const choices = done && !spec.repeatable ? [] : idle;
       const next = JSON.stringify([
         done,
         project?.labId,
@@ -360,7 +349,8 @@ export function createProjects(
       section.hidden = !snapshot.unlockedDesignIds.includes("crew-habitats");
       if (!section.hidden) {
         comparison.update(snapshot);
-        for (const update of cards) update(snapshot);
+        const availability = laboratoryAvailability(snapshot.crew);
+        for (const update of cards) update(snapshot, availability);
       }
     },
   };

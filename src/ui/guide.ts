@@ -1,5 +1,10 @@
 import { careAdvice } from "./medical-care";
-import { catalogue, resourceOutputs, type ResourceRef } from "../catalogue";
+import {
+  catalogue,
+  resourceOutputs,
+  type PlantRecipe,
+  type ResourceRef,
+} from "../catalogue";
 import {
   depositName,
   formatDepositGain,
@@ -43,6 +48,15 @@ import {
 import { describePriceFalls, formatLaunchItem } from "./launch-manifest-text";
 import { describeDesignState } from "./tech-tree-text";
 import { createScreen } from "./screen";
+
+function hourlyInputs(recipes: readonly PlantRecipe[] | undefined): string {
+  return listInWords(
+    (recipes?.[0]?.inputs ?? []).map(
+      (flow) =>
+        `${flow.kilogramsPerHour} kg of ${inSentence(resourceRefLabel(flow.resource))}`,
+    ),
+  );
+}
 
 export interface GuideScreen {
   open(): void;
@@ -478,7 +492,7 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
             speedsResearch === undefined
               ? []
               : [
-                  `An ${inSentence(label)} (the ${designLabel(designId)} Design) makes the Research Task running advance faster while it has its power, water and oxygen: each adds ${plural(speedsResearch.addedMinutesPerMinute, "game-minute")} of it for every game-minute, so one runs it at ×${1 + speedsResearch.addedMinutesPerMinute} and two at ×${1 + 2 * speedsResearch.addedMinutesPerMinute}. It takes ${listInWords((recipes?.[0]?.inputs ?? []).map((flow) => `${flow.kilogramsPerHour} kg of ${inSentence(resourceRefLabel(flow.resource))}`))} an hour and draws ${power.daylightDrawKilowatts ?? 0} kW by day and ${power.nightDrawKilowatts} kW at Night, more through a Night than a large battery bank stores, so add battery banks or a thermal store for it. It never takes water or oxygen below the reserve, and gives up its power before anything else goes without. A shortage only stops the speed-up, and it takes and draws nothing while no Research Task is running. The Research Tasks screen shows the rate and the time left at it, and says when a lab is short of something.`,
+                  `An ${inSentence(label)} (the ${designLabel(designId)} Design) makes the Research Task running advance faster while it has its power, water and oxygen: each adds ${plural(speedsResearch.addedMinutesPerMinute, "game-minute")} of it for every game-minute, so one runs it at ×${1 + speedsResearch.addedMinutesPerMinute} and two at ×${1 + 2 * speedsResearch.addedMinutesPerMinute}. It takes ${hourlyInputs(recipes)} an hour and draws ${power.daylightDrawKilowatts ?? 0} kW by day and ${power.nightDrawKilowatts} kW at Night, more through a Night than a large battery bank stores, so add battery banks or a thermal store for it. It never takes water or oxygen below the reserve, and gives up its power before anything else goes without. A shortage only stops the speed-up, and it takes and draws nothing while no Research Task is running. The Research Tasks screen shows the rate and the time left at it, and says when a lab is short of something.`,
                 ],
         ),
         ...catalogue.structureTypes.flatMap(
@@ -486,7 +500,7 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
             observingRounds === undefined
               ? []
               : [
-                  `An ${inSentence(label)} (the ${designLabel(designId)} Design) works on the ${observingRounds.label}, a standing survey of its own, at Night only: every ${formatHours(observingRounds.lengthHours)} of its observing completes a round for ${formatScience(observingRounds.science)}, and each has its own round, so more earn more. Its camera is cooled by boiling off ${listInWords((recipes?.[0]?.inputs ?? []).map((flow) => `${flow.kilogramsPerHour} kg of ${inSentence(resourceRefLabel(flow.resource))}`))} an hour, which it never takes from what the Lander needs for the Exports you have set to load, so it competes with the propellant you sell. It draws ${power.nightDrawKilowatts} kW at Night, more through a Night than a large battery bank stores, and gives up its power before anything else goes without. It can't observe while a lit Structure, such as a Light Mast, stands within ${keepClear?.radiusMetres ?? 0} m of it, its dark radius: placing one shows the radius and rings what is in it, so build it away from the base at the end of a long cable. A shortage of propellant or power, or a light within its dark radius, loses what it has observed of its round; Daylight only pauses it. Once ${designLabel(designId)} is unlocked, the next Survey back finds a ${siteName("dark")}: built wholly on it, a telescope observes its rounds ${formatSiteSpeedUp()} faster. The Expeditions screen shows it on the map. The Research section of the status panel shows how its survey is going.`,
+                  `An ${inSentence(label)} (the ${designLabel(designId)} Design) works on the ${observingRounds.label}, a standing survey of its own, at Night only: every ${formatHours(observingRounds.lengthHours)} of its observing completes a round for ${formatScience(observingRounds.science)}, and each has its own round, so more earn more. Its camera is cooled by boiling off ${hourlyInputs(recipes)} an hour, which it never takes from what the Lander needs for the Exports you have set to load, so it competes with the propellant you sell. It draws ${power.nightDrawKilowatts} kW at Night, more through a Night than a large battery bank stores, and gives up its power before anything else goes without. It can't observe while a lit Structure, such as a Light Mast, stands within ${keepClear?.radiusMetres ?? 0} m of it, its dark radius: placing one shows the radius and rings what is in it, so build it away from the base at the end of a long cable. A shortage of propellant or power, or a light within its dark radius, loses what it has observed of its round; Daylight only pauses it. Once ${designLabel(designId)} is unlocked, the next Survey back finds a ${siteName("dark")}: built wholly on it, a telescope observes its rounds ${formatSiteSpeedUp()} faster. The Expeditions screen shows it on the map. The Research section of the status panel shows how its survey is going.`,
                 ],
         ),
         ...catalogue.structureTypes.flatMap(

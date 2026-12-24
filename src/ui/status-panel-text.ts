@@ -154,6 +154,20 @@ const landerLegWords: Readonly<
   },
 };
 
+/** The next known return among several Expeditions, shortened for the folded panel. */
+export function nextRoverReturn(
+  expeditions: readonly ExpeditionSnapshot[],
+  now: number,
+  wholeEarthDays = false,
+): string {
+  const returns = expeditions.flatMap(({ stage, returnsAtMinute }) =>
+    stage === "away" && returnsAtMinute !== undefined ? [returnsAtMinute] : [],
+  );
+  if (!returns.length) return "";
+  const left = minutesUntil(Math.min(...returns), now);
+  return `, next back in ${formatShortDuration(left, wholeEarthDays)}`;
+}
+
 /**
  * Sums up the Lander and any Expeditions under way for their folded
  * section, with when each next arrives or leaves, for example "landed",
@@ -178,13 +192,7 @@ export function summariseTravel(
       ? `${where} · Rover back in ${left(expedition.returnsAtMinute)}`
       : `${where} · Rover on Expedition`;
   }
-  const returns = expeditions.flatMap(({ stage, returnsAtMinute }) =>
-    stage === "away" && returnsAtMinute !== undefined ? [returnsAtMinute] : [],
-  );
-  const out = `${where} · ${expeditions.length} Rovers out`;
-  return returns.length === 0
-    ? out
-    : `${out}, next back in ${left(Math.min(...returns))}`;
+  return `${where} · ${expeditions.length} Rovers out${nextRoverReturn(expeditions, elapsedMinutes, true)}`;
 }
 
 /**

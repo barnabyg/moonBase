@@ -4,12 +4,7 @@ import type {
   ExpeditionSnapshot,
   Snapshot,
 } from "../simulation";
-import {
-  formatCondition,
-  formatDuration,
-  formatKilograms,
-  formatShortDuration,
-} from "./format";
+import { formatCondition, formatDuration, formatKilograms } from "./format";
 import {
   componentInSentence,
   inSentence,
@@ -17,7 +12,7 @@ import {
   roverLabel,
 } from "./labels";
 import type { Stat } from "./stat";
-import { minutesUntil } from "./status-panel-text";
+import { minutesUntil, nextRoverReturn } from "./status-panel-text";
 import { warnsOfWornRover } from "./status-warnings";
 
 // The words that describe Expeditions.
@@ -157,15 +152,7 @@ export function formatExpeditionLine(
     if (expeditions.length <= 1) {
       return { value: describeExpedition(expeditions[0], now) };
     }
-    const returns = expeditions.flatMap(({ stage, returnsAtMinute }) =>
-      stage === "away" && returnsAtMinute !== undefined
-        ? [returnsAtMinute]
-        : [],
-    );
-    const next =
-      returns.length === 0
-        ? ""
-        : `, next back in ${formatShortDuration(minutesUntil(Math.min(...returns), now))}`;
+    const next = nextRoverReturn(expeditions, now);
     return {
       value: `${expeditions.length} under way${next}`,
       explanation: expeditions
