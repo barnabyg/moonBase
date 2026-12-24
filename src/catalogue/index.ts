@@ -1,6 +1,6 @@
 export { projectComplete, isStaffedLab } from "./crew";
 export { catalogue } from "./catalogue";
-export { inSentence } from "./labels";
+export { inSentence, resourceLabel } from "./labels";
 export { solarArrayComponentEffects } from "./solar-arrays";
 export { batchHoursOf, componentOutputs, resourceOutputs } from "./recipes";
 export type {

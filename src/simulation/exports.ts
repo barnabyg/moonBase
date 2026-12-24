@@ -1,7 +1,7 @@
 import { recordResult } from "./undertakings";
 import { commissioned } from "./commissioning";
 import { assembly } from "../catalogue/resources";
-import { catalogue, type Export } from "../catalogue";
+import { catalogue, resourceLabel, type Export } from "../catalogue";
 import { addBulk, bulkInStock } from "./bulk-resources";
 import type { CampaignState } from "./campaign";
 
@@ -268,7 +268,7 @@ export function loadExports(
     if (kilograms > inStock) {
       return refuse(
         "over-stock",
-        `That would load ${kilogramsInWords(kilograms)} kg of ${labelOf(resourceId).toLowerCase()}, more than the ${stockInWords(inStock)} kg in stock.`,
+        `That would load ${kilogramsInWords(kilograms)} kg of ${resourceLabel(resourceId).toLowerCase()}, more than the ${stockInWords(inStock)} kg in stock.`,
       );
     }
   }
@@ -616,13 +616,6 @@ function kilogramsInWords(kilograms: number): string {
  */
 function stockInWords(kilograms: number): string {
   return String(Math.floor(kilograms * 10) / 10);
-}
-
-function labelOf(resourceId: string): string {
-  return (
-    catalogue.bulkResources.find((resource) => resource.id === resourceId)
-      ?.label ?? resourceId
-  );
 }
 
 function findExport(resourceId: string): Export | undefined {

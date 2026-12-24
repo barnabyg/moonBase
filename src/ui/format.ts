@@ -121,15 +121,7 @@ export function signed(value: number, digits: number, unit: string): string {
  */
 export const LOW_CONDITION_PERCENT = 40;
 
-/**
- * Formats a Condition to the whole percent, for example "73%". Only a
- * Broken one shows as 0%, and one that has worn down at all shows below
- * 100% once it is half a percentage point down.
- */
-export function formatCondition(conditionPercent: number): string {
-  if (conditionPercent <= 0) return "0%";
-  return `${Math.min(Math.max(Math.round(conditionPercent), 1), 100)}%`;
-}
+export { formatCondition } from "../simulation";
 
 /**
  * Says how well something works, if its Condition has cut its output, for

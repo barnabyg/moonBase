@@ -1,4 +1,4 @@
-import { catalogue, type ResourceRef } from "../catalogue";
+import { catalogue, resourceLabel, type ResourceRef } from "../catalogue";
 import {
   robotNumber,
   roverNumber,
@@ -34,12 +34,7 @@ export function resourceRefLabel(resource: ResourceRef): string {
     : stockLabel(resource.stockId);
 }
 
-export function resourceLabel(resourceId: string): string {
-  return (
-    catalogue.bulkResources.find((resource) => resource.id === resourceId)
-      ?.label ?? resourceId
-  );
-}
+export { resourceLabel };
 
 /** Names a Research Task, for example "Seismic monitoring". */
 export function researchTaskLabel(researchTaskId: string): string {

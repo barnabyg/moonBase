@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readClock } from "../src/simulation";
+import { formatExpeditionLine } from "../src/ui/status-panel-expedition-text";
 import type {
   ExpeditionSnapshot,
   ObservingProgrammeSnapshot,
@@ -322,6 +324,14 @@ describe("a folded Lander & Expeditions section", () => {
       returnsAtMinute: undefined,
     };
 
+    expect(
+      formatExpeditionLine({
+        clock: readClock(now),
+        rovers: [],
+        expeditions: [boarding, expedition],
+        expeditionForecasts: [],
+      }).value,
+    ).toBe("2 under way, next back in 1d 6h");
     expect(summariseTravel(landed, [boarding, expedition], now)).toBe(
       "landed · 2 Rovers out, next back in 1d",
     );

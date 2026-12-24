@@ -9,6 +9,7 @@ import {
 } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import { MINUTES_PER_EARTH_DAY } from "./clock";
+import { formatCondition } from "./condition";
 import { distance } from "./construction";
 import { iceStoreGround } from "./ice-store";
 import { regolithHeapGround } from "./regolith-heap";
@@ -284,7 +285,7 @@ export function startExpedition(
   if (!forecast.comesBack) {
     return refuse(
       "rover-too-worn",
-      `The ${freeRovers.length === 1 ? "" : "nearest "}Rover wouldn't make it back: its Condition is ${wholePercent(rover.conditionPercent)}, and ${inWords(type)} would take more than that. Maintain it first.`,
+      `The ${freeRovers.length === 1 ? "" : "nearest "}Rover wouldn't make it back: its Condition is ${formatCondition(rover.conditionPercent)}, and ${inWords(type)} would take more than that. Maintain it first.`,
     );
   }
   if (offer) towLoad(state, offer);
@@ -794,12 +795,6 @@ function readExpedition(
     label: type.label,
     reward: expeditionReward(type, expedition.processLoad),
   };
-}
-
-/** A Condition to the whole percent, as the panels show it: only a Broken one is 0%. */
-function wholePercent(conditionPercent: number): string {
-  if (conditionPercent <= 0) return "0%";
-  return `${Math.min(Math.max(Math.round(conditionPercent), 1), 100)}%`;
 }
 
 /**
