@@ -12,6 +12,7 @@ import {
   type Snapshot,
 } from "../src/simulation";
 import { toGameMinutes, type Duration } from "./scenario";
+import { catalogueUpToAct } from "./pacing-report";
 
 // The reference Campaign: a scripted playthrough of the whole first version,
 // from the landing to a self-sufficient, export-funded base, through the
@@ -607,7 +608,12 @@ function lifeSupportInStock(state: Snapshot, stockId: string): number {
   );
 }
 
-/** Keeps a Research Task running: the shortest on offer that isn't done yet. */
+// Cold-trap mining now offers Act 3 research before Act 2 finishes. Complete
+// the Act 2 benchmark first, taking the shortest available task within it.
+const throughAct2 = new Set(
+  catalogueUpToAct(catalogue, 2).researchTasks.map((task) => task.id),
+);
+
 function keepResearching(play: Play): void {
   const { state } = play;
   if (state.researchTask !== undefined) return;
@@ -618,7 +624,11 @@ function keepResearching(play: Play): void {
         (task.requiresDesignId === undefined ||
           state.unlockedDesignIds.includes(task.requiresDesignId)),
     )
-    .sort((a, b) => a.lengthHours - b.lengthHours)[0];
+    .sort(
+      (a, b) =>
+        Number(throughAct2.has(b.id)) - Number(throughAct2.has(a.id)) ||
+        a.lengthHours - b.lengthHours,
+    )[0];
   if (next === undefined) return;
   succeed(
     play.campaign.queueResearchTask(next.id),

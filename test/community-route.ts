@@ -90,7 +90,7 @@ export function expandCommunity(game: ReturnType<typeof load>) {
     }
     if (i === 9) {
       check(game.startProject("field-geology", studiesLab));
-      check(game.startExpedition("prospecting-silicon"));
+      check(game.startExpedition("survey"));
     }
     if (i === 11 || i === 21) {
       check(
@@ -101,6 +101,13 @@ export function expandCommunity(game: ReturnType<typeof load>) {
       );
     }
     if (i === 18) {
+      const silicon = snap.bulkResources.find(
+        (r) => r.resourceId === "silicon",
+      );
+      assert(
+        silicon && silicon.kilograms >= 12,
+        "Need silicon for a local panel",
+      );
       check(game.setPlantRecipe(works, "thin-film-panels"));
       check(game.switchPlant(works, "on"));
       check(game.reserveCrew("engineer-0", works));

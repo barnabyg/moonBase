@@ -42,6 +42,7 @@ export { isRadioArray } from "./radio-telescope-arrays";
 export {
   depositFactor,
   depositKind,
+  nextSurveyDeposit,
   depositsUnder,
   isSuitedToDeposits,
   type DepositSnapshot,
@@ -141,7 +142,7 @@ export type { DiggingHold } from "./digging";
 export type { SelfSufficiencySnapshot } from "./self-sufficiency";
 export type { MilestoneMeasure, MilestonesSnapshot } from "./milestones";
 export type { ScienceForecast, ScienceSource } from "./science-forecast";
-export { canProcessLoad, expeditionReward } from "./expeditions";
+export { expeditionReward } from "./expeditions";
 export type {
   ExpeditionForecast,
   ExpeditionReward,

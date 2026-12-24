@@ -319,7 +319,7 @@ export const milestones: Catalogue["milestones"] = [
     id: "field-team-home",
     actId: "act-7",
     label: "Field team home",
-    hint: "Prospect for metals or silicon. Send a geologist by Rover to the Deposit, then spend the returned evidence on Field geology.",
+    hint: "Send a Survey to find a Deposit. Send a geologist by Rover to the Deposit, then spend the returned evidence on Field geology.",
     condition: { kind: "community", goal: "field-team-home" },
   },
   {

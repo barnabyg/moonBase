@@ -20,7 +20,7 @@ export function stationPlacement(
       ok: false,
       reason: "outside-station-reach",
       message:
-        "Prospect first. Place a field station within 40 m of a known Deposit centre.",
+        "Send a Survey first. Place a field station within 40 m of a known Deposit centre.",
     };
   const source = nearestPoweredStructure(state, position);
   const cable = source

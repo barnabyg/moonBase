@@ -58,12 +58,6 @@ export const exemptions: readonly Exemption[] = [
   },
   {
     rule: "design-has-a-purpose",
-    item: "prospecting-expeditions",
-    reason:
-      "Offers an Expedition for metals or silicon, a real choice of what to send the Rover for, which the rule can't see as it counts only Structures and Launch items. The long game has its Plants make them.",
-  },
-  {
-    rule: "design-has-a-purpose",
     item: "sample-return",
     reason:
       "Offers an Expedition for samples to sell as an Export, a real choice of what to send the Rover for, which the rule can't see as it counts only Structures and Launch items. The long game earns its Funding from its Plants.",

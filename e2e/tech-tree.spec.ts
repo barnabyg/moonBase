@@ -53,11 +53,12 @@ test("the Tech Tree draws every Design in one tree, and picking one says what it
     screen.getByRole("status", { name: "Science to spend" }),
   ).toHaveText("5 Science to spend");
   // Every category is a column of the one tree, with how many are unlocked.
-  for (const category of ["Power 2/7", "Mobility 2/8"]) {
+  for (const category of ["Power 2/7", "Mobility 2/7"]) {
     await expect(screen.getByRole("group", { name: "Designs" })).toContainText(
       category,
     );
   }
+  await expect(screen.getByText("Prospecting Expeditions")).toHaveCount(0);
   // A starting Design is unlocked, and says what it lets the base have.
   const solarNode = designInTree(screen, "Solar arrays");
   await expect(solarNode).toContainText("Starting");

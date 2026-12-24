@@ -74,7 +74,7 @@ export function createBuildMenu(
   let structures: Snapshot["structures"] = [];
   /** The observing sites Surveys have found, as of the latest snapshot. */
   let observingSites: Snapshot["observingSites"] = [];
-  /** The Deposits Prospecting has found, as of the latest snapshot. */
+  /** The Deposits Surveys have found, as of the latest snapshot. */
   let deposits: Snapshot["deposits"] = [];
   /** How many more of each Structure the base's stock can supply, as of the latest snapshot. */
   const available = new Map<string, number>();

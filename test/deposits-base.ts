@@ -14,7 +14,7 @@ import {
   stockOf,
 } from "./try-scenarios/save-editing";
 
-// A base that prospects, finds a Deposit and builds on it (#351), for the
+// A base that surveys, finds a Deposit and builds on it (#351), for the
 // simulation test and the end-to-end spec of Deposits, which both play it
 // through the simulation interface.
 
@@ -31,14 +31,14 @@ function load(text: string): Campaign {
 }
 
 /**
- * A Campaign an hour in that can send Prospecting, with the Components for a
+ * A Campaign an hour in that can send a Survey, with the Components for a
  * solar array and an extraction plant to build on what it finds, a full stock
  * of Regolith, and the Mission Director's stocks full.
  */
-export function prospectingBaseSave(): string {
+export function surveyBaseSave(): string {
   const componentsOf = (id: string) => findStructureType(id)?.components ?? [];
   return freshSaveWith((state) => {
-    state.unlockedDesignIds.push("prospecting-expeditions");
+    state.unlockedDesignIds.push("survey-expeditions");
     addComponents(state, [
       ...componentsOf("solar-array"),
       ...componentsOf("extraction-plant"),
@@ -84,14 +84,14 @@ export function depositPlantSites(deposit: Pick<DepositSnapshot, "position">): {
 }
 
 /**
- * The base of `prospectingBaseSave` once Prospecting for metals has come back
+ * The base of `surveyBaseSave` once a Survey has come back
  * with a metals Deposit found, and a solar array and an extraction plant have
  * been built on it: the plant at the Deposit's centre, set to metals and
  * silicon and running, an hour into a batch in Daylight.
  */
 export function depositPlantSave(): string {
-  const campaign = load(prospectingBaseSave());
-  sendExpedition(campaign, "prospecting-metals");
+  const campaign = load(surveyBaseSave());
+  sendExpedition(campaign, "survey");
   const [deposit] = campaign.snapshot().deposits;
   if (deposit === undefined) throw new Error("No Deposit was found.");
   const sites = depositPlantSites(deposit);

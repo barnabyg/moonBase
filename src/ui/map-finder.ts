@@ -44,7 +44,7 @@ export function createMapFinder(
               subject.kind === "observing-site"
                 ? "No Survey has found it yet."
                 : subject.kind === "deposit"
-                  ? "No Prospecting Expedition has found it yet."
+                  ? "No Survey has found it yet."
                   : "It is away on an Expedition, off the base map.",
           };
     },

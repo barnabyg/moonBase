@@ -240,12 +240,10 @@ describe("an infrared telescope", () => {
     expect(telescopeOf(game.state).observedMinutes).toBe(0);
   });
 
-  it("pays several times what the Night-sky survey does, and leaves it to the optical telescopes", () => {
+  it("pays twice what the Night-sky survey does, and leaves it to the optical telescopes", () => {
     const perHour = (science: number, hours: number) => science / hours;
-    expect(
-      perHour(observingRounds.science, observingRounds.lengthHours),
-    ).toBeGreaterThanOrEqual(
-      3 *
+    expect(perHour(observingRounds.science, observingRounds.lengthHours)).toBe(
+      2 *
         perHour(
           catalogue.observingProgramme.science,
           catalogue.observingProgramme.lengthHours,

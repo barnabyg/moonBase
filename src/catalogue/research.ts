@@ -150,8 +150,7 @@ export const researchTasks: Catalogue["researchTasks"] = [
   },
   // These four pay back at least what their Designs cost, as the Tech Tree's
   // Science is tight: 120 more with nothing to pay for it put its last Designs
-  // out of reach. The Deposit assay survey kept its 80 when Prospecting
-  // Expeditions came down to 30 (#249).
+  // out of reach. Survey Expeditions also opens the Deposit assay survey.
   // Their 27 Earth Days come from the Grinding line yield survey, as research
   // already takes up nearly the whole Campaign: 15 for the first two, 5 for
   // the Sample container seal trial, which came with Sample return (#354), and
@@ -169,7 +168,7 @@ export const researchTasks: Catalogue["researchTasks"] = [
     label: "Deposit assay survey",
     lengthHours: 240,
     science: 80,
-    requiresDesignId: "prospecting-expeditions",
+    requiresDesignId: "survey-expeditions",
   },
   {
     id: "sample-container-seal-trial",
@@ -249,8 +248,8 @@ export const researchTasks: Catalogue["researchTasks"] = [
     lengthHours: 576,
     science: 172,
   },
-  // Act 3's, offered only once Act 2's last Design is unlocked, and Act 4's after
-  // them, so that neither shortens the Act before. Each is long and pays little.
+  // The Ascent margin study opens with Cold-trap mining, even if the base
+  // hasn't yet unlocked Thermal storage.
   {
     id: "ascent-margin-study",
     label: "Ascent margin study",
@@ -420,16 +419,12 @@ export const researchTasks: Catalogue["researchTasks"] = [
   },
 ];
 
-// A round takes two Earth Days of a telescope's observing at Night and
-// earns 6 Science, so one telescope earns some 28 Science a Lunation,
-// through its 228 hours of Night: about an eighth of what Research Tasks
-// run back to back pay in a Lunation. A second telescope doubles it, for
-// its price and its power through the Night. The telescope's Design
-// pays for itself in about two Lunations of observing.
+// Each 228-hour Night gives 4.75 rounds per telescope, averaging 57 Science
+// a Lunation. A fifth round repays the Design early in the second Night.
 export const observingProgramme: Catalogue["observingProgramme"] = {
   label: "Night-sky survey",
   lengthHours: 48,
-  science: 6,
+  science: 12,
 };
 
 export const designCategories: Catalogue["designCategories"] = [
@@ -737,8 +732,8 @@ export const designs: Catalogue["designs"] = [
     scienceCost: 180,
     prerequisiteDesignIds: ["life-support-resupply", "water-electrolysis"],
   },
-  // The last of what ties the base to Expeditions, and the dearest Design there
-  // is: what it brings is a convenience a base can get by without.
+  // Price the ice line alongside Concentrator towers, before Thermal storage,
+  // so a base can work towards a larger Return Mass while saving for its parts.
   {
     id: "cold-trap-mining",
     label: "Cold-trap mining",
@@ -746,12 +741,12 @@ export const designs: Catalogue["designs"] = [
       "A heated line out to the shadowed crater, which brings water ice in all through the Daylight, so that a Robot no longer has to go off the map for it.",
     category: "life-support",
     starting: false,
-    scienceCost: 1050,
+    scienceCost: 600,
     prerequisiteDesignIds: ["water-electrolysis", "parts-machining"],
   },
   // Act 3's way to spend water for Science. Past Cold-trap mining, as it wants more
   // ice than a base has any other reason to find. It costs what a Greenhouse earns
-  // in about two Lunations, as a telescope's Design does, and its own Research Task
+  // in about two Lunations, and its own Research Task
   // pays most of that: see the Greenhouse in docs/balancing.md.
   {
     id: "lunar-greenhouses",
@@ -912,13 +907,12 @@ export const designs: Catalogue["designs"] = [
   // An Industry Design, as the Plants' are: a Structure that, once
   // commissioned, makes something by itself, here Science from the
   // Night sky. In the first rank, needing only battery banks to carry it
-  // through the Night, and leading to nothing else: it adds Science, and
-  // the base needs it for nothing.
+  // through the Night. Both later astronomy Designs build on it.
   {
     id: "optical-telescopes",
     label: "Optical telescopes",
     description:
-      "A telescope that observes the sky at Night for the base's standing observing programme, earning a little Science with every round it completes.",
+      "A telescope that observes the sky at Night for the base's standing observing programme, earning Science with every round it completes.",
     category: "industry",
     starting: false,
     scienceCost: 60,
@@ -953,7 +947,7 @@ export const designs: Catalogue["designs"] = [
     id: "infrared-astronomy",
     label: "Infrared astronomy",
     description:
-      "An infrared telescope: a 2 m segmented mirror whose camera is cooled by boiling off the base's propellant. It observes at Night for a survey of its own, paying several times the Night-sky survey, but only far from any light, at the end of a long cable.",
+      "An infrared telescope: a 2 m segmented mirror whose camera is cooled by boiling off the base's propellant. It observes at Night for a survey of its own, paying twice as much as the Night-sky survey, but only far from any light, at the end of a long cable.",
     category: "industry",
     starting: false,
     scienceCost: 2,
@@ -1048,29 +1042,11 @@ export const designs: Catalogue["designs"] = [
     id: "survey-expeditions",
     label: "Survey Expeditions",
     description:
-      "Instruments for the Rover, so that an Expedition can study a distant site for Science rather than bring anything back.",
+      "Instruments for the Rover, so that an Expedition can earn Science and find metals and silicon Deposits on successive Surveys.",
     category: "mobility",
     starting: false,
     scienceCost: 40,
     prerequisiteDesignIds: [],
-  },
-  {
-    id: "prospecting-expeditions",
-    label: "Prospecting Expeditions",
-    description:
-      "Assay tools for the Rover, so that an Expedition can bring back metals or silicon from a richer site than the base's own Regolith.",
-    category: "mobility",
-    starting: false,
-    // Cheap, and past only Robots, so that it can be had before the second
-    // Launch brings the first extraction plant: it bridges the base to its
-    // Plants rather than coming once they already make metals and silicon
-    // (#249). Past Robots because an Expedition takes a Robot away for six
-    // Earth Days, so it comes with the Design that lets a base ship a second.
-    // That Robot comes by Launch, on the second at the soonest, so sending
-    // one before it lands leaves the base without a Robot for those days: the
-    // player's trade-off.
-    scienceCost: 30,
-    prerequisiteDesignIds: ["robots"],
   },
   {
     id: "sample-return",
@@ -1092,11 +1068,9 @@ export const designs: Catalogue["designs"] = [
       "Ship a second Rover from Earth. With two Robots, you can run two Expeditions at once.",
     category: "mobility",
     starting: false,
-    // Past both Designs that give a Rover something more to go for, so that
-    // there is more than one reason to buy a second. The Rover fleet trial
-    // pays its 60 back, as Science is full (#355).
+    // A second Rover can survey while the first fetches ice.
     scienceCost: 60,
-    prerequisiteDesignIds: ["survey-expeditions", "prospecting-expeditions"],
+    prerequisiteDesignIds: ["survey-expeditions"],
   },
   {
     id: "landing-pad-lights",

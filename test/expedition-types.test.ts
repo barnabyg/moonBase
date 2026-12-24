@@ -5,7 +5,6 @@ import { loadCampaign, saleValue } from "../src/simulation";
 import { scenarioOf, type Scenario } from "./scenario";
 import { freshSaveWith } from "./try-scenarios";
 
-const PROSPECTING = "prospecting-expeditions";
 const SURVEYS = "survey-expeditions";
 
 function typeOf(id: string): ExpeditionType {
@@ -76,20 +75,18 @@ describe("the types of Expedition", () => {
     });
   });
 
-  it.each([
-    ["prospecting-metals", "metals", 30],
-    ["prospecting-silicon", "silicon", 20],
-  ])("pays %s out in %s as the Robot returns", (id, resourceId, kilograms) => {
-    const game = baseWith([PROSPECTING]);
-    const before = bulk(game, resourceId);
-    expect(game.campaign.startExpedition(id)).toEqual({ ok: true });
-    game.advance({ hours: 24 });
-    expect(bulk(game, resourceId)).toBe(before);
-
-    untilBack(game);
-
-    expect(bulk(game, resourceId)).toBe(before + kilograms);
-  });
+  it.each(["prospecting-metals", "prospecting-silicon"])(
+    "refuses unstaffed %s even after discovery",
+    (id) => {
+      const game = baseWith([SURVEYS]);
+      expect(game.campaign.startExpedition(id).ok).toBe(false);
+      for (let i = 0; i < 2; i++) {
+        expect(game.campaign.startExpedition("survey").ok).toBe(true);
+        untilBack(game);
+      }
+      expect(game.campaign.startExpedition(id).ok).toBe(false);
+    },
+  );
 
   it("pays a survey in Science, and brings back nothing to store", () => {
     const game = baseWith([SURVEYS]);
@@ -104,8 +101,8 @@ describe("the types of Expedition", () => {
   });
 
   it("is away for as long as its type says", () => {
-    const game = baseWith([PROSPECTING]);
-    game.campaign.startExpedition("prospecting-metals");
+    const game = baseWith([SURVEYS]);
+    game.campaign.startExpedition("survey");
     for (let hours = 0; game.state.expedition?.stage !== "away"; hours++) {
       if (hours > 240) throw new Error("It never left the map.");
       game.advance({ hours: 1 });
@@ -115,40 +112,7 @@ describe("the types of Expedition", () => {
 
     expect(
       (returnsAtMinute ?? 0) - game.state.clock.elapsedMinutes,
-    ).toBeCloseTo(typeOf("prospecting-metals").awayEarthDays * 24 * 60, -2);
-  });
-
-  it("can't take the place of the Plants: prospecting without a pause brings less than one extraction plant makes", () => {
-    const LUNATION_EARTH_DAYS = 29.5;
-    const DAYLIGHT_HOURS = (LUNATION_EARTH_DAYS / 2) * 24;
-    // An extraction plant making metals and silicon, as its recipe has it,
-    // through each Daylight only.
-    const plantPerEarthDay = (kilogramsPerHour: number): number =>
-      (kilogramsPerHour * DAYLIGHT_HOURS) / LUNATION_EARTH_DAYS;
-    const perEarthDay = (id: string): number => {
-      const type = typeOf(id);
-      if (type.kind !== "bulk-resource") throw new Error("expected a resource");
-      return type.kilograms / type.awayEarthDays;
-    };
-
-    expect(perEarthDay("prospecting-metals")).toBeLessThan(
-      plantPerEarthDay(0.6),
-    );
-    expect(perEarthDay("prospecting-silicon")).toBeLessThan(
-      plantPerEarthDay(0.4),
-    );
-  });
-
-  it("can't pay for a Launch: a Prospecting load sells for less than the Launch fee", () => {
-    const type = typeOf("prospecting-metals");
-    if (type.kind !== "bulk-resource") throw new Error("expected a resource");
-    const price =
-      catalogue.exports.find((sold) => sold.resourceId === type.resourceId)
-        ?.priceMillionDollarsPerKilogram ?? Infinity;
-
-    expect(type.kilograms * price).toBeLessThan(
-      catalogue.launch.feeMillionDollars,
-    );
+    ).toBeCloseTo(typeOf("survey").awayEarthDays * 24 * 60, -2);
   });
 
   it("values each sample load above circuit boards and below precision optics at every tier", () => {
@@ -171,59 +135,6 @@ describe("the types of Expedition", () => {
       expect(value).toBeGreaterThan(loadValue("circuit-boards"));
       expect(value).toBeLessThan(loadValue("precision-optics"));
     }
-  });
-
-  it("comes only past a Design that has to be earned, so that Prospecting can't be how a base starts", () => {
-    const prerequisites = catalogue.designs.filter((design) =>
-      catalogue.designs
-        .find(({ id }) => id === PROSPECTING)
-        ?.prerequisiteDesignIds.includes(design.id),
-    );
-
-    expect(prerequisites.length).toBeGreaterThan(0);
-    for (const design of prerequisites) {
-      expect(design.starting).toBe(false);
-    }
-  });
-
-  // The first extraction plant comes on the second Launch, which lands about
-  // 12 Earth Days after the first Research Task. Prospecting has to be had by
-  // then, with the water wall's Design bought first, or it comes once the
-  // Plants already make metals and silicon and has nothing left to do (#249).
-  it("can be had before the first extraction plant runs: it, what it needs and the water wall's Design cost no more than 10 Earth Days of the first Research Tasks pay", () => {
-    const RESEARCH_HOURS = 10 * 24;
-    const designOf = (id: string) => {
-      const found = catalogue.designs.find((design) => design.id === id);
-      if (found === undefined) throw new Error(`expected a Design "${id}"`);
-      return found;
-    };
-    const withWhatItNeeds = (id: string): Set<string> => {
-      const ids = new Set<string>([id]);
-      for (const needed of designOf(id).prerequisiteDesignIds) {
-        for (const each of withWhatItNeeds(needed)) ids.add(each);
-      }
-      return ids;
-    };
-    const tasksFirst = catalogue.researchTasks
-      .filter((task) => task.requiresDesignId === undefined)
-      .toSorted((a, b) => a.lengthHours - b.lengthHours);
-    let hours = 0;
-    let science = 0;
-    for (const task of tasksFirst) {
-      if (hours + task.lengthHours > RESEARCH_HOURS) break;
-      hours += task.lengthHours;
-      science += task.science;
-    }
-    const designs = new Set([
-      ...withWhatItNeeds(PROSPECTING),
-      ...withWhatItNeeds("water-wall-shielding"),
-    ]);
-    const cost = [...designs].reduce(
-      (sum, id) => sum + designOf(id).scienceCost,
-      0,
-    );
-
-    expect(cost).toBeLessThanOrEqual(science);
   });
 
   it("carries on as water ice from an older save with one under way", () => {

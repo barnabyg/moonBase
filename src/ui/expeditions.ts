@@ -1,7 +1,6 @@
 import { catalogue, type ExpeditionType } from "../catalogue";
 import {
   designLabel,
-  canProcessLoad,
   expeditionReward,
   type Campaign,
   type ExpeditionSnapshot,
@@ -97,7 +96,11 @@ export function createExpeditionsScreen(
     screen.refuse(result.ok ? undefined : result.message);
   }
   const types = catalogue.expeditions.types
-    .filter((type) => type.kind !== "outpost")
+    .filter(
+      (type) =>
+        type.kind !== "outpost" &&
+        !(type.kind === "bulk-resource" && type.fieldworkOnly),
+    )
     .map((type: ExpeditionType) => {
       const row = document.createElement("section");
       row.className = "expeditions__type";
@@ -108,10 +111,6 @@ export function createExpeditionsScreen(
         type.kind === "landmark"
           ? `${type.label}, a Landmark: ${type.description} It comes back with ${brings}, and is surveyed only once.`
           : `${type.label}: ${type.description} It comes back with ${brings}.`;
-      const repeat =
-        type.kind === "bulk-resource" && type.revisit
-          ? `${type.label}: At the known Deposit the Robot processes part of the load. It comes back with ${describeExpeditionReward(expeditionReward(type, true))}.`
-          : undefined;
       about.textContent = original;
       // The Rover's Condition now, how long it would be away at that Condition
       // and the Condition it would come back at. It keeps the tallest height it
@@ -123,8 +122,7 @@ export function createExpeditionsScreen(
       cost.setAttribute("aria-live", "off");
       cost.dataset["row"] = `${type.label} cost`;
       holdHeight(cost);
-      // What a Survey will find as well, once a telescope's Design is unlocked,
-      // or Prospecting, until it has found its Deposit.
+      // A Survey can discover both a Deposit and an observing site.
       const finds = document.createElement("p");
       finds.className = "expeditions__note";
       finds.hidden = true;
@@ -152,9 +150,6 @@ export function createExpeditionsScreen(
         finds,
         cost,
         brings,
-        about,
-        original,
-        repeat,
         outpost,
       };
     });
@@ -170,7 +165,7 @@ export function createExpeditionsScreen(
     if (shown.ok) screen.dialog.close();
     else screen.refuse(shown.message);
   };
-  // The observing sites Surveys have found, and the Deposits Prospecting has,
+  // The observing sites Surveys have found, and the Deposits they have,
   // each with a button that shows it on the map. Each list is hidden until one
   // has been found.
   const sites = createFoundList("Observing sites", "Observing sites found");
@@ -260,23 +255,7 @@ export function createExpeditionsScreen(
         snapshot.unlockedDesignIds,
         snapshot.observingSites,
       );
-      for (const {
-        type,
-        row,
-        start,
-        finds,
-        cost,
-        brings,
-        about,
-        original,
-        repeat,
-        outpost,
-      } of types) {
-        if (repeat)
-          setText(
-            about,
-            canProcessLoad(type, snapshot.deposits) ? repeat : original,
-          );
+      for (const { type, row, start, finds, cost, brings, outpost } of types) {
         row.hidden = !offered(type);
         outpost?.update(snapshot, !row.hidden, canSend);
         const surveyed =
@@ -300,16 +279,14 @@ export function createExpeditionsScreen(
               ({ typeId, comesBack }) => typeId === type.id && !comesBack,
             ),
         );
-        // A Survey may find an observing site, and Prospecting a Deposit; a
-        // Landmark finds neither.
         const willFind =
           type.kind === "science"
-            ? nextSite
-            : type.kind === "bulk-resource"
-              ? describeNextDeposit(type.id, snapshot.deposits)
-              : undefined;
-        finds.hidden = willFind === undefined;
-        setText(finds, willFind ?? "");
+            ? [nextSite, describeNextDeposit(snapshot.deposits)]
+                .filter(Boolean)
+                .join(" ")
+            : "";
+        finds.hidden = !willFind;
+        setText(finds, willFind);
       }
       const landmarksOffered = types.some(
         ({ type }) => type.kind === "landmark" && offered(type),

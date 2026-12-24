@@ -93,21 +93,21 @@ export const launch: Catalogue["launch"] = {
       massKilograms: 70,
       priceMillionDollars: 3,
     },
-    // A telescope's worth comes to 260 kg and $25M: about a battery
-    // bank's mass, for a little more money.
+    // A telescope costs $50M for 260 kg. Doubling both prices along with
+    // the reward keeps the Science per dollar spent on parts steady.
     {
       id: "telescope-optics",
       designId: "optical-telescopes",
       brings: { kind: "component", componentId: "telescope-optics" },
       massKilograms: 140,
-      priceMillionDollars: 18,
+      priceMillionDollars: 36,
     },
     {
       id: "telescope-mount",
       designId: "optical-telescopes",
       brings: { kind: "component", componentId: "telescope-mount" },
       massKilograms: 120,
-      priceMillionDollars: 7,
+      priceMillionDollars: 14,
     },
     // An automated experiments lab's worth comes to 1,800 kg and $3,000M, one
     // Launch: a late, dear build, for a base whose Funding has little else to buy.

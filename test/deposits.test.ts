@@ -17,21 +17,18 @@ import { formatEvent } from "../src/ui/notifications-text";
 import { formatPlantRates } from "../src/ui/structure-state";
 import {
   depositPlantSave,
-  prospectingBaseSave,
+  surveyBaseSave,
   RICHER_RECIPE,
   sendExpedition,
 } from "./deposits-base";
 import { freshSaveWith } from "./try-scenarios";
 
-// Deposits (#351, ADR-0014): the first Prospecting Expedition back for a
-// resource finds its Deposit, and an extraction plant standing wholly on one
+// Deposits (#351, ADR-0014): Surveys find the two Deposits in order, and an extraction plant standing wholly on one
 // makes half as much again of that resource while it runs for metals and
 // silicon.
 
 const rules = catalogue.expeditions.deposits;
 const MORE = 1 + rules.makesMoreBy;
-const METALS = "prospecting-metals";
-const SILICON = "prospecting-silicon";
 
 interface Found {
   readonly kindId: string;
@@ -113,7 +110,11 @@ describe("the data catalogue's Deposits", () => {
         catalogue.expeditions.types.find(
           ({ id }) => id === kind.expeditionTypeId,
         ),
-      ).toMatchObject({ kind: "bulk-resource", resourceId: kind.resourceId });
+      ).toMatchObject({
+        kind: "bulk-resource",
+        fieldworkOnly: true,
+        resourceId: kind.resourceId,
+      });
     }
   });
 
@@ -152,22 +153,18 @@ describe("the data catalogue's Deposits", () => {
   });
 });
 
-describe("Prospecting finding Deposits", () => {
-  it("finds the metals Deposit with the first Expedition back for metals, as well as its load, and no more after it", () => {
-    const campaign = load(prospectingBaseSave());
+describe("Surveys finding Deposits", () => {
+  it("finds the metals Deposit with the first Survey without importing raw materials", () => {
+    const campaign = load(surveyBaseSave());
     const before = bulk(campaign.snapshot(), "metals");
-    const load1 = catalogue.expeditions.types.find(({ id }) => id === METALS);
-    const kilograms = load1?.kind === "bulk-resource" ? load1.kilograms : 0;
-
-    const first = sendExpedition(campaign, METALS);
-
+    const first = sendExpedition(campaign, "survey");
     expect(first).toMatchObject({
-      kind: "expedition-returned",
-      resourceId: "metals",
-      kilograms,
+      kind: "survey-returned",
+      science: 25,
       depositKindId: "metals",
     });
-    expect(bulk(campaign.snapshot(), "metals")).toBe(before + kilograms);
+    expect(formatEvent(first)).toContain("found a metals Deposit");
+    expect(bulk(campaign.snapshot(), "metals")).toBe(before);
     const [deposit, ...others] = campaign.snapshot().deposits;
     expect(others).toEqual([]);
     expect(deposit).toMatchObject({
@@ -182,32 +179,24 @@ describe("Prospecting finding Deposits", () => {
     expect(deposit?.fromLanderMetres).toBeLessThanOrEqual(
       rules.fromLanderMetres.most,
     );
-
-    const second = sendExpedition(campaign, METALS);
-
-    expect(second).toMatchObject({
-      kilograms: 20,
-      depositKindId: undefined,
-      bonus: { kind: "components", count: 2 },
-    });
-    expect(bulk(campaign.snapshot(), "metals")).toBe(before + kilograms + 20);
-    expect(campaign.snapshot().deposits).toEqual([deposit]);
   });
 
   it("finds one Deposit of each kind, the silicon one clear of the metals one, and none going for water ice", () => {
-    const campaign = load(prospectingBaseSave());
+    const campaign = load(surveyBaseSave());
 
     const found = [
       sendExpedition(campaign, "water-ice"),
-      sendExpedition(campaign, SILICON),
-      sendExpedition(campaign, METALS),
-      sendExpedition(campaign, SILICON),
+      sendExpedition(campaign, "survey"),
+      sendExpedition(campaign, "survey"),
+      sendExpedition(campaign, "survey"),
     ].map((event) =>
-      event.kind === "expedition-returned" ? event.depositKindId : event.kind,
+      event.kind === "expedition-returned" || event.kind === "survey-returned"
+        ? event.depositKindId
+        : event.kind,
     );
 
-    expect(found).toEqual([undefined, "silicon", "metals", undefined]);
-    const [silicon, metals] = campaign.snapshot().deposits;
+    expect(found).toEqual([undefined, "metals", "silicon", undefined]);
+    const [metals, silicon] = campaign.snapshot().deposits;
     expect(silicon).toMatchObject({
       label: "Silicon Deposit",
       resourceId: "silicon",
@@ -218,24 +207,25 @@ describe("Prospecting finding Deposits", () => {
   });
 
   it("finds it in the same place every time the same save plays out, and the hazards to come are as they were", () => {
-    const text = prospectingBaseSave();
+    const text = surveyBaseSave();
     const once = load(text);
     const again = load(text);
 
-    sendExpedition(once, METALS);
-    sendExpedition(again, METALS);
+    sendExpedition(once, "survey");
+    sendExpedition(again, "survey");
 
     const [deposit] = once.snapshot().deposits;
     expect(deposit).toBeDefined();
     expect(again.snapshot().deposits).toEqual([deposit]);
-    // With the Deposit already found, the same Expedition finds nothing, and
+    // With both Deposits already found, the same Expedition finds nothing, and
     // the generator ends where it did when it found one.
     const without = load(
       withFound(text, [
         { kindId: "metals", position: deposit?.position ?? { x: 0, y: 0 } },
+        { kindId: "silicon", position: { x: 180, y: 0 } },
       ]),
     );
-    expect(sendExpedition(without, METALS)).toMatchObject({
+    expect(sendExpedition(without, "survey")).toMatchObject({
       depositKindId: undefined,
     });
     const randomOf = (campaign: Campaign): unknown =>
@@ -249,9 +239,9 @@ describe("Prospecting finding Deposits", () => {
     const darkRadius =
       findStructureType("infrared-telescope")?.keepClear?.radiusMetres ?? 0;
     const sites = catalogue.expeditions.observingSites;
-    const text = prospectingBaseSave();
+    const text = surveyBaseSave();
     const plain = load(text);
-    sendExpedition(plain, METALS);
+    sendExpedition(plain, "survey");
     const [deposit] = plain.snapshot().deposits;
     if (deposit === undefined) throw new Error("expected a Deposit");
 
@@ -263,7 +253,7 @@ describe("Prospecting finding Deposits", () => {
         [{ kindId: "radio-quiet", position: deposit.position }],
       ),
     );
-    sendExpedition(crowded, METALS);
+    sendExpedition(crowded, "survey");
 
     expect(quietRadius).toBeGreaterThan(0);
     expect(
@@ -276,7 +266,12 @@ describe("Prospecting finding Deposits", () => {
       state.unlockedDesignIds.push("survey-expeditions", "infrared-astronomy");
     });
     const open = load(surveying);
-    sendExpedition(open, "survey");
+    const discoveries = sendExpedition(open, "survey");
+    expect(discoveries).toMatchObject({
+      depositKindId: "metals",
+      observingSiteKindId: "dark",
+    });
+    expect(formatEvent(discoveries)).toContain("shows both on the map");
     const [site] = open.snapshot().observingSites;
     if (site === undefined) throw new Error("expected a dark site");
 
@@ -295,19 +290,19 @@ describe("Prospecting finding Deposits", () => {
   });
 
   it("keeps the Deposits found in a save", () => {
-    const campaign = load(prospectingBaseSave());
-    sendExpedition(campaign, METALS);
+    const campaign = load(surveyBaseSave());
+    sendExpedition(campaign, "survey");
 
     const loaded = load(campaign.save());
 
     expect(loaded.snapshot().deposits).toEqual(campaign.snapshot().deposits);
-    expect(sendExpedition(loaded, METALS)).toMatchObject({
-      depositKindId: undefined,
+    expect(sendExpedition(loaded, "survey")).toMatchObject({
+      depositKindId: "silicon",
     });
   });
 
   it("refuses a save with two Deposits of one kind, or of a kind there isn't, as damaged", () => {
-    const text = prospectingBaseSave();
+    const text = surveyBaseSave();
 
     expect(
       loadCampaign(
@@ -327,7 +322,7 @@ describe("Prospecting finding Deposits", () => {
 
 describe("an extraction plant on a Deposit", () => {
   it("makes half as much again of the Deposit's resource as the same plant off it, from the same Regolith and power", () => {
-    // The base prospected, found the metals Deposit and built on it.
+    // The base surveyed, found the metals Deposit and built on it.
     const text = plantOnDeposit();
     const on = load(text);
     const [deposit] = on.snapshot().deposits;
@@ -533,16 +528,15 @@ describe("what the player reads of Deposits", () => {
     expect(describeFoundDeposit(metals)).toBe(
       "Metals Deposit, 180 m from the Lander: an extraction plant or a large extraction plant standing wholly on it makes 50% more metals while it runs for metals and silicon.",
     );
-    expect(describeNextDeposit(SILICON, [metals])).toBe(
-      "The first one back also finds a silicon Deposit, where an extraction plant or a large extraction plant makes 50% more silicon.",
+    expect(describeNextDeposit([metals])).toBe(
+      "The next Survey back also finds a silicon Deposit, where an extraction plant or a large extraction plant makes 50% more silicon.",
     );
-    expect(describeNextDeposit(METALS, [metals])).toBeUndefined();
-    expect(describeNextDeposit("water-ice", [])).toBeUndefined();
+    expect(describeNextDeposit([metals, silicon])).toBeUndefined();
   });
 
   it("says whether an extraction plant stands on a Deposit, and nothing for a Structure none suits", () => {
     expect(formatDepositFor("extraction-plant", { x: 0, y: 0 }, [])).toBe(
-      "no Deposit found yet: Prospecting finds one",
+      "no Deposit found yet: a Survey finds one",
     );
     expect(
       formatDepositFor("large-extraction-plant", { x: 190, y: 0 }, [metals]),

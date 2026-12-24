@@ -205,7 +205,10 @@ export function startExpedition(
       `An Expedition to the ${inSentence(type.label)} is already under way.`,
     );
   }
-  if (type === undefined) {
+  if (
+    type === undefined ||
+    (!staffed && type.kind === "bulk-resource" && type.fieldworkOnly)
+  ) {
     return refuse(
       "unknown-type",
       `There is no type of Expedition called "${typeId}".`,
@@ -287,8 +290,6 @@ export function startExpedition(
   if (offer) towLoad(state, offer);
   state.expeditions.push({
     ...(offer?.commissionedAtMinute !== undefined && { resupply: true }),
-    ...(!staffed &&
-      canProcessLoad(type, state.deposits) && { processLoad: true }),
     robotId: robot.id,
     roverId: rover.id,
     typeId: type.id,

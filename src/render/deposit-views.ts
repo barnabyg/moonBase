@@ -5,7 +5,7 @@ import {
   type FoundPlaceViews,
 } from "./found-place-views";
 
-// The Deposits Prospecting has found, each a faint disc with a bright edge on
+// The Deposits Surveys have found, each a faint disc with a bright edge on
 // the ground where it lies: amber for a metals Deposit, blue for a silicon one,
 // so that the player can see where to build the extraction plants. They are
 // drawn as observing sites are, in colours of their own.

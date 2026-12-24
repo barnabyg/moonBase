@@ -25,7 +25,7 @@ export function createFieldwork(
   const detail = document.createElement("p");
   const instructions = document.createElement("p");
   instructions.textContent =
-    "One passenger seat. Prospect first, then revisit either Deposit. The Robot drives back automatically and unloads field evidence for Field geology in Research Tasks → Staffed projects.";
+    "One passenger seat. Send a Survey first, then revisit either Deposit. The Robot drives back automatically and unloads field evidence for Field geology in Research Tasks → Staffed projects.";
   plan.append(summary, instructions, choose, detail);
   element.append(title, warning, plan);
   const sites = catalogue.expeditions.deposits.kinds.map((site) => {

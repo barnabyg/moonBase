@@ -63,7 +63,7 @@ function performanceAt(conditionPercent: number): number {
  * The Condition as it leaves the map at which a type's time away alone would
  * wear the Rover to 0%: where the Condition equals the wear for the time,
  * which is the type's time divided by the performance at that Condition.
- * With today's numbers, about 19% for water ice, 27% for Prospecting and 35%
+ * With today's numbers, about 19% for water ice, 27% for fieldwork and 35%
  * for a Survey. The drive to the map edge and back wears it too, so the
  * Condition an Expedition is refused below is a little higher.
  */
@@ -308,7 +308,10 @@ describe("the forecast of what an Expedition costs the Rover", () => {
 });
 
 describe("starting an Expedition the Rover wouldn't come back from", () => {
-  it.each(types.map((type) => [type.label, type] as const))(
+  const unstaffed = types.filter(
+    (type) => !(type.kind === "bulk-resource" && type.fieldworkOnly),
+  );
+  it.each(unstaffed.map((type) => [type.label, type] as const))(
     "is refused below a Condition the data catalogue's wear, time away and performance curve set (%s)",
     (_label, type) => {
       const byTimeAway = wornOutByTimeAwayAt(type);
@@ -340,7 +343,7 @@ describe("starting an Expedition the Rover wouldn't come back from", () => {
 
   it("takes a longer type's refusal at a higher Condition", () => {
     // Landmarks among them, which come after the types sent again and again.
-    const byLength = types
+    const byLength = unstaffed
       .toSorted((a, b) => a.awayEarthDays - b.awayEarthDays)
       .map(lowestSent);
 

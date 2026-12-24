@@ -164,7 +164,7 @@ export function createCrewJobsScreen(
       technician: "Waiting for a Robot Maintenance visit.",
       medic: "Build an infirmary under Life Support.",
       geologist:
-        "In Expeditions, send a geologist to a Deposit found by Prospecting.",
+        "In Expeditions, send a geologist to a Deposit found by a Survey.",
     };
     function peopleList(label: string, n: number) {
       if (n <= 8) return document.createElement("div");

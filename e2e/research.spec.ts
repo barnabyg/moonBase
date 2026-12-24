@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import { catalogue } from "../src/catalogue";
 import { structureEntry } from "./base-panel";
 import { fillColour, tokenColour } from "./meters";
 
@@ -236,7 +237,8 @@ test("the Research section shows the observing programme a telescope works on at
   const standing = tasks.getByRole("status", { name: "Observing programme" });
   await expect(standing).toContainText("Night-sky survey");
   await expect(standing).toContainText("observing, 1d 14h left");
-  await expect(standing).toContainText("each round pays 6 Science");
+  const { science: reward } = catalogue.observingProgramme;
+  await expect(standing).toContainText(`each round pays ${reward} Science`);
   await tasks.getByRole("button", { name: "Close" }).click();
 
   // Skip from event to event until the round is complete.
@@ -244,14 +246,14 @@ test("the Research section shows the observing programme a telescope works on at
   const completed = page
     .getByRole("log", { name: "Notifications" })
     .getByText(
-      "Night-sky survey: a round of observing complete, earning 6 Science",
+      `Night-sky survey: a round of observing complete, earning ${reward} Science`,
     );
   for (let skips = 0; skips < 40 && !(await completed.isVisible()); skips++) {
     await skip.click();
     await nextFrame(page);
   }
   await expect(completed).toBeVisible();
-  await expect(science).toHaveText("76");
+  await expect(science).toHaveText(String(70 + reward));
   await expect(observing).toHaveText(
     "Observing Night-sky survey · observing, 2d left",
   );

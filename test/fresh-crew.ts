@@ -161,6 +161,8 @@ export function playCrew(
     run("large-extraction-plant", false);
     run("extraction-plant", false);
     book(1);
+    // Allow ten Earth Days plus travel for the Survey before fieldwork.
+    check(game.startExpedition("survey"));
     until(10);
     assert.equal(snapshot().crew.residents.length, 4);
     book(2);
@@ -168,7 +170,6 @@ export function playCrew(
     check(game.setCrewJob("scientist", 1, 1));
     check(game.setCrewJob("medic", 6, 1));
     check(game.setCrewJob("botanist", 1, 1));
-    check(game.startExpedition("prospecting-metals"));
     until(flight(2) + 2);
     check(game.startProject("water-recovery", first));
     check(game.setCrewJob("scientist", 6, 1));

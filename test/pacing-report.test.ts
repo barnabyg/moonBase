@@ -612,12 +612,12 @@ describe("the pacing report on today's catalogue", () => {
   });
   it("gives the Research Tasks' length and the Designs' cost", () => {
     expect(report).toContain("2979 Earth Days");
-    expect(report).toContain("22678 Science");
+    expect(report).toContain("22198 Science");
   });
 
   it("gives how many Launches' profit buys one of every Launch item", () => {
-    // $13,752M plus a $50M cultivation kit and $2M of nutrients and a $5M medical kit, 93 trips at $150M profit.
-    expect(report).toContain("One of every Launch item comes to $13809M");
+    // Excludes retired parts. At $150M profit per trip this still takes 93 trips.
+    expect(report).toContain("One of every Launch item comes to $13834M");
     expect(report).toMatch(/Circuit boards.*93 Launches/);
   });
 
@@ -638,6 +638,17 @@ describe("the pacing report on today's catalogue", () => {
     );
     expect(report).toContain(
       "A full 100 kg load earns $405M on the first sale and $350M after 120 kg sold, before fees.",
+    );
+  });
+
+  it("opens ice and higher Return Mass before Thermal storage without a telescope", () => {
+    const { steps, unreachedTaskIds } = scienceTimeline(catalogue);
+    const unlock = (id: string) =>
+      steps.find((step) => step.unlockedDesignIds.includes(id))?.earthDay;
+    expect(unreachedTaskIds).toEqual([]);
+    expect(unlock("cold-trap-mining")).toBeLessThan(700);
+    expect(unlock("propellant-production")).toBeLessThan(
+      unlock("thermal-storage") ?? 0,
     );
   });
 

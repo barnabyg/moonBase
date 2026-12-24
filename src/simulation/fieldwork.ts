@@ -36,7 +36,7 @@ export function startFieldwork(
     (k) => k.expeditionTypeId === typeId,
   );
   if (!site || !state.deposits.some((d) => d.kindId === site.id))
-    return refuse("Send a Prospecting Expedition first to find this Deposit.");
+    return refuse("Send a Survey first to find this Deposit.");
   const crew = state.crew;
   const person = crew?.residents.find((p) => p.id === personId);
   if (!crew || !person || !qualified(person, "geologist"))

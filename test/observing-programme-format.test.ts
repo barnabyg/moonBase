@@ -58,7 +58,7 @@ describe("the status panel's line for the observing programme", () => {
 
   it("explains on hover what the programme is, what a round pays and how far this one has got", () => {
     expect(explainObservingProgramme(programme({ progress: 0.208 }))).toBe(
-      "The standing Research Task the base's telescopes work on at Night, beside the one running: each round, 48 hours of a telescope's observing, pays 6 Science. This round is 20% done.",
+      "The standing Research Task the base's telescopes work on at Night, beside the one running: each round, 48 hours of a telescope's observing, pays 12 Science. This round is 20% done.",
     );
   });
 

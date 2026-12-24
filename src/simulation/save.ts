@@ -1924,7 +1924,7 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
     ) {
       throw refuse(
         at(at(path, "deposits"), index),
-        `is a second "${deposit.kindId}" Deposit, though Prospecting finds only one of each kind`,
+        `is a second "${deposit.kindId}" Deposit, though a Survey finds only one of each kind`,
       );
     }
   }

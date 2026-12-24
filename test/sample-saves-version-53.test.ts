@@ -3,7 +3,7 @@ import { catalogue } from "../src/catalogue";
 import { loadSample } from "./sample-saves";
 
 describe("a save from before Deposits", () => {
-  it("loads with none found, its observing site where it was, and its Prospecting finds them from then on", () => {
+  it("loads with none found, its observing site where it was, and Surveys available for discovery", () => {
     const campaign = loadSample("version-51.moonbase");
 
     expect(campaign.snapshot().deposits).toEqual([]);

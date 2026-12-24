@@ -1267,6 +1267,21 @@ export const migrations: readonly Migration[] = [
   },
   // 69 to 70: older bases have no drivers or fabricator commitments.
   (document) => ({ ...document }),
+  // 70 to 71: keep access to the assay and Deposit discovery. Journeys
+  // retain their original route, duration and cargo until unloading.
+  (document) => {
+    const state = document["state"];
+    if (!isRecord(state)) return { ...document };
+    const ids: unknown = state["unlockedDesignIds"];
+    if (!Array.isArray(ids) || !ids.includes("prospecting-expeditions"))
+      return { ...document };
+    const unlockedDesignIds = (ids as unknown[]).filter(
+      (id) => id !== "prospecting-expeditions",
+    );
+    if (!unlockedDesignIds.includes("survey-expeditions"))
+      unlockedDesignIds.push("survey-expeditions");
+    return { ...document, state: { ...state, unlockedDesignIds } };
+  },
 ];
 
 /**

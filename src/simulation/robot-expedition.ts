@@ -188,6 +188,7 @@ export function goOnExpedition(
             atMinute,
             science: type.science,
             observingSiteKindId: findObservingSite(state)?.kindId,
+            depositKindId: findDeposit(state)?.kindId,
           },
         ];
       }

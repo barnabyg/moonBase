@@ -2,7 +2,9 @@
 
 A `.moonbase` file is JSON: `"format": "moonbase-save"`, the format `version`, the random generator's state (`random`) and the rest of the simulation state (`state`), with anything unset written as `null`. `src/simulation/save.ts` writes it and reads it back, checking every field, and `src/simulation/save-migrations.ts` holds the migrations. Saves are files the player manages: the game never keeps a Campaign itself, at most the folder last used for one (ADR-0006).
 
-An Expedition's optional `processLoad` flag records ordinary Prospecting ordered after its Deposit was found. The reader rejects processing on other trips, including staffed visits. Earlier saves without the flag keep the full raw load on any trip already under way.
+Format version 71 replaces the retired Prospecting Expeditions unlock with Survey Expeditions when loading an older Campaign. Existing Deposits, Research Tasks and journeys keep their progress. The original route IDs still identify geologist visits and returning legacy trips.
+
+An Expedition's optional `processLoad` flag records an older unstaffed trip ordered after its Deposit was found. The reader rejects processing on other trips, including staffed visits. Earlier saves without the flag keep the full raw load on any trip already under way.
 
 Optional `food.freshHarvestMinute` dates the last retained Fresh harvest. Earlier files have no dated harvest, so the first new Fresh harvest starts dietary variety. If `food.cropEvidence` is absent, count the Experimental harvests in the last three recorded varieties once. A saved zero means the evidence was spent.
 
@@ -10,7 +12,7 @@ Optional `furnaceBatch` records completed casting. The optional `production` lis
 
 Optional Expedition `stationId` reserves an extended stay and `stationFailed` records an automatic recall. The departure and return determine the shelter interval. Earlier visits remain ordinary visits.
 
-A resident's optional `fieldRoverId` reserves one seat on a Prospecting Expedition to a known Deposit. Only one geologist can occupy it. The Expedition keeps its optional `recalled` flag and adjusted return time. The optional `crew.fieldEvidence` counts unspent returns. Older files start with no field passengers or evidence.
+A resident's optional `fieldRoverId` reserves one seat on a field visit to a known Deposit. Only one geologist can occupy it. The Expedition keeps its optional `recalled` flag and adjusted return time. The optional `crew.fieldEvidence` counts unspent returns. Older files start with no field passengers or evidence.
 
 The optional `visitor` flag follows one new scientist through booking, stranding, residence and return, clearing at Earth. Existing berth, return selection, arrival time and productive minutes preserve the contract. Take-off settles it once, before the passenger enters `crew.returning`. Earlier saves without the flag have no visit.
 

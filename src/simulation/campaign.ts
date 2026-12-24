@@ -591,7 +591,7 @@ export interface CampaignState {
   expeditions: ExpeditionState[];
   /** The dark and radio-quiet sites Surveys have found, in the order they were. */
   observingSites: ObservingSiteState[];
-  /** The Deposits Prospecting has found, in the order they were. */
+  /** The Deposits Surveys have found, in the order they were. */
   deposits: DepositState[];
   /** The Landmarks surveyed, each once, in the order they were. */
   surveyedLandmarkIds: string[];

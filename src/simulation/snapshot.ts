@@ -509,7 +509,7 @@ export interface Snapshot {
   readonly expeditionForecasts: readonly ExpeditionForecast[];
   /** The dark and radio-quiet sites Surveys have found, in the order they were. */
   readonly observingSites: readonly ObservingSiteSnapshot[];
-  /** The Deposits Prospecting has found, in the order they were. */
+  /** The Deposits Surveys have found, in the order they were. */
   readonly deposits: readonly DepositSnapshot[];
   /** The Landmarks surveyed, each once, in the order they were. */
   readonly surveyedLandmarkIds: readonly string[];
