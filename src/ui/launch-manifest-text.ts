@@ -66,13 +66,18 @@ function isScienceEquipment({ brings }: LaunchItem): boolean {
 export function groupLaunchItems(
   items: readonly LaunchItem[],
 ): LaunchItemGroup[] {
-  const categoryOf = (item: LaunchItem): string | undefined =>
-    isSupply(item)
-      ? "supplies"
-      : isScienceEquipment(item)
-        ? "science"
-        : catalogue.designs.find((design) => design.id === item.designId)
-            ?.category;
+  const categoryOf = (item: LaunchItem): string | undefined => {
+    if (isSupply(item)) return "supplies";
+    if (
+      item.id === "whipple-cabinet" ||
+      item.id === "large-whipple-cabinet" ||
+      item.designId === "prefabricated-solar-arrays"
+    )
+      return "power";
+    if (isScienceEquipment(item)) return "science";
+    return catalogue.designs.find((design) => design.id === item.designId)
+      ?.category;
+  };
   const categories = new Map(items.map((item) => [item, categoryOf(item)]));
   return [
     { id: "supplies", label: "Supplies" },
