@@ -12,7 +12,7 @@ import {
 } from "../src/simulation";
 import { formatBulkResources } from "../src/ui/status-panel-bulk-text";
 import { formatPlant, formatPlantRates } from "../src/ui/structure-state";
-import { scenario } from "./scenario";
+import { buildBase } from "./build-base";
 import { changed } from "./worn";
 import { findStructureType } from "../src/simulation/construction";
 
@@ -75,36 +75,9 @@ function plantOf(
   return plant;
 }
 
-/**
- * The Structures given, built in the first Daylight from Components
- * brought for each as a Launch would.
- */
-function base(plans: readonly [string, GroundPosition][]): Campaign {
-  const campaign = changed(scenario().campaign, (state) => {
-    for (const [structureTypeId] of plans) {
-      const type = findStructureType(structureTypeId);
-      for (const need of type?.components ?? []) {
-        const stock = state.stockpile.components.find(
-          (candidate) => candidate.componentId === need.componentId,
-        );
-        if (stock !== undefined) stock.count += need.count;
-      }
-    }
-  });
-  for (const [structureTypeId, position] of plans) {
-    const planned = campaign.planConstruction({ structureTypeId, position });
-    if (!planned.ok) throw new Error(planned.message);
-  }
-  for (let hours = 0; campaign.snapshot().constructions.length > 0; hours++) {
-    if (hours > 10 * 24) throw new Error("The Constructions never finished.");
-    campaign.advance(60);
-  }
-  return campaign;
-}
-
 /** A solar array, and a vacuum fabrication plant cabled to it. */
 function plantBase(): Campaign {
-  return base([
+  return buildBase([
     ["solar-array", arraySite],
     ["vacuum-fabrication-plant", plantSite],
   ]);
@@ -219,7 +192,7 @@ describe("the vacuum fabrication plant", () => {
 
   it("leaves a second plant waiting when the first commissioned takes the silicon for its batch", () => {
     const campaign = withBulk(
-      base([
+      buildBase([
         ["solar-array", arraySite],
         ["vacuum-fabrication-plant", plantSite],
         ["vacuum-fabrication-plant", extractionSite],
@@ -251,7 +224,7 @@ describe("the vacuum fabrication plant", () => {
 
   it("says the second plant waits for silicon, not power, when one solar array can spare power for only one", () => {
     const campaign = withBulk(
-      base([
+      buildBase([
         ["solar-array", arraySite],
         ["vacuum-fabrication-plant", plantSite],
         ["vacuum-fabrication-plant", extractionSite],
@@ -334,7 +307,7 @@ describe("the vacuum fabrication plant", () => {
 describe("an extraction plant running for oxygen, and a vacuum fabrication plant", () => {
   it("make wafers a batch at a time, once the trickle of silicon fills one, with the vacuum fabrication plant waiting steadily in between", () => {
     const campaign = withBulk(
-      base([
+      buildBase([
         ["solar-array", arraySite],
         ["extraction-plant", extractionSite],
         ["vacuum-fabrication-plant", plantSite],
@@ -383,7 +356,7 @@ describe("an extraction plant running for metals and silicon, and a vacuum fabri
 
   it("turn Regolith into wafers together, on two solar arrays", () => {
     const campaign = withBulk(
-      base([
+      buildBase([
         ["solar-array", arraySite],
         ["extraction-plant", extractionSite],
         ["vacuum-fabrication-plant", plantSite],
