@@ -7,6 +7,7 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import { skipUntil } from "./skip-until";
 import { catalogue } from "../src/catalogue";
 import { CROWDED_LAUNCH_ITEMS } from "../test/crowded-catalogue";
 import { freshSaveWith, tryScenarios } from "../test/try-scenarios";
@@ -195,23 +196,6 @@ test("the Launch manifest screen refuses an item that would go over the Payload 
 const wafersSave = fileURLToPath(
   new URL("../test/saves/version-22.moonbase", import.meta.url),
 );
-
-/** Clicks "Skip to next event" until the notification list shows the text. */
-async function skipUntil(page: Page, text: string): Promise<void> {
-  const skip = page.getByRole("button", { name: "Skip to next event" });
-  const notifications = page.getByRole("log", { name: "Notifications" });
-  for (let skips = 0; skips < 30; skips++) {
-    // The list is hidden, and so not found, until the first event.
-    if (
-      (await notifications.isVisible()) &&
-      (await notifications.textContent())?.includes(text) === true
-    ) {
-      return;
-    }
-    await skip.click();
-  }
-  await expect(notifications).toContainText(text);
-}
 
 test("the Launch manifest counts what the Exports to load will sell for, and the Lander can't leave once they fall short of it", async ({
   page,

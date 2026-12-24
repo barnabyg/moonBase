@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { skipUntil } from "./skip-until";
 import { catalogue } from "../src/catalogue";
 import { structureEntries, structureEntry } from "./base-panel";
 
@@ -16,23 +17,6 @@ const doseRates = catalogue.radiation.doseRateMillisievertsPerEarthDay;
 /** A dose rate as the status panel shows it, to a tenth of a millisievert. */
 function perDay(millisieverts: number): string {
   return `+${millisieverts.toFixed(1)} a day`;
-}
-
-/** Clicks "Skip to next event" until the notification list shows the text. */
-async function skipUntil(page: Page, text: string): Promise<void> {
-  const skip = page.getByRole("button", { name: "Skip to next event" });
-  const notifications = page.getByRole("log", { name: "Notifications" });
-  for (let skips = 0; skips < 30; skips++) {
-    // The list is hidden, and so not found, until the first event.
-    if (
-      (await notifications.isVisible()) &&
-      (await notifications.textContent())?.includes(text) === true
-    ) {
-      return;
-    }
-    await skip.click();
-  }
-  await expect(notifications).toContainText(text);
 }
 
 test("a water wall built over a shielded Habitat shows it as water-walled and cuts the Mission Director's dose rate", async ({
