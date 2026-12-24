@@ -107,7 +107,7 @@ function sampleInstructions(
     return (
       "Field evidence in stock: " +
       String(snapshot.crew.fieldEvidence) +
-      ". Spend one per study. In Expeditions send a geologist to a Deposit found by Prospecting and wait for unloading."
+      ". Spend one per study. In Expeditions send a geologist to a Deposit found by a Survey and wait for unloading."
     );
   if ("evidenceKilograms" in spec)
     return "Return at least 1 kg from a water recovery plant. Spend 10 Science at start. Pair an engineer with the scientists in Crew jobs. Keep the plant in repair.";

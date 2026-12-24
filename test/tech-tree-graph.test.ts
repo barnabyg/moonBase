@@ -104,9 +104,8 @@ describe("what a Design brings, at a glance", () => {
   });
 
   it("names its types of Expedition", () => {
-    expect(designBrings(designById("prospecting-expeditions"))).toEqual([
-      "Prospecting for metals",
-      "Prospecting for silicon",
+    expect(designBrings(designById("sample-return"))).toEqual([
+      "Sample return",
     ]);
   });
 

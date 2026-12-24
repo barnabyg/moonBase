@@ -3,7 +3,7 @@ import { depositPlantSave } from "../test/deposits-base";
 import { structureEntry, structurePopUp } from "./base-panel";
 
 /**
- * Starts a base that prospected for metals, found the metals Deposit and built
+ * Starts a base that sent a Survey, found the metals Deposit and built
  * an extraction plant on it, running for metals and silicon, with the game
  * paused so that nothing moves on between the steps.
  */
@@ -24,7 +24,7 @@ async function loadDepositBase(page: Page): Promise<void> {
   });
 }
 
-test("the Expeditions screen lists the metals Deposit Prospecting found and shows it on the map, and the extraction plant on it says it makes more", async ({
+test("the Expeditions screen lists the metals Deposit a Survey found and shows it on the map, and the extraction plant on it says it makes more", async ({
   page,
 }) => {
   await loadDepositBase(page);
@@ -44,14 +44,9 @@ test("the Expeditions screen lists the metals Deposit Prospecting found and show
   const screen = page.getByRole("dialog", { name: "Expeditions" });
   // Only silicon's is still to find.
   await expect(
-    screen.getByRole("region", { name: "Prospecting for silicon" }),
-  ).toContainText("The first one back also finds a silicon Deposit");
-  await expect(
-    screen.getByRole("region", { name: "Prospecting for metals" }),
-  ).not.toContainText("also finds");
-  await expect(
-    screen.getByRole("region", { name: "Prospecting for metals" }),
-  ).toContainText("20 kg of metals and 2 spare Components");
+    screen.getByRole("region", { name: "Survey", exact: true }),
+  ).toContainText("The next Survey back also finds a silicon Deposit");
+  await expect(screen.getByText(/Prospecting/)).toHaveCount(0);
   const deposits = screen.getByRole("region", { name: "Deposits" });
   await expect(deposits).toContainText(
     /Metals Deposit, \d+ m from the Lander: an extraction plant or a large extraction plant standing wholly on it makes 50% more metals while it runs for metals and silicon\./,

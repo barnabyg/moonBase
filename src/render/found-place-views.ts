@@ -5,7 +5,7 @@ import { createZone } from "./placement-preview";
 
 // The places Expeditions have found, each a faint disc with a bright edge on the
 // ground where it lies, so that the player can see where to build: the observing
-// sites Surveys find and the Deposits Prospecting finds are drawn the same way,
+// sites Surveys find and the Deposits a Survey finds are drawn the same way,
 // each kind in a colour of its own.
 
 /** What is drawn of a found place: one of each kind at most. */

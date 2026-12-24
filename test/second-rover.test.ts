@@ -48,7 +48,6 @@ vi.mock("../src/catalogue", async (importOriginal) => {
 });
 
 const SURVEYS = "survey-expeditions";
-const PROSPECTING = "prospecting-expeditions";
 const ROVERS = "rovers";
 /** Clear of the Lander, the Machines and the first Rover, further from both Robots than it. */
 const SECOND_ROVER_SPOT: GroundPosition = { x: -10, y: 14 };
@@ -161,7 +160,7 @@ describe("the Rover Launch item", () => {
   });
   it("counts Broken Rovers and those on Expeditions", () => {
     const game = baseWith(
-      [SURVEYS, PROSPECTING, ROVERS],
+      [SURVEYS, ROVERS],
       [{ position: SECOND_ROVER_SPOT, conditionPercent: 0 }],
     );
     started(game);
@@ -169,7 +168,7 @@ describe("the Rover Launch item", () => {
   });
   it("keeps larger saved fleets usable and lets older orders shrink but not grow", () => {
     const game = baseWith(
-      [SURVEYS, PROSPECTING, ROVERS],
+      [SURVEYS, ROVERS],
       [{ position: SECOND_ROVER_SPOT }, { position: { x: -15, y: 14 } }],
     );
     const old = changed(game.campaign, (s) => {
@@ -190,7 +189,7 @@ describe("the Rover Launch item", () => {
     expect(old.setLaunchManifest([one])).toMatchObject(limit);
     expect(old.startExpedition()).toEqual({ ok: true });
   });
-  it("costs what a Robot does, behind the Rovers Design, a Mobility Design past both Survey and Prospecting Expeditions", () => {
+  it("costs what a Robot does, behind the Rovers Design, a Mobility Design past Survey Expeditions", () => {
     expect(roverItem).toMatchObject({
       designId: ROVERS,
       massKilograms: robotItem.massKilograms,
@@ -203,9 +202,7 @@ describe("the Rover Launch item", () => {
       starting: false,
       scienceCost: 60,
     });
-    expect([...roversDesign.prerequisiteDesignIds].sort()).toEqual(
-      [PROSPECTING, SURVEYS].sort(),
-    );
+    expect(roversDesign.prerequisiteDesignIds).toEqual([SURVEYS]);
   });
 
   it("comes with a Research Task that needs the Design and pays its Science back", () => {
@@ -410,22 +407,24 @@ describe("an Expedition for each Rover", () => {
     expect(bulk(game.state, "water-ice")).toBeGreaterThanOrEqual(ice + 400);
   });
 
-  it("finds a Deposit with the first of two Prospecting Expeditions back, and none with the second", () => {
-    const game = baseWith([PROSPECTING]);
-    started(game, "prospecting-metals");
+  it("finds one Deposit per Survey in return order", () => {
+    const game = baseWith([SURVEYS]);
+    started(game, "survey");
     game.advance({ hours: 2 });
-    started(game, "prospecting-metals");
+    started(game, "survey");
 
     const returned = untilAllBack(game).flatMap((event) =>
-      event.kind === "expedition-returned" ? [event] : [],
+      event.kind === "survey-returned" ? [event] : [],
     );
 
-    expect(returned.map(({ kilograms }) => kilograms)).toEqual([30, 30]);
     expect(returned.map(({ depositKindId }) => depositKindId)).toEqual([
       "metals",
-      undefined,
+      "silicon",
     ]);
-    expect(game.state.deposits.map(({ kindId }) => kindId)).toEqual(["metals"]);
+    expect(game.state.deposits.map(({ kindId }) => kindId)).toEqual([
+      "metals",
+      "silicon",
+    ]);
   });
 
   it("is refused with no free Rover, saying so", () => {

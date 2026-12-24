@@ -212,10 +212,23 @@ export function formatEvent(
           return item === undefined ? id : launchItemLabel(item);
         })
         .join(", ")}. Choose their replacements on it`;
-    case "survey-returned":
-      return event.observingSiteKindId === undefined
-        ? `Survey back, earning ${event.science} Science`
-        : `Survey back, earning ${event.science} Science, and ${formatSiteFound(event.observingSiteKindId)}. The Expeditions screen shows it on the map`;
+    case "survey-returned": {
+      const back = "Survey back, earning " + String(event.science) + " Science";
+      const found = [];
+      if (event.observingSiteKindId !== undefined)
+        found.push(formatSiteFound(event.observingSiteKindId));
+      if (event.depositKindId !== undefined)
+        found.push(formatDepositFound(event.depositKindId));
+      if (!found.length) return back;
+      return (
+        back +
+        ", and " +
+        found.join(". It also ") +
+        ". The Expeditions screen shows " +
+        (found.length === 1 ? "it" : "both") +
+        " on the map"
+      );
+    }
     case "outpost-paid":
     case "outpost-delivered": {
       const paid = [

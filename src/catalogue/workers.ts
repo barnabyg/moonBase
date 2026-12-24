@@ -88,19 +88,12 @@ export const expeditions: Catalogue["expeditions"] = {
       resourceId: "water-ice",
       kilograms: 200,
     },
-    // These two pay less each Earth Day, even sent without a pause, than the
-    // one extraction plant makes (7.2 kg of metals and
-    // 4.8 kg of silicon an Earth Day, over a Lunation), and a load of metals
-    // sells for a fifth of the Launch fee. Their Design comes early, before
-    // the second Launch brings the first extraction plant, so they bridge a
-    // base to its Plants, and later top it up, even through a Night and with
-    // no power, but can't take the place of the Plants, and they cost the
-    // base a Robot for six Earth Days: its only one, until a second lands.
+    // Keep route IDs and cargo for older journeys already under way.
     {
       id: "prospecting-metals",
-      label: "Prospecting for metals",
+      label: "Visit Metals Deposit",
       description: "Picks over a richer site than the base's own Regolith.",
-      designId: "prospecting-expeditions",
+      fieldworkOnly: true,
       awayEarthDays: 6,
       kind: "bulk-resource",
       resourceId: "metals",
@@ -112,9 +105,9 @@ export const expeditions: Catalogue["expeditions"] = {
     },
     {
       id: "prospecting-silicon",
-      label: "Prospecting for silicon",
+      label: "Visit Silicon Deposit",
       description: "Picks over a richer site than the base's own Regolith.",
-      designId: "prospecting-expeditions",
+      fieldworkOnly: true,
       awayEarthDays: 6,
       kind: "bulk-resource",
       resourceId: "silicon",
@@ -259,19 +252,7 @@ export const expeditions: Catalogue["expeditions"] = {
     roundsFasterBy: 0.5,
     fromLanderMetres: { least: 250, most: 420 },
   },
-  // Prospecting also finds where the ground is richer (ADR-0014, #351): the
-  // first Expedition back for metals finds the metals Deposit, and the first
-  // back for silicon the silicon Deposit. An extraction plant, of either size,
-  // standing wholly on one makes half as much again of its resource while it
-  // runs for metals and silicon: 0.9 kg of metals an hour, or 0.6 kg of
-  // silicon, from the same Regolith and power, so two on a Deposit make what
-  // three make elsewhere, and the whole-number ratios still fit. A 25 m circle
-  // holds several. Its centre is 120 m to 250 m from the Lander, which is 20 to
-  // 42 hours of a Robot's cable at 6 m an hour, and 10 to 21 of walking each
-  // way: nearer than an observing site, as Prospecting comes to a young base.
-  // The extra metals of one extraction plant, 144 kg in a Daylight, don't pay
-  // a Launch fee: metals sell against the Return Mass, not the Plant's rate
-  // (docs/balancing.md, "Deposits").
+  // Survey returns discover these in catalogue order.
   deposits: {
     kinds: [
       {

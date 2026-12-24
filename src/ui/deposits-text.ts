@@ -1,6 +1,7 @@
 import { catalogue } from "../catalogue";
 import {
   depositKind,
+  nextSurveyDeposit,
   depositsUnder,
   findStructureType,
   isSuitedToDeposits,
@@ -10,10 +11,10 @@ import {
 import { listInWords } from "./format";
 import { inSentence, resourceLabel, structureLabel } from "./labels";
 
-// What the player reads of Deposits (#351): the places Prospecting finds, where
+// What the player reads of Deposits (#351): the places a Survey finds, where
 // an extraction plant makes more of a resource.
 
-const { kinds, makesMoreBy, plants } = catalogue.expeditions.deposits;
+const { makesMoreBy, plants } = catalogue.expeditions.deposits;
 
 /** How much more of its resource a Plant on a Deposit makes, for example "50%". */
 export function formatDepositGain(): string {
@@ -66,7 +67,7 @@ export function whileItRunsFor(): string {
 }
 
 /**
- * Says what Prospecting found, for its notification, for example "found a metals
+ * Says what a Survey found, for its notification, for example "found a metals
  * Deposit, where an extraction plant or a large extraction plant makes 50% more
  * metals".
  */
@@ -85,29 +86,22 @@ export function describeFoundDeposit(deposit: DepositSnapshot): string {
 }
 
 /**
- * Says what the next Expedition of a type back will find as well as its load,
- * for the Expeditions screen, or undefined if it will find nothing: the Deposit
- * that type finds, until it has been found.
+ * Names the next missing Deposit on the Survey row.
  */
 export function describeNextDeposit(
-  expeditionTypeId: string,
   found: readonly DepositSnapshot[],
 ): string | undefined {
-  const next = kinds.find(
-    (kind) =>
-      kind.expeditionTypeId === expeditionTypeId &&
-      !found.some(({ kindId }) => kindId === kind.id),
-  );
+  const next = nextSurveyDeposit(found);
   return next === undefined
     ? undefined
-    : `The first one back also finds a ${depositName(next.id)}, where ${plantsSuited()} makes ${formatDepositGain()} more ${resourceOf(next.id)}.`;
+    : `The next Survey back also finds a ${depositName(next.id)}, where ${plantsSuited()} makes ${formatDepositGain()} more ${resourceOf(next.id)}.`;
 }
 
 /**
  * Says whether a Plant at a position stands on a Deposit, for its pop-up and the
  * build menu's hint, for example "making 50% more metals on the metals Deposit,
  * while it runs for metals and silicon", "not wholly on the metals Deposit,
- * 180 m from the Lander", or "no Deposit found yet: Prospecting finds one";
+ * 180 m from the Lander", or "no Deposit found yet: a Survey finds one";
  * undefined for a Structure that no Deposit suits. What it gains comes first, as
  * the pop-up shows only the start of a long line.
  */
@@ -118,7 +112,7 @@ export function formatDepositFor(
 ): string | undefined {
   if (!isSuitedToDeposits(structureTypeId)) return undefined;
   if (deposits.length === 0) {
-    return "no Deposit found yet: Prospecting finds one";
+    return "no Deposit found yet: a Survey finds one";
   }
   const under = depositsUnder(deposits, { structureTypeId, position });
   if (under.length === 0) {

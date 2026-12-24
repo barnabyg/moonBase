@@ -122,14 +122,13 @@ The Designs beyond the starting ones:
 | Industry     | Insulated laboratories       | An insulated laboratory after Sample analysis, with half the power demand of the first lab                                                                                         |
 | Mobility     | Robots                       | Extra Robots on the Launch manifest (see [Robots](robots.md))                                                                                                                      |
 | Mobility     | Landing pad lights           | A lit landing pad, whose lights come on at Night so you can see the Lander land and be unloaded                                                                                    |
-| Mobility     | Survey Expeditions           | A Survey, an Expedition that earns Science, and the old landing site Landmark                                                                                                      |
-| Mobility     | Prospecting Expeditions      | Prospecting: Expeditions for metals or silicon                                                                                                                                     |
+| Mobility     | Survey Expeditions           | A Survey, an Expedition that earns Science and finds Deposits, and the old landing site Landmark                                                                                   |
 | Mobility     | Sample return                | Sample return: an Expedition for samples to sell as an Export (see [Exports](exports.md)), and the Sample container seal trial                                                     |
 | Mobility     | Rovers                       | A second Rover for an Expedition of its own (see [Machines and the Rover](machines-and-the-rover.md)), and the Rover fleet trial                                                   |
 
 The Buried Habitat and Cold-trap mining Designs each also offer a Landmark, with Survey Expeditions unlocked as well: the lava tube skylight and the far crater rim (see [Landmarks](bulk-resources.md)).
 
-A hardened Structure does the same job as the one it is based on, on the same footprint, but wears down more slowly, and the Mission Director can move into a hardened Habitat and shield it as usual. Unlocking some Designs also offers new Research Tasks: Survey Expeditions, Prospecting Expeditions, Sample return and Rovers each offer one that pays back at least what the Design cost.
+A hardened Structure does the same job as the one it is based on, on the same footprint, but wears down more slowly, and the Mission Director can move into a hardened Habitat and shield it as usual. Unlocking some Designs also offers new Research Tasks: Survey Expeditions offers both the Rover instrument trial and the Deposit assay survey. Sample return and Rovers each offer a task that pays back at least what the Design cost.
 
 **Materials study** needs evidence from a completed Workshop Batch or an Array masts Batch at the Array works. In Research Tasks → Staffed projects assign an idle laboratory. One scientist-day opens [advanced fabrication](plants.md) at the Array works with the Thin-film solar cells Design. The study awards no Science.
 

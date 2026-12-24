@@ -15,16 +15,15 @@ import {
 } from "./observing-sites";
 import { seedRandom } from "./random";
 
-// Deposits (ADR-0014, #351): the places Prospecting finds where the ground is
-// richer in metals or in silicon. The first Prospecting Expedition back for a
-// resource finds its Deposit, and an extraction plant standing wholly on one
+// Deposits (ADR-0014, #351): each Survey finds the next missing Deposit.
+// An extraction plant standing wholly on one
 // makes more of that resource (see `depositFactor`). They sit beside observing
 // sites, with a list of their own, and share only what is the same for both:
 // how a place is drawn and what standing wholly within one means. Where a
 // Deposit lies is drawn from the Campaign's generator, but from a copy of it, so
 // that finding one leaves the hazards to come as they were.
 
-/** A Deposit Prospecting has found. */
+/** A discovered Deposit. */
 export interface DepositState {
   /** Its kind, in the data catalogue. */
   kindId: string;
@@ -63,25 +62,37 @@ export function isSuitedToDeposits(structureTypeId: string): boolean {
   );
 }
 
+/** Surveys discover one missing Deposit at a time, in catalogue order. */
+export function nextSurveyDeposit(
+  found: readonly Pick<DepositState, "kindId">[],
+): DepositKind | undefined {
+  return catalogue.expeditions.deposits.kinds.find(
+    (kind) => !found.some((d) => d.kindId === kind.id),
+  );
+}
+
 /**
- * Finds a Deposit, as an Expedition of a type comes back: the kind that type
- * finds, if there is one and the base hasn't found it. It is kept clear of the
+ * A Survey finds the next undiscovered Deposit. Old journeys already in flight
+ * still discover their own resource. It is kept clear of the
  * other Deposit, and of the observing sites found before it (see
  * `siteClearOfDepositsMetres`), as far as the tries for a place allow.
  */
 export function findDeposit(
   state: CampaignState,
-  expeditionTypeId: string,
+  legacyRoute?: string,
 ): DepositState | undefined {
   const { kinds, radiusMetres, fromLanderMetres } =
     catalogue.expeditions.deposits;
-  const index = kinds.findIndex(
-    (kind) =>
-      kind.expeditionTypeId === expeditionTypeId &&
-      !state.deposits.some(({ kindId }) => kindId === kind.id),
-  );
-  const kind = kinds[index];
+  const kind =
+    legacyRoute === undefined
+      ? nextSurveyDeposit(state.deposits)
+      : kinds.find(
+          (k) =>
+            k.expeditionTypeId === legacyRoute &&
+            !state.deposits.some((d) => d.kindId === k.id),
+        );
   if (kind === undefined) return undefined;
+  const index = kinds.indexOf(kind);
   const { a, b, c, d } = state.random;
   const draws = seedRandom((a ^ b ^ c ^ d ^ (DRAWS_APART + index)) >>> 0);
   const lander = state.lander.position;

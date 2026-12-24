@@ -393,6 +393,7 @@ export type GameEvent =
   | {
       /** A survey is over: the Robot has handed over what it found, for Science. */
       readonly kind: "survey-returned";
+      readonly depositKindId: string | undefined;
       readonly atMinute: number;
       readonly science: number;
       /** The kind of observing site it found, if it found one. */

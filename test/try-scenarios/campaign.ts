@@ -699,7 +699,6 @@ export function landerTradeSave() {
     state.unlockedDesignIds.push(
       "robots",
       "survey-expeditions",
-      "prospecting-expeditions",
       "rovers",
       "sample-return",
     );

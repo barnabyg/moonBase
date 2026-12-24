@@ -150,8 +150,7 @@ export const researchTasks: Catalogue["researchTasks"] = [
   },
   // These four pay back at least what their Designs cost, as the Tech Tree's
   // Science is tight: 120 more with nothing to pay for it put its last Designs
-  // out of reach. The Deposit assay survey kept its 80 when Prospecting
-  // Expeditions came down to 30 (#249).
+  // out of reach. Survey Expeditions also opens the Deposit assay survey.
   // Their 27 Earth Days come from the Grinding line yield survey, as research
   // already takes up nearly the whole Campaign: 15 for the first two, 5 for
   // the Sample container seal trial, which came with Sample return (#354), and
@@ -169,7 +168,7 @@ export const researchTasks: Catalogue["researchTasks"] = [
     label: "Deposit assay survey",
     lengthHours: 240,
     science: 80,
-    requiresDesignId: "prospecting-expeditions",
+    requiresDesignId: "survey-expeditions",
   },
   {
     id: "sample-container-seal-trial",
@@ -1048,29 +1047,11 @@ export const designs: Catalogue["designs"] = [
     id: "survey-expeditions",
     label: "Survey Expeditions",
     description:
-      "Instruments for the Rover, so that an Expedition can study a distant site for Science rather than bring anything back.",
+      "Instruments for the Rover, so that an Expedition can earn Science and find metals and silicon Deposits on successive Surveys.",
     category: "mobility",
     starting: false,
     scienceCost: 40,
     prerequisiteDesignIds: [],
-  },
-  {
-    id: "prospecting-expeditions",
-    label: "Prospecting Expeditions",
-    description:
-      "Assay tools for the Rover, so that an Expedition can bring back metals or silicon from a richer site than the base's own Regolith.",
-    category: "mobility",
-    starting: false,
-    // Cheap, and past only Robots, so that it can be had before the second
-    // Launch brings the first extraction plant: it bridges the base to its
-    // Plants rather than coming once they already make metals and silicon
-    // (#249). Past Robots because an Expedition takes a Robot away for six
-    // Earth Days, so it comes with the Design that lets a base ship a second.
-    // That Robot comes by Launch, on the second at the soonest, so sending
-    // one before it lands leaves the base without a Robot for those days: the
-    // player's trade-off.
-    scienceCost: 30,
-    prerequisiteDesignIds: ["robots"],
   },
   {
     id: "sample-return",
@@ -1092,11 +1073,9 @@ export const designs: Catalogue["designs"] = [
       "Ship a second Rover from Earth. With two Robots, you can run two Expeditions at once.",
     category: "mobility",
     starting: false,
-    // Past both Designs that give a Rover something more to go for, so that
-    // there is more than one reason to buy a second. The Rover fleet trial
-    // pays its 60 back, as Science is full (#355).
+    // A second Rover can survey while the first fetches ice.
     scienceCost: 60,
-    prerequisiteDesignIds: ["survey-expeditions", "prospecting-expeditions"],
+    prerequisiteDesignIds: ["survey-expeditions"],
   },
   {
     id: "landing-pad-lights",

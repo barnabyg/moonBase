@@ -3,7 +3,7 @@ import { formatEvent } from "../src/ui/notifications-text";
 import type { CampaignState } from "../src/simulation/campaign";
 import { it, expect } from "vitest";
 import { loadCampaign } from "../src/simulation";
-import { prospectingBaseSave } from "./deposits-base";
+import { surveyBaseSave } from "./deposits-base";
 import { saveWith, stockOf, fillStocks } from "./try-scenarios/save-editing";
 
 function load(save: string) {
@@ -43,12 +43,10 @@ const cases = [
 function prepare(v: number, resource: string) {
   const src =
     v === 0
-      ? prospectingBaseSave()
+      ? surveyBaseSave()
       : readFileSync(`test/saves/version-${v}.moonbase`, "utf8");
   const base = load(
     saveWith(load(src), (s) => {
-      if (!s.unlockedDesignIds.includes("prospecting-expeditions"))
-        s.unlockedDesignIds.push("prospecting-expeditions");
       fillStocks(s);
       if (v === 23) {
         stockOf(s, "circuit-boards", 100);
@@ -62,15 +60,29 @@ function prepare(v: number, resource: string) {
       base.loadExports([{ resourceId: "circuit-boards", kilograms: 100 }]),
     ).toMatchObject({ ok: true });
 
-  const save = JSON.parse(base.save()) as { state: CampaignState };
+  // Recreate the previous save format just after ordering a return visit.
+  expect(base.startExpedition("water-ice").ok).toBe(true);
+  const save = JSON.parse(base.save()) as {
+    version: number;
+    state: CampaignState;
+  };
+  save.version = 70;
+  save.state.unlockedDesignIds.push("prospecting-expeditions");
   save.state.deposits = [{ kindId: resource, position: { x: 175, y: 0 } }];
+  const trip = save.state.expeditions[0];
+  if (!trip) throw Error("Missing journey");
+  trip.typeId = "prospecting-" + resource;
+  trip.processLoad = true;
   const game = load(JSON.stringify(save));
   const plant = game
     .snapshot()
     .structures.find((s) => s.structureTypeId === "extraction-plant");
   if (plant)
     expect(game.setPlantRecipe(plant.id, "metals-and-silicon").ok).toBe(true);
-  expect(game.startExpedition("prospecting-" + resource).ok).toBe(true);
+  expect(game.snapshot().unlockedDesignIds).toContain("survey-expeditions");
+  expect(game.snapshot().unlockedDesignIds).not.toContain(
+    "prospecting-expeditions",
+  );
   game.advance(1440);
   expect(game.snapshot().expedition?.stage).toBe("away");
   return game.save();
@@ -85,6 +97,29 @@ function unload(game: ReturnType<typeof load>) {
   throw Error("The Expedition never unloaded.");
 }
 
+it("finishes an old first trip, then finds the other Deposit on a Survey", () => {
+  const save = JSON.parse(prepare(0, "silicon")) as {
+    version: number;
+    state: CampaignState;
+  };
+  save.version = 70;
+  save.state.unlockedDesignIds = ["prospecting-expeditions"];
+  save.state.deposits = [];
+  for (const trip of save.state.expeditions) delete trip.processLoad;
+  const game = load(JSON.stringify(save));
+  expect(unload(game)).toMatchObject({
+    depositKindId: "silicon",
+    kilograms: 20,
+  });
+  expect(game.startExpedition("prospecting-silicon").ok).toBe(false);
+  expect(game.startExpedition("survey").ok).toBe(true);
+  game.advance(12 * 1440);
+  expect(game.snapshot().deposits.map((d) => d.kindId)).toEqual([
+    "silicon",
+    "metals",
+  ]);
+});
+
 it("rejects a processed load without the matching Deposit", () => {
   const save = JSON.parse(prepare(0, "silicon")) as { state: CampaignState };
   save.state.deposits = [];
@@ -93,7 +128,7 @@ it("rejects a processed load without the matching Deposit", () => {
 
 for (const resource of ["metals", "silicon"]) {
   it.each(cases)(
-    resource + " $name: compare a legacy load with a new one",
+    resource + " $name: complete old raw and processed loads after migration",
     ({ version, metals, silicon, boards, wafers }) => {
       const save = prepare(version, resource);
       const legacy = JSON.parse(save) as { state: CampaignState };

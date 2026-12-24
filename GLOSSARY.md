@@ -358,7 +358,7 @@ What a Robot drives, mainly to go on Expeditions, one at a time. The base starts
 _Avoid_: buggy, truck, vehicle
 
 **Field evidence**:
-A record brought home by a geologist riding with a Robot on a Prospecting Expedition to a known Deposit. Each record supplies one repeatable Field geology study.
+A record brought home by a geologist riding with a Robot on a field visit to a known Deposit. Each record supplies one repeatable Field geology study.
 
 **Field station**:
 A powered Structure within 40 m of a known Deposit centre. Local Regolith shelters a geologist for two days of work, yielding two records instead of one.
@@ -475,7 +475,7 @@ The loose rock and soil covering the lunar surface, treated as a resource, such 
 _Avoid_: soil, dirt, sand
 
 **Survey**:
-A type of Expedition that studies the ground far from the base and earns Science, bringing nothing back to store, and may find an Observing site. It can be sent again and again, unlike an Expedition to a Landmark.
+A type of Expedition that studies the ground far from the base and earns Science, bringing nothing back to store, and may find an Observing site. It also finds one missing Deposit at a time, metals first. It can be sent again and again, unlike an Expedition to a Landmark.
 _Avoid_: study, scouting
 
 **Observing site**:
@@ -483,7 +483,7 @@ A circle on the map, a dark site or a radio-quiet site, that a Survey finds once
 _Avoid_: dark zone, quiet zone, observatory site
 
 **Deposit**:
-A circle on the map where the ground is richer in a resource, a metals Deposit or a silicon Deposit, that the first Prospecting Expedition back for that resource finds. An extraction plant or a large extraction plant standing wholly on it makes more of that resource while it runs for metals and silicon. It doesn't run out, and every Deposit is of the one grade the data catalogue sets.
+A circle on the map where the ground is richer in a resource, a metals Deposit or a silicon Deposit. The first Survey back finds metals and the next finds silicon. An extraction plant or a large extraction plant standing wholly on it makes more of that resource while it runs for metals and silicon. It doesn't run out, and every Deposit is of the one grade the data catalogue sets.
 _Avoid_: node, vein, resource patch
 
 **Landmark**:
@@ -493,10 +493,6 @@ _Avoid_: destination, point of interest, site
 **Outpost**:
 A robotic facility built at a surveyed Landmark in three towed deliveries. A Robot and Rover make each trip. The Remote research station at the lava tube skylight earns Science on commissioning and after each supplied 30 Earth Days. The Heritage monitoring Outpost at the old landing site earns Funding. The Crater mapping Outpost at the far crater rim earns both Funding and Science. A resupply Expedition adds one period on unloading.
 _Avoid_: Field station, survey reward
-
-**Prospecting**:
-A type of Expedition that brings back metals or silicon from a site richer than the base's own Regolith. The first one back for a resource also finds that resource's Deposit. On further trips there without a geologist the Robot processes part of the load for spare Components or Science.
-_Avoid_: scanning, exploring
 
 **Sample return**:
 A type of Expedition that brings back samples to sell as an Export, and the Design that offers it.

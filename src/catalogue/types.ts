@@ -960,14 +960,13 @@ export interface ExpeditionRules {
   readonly unloadingHours: number;
   /** The dark and radio-quiet sites a Survey finds for the telescopes. */
   readonly observingSites: ObservingSiteRules;
-  /** The Deposits Prospecting finds, where extraction plants make more. */
+  /** The Deposits a Survey finds, where extraction plants make more. */
   readonly deposits: DepositRules;
 }
 
 /**
- * Deposits (ADR-0014): the first Expedition of a kind's type to come back finds
- * that kind's Deposit, a circle on the map some way from the Lander, as well as
- * bringing its load. A Plant among `plants`, while its whole footprint stands
+ * Deposits (ADR-0014): successive Surveys find the missing Deposits in order.
+ * A Plant among `plants`, while its whole footprint stands
  * within a found Deposit and it works the recipe named for it, makes more of
  * the Deposit's resource, from the same inputs and power.
  */
@@ -989,7 +988,7 @@ export interface DepositKind {
   readonly id: string;
   /** What the player calls it, such as "Metals Deposit". */
   readonly label: string;
-  /** The type of Expedition that finds it, the first time one comes back. */
+  /** The route for geologist visits and for legacy Expeditions already under way. */
   readonly expeditionTypeId: string;
   /** The bulk resource a Plant standing on it makes more of. */
   readonly resourceId: string;
@@ -1043,7 +1042,9 @@ interface ExpeditionBasics {
 export interface BulkResourceExpedition extends ExpeditionBasics {
   readonly kind: "bulk-resource";
   readonly resourceId: string;
-  /** Unstaffed Prospecting can process part of the load at a known Deposit. */
+  /** Can only be started by sending a geologist to a known Deposit. */
+  readonly fieldworkOnly?: boolean;
+  /** Legacy unstaffed journeys still deliver their promised processed loads. */
   readonly revisit?: {
     readonly kilograms: number;
     readonly bonus: LandmarkReward;

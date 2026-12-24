@@ -929,10 +929,10 @@ function communityStep(s: Snapshot, goal: CommunityGoal): Step | undefined {
       if (!crew.residents.some((p) => p.specialism === "geologist"))
         return recruit(s, "a geologist");
       return (
-        designStep(s, "prospecting-expeditions") ?? {
+        designStep(s, "survey-expeditions") ?? {
           text: crew.fieldStations.length
             ? "In Plan fieldwork, choose a geologist and visit a known Deposit with a free Rover."
-            : "Send a Prospecting Expedition for metals or silicon to find a Deposit first.",
+            : "Send a Survey to find a Deposit first.",
           action: "Find Expedition",
           target: { kind: "fieldwork" },
         }

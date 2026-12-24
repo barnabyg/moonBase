@@ -90,7 +90,7 @@ export function expandCommunity(game: ReturnType<typeof load>) {
     }
     if (i === 9) {
       check(game.startProject("field-geology", studiesLab));
-      check(game.startExpedition("prospecting-silicon"));
+      check(game.startExpedition("survey"));
     }
     if (i === 11 || i === 21) {
       check(
