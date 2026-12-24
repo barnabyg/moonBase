@@ -101,6 +101,13 @@ export function expandCommunity(game: ReturnType<typeof load>) {
       );
     }
     if (i === 18) {
+      const silicon = snap.bulkResources.find(
+        (r) => r.resourceId === "silicon",
+      );
+      assert(
+        silicon && silicon.kilograms >= 12,
+        "Need silicon for a local panel",
+      );
       check(game.setPlantRecipe(works, "thin-film-panels"));
       check(game.switchPlant(works, "on"));
       check(game.reserveCrew("engineer-0", works));

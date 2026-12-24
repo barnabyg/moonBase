@@ -173,6 +173,8 @@ export function expansionPlants(
   game: ReturnType<typeof load>,
   mode: "on" | "off",
 ) {
+  // Save the starting silicon for thin-film panels during the expansion.
+  check(game.switchPlant("array-works-0", mode));
   for (let i = 2; i < 5; i++)
     check(game.switchPlant("electrolysis-plant-" + String(i), mode));
   for (let i = 10; i < 24; i++)
