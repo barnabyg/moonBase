@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogue, type Catalogue } from "../src/catalogue";
+import { catalogue } from "../src/catalogue";
 import {
   createCampaign,
   loadCampaign,
@@ -23,22 +23,11 @@ import { changed } from "./worn";
 // Only the Plants and the Mission Director change the oxygen and water: nothing
 // wears down, the Robot digs no Regolith, and the Habitat needs no power and
 // keeps the Mission Director safe from radiation.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { withoutDigging } = await import("./without-digging");
-  const { withoutDust } = await import("./without-dust");
-  const { withoutMicrometeorites } = await import("./without-micrometeorites");
-  const { withoutCold } = await import("./without-cold");
-  const { safeHabitat } = await import("./safe-habitat");
-  return {
-    ...actual,
-    catalogue: safeHabitat(
-      withoutCold(
-        withoutMicrometeorites(withoutDust(withoutDigging(actual.catalogue))),
-      ),
-      ["power", "radiation", "solar-particle-events"],
-    ),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { plantCatalogue } = await import("./catalogue-fixtures");
+  return plantCatalogue(["power", "radiation", "solar-particle-events"], {
+    dust: false,
+  });
 });
 
 const HOUR = 60;

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogue, type Catalogue } from "../src/catalogue";
+import { catalogue } from "../src/catalogue";
 import {
   loadCampaign,
   type GameEvent,
@@ -13,17 +13,9 @@ import { changed, withFunding } from "./worn";
 
 // The Mission Director has to live in the Habitat for a whole round trip,
 // longer than the starting stock keeps a Habitat powered or the dose low.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { safeHabitat } = await import("./safe-habitat");
-  return {
-    ...actual,
-    catalogue: safeHabitat(actual.catalogue, [
-      "power",
-      "radiation",
-      "solar-particle-events",
-    ]),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { habitatCatalogue } = await import("./catalogue-fixtures");
+  return habitatCatalogue(["power", "radiation", "solar-particle-events"]);
 });
 
 const habitatSite: GroundPosition = { x: 25, y: -20 };

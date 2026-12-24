@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  catalogue,
-  type Catalogue,
-  type StructureType,
-} from "../src/catalogue";
+import { catalogue, type StructureType } from "../src/catalogue";
 import {
   loadCampaign,
   reserveKilograms,
@@ -26,49 +22,12 @@ import { findStructureType } from "../src/simulation/construction";
 // heater at Night, and the Habitat draws none, so that what the base's stocks and
 // battery banks do is the labs' alone: the Mission Director stays aboard the
 // Lander, on its own supplies.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { withDesigns } = await import("./with-designs");
-  const { withoutDust } = await import("./without-dust");
-  const { withoutCold } = await import("./without-cold");
-  const { withoutMicrometeorites } = await import("./without-micrometeorites");
-  const { withoutDigging } = await import("./without-digging");
-  const { safeHabitat } = await import("./safe-habitat");
-  const componentsOf = (id: string) =>
-    actual.catalogue.structureTypes.find((type) => type.id === id)
-      ?.components ?? [];
-  const base = withDesigns(
-    withoutDigging(
-      withoutMicrometeorites(
-        withoutCold(
-          withoutDust(
-            safeHabitat(actual.catalogue, [
-              "power",
-              "radiation",
-              "solar-particle-events",
-            ]),
-          ),
-        ),
-      ),
-    ),
+vi.mock("../src/catalogue", async () => {
+  const { researchCatalogue } = await import("./catalogue-fixtures");
+  return researchCatalogue(
     ["automated-experiments", "large-battery-banks"],
+    ["experiments-lab", "large-battery-bank", "solar-array"],
   );
-  return {
-    ...actual,
-    catalogue: {
-      ...base,
-      startingStock: [
-        ...base.startingStock,
-        ...componentsOf("experiments-lab"),
-        ...componentsOf("large-battery-bank"),
-        ...componentsOf("solar-array"),
-        {
-          componentId: actual.catalogue.maintenance.spareComponentId,
-          count: 30,
-        },
-      ],
-    },
-  };
 });
 
 function structureType(id: string): StructureType {

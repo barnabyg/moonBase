@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogue, type Catalogue } from "../src/catalogue";
+import { catalogue } from "../src/catalogue";
 import { type GroundPosition, type Snapshot } from "../src/simulation";
 import { scenario, scenarioOf, type Scenario } from "./scenario";
 import { withFunding, withScience } from "./worn";
@@ -8,17 +8,9 @@ import { findStructureType } from "../src/simulation/construction";
 // The whole path, from a locked Design to a raised limit, at the real prices and
 // Science costs. The Habitat needs no power and keeps the Mission Director safe,
 // as a round trip takes longer than the starting stock keeps one powered.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { safeHabitat } = await import("./safe-habitat");
-  return {
-    ...actual,
-    catalogue: safeHabitat(actual.catalogue, [
-      "power",
-      "radiation",
-      "solar-particle-events",
-    ]),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { habitatCatalogue } = await import("./catalogue-fixtures");
+  return habitatCatalogue(["power", "radiation", "solar-particle-events"]);
 });
 
 const habitatSite: GroundPosition = { x: 25, y: -20 };

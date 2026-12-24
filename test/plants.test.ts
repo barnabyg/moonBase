@@ -1,10 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  catalogue,
-  type Catalogue,
-  type PlantRecipe,
-  resourceOutputs,
-} from "../src/catalogue";
+import { catalogue, type PlantRecipe, resourceOutputs } from "../src/catalogue";
 import {
   loadCampaign,
   type Campaign,
@@ -20,19 +15,9 @@ import { changed, worn } from "./worn";
 // Nothing but the Plant wears its Condition down, the Robot digs no
 // Regolith unless a test asks, and the Mission Director comes to no harm
 // in the Habitat from anything but power.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { withoutDigging } = await import("./without-digging");
-  const { withoutMicrometeorites } = await import("./without-micrometeorites");
-  const { withoutCold } = await import("./without-cold");
-  const { safeHabitat } = await import("./safe-habitat");
-  return {
-    ...actual,
-    catalogue: safeHabitat(
-      withoutCold(withoutMicrometeorites(withoutDigging(actual.catalogue))),
-      ["radiation", "solar-particle-events"],
-    ),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { plantCatalogue } = await import("./catalogue-fixtures");
+  return plantCatalogue(["radiation", "solar-particle-events"], { dust: true });
 });
 
 const plantType = catalogue.structureTypes.find(

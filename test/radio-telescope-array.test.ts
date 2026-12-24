@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  catalogue,
-  type Catalogue,
-  type StructureType,
-} from "../src/catalogue";
+import { catalogue, type StructureType } from "../src/catalogue";
 import {
   loadCampaign,
   type GameEvent,
@@ -25,51 +21,18 @@ import { findStructureType } from "../src/simulation/construction";
 // processing plant's in the starting stock. Nothing wears down by Dust or
 // Micrometeorites, no Machine draws power for a heater at Night, and the Habitat
 // draws none, so that what the base's battery banks do is the array's alone.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { withDesigns } = await import("./with-designs");
-  const { withoutDust } = await import("./without-dust");
-  const { withoutCold } = await import("./without-cold");
-  const { withoutMicrometeorites } = await import("./without-micrometeorites");
-  const { withoutDigging } = await import("./without-digging");
-  const { safeHabitat } = await import("./safe-habitat");
-  const componentsOf = (id: string) =>
-    actual.catalogue.structureTypes.find((type) => type.id === id)
-      ?.components ?? [];
-  const base = withDesigns(
-    withoutDigging(
-      withoutMicrometeorites(
-        withoutCold(
-          withoutDust(
-            safeHabitat(actual.catalogue, [
-              "power",
-              "radiation",
-              "solar-particle-events",
-            ]),
-          ),
-        ),
-      ),
-    ),
+vi.mock("../src/catalogue", async () => {
+  const { researchCatalogue } = await import("./catalogue-fixtures");
+  return researchCatalogue(
     ["radio-astronomy", "large-battery-banks", "water-processing"],
+    [
+      "large-battery-bank",
+      "large-battery-bank",
+      "solar-array",
+      "water-processing-plant",
+      "radio-telescope-array",
+    ],
   );
-  return {
-    ...actual,
-    catalogue: {
-      ...base,
-      startingStock: [
-        ...base.startingStock,
-        ...componentsOf("large-battery-bank"),
-        ...componentsOf("large-battery-bank"),
-        ...componentsOf("solar-array"),
-        ...componentsOf("water-processing-plant"),
-        ...componentsOf("radio-telescope-array"),
-        {
-          componentId: actual.catalogue.maintenance.spareComponentId,
-          count: 30,
-        },
-      ],
-    },
-  };
 });
 
 function structureType(id: string): StructureType {

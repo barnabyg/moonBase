@@ -1,17 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogue, type Catalogue } from "../src/catalogue";
+import { catalogue } from "../src/catalogue";
 import type { GameEvent, GroundPosition } from "../src/simulation";
 import { scenario, type Scenario } from "./scenario";
 
 // The Habitat needs no power and its oxygen and water last, so that the
 // Mission Director can live in it through Nights until an event comes.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { safeHabitat } = await import("./safe-habitat");
-  return {
-    ...actual,
-    catalogue: safeHabitat(actual.catalogue, ["power", "life-support"]),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { habitatCatalogue } = await import("./catalogue-fixtures");
+  return habitatCatalogue(["power", "life-support"]);
 });
 
 const rules = catalogue.solarParticleEvents;

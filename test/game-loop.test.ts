@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogue, type Catalogue } from "../src/catalogue";
+import { catalogue } from "../src/catalogue";
 import { createGameLoop } from "../src/game/loop";
 import type { GameEvent } from "../src/simulation";
 import { scenario } from "./scenario";
@@ -7,14 +7,9 @@ import { scenario } from "./scenario";
 // No Machine feels the cold or draws power for a heater at Night, the
 // Robot never has to park one, and no Micrometeorite strikes, so that
 // power, time and events pass as the test expects.
-vi.mock("../src/catalogue", async (importOriginal) => {
-  const actual = await importOriginal<{ catalogue: Catalogue }>();
-  const { withoutCold } = await import("./without-cold");
-  const { withoutMicrometeorites } = await import("./without-micrometeorites");
-  return {
-    ...actual,
-    catalogue: withoutMicrometeorites(withoutCold(actual.catalogue)),
-  };
+vi.mock("../src/catalogue", async () => {
+  const { lunationCatalogue } = await import("./catalogue-fixtures");
+  return lunationCatalogue();
 });
 
 function runFrames(
