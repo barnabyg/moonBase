@@ -1,4 +1,5 @@
 import { assembly } from "../catalogue/resources";
+import { createConstructionImports } from "./construction-imports";
 import { createCrewManifest, type CrewChoices } from "./crew-manifest";
 import { catalogue, type LaunchItem } from "../catalogue";
 import {
@@ -147,12 +148,7 @@ export function createLaunchManifestScreen(
   let manifest: readonly ManifestLine[] = [];
   const countOf = (itemId: string): number =>
     manifest.find((line) => line.itemId === itemId)?.count ?? 0;
-  /** Asks the Campaign for the manifest with one more, or one fewer, of an item. */
-  const change = (itemId: string, by: number): void => {
-    const asked = [
-      ...manifest.filter((line) => line.itemId !== itemId),
-      { itemId, count: Math.max(countOf(itemId) + by, 0) },
-    ];
+  const submit = (asked: readonly ManifestLine[]): void => {
     crew.comparison.clear();
     const result = campaign.setLaunchManifest(asked);
     if (!result.ok && result.reason === "crew-risk")
@@ -165,6 +161,17 @@ export function createLaunchManifestScreen(
     if (result.ok) manifest = asked;
     screen.refuse(result.ok ? undefined : result.message);
   };
+  const change = (itemId: string, by: number): void => {
+    submit([
+      ...manifest.filter((line) => line.itemId !== itemId),
+      { itemId, count: Math.max(countOf(itemId) + by, 0) },
+    ]);
+  };
+  const supplies = createConstructionImports(submit);
+  intro.after(supplies.element);
+  screen.dialog.addEventListener("close", () => {
+    supplies.element.open = false;
+  });
 
   const groups = categories.map((group, index) => {
     const category = tabs[index + 1];
@@ -388,7 +395,10 @@ export function createLaunchManifestScreen(
       const scroll = screen.body.scrollTop;
       if (target.kind !== "export") all.tab.click();
       let focus: HTMLElement | undefined;
-      if (target.kind === "crew") {
+      if (target.kind === "construction") {
+        importsTab.tab.click();
+        focus = supplies.show(target.id);
+      } else if (target.kind === "crew") {
         importsTab.tab.click();
         focus = crew.element.querySelector("select") ?? importsTab.tab;
       } else if (target.kind === "export") {
@@ -424,6 +434,7 @@ export function createLaunchManifestScreen(
         `${formatMillionDollars(snapshot.fundingMillionDollars)} Funding`,
       );
       manifest = snapshot.launchManifest.items;
+      supplies.update(snapshot);
       const { locked } = snapshot.launchManifest;
       setText(
         intro,

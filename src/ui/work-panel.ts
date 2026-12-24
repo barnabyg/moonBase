@@ -74,6 +74,7 @@ interface Row {
   readonly progress: HTMLProgressElement;
   readonly work: HTMLElement;
   readonly cancel: HTMLButtonElement | undefined;
+  readonly supply: HTMLButtonElement | undefined;
 }
 
 /**
@@ -95,6 +96,7 @@ interface Row {
 export function createWorkPanel(
   container: HTMLElement,
   campaign: Pick<Campaign, "cancelConstruction">,
+  openImports: (id: string) => void,
 ): WorkPanel {
   const panel = document.createElement("aside");
   panel.className = "work-panel";
@@ -155,7 +157,16 @@ export function createWorkPanel(
     work.className = "work-panel__work";
     item.append(name, stage, progress, work);
     let cancel: HTMLButtonElement | undefined;
+    let supply: HTMLButtonElement | undefined;
     if (constructionId !== undefined) {
+      supply = document.createElement("button");
+      supply.type = "button";
+      supply.className = "panel-button";
+      supply.textContent = "Import for construction";
+      supply.addEventListener("click", () => {
+        openImports(constructionId);
+      });
+      item.append(supply, " ");
       cancel = document.createElement("button");
       cancel.type = "button";
       cancel.className = "work-panel__cancel";
@@ -167,7 +178,7 @@ export function createWorkPanel(
     }
     list.append(item);
     holdHeight(item);
-    return { item, stage, progress, work, cancel };
+    return { item, stage, progress, work, cancel, supply };
   };
   /**
    * Lists a new row by its key, which it carries as a stable name for the
@@ -292,6 +303,9 @@ export function createWorkPanel(
           construction.stageProgress,
         );
         showWork(row, () => describeWork(construction, snapshot));
+        if (row.supply)
+          row.supply.hidden =
+            construction.waiting?.reason !== "missing-components";
         holdUp(
           construction.id,
           row,
@@ -386,6 +400,7 @@ export function createWorkPanel(
         showProgress(row.progress, 1, "Done");
         setText(row.work, "");
         if (row.cancel !== undefined) row.cancel.hidden = true;
+        if (row.supply) row.supply.hidden = true;
         // Its work went on until it was done, so it is held up no longer.
         holdUp(id, row, false);
       }

@@ -10,6 +10,7 @@ export {
 } from "./solar-arrays";
 export {
   batteryBankKind,
+  hasDesignsFor,
   canShieldBatteryBanks,
   isInBuildMenu,
 } from "./battery-banks";
