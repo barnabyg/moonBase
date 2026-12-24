@@ -449,12 +449,17 @@ export function runLateScience(play: Play): void {
 /** Unlocks the cheapest Design it can, once the Science is there. */
 export function unlockEveryDesign(play: Play): void {
   const { state } = play;
+  // Buying the new ice line’s follow-up Designs immediately leaves too little
+  // time for the Heat store cycling trial before the end of Act 2.
+  const storage = state.unlockedDesignIds.includes("thermal-storage");
   const next = catalogue.designs
     .filter(
       (design) =>
         !design.requiresProjectId &&
         !state.unlockedDesignIds.includes(design.id) &&
         design.scienceCost <= state.science &&
+        (storage ||
+          !design.prerequisiteDesignIds.includes("cold-trap-mining")) &&
         design.prerequisiteDesignIds.every((id) =>
           state.unlockedDesignIds.includes(id),
         ),
