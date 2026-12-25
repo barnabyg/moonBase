@@ -59,6 +59,8 @@ test("the third towed load survives a file round trip and pays on unloading", as
 
 type Button = Awaited<ReturnType<typeof loadPausedCampaign>>;
 async function reload(page: Page, button: Button, file: string) {
+  const clock = page.getByRole("status", { name: "Game clock" });
+  const savedTime = await clock.innerText();
   const download = page.waitForEvent("download");
   await button("Save").click();
   await (await download).saveAs(file);
@@ -67,6 +69,7 @@ async function reload(page: Page, button: Button, file: string) {
   const chooser = page.waitForEvent("filechooser");
   await button("Load").click();
   await (await chooser).setFiles(file);
+  await expect(clock).toHaveText(savedTime);
 }
 async function skipTo(page: Page, message: RegExp) {
   const receipt = page
