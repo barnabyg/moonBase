@@ -100,3 +100,42 @@ test("choosing a row of the Base panel by its name, with the mouse or the keyboa
   await machine.getByRole("button").first().focus();
   await expect(map).toHaveAttribute("data-marked", await idOf(machine));
 });
+
+test("the ground follows a left drag and stops on release at different zooms", async ({
+  page,
+}) => {
+  await loadBase(page);
+  const map = await page.locator("canvas").boundingBox();
+  if (map === null) throw new Error("The 3D view has no size.");
+  const x = map.x + map.width / 2;
+  const y = map.y + map.height / 2;
+  const name = "Vacuum fabrication plant";
+  const plant = structureEntry(page, name).getByRole("button", { name });
+  const popUp = page.getByRole("dialog", { name });
+
+  for (const zoom of [0, -2_000, 6_000]) {
+    await plant.click();
+    await expectBesideTheMiddle(page, popUp);
+    await page.mouse.move(x, y);
+    if (zoom !== 0) await page.mouse.wheel(0, zoom);
+    await page.mouse.down();
+    await page.mouse.move(x - 60, y + 30, { steps: 5 });
+    await page.mouse.up();
+
+    // The pop-up follows the plant's footprint on the ground.
+    for (const frames of [2, 8]) {
+      await page.evaluate(async (count) => {
+        for (let i = 0; i < count; i++)
+          await new Promise<void>((resolve) =>
+            requestAnimationFrame(() => {
+              resolve();
+            }),
+          );
+      }, frames);
+      const box = await popUp.boundingBox();
+      if (box === null) throw new Error("The plant has left the view.");
+      expect(Math.abs(box.x - POP_UP_OFFSET_PX - (x - 60))).toBeLessThan(2);
+      expect(Math.abs(box.y + box.height / 2 - (y + 30))).toBeLessThan(2);
+    }
+  }
+});
