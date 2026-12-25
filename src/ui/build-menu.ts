@@ -379,9 +379,10 @@ export function createBuildMenu(
       section.element.hidden = shown.length === 0;
       section.count(
         buildableNow(
-          shown.map(
-            ({ id }) => stocks.get(id) ?? { sets: 0, unlimited: false },
-          ),
+          // Shared maintenance spares count only on the Mass driver button.
+          shown
+            .filter((type) => !type.massDriver)
+            .map(({ id }) => stocks.get(id) ?? { sets: 0, unlimited: false }),
         ),
         BUILDABLE_NOW_MEANING,
       );
