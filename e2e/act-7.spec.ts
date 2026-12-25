@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { structurePopUp } from "./base-panel";
 import { loadSample } from "../test/sample-saves";
 import { loadPausedCampaign } from "./paused-campaign";
@@ -31,7 +32,7 @@ test("staff a hundred-person base by department and follow Community clocks", as
   await expect(jobs).toContainText("Dining and recreation · 48/100");
   await expect(jobs).toContainText("100 good · 90 required");
   await page.keyboard.press("Escape");
-  await button("Skip to next event").click();
+  await advanceToEvent(page);
   await expect(goal).toHaveText("Now Two programmes");
   await button("Crew jobs").click();
   await expect(jobs).toContainText("100 residents · 1m elapsed");
@@ -63,7 +64,7 @@ test("resume the interrupted Community clocks after restoring full meals", async
     .getByRole("button", { name: "Full rations" })
     .click();
   await page.keyboard.press("Escape");
-  await button("Skip to next event").click();
+  await advanceToEvent(page);
   await button("Crew jobs").click();
   await expect(jobs).toContainText("Last interruption: Half rations");
   await expect(jobs).not.toContainText("100 residents · 0m elapsed");

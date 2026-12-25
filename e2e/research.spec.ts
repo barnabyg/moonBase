@@ -1,5 +1,6 @@
+import { advanceToEvent } from "./advance-to-event";
 import { fileURLToPath } from "node:url";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { catalogue } from "../src/catalogue";
 import { structureEntry } from "./base-panel";
 import { fillColour, tokenColour } from "./meters";
@@ -12,21 +13,6 @@ import { fillColour, tokenColour } from "./meters";
 const telescopeSave = fileURLToPath(
   new URL("../test/saves/version-39.moonbase", import.meta.url),
 );
-
-/**
- * Waits until the game has drawn a frame. The game updates its interface in
- * each animation frame, and a callback added now runs after the game's.
- */
-async function nextFrame(page: Page): Promise<void> {
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          resolve();
-        });
-      }),
-  );
-}
 
 test("a Research Task started from the Research Tasks screen runs for its length and earns Science", async ({
   page,
@@ -73,13 +59,11 @@ test("a Research Task started from the Research Tasks screen runs for its length
   );
 
   // Skip from event to event until it is complete.
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const completed = notifications.getByText(
     "Regolith sample analysis complete, earning 5 Science",
   );
   for (let skips = 0; skips < 20 && !(await completed.isVisible()); skips++) {
-    await skip.click();
-    await nextFrame(page);
+    await advanceToEvent(page);
   }
   await expect(completed).toBeVisible();
   await expect(science).toHaveText("5");
@@ -182,13 +166,11 @@ test("three Research Tasks queue behind the one running, start in order by thems
   );
 
   // Skip from event to event: the next starts as the one running completes.
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const started = notifications.getByText(
     "Ice volatiles assay started from the queue",
   );
   for (let skips = 0; skips < 20 && !(await started.isVisible()); skips++) {
-    await skip.click();
-    await nextFrame(page);
+    await advanceToEvent(page);
   }
   await expect(started).toBeVisible();
   await expect(
@@ -242,15 +224,13 @@ test("the Research section shows the observing programme a telescope works on at
   await tasks.getByRole("button", { name: "Close" }).click();
 
   // Skip from event to event until the round is complete.
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const completed = page
     .getByRole("log", { name: "Notifications" })
     .getByText(
       `Night-sky survey: a round of observing complete, earning ${reward} Science`,
     );
   for (let skips = 0; skips < 40 && !(await completed.isVisible()); skips++) {
-    await skip.click();
-    await nextFrame(page);
+    await advanceToEvent(page);
   }
   await expect(completed).toBeVisible();
   await expect(science).toHaveText(String(70 + reward));

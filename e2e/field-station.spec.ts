@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test } from "@playwright/test";
 import { loadPausedCampaign } from "./paused-campaign";
 import {
@@ -26,7 +27,7 @@ test("a breakdown away revises the return time and brings the geologist home", a
   page,
 }) => {
   const button = await loadPausedCampaign(page, 1, stationFailureSave());
-  await button("Skip to next event").click();
+  await advanceToEvent(page);
   await button("Manage trip").click();
   const screen = page.getByRole("dialog", { name: "Expeditions" });
   await expect(screen).toContainText("Station failed");
@@ -35,15 +36,7 @@ test("a breakdown away revises the return time and brings the geologist home", a
   await screen.getByRole("button", { name: "Close" }).click();
   const home = page.getByText(/Recalled Rover home/).first();
   for (let i = 0; i < 80 && !(await home.isVisible()); i++) {
-    await button("Skip to next event").click();
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          requestAnimationFrame(() => {
-            resolve();
-          });
-        }),
-    );
+    await advanceToEvent(page);
   }
   await expect(home).toBeVisible();
 });

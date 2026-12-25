@@ -43,7 +43,7 @@ it("follows Science shortfall through an in-progress task without advancing time
   campaign.advance(1);
   const before = campaign.save();
   const waiting = milestoneStep(campaign.snapshot());
-  expect(waiting?.target.kind).toBe("skip");
+  expect(waiting?.target.kind).toBe("speed");
   expect(waiting?.text).toMatch(/120 more Science.+finishes in/);
   expect(campaign.save()).toBe(before);
 });

@@ -1,18 +1,18 @@
+import { advanceToEvent } from "./advance-to-event";
 import { landerTradeSave } from "../test/try-scenarios/campaign";
 import { loadPausedCampaign } from "./paused-campaign";
 import { expect, test, type Page } from "@playwright/test";
 
 // A second Rover, and an Expedition for each Rover (#355, ADR-0016).
 
-/** Clicks "Skip to next event" until the notification list shows the text. */
+/** Advances from event to event until the notification list shows the text. */
 async function skipUntil(page: Page, text: string | RegExp): Promise<void> {
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const notifications = page.getByRole("log", { name: "Notifications" });
   const shown = notifications.getByText(text);
   for (let skips = 0; skips < 60; skips++) {
     // The list is hidden, and so not found, until the first event.
     if ((await shown.count()) > 0) return;
-    await skip.click();
+    await advanceToEvent(page);
   }
   await expect(shown.first()).toBeVisible();
 }
@@ -92,7 +92,7 @@ test("a Rover bought on the Launch manifest lands, and with a second Robot two E
     if (/2 under way, next back in/.test((await line.textContent()) ?? "")) {
       break;
     }
-    await page.getByRole("button", { name: "Skip to next event" }).click();
+    await advanceToEvent(page);
   }
   await expect(line).toHaveText(/^Expedition 2 under way, next back in /);
   await expect(robots).toHaveText("2");

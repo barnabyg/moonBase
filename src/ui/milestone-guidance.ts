@@ -40,7 +40,7 @@ export type Destination =
         | "fieldwork"
         | "expeditions"
         | "send"
-        | "skip";
+        | "speed";
     };
 
 interface Step {
@@ -50,7 +50,7 @@ interface Step {
 }
 
 function wait(text: string): Step {
-  return { text, action: "Find Skip", target: { kind: "skip" } };
+  return { text, action: "Find speed", target: { kind: "speed" } };
 }
 
 function research(s: Snapshot, reason: string): Step {
@@ -693,7 +693,7 @@ function livingStep(s: Snapshot, goal: SustainGoal): Step | undefined {
   switch (goal) {
     case "food-for-everyone": {
       const first = harvestStep(s);
-      if (first?.target.kind !== "skip" || !stats.population.complete)
+      if (first?.target.kind !== "speed" || !stats.population.complete)
         return first;
       return jobStep(
         "supplies",

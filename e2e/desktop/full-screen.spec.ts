@@ -124,7 +124,7 @@ test("in fullscreen, Escape closes what it closes, and never leaves fullscreen",
   // Paused before anything else, and kept paused through the load (a loaded
   // Campaign keeps the speed): the save below reaches its last Milestone in
   // its first game-minute played, and that celebration must come only when
-  // the test skips to it, not while a slow step lets game time pass.
+  // the test resumes play, not while a slow step lets game time pass.
   const pause = window.getByRole("button", { name: "Pause" });
   await pause.click();
   await expect(pause).toHaveAttribute("aria-pressed", "true");
@@ -136,7 +136,7 @@ test("in fullscreen, Escape closes what it closes, and never leaves fullscreen",
 
   // A base with a battery bank, with every Milestone reached but power
   // storage, which the first game-minute played reaches, so the celebration
-  // that every Milestone is reached comes with the skip below.
+  // that every Milestone is reached comes with the speed change below.
   const save = JSON.parse(
     await readFile(join(samples, "version-40.moonbase"), "utf8"),
   ) as { state: { reachedMilestoneIds: readonly string[] } };
@@ -174,7 +174,7 @@ test("in fullscreen, Escape closes what it closes, and never leaves fullscreen",
   await expect(guide).toBeHidden();
 
   // The celebration.
-  await window.getByRole("button", { name: "Skip to next event" }).click();
+  await window.getByRole("button", { name: "20x" }).click();
   const celebration = window.getByRole("dialog", {
     name: "A permanent presence",
   });

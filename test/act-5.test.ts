@@ -137,7 +137,7 @@ it("compares two and four on 32 kg with immediate work and a three-day delay", (
       normal.snapshot().milestones.reachedIds.includes("first-discovery"),
     ).toBe(count === 4);
     if (count === 4)
-      expect(milestoneStep(normal.snapshot())?.action).toBe("Find Skip");
+      expect(milestoneStep(normal.snapshot())?.action).toBe("Find speed");
     normal.advance(9 * day - 240);
 
     expect(normal.snapshot().food.harvestedKilograms).toBe(32);

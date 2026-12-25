@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test, type Page } from "@playwright/test";
 import type { ScreenPoint } from "../src/render/renderer";
 import { structuresList } from "./base-panel";
@@ -151,9 +152,8 @@ test("the pop-up's Dismantle has the Robot take the Structure apart, and the pop
   page,
 }) => {
   const site = await planSolarArray(page);
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const structures = structuresList(page);
-  await skip.click();
+  await advanceToEvent(page);
   await expect(structures.getByRole("listitem")).toHaveText([
     /^Solar array Condition \d+% Dust coating/,
   ]);
@@ -179,7 +179,7 @@ test("the pop-up's Dismantle has the Robot take the Structure apart, and the pop
     "Dismantling the solar array",
   );
 
-  await skip.click();
+  await advanceToEvent(page);
   await expect(structures).toBeHidden();
   await expect(popUp).toBeHidden();
 });
@@ -194,13 +194,12 @@ test("clicking Regolith shielding over a Habitat opens the Habitat's pop-up, whi
     .click();
   await page.getByRole("tab", { name: "Build", exact: true }).click();
   const buildMenu = page.getByRole("complementary", { name: "Build menu" });
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const notifications = page.getByRole("log", { name: "Notifications" });
-  /** Clicks "Skip to next event" until the notification shows. */
+  /** Advances from event to event until the notification shows. */
   const skipUntil = async (notification: string) => {
     const shown = notifications.getByText(notification);
     for (let skips = 0; skips < 10 && !(await shown.isVisible()); skips++) {
-      await skip.click();
+      await advanceToEvent(page);
     }
     await expect(shown).toBeVisible();
   };

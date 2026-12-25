@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { loadPausedCampaign } from "./paused-campaign";
 import { expect, test } from "@playwright/test";
 import { sustainability } from "../test/try-scenarios/sustainability";
@@ -31,7 +32,7 @@ test("check the supply window, ration food and see the clock restart", async ({
     .getByRole("button", { name: "Half rations" })
     .click();
   await page.keyboard.press("Escape");
-  await button("Skip to next event").click();
+  await advanceToEvent(page);
   await button("Crew jobs").click();
   await expect(card).toContainText("Last interruption · Half rations");
   await expect(card).toContainText("0d 0h 0m elapsed");

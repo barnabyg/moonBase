@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test, type Page } from "@playwright/test";
 
 function collectConsoleErrors(page: Page): string[] {
@@ -22,21 +23,6 @@ async function readClockHours(page: Page): Promise<number> {
     throw new Error(`Unexpected game clock text: ${text ?? "(none)"}`);
   const [, day, hour] = match.map(Number);
   return ((day ?? 0) - 1) * 24 + (hour ?? 0);
-}
-
-/**
- * Waits until the game has drawn a frame. The game updates its interface in
- * each animation frame, and a callback added now runs after the game's.
- */
-async function nextFrame(page: Page): Promise<void> {
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          resolve();
-        });
-      }),
-  );
 }
 
 test("the game loads with no console errors and the clock advances", async ({
@@ -89,7 +75,7 @@ test("pause stops the clock and a faster speed runs it again", async ({
   await expect.poll(() => readClockHours(page)).toBeGreaterThan(paused + 1);
 });
 
-test("the status panel shows Daylight running out, and skipping jumps to Night", async ({
+test("the status panel changes from Daylight to Night at the start of Earth Day 9", async ({
   page,
 }) => {
   await page.goto("/");
@@ -101,14 +87,12 @@ test("the status panel shows Daylight running out, and skipping jumps to Night",
   await expect(lunation).toHaveText(/^Daylight · (8d|7d \d+h) left$/);
 
   // A Micrometeorite may strike first, and stop a skip on the way.
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   for (
     let skips = 0;
     skips < 10 && !(await lunation.textContent())?.startsWith("Night");
     skips++
   ) {
-    await skip.click();
-    await nextFrame(page);
+    await advanceToEvent(page);
   }
 
   await expect(page.getByRole("status", { name: "Game clock" })).toHaveText(

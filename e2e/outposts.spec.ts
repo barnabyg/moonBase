@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test, type Page } from "@playwright/test";
 import {
   parallelOutpostsSave,
@@ -48,7 +49,6 @@ test("the third towed load survives a file round trip and pays on unloading", as
   await screen.getByRole("button", { name: "Close" }).click();
   await skipTo(
     page,
-    button,
     /Remote research station: Commissioning complete, earned 180 Science/,
   );
   await open.click();
@@ -68,20 +68,12 @@ async function reload(page: Page, button: Button, file: string) {
   await button("Load").click();
   await (await chooser).setFiles(file);
 }
-async function skipTo(page: Page, button: Button, message: RegExp) {
+async function skipTo(page: Page, message: RegExp) {
   const receipt = page
     .getByRole("log", { name: "Notifications" })
     .getByText(message);
   for (let i = 0; i < 100 && !(await receipt.isVisible()); i++) {
-    await button("Skip to next event").click();
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) =>
-          requestAnimationFrame(() => {
-            resolve();
-          }),
-        ),
-    );
+    await advanceToEvent(page);
   }
   await expect(receipt).toBeVisible();
 }
@@ -113,12 +105,12 @@ test("a resupply file keeps the current result and restarts an idle station on u
   await expect(station).toContainText("Resupply in transit");
   await close.click();
   await reload(page, button, info.outputPath("supplies.moonbase"));
-  await skipTo(page, button, /Remote research station earned 90 Science/);
+  await skipTo(page, /Remote research station earned 90 Science/);
   await button("Manage trip").click();
   await expect(station).toContainText("Idle.");
   await expect(station).toContainText("Resupply in transit");
   await close.click();
-  await skipTo(page, button, /Remote research station: Resupply complete/);
+  await skipTo(page, /Remote research station: Resupply complete/);
   await open.click();
   await expect(station).toContainText(
     "Next result 90 Science at Earth Day 83, 02:45",

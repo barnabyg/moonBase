@@ -371,7 +371,7 @@ export const baseScenarios: readonly TryScenario[] = [
     steps: [
       "In Base find the Mass driver. Confirm the three 1,500 kg sections one by one. Click its name and choose Dismantle once to see the warning, then close without confirming.",
       "Order a shipment. Switch off and check that progress stops. Save and Load, then switch on.",
-      "Skip to next event until the orbital fabricator pays $200M. Check that the next order opens 10 Earth Days later.",
+      "Run at 20x until the orbital fabricator pays $200M. Check that the next order opens 10 Earth Days later.",
     ],
     save: massDriverSave,
   },
@@ -390,7 +390,7 @@ export const baseScenarios: readonly TryScenario[] = [
     title: "One day of research station coverage left and one resupply load",
     steps: [
       "In Expeditions check the next result, then resupply the Remote research station. Save and load while the Rover is away.",
-      "Skip to the 90 Science receipt. In Manage trip, check that the station is idle with supplies in transit. Skip to unloading and check the next result is due 30 Earth Days later.",
+      "Run at 20x until the 90 Science receipt. In Manage trip, check that the station is idle with supplies in transit. Run at 20x until unloading and check the next result is due 30 Earth Days later.",
     ],
     save: resupplySave,
   },
@@ -400,7 +400,7 @@ export const baseScenarios: readonly TryScenario[] = [
       "Surveyed lava tube skylight and three loads for the Remote research station",
     steps: [
       "Open Expeditions and choose Build Outpost at the skylight. Save and reload during the first trip.",
-      "Skip to the Foundation receipt. Send Installation, then Deploy remote research station. Look for 180 Science only on the final return.",
+      "Run at 20x until the Foundation receipt. Send Installation, then Deploy remote research station. Look for 180 Science only on the final return.",
     ],
     save: outpostSave,
   },
@@ -411,7 +411,7 @@ export const baseScenarios: readonly TryScenario[] = [
     steps: [
       "Open Launch manifest and find Orbital refuelling under Exports. Confirm once for $300M. Check that 200 kg of propellant remain.",
       "In Base, order one vault section at the Workshop. Let the spare Component finish, then check that the Workshop takes 650 kg of metals. Save and reload during production.",
-      "Use Skip to next event through Night. The Workshop finishes the eighth section after Daylight returns. Plan a Buried Habitat with the seven imported sections and one local section. Order a tank shell to build another tank with the spare cooler.",
+      "Run at 20x through Night. The Workshop finishes the eighth section after Daylight returns. Plan a Buried Habitat with the seven imported sections and one local section. Order a tank shell to build another tank with the spare cooler.",
     ],
     save: industrySave,
   },

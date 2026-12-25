@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { tryScenarios } from "../test/try-scenarios";
 import { dozenResidents, cropTeams } from "../test/arrival-trials";
 import { expect, test, type Page } from "@playwright/test";
@@ -37,8 +38,7 @@ test("finishes a dozen through a Lunation and rehires the same scientist", async
   const button = await openTrial(page, game.save());
   const goal = page.getByRole("status", { name: "Current Milestone" });
   await expect(goal).toHaveText("Now A dozen through a Lunation");
-  const skip = button("Skip to next event");
-  await skip.click();
+  await advanceToEvent(page);
   await expect(goal).toHaveText("Now Medical cover");
   const open = button("Launch manifest");
   const jobs = button("Crew jobs");
@@ -53,7 +53,7 @@ test("finishes a dozen through a Lunation and rehires the same scientist", async
   const log = page.getByRole("log", { name: "Notifications" });
   async function skipTo(event: string) {
     for (let i = 0; i < 80; i++) {
-      await skip.click();
+      await advanceToEvent(page);
       if ((await log.textContent())?.includes(event)) return;
     }
     await expect(log).toContainText(event);
@@ -142,7 +142,7 @@ test("a three-day delay leaves only the four-person crop team short", async ({
       i < 70 && (await goal.textContent()) !== "Now Recover water";
       i++
     )
-      await button("Skip to next event").click();
+      await advanceToEvent(page);
     await expect(goal).toHaveText("Now Recover water");
   }
 });
@@ -186,8 +186,7 @@ test("Arrival keeps a food warning visible while guiding a first shift, discover
   const status = page.getByRole("complementary", { name: "Status panel" });
   const goal = status.getByRole("status", { name: "Current Milestone" });
   await expect(goal).toHaveText("Now Prepare a berth");
-  const skip = button("Skip to next event");
-  await skip.click();
+  await advanceToEvent(page);
   await expect(goal).toHaveText("Now First shift");
   const toggle = status.getByText("Milestones", { exact: true });
   await toggle.click();
@@ -234,7 +233,7 @@ test("Arrival keeps a food warning visible while guiding a first shift, discover
     i < 60 && (await goal.textContent()) === "Now First food harvest";
     i++
   )
-    await skip.click();
+    await advanceToEvent(page);
   await expect(goal).toHaveText("Now Recover water");
   await button("Find project").click();
   await expect(

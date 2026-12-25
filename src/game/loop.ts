@@ -49,7 +49,7 @@ export interface GameLoop {
 export interface GameLoopOptions {
   /**
    * Hears the events of every game-minute the loop advances, in order,
-   * whether time runs or the player skips. It never pauses the game.
+   * whether time runs or a test advances to an event. It never pauses the game.
    */
   readonly onEvents?: (events: readonly GameEvent[]) => void;
 }

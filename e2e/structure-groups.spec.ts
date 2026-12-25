@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { dismantle, structuresList } from "./base-panel";
@@ -308,11 +309,10 @@ test("building a Structure puts it in its place in its group, folded or not, or 
   const structures = structuresList(page);
   const power = groupOf(page, "Power");
   const industry = groupOf(page, "Industry");
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   /** Skips to the next event until the target shows, up to a limit. */
   const skipUntil = async (target: Locator): Promise<void> => {
     for (let skips = 0; skips < 40 && !(await target.isVisible()); skips++) {
-      await skip.click();
+      await advanceToEvent(page);
     }
     await expect(target).toBeVisible();
   };
@@ -349,7 +349,7 @@ test("building a Structure puts it in its place in its group, folded or not, or 
   await expect(entriesOf(power).last()).toBeHidden();
 
   for (let skips = 0; skips < 40 && (await industry.count()) > 0; skips++) {
-    await skip.click();
+    await advanceToEvent(page);
   }
   const headings = structures.locator(":scope > details > summary");
   await expect(headings).toHaveText([/^Power\s*4(?!\d)/, /^Lights\s*1(?!\d)/]);

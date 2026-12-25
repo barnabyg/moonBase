@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test } from "@playwright/test";
 import { dismantle, structureEntries, structuresList } from "./base-panel";
 import { placeOnClearGround, planSolarArray } from "./placement";
@@ -92,9 +93,8 @@ test("dismantling a Structure has the Robot take it apart and return a spare Com
   page,
 }) => {
   await planSolarArray(page);
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const structures = structuresList(page);
-  await skip.click();
+  await advanceToEvent(page);
   await expect(structures.getByRole("listitem")).toHaveText([
     /^Solar array Condition \d+% Dust coating/,
   ]);
@@ -106,7 +106,7 @@ test("dismantling a Structure has the Robot take it apart and return a spare Com
   await expect(structures.getByRole("listitem")).toHaveText([
     /^Solar array Condition \d+% to be dismantled/,
   ]);
-  await skip.click();
+  await advanceToEvent(page);
   await expect(work).toHaveText("WorkNo work under way");
   await expect(structures).toBeHidden();
   await expect(page.getByRole("log", { name: "Notifications" })).toContainText(

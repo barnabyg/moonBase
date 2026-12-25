@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test } from "@playwright/test";
 import { dismantle, structuresList } from "./base-panel";
 import { placeOnClearGround } from "./placement";
@@ -22,11 +23,10 @@ test("the Mission Director moves from the Lander into a commissioned Habitat, wh
   await buildMenu.getByRole("button", { name: /Inflatable Habitat/ }).click();
   await placeOnClearGround(page);
   await page.getByRole("tab", { name: "Status", exact: true }).click();
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const notifications = page.getByRole("log", { name: "Notifications" });
-  await skip.click();
+  await advanceToEvent(page);
   await expect(notifications).toContainText("Solar array commissioned");
-  await skip.click();
+  await advanceToEvent(page);
   await expect(notifications).toContainText("Inflatable Habitat commissioned");
 
   const structures = structuresList(page);

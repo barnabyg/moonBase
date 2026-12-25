@@ -1,20 +1,6 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test, type Page } from "@playwright/test";
 import { freshSaveWith } from "../test/try-scenarios/save-editing";
-
-/**
- * Waits until the game has drawn a frame. The game updates its interface in
- * each animation frame, and a callback added now runs after the game's.
- */
-async function nextFrame(page: Page): Promise<void> {
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          resolve();
-        });
-      }),
-  );
-}
 
 /** A Campaign an hour in with Survey Expeditions unlocked, paused. */
 async function loadSurveyBase(page: Page): Promise<void> {
@@ -68,13 +54,11 @@ test("a Robot sent to the old landing site from the Expeditions screen brings ba
   await screen.getByRole("button", { name: "Close" }).click();
 
   // Skip from event to event until it is back.
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const back = notifications.getByText(
     /Expedition back from the old landing site with 15 spare Components, now in the base's stock/,
   );
   for (let skips = 0; skips < 200 && !(await back.isVisible()); skips++) {
-    await skip.click();
-    await nextFrame(page);
+    await advanceToEvent(page);
   }
   await expect(back).toBeVisible();
 

@@ -263,8 +263,8 @@ const statusPanel = createStatusPanel(
       case "expeditions":
         expeditions.open("water-ice");
         break;
-      case "skip":
-        topBar.focusSkip();
+      case "speed":
+        topBar.focusSpeed();
         break;
     }
   },
@@ -299,6 +299,13 @@ const placeTooltip = renderer && createPlaceTooltip(container, renderer);
 // `npm run try` starts the development server with a save to begin from (see
 // docs/trying-things.md). The production build leaves this out.
 if (import.meta.env.DEV) {
+  // Only automated browsers need to advance paused test scenarios.
+  if (navigator.webdriver) {
+    window.addEventListener("moonbase:advance-to-event", () => {
+      loop.skipToNextEvent();
+    });
+  }
+
   const tried = new URLSearchParams(window.location.search).get("try");
   if (tried !== null) {
     void fetch(`/.try/${tried}.moonbase`)
