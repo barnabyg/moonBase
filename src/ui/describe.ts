@@ -533,48 +533,25 @@ export function nextDesigns(
     .sort((a, b) => a.scienceCost - b.scienceCost);
 }
 
-/**
- * The Designs that earning more Science would put within reach: those the
- * player could unlock next that cost more than the Science they have, but
- * no more than that and the Science earned.
- */
-function designsBroughtWithinReach(
-  snapshot: Pick<Snapshot, "unlockedDesignIds" | "science"> &
-    Partial<Pick<Snapshot, "crew">>,
-  earned: number,
-): Design[] {
-  return nextDesigns(snapshot).filter(
-    (design) =>
-      design.scienceCost > snapshot.science &&
-      design.scienceCost <= snapshot.science + earned,
-  );
-}
-
-/**
- * Says what earning more Science, as a Research Task pays, would do for the
- * Designs the player could unlock next: bring some within reach, or else
- * leave them short of the cheapest still out of reach, and by how much.
- * Undefined once every Design the player could unlock next is affordable,
- * or there is none.
- */
+/** Compare each task on its own against nextDesigns, cheapest first. */
 export function describeScienceReach(
-  snapshot: Pick<Snapshot, "unlockedDesignIds" | "science"> &
-    Partial<Pick<Snapshot, "crew">>,
+  next: readonly Design[],
+  science: number,
   earned: number,
 ): string | undefined {
-  const within = designsBroughtWithinReach(snapshot, earned);
-  if (within.length > 0) {
-    return `Brings within reach: ${listInWords(within.map((design) => design.label))}`;
-  }
-  const afterwards = snapshot.science + earned;
-  const beyond = nextDesigns(snapshot).filter(
-    (design) => design.scienceCost > afterwards,
-  );
-  const [cheapest] = beyond;
-  if (cheapest === undefined) return undefined;
+  const unaffordable = next.filter((design) => design.scienceCost > science);
+  const [cheapest] = unaffordable;
+  if (!cheapest) return undefined;
+
+  const total = science + earned;
   const cost = cheapest.scienceCost;
-  const towards = beyond.filter((design) => design.scienceCost === cost);
-  return `Towards ${listInWords(towards.map((design) => design.label))} (${formatScience(cost)}): ${formatScience(cost - afterwards)} short after this task`;
+  const choices = unaffordable
+    .filter((design) => design.scienceCost <= Math.max(cost, total))
+    .map((design) => design.label);
+  const alternatives = listInWords(choices, "or");
+  return total >= cost
+    ? `With ${formatScience(total)} you could afford ${alternatives}.`
+    : `With ${formatScience(total)} you'd still need ${cost - total} more for ${alternatives}.`;
 }
 
 export function designOf(designId: string): Design | undefined {

@@ -52,28 +52,36 @@ test("the Tech Tree says what each Design unlocks, with what it does", async ({
   await expect(card).toContainText(`${tall.lightRadiusMetres} m`);
 });
 
-test("the Research Tasks screen says what Science buys next, and what each task's Science brings within reach or builds towards", async ({
+test("Research Tasks compare individual rewards even when queued", async ({
   page,
 }) => {
   await pause(page);
   await page.getByRole("button", { name: "Research Tasks" }).click();
   const research = page.getByRole("dialog", { name: "Research Tasks" });
-
+  await expect(research).toContainText(
+    "Spend Science in the Tech Tree to unlock Designs.",
+  );
   const next = research.getByRole("region", { name: "What Science buys next" });
   await expect(next).toContainText("Robots");
   await expect(next).toContainText("20 Science");
-  await expect(
-    research.getByRole("article", { name: "Dust levitation study" }),
-  ).toContainText(/Brings within reach: .*Robots/);
-  // One that pays too little on its own says what it builds towards, and
-  // how far short it leaves the player: 20 Science for the cheapest
-  // Designs, less the 5 it pays.
+  const dust = research.getByRole("article", { name: "Dust levitation study" });
+  await expect(dust).toContainText(
+    /With 20 Science you could afford .* or Robots\./,
+  );
   const small = research.getByRole("article", {
     name: "Regolith sample analysis",
   });
-  await expect(small).not.toContainText("Brings within reach");
-  await expect(small).toContainText(/Towards .*Robots.* \(20 Science\)/);
-  await expect(small).toContainText("15 Science short after this task");
+  const short = /With 5 Science you'd still need 15 more for .* or Robots\./;
+  await expect(small).toContainText(short);
+
+  await dust
+    .getByRole("button", { name: "Start Dust levitation study" })
+    .click();
+  await small
+    .getByRole("button", { name: "Queue Regolith sample analysis" })
+    .click();
+  await expect(small).toContainText("Queued 1");
+  await expect(small).toContainText(short);
 });
 
 test("the build menu says what each Structure does", async ({ page }) => {

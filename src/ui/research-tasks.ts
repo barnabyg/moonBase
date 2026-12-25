@@ -58,7 +58,7 @@ export function createResearchTasksScreen(
     title: "Research Tasks",
   });
   screen.lead.textContent =
-    "Science is earned by Research Tasks, and by the rounds of growing of Greenhouses and growing halls, and spent on the Tech Tree.";
+    "Each estimate adds just that task's reward to your current Science. Spend Science in the Tech Tree to unlock Designs.";
 
   // The one running, or how research works while none is.
   const now = document.createElement("section");
@@ -396,7 +396,7 @@ export function createResearchTasksScreen(
         );
         const reaches = done
           ? undefined
-          : describeScienceReach(snapshot, task.science);
+          : describeScienceReach(next, snapshot.science, task.science);
         setText(reach, reaches ?? "");
         reach.hidden = reaches === undefined;
         card.classList.toggle("task-card--running", isRunning);

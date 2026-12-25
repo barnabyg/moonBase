@@ -392,6 +392,15 @@ describe("the data catalogue", () => {
           ?.usePerEarthDayKilograms ?? Number.NaN) *
         (daylightEarthDays + nightEarthDays);
 
+      const description = designOf("water-electrolysis").description;
+      expect(description).toContain(
+        `${String(rateOf(recipe.inputs, "water-ice"))} kg of water ice per hour and ${String(recipe.drawKilowatts)} kW`,
+      );
+      expect(description).toContain(`${String(oxygen)} kg of oxygen per hour`);
+      expect(description).toContain(
+        `Regolith at ${String(extracted)} kg per hour for ${String(extraction.drawKilowatts)} kW`,
+      );
+
       expect(electrolysis).toHaveLength(1);
       expect(recipe.inputs.map((flow) => flow.resource)).toEqual([
         { kind: "bulk-resource", resourceId: "water-ice" },

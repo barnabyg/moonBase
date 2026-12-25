@@ -172,12 +172,15 @@ export function formatScience(science: number): string {
 }
 
 /** Joins phrases the way a sentence would, for example "a, b and c". */
-export function listInWords(phrases: readonly string[]): string {
+export function listInWords(
+  phrases: readonly string[],
+  conjunction: "and" | "or" = "and",
+): string {
   const items = [...phrases];
   const last = items.pop();
   return items.length === 0
     ? (last ?? "")
-    : `${items.join(", ")} and ${last ?? ""}`;
+    : `${items.join(", ")} ${conjunction} ${last ?? ""}`;
 }
 
 /**

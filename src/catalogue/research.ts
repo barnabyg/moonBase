@@ -714,7 +714,7 @@ export const designs: Catalogue["designs"] = [
     id: "water-electrolysis",
     label: "Water electrolysis",
     description:
-      "A Plant that melts water ice and splits the water into oxygen with power from the base, far faster than Regolith gives it up.",
+      "Spare ice after making drinking water? Use 0.5 kg of water ice per hour and 5 kW to make 0.4 kg of oxygen per hour. That frees the extraction plant for metals and silicon. Short on ice? Keep making oxygen from Regolith at 0.15 kg per hour for 4 kW.",
     category: "life-support",
     starting: false,
     scienceCost: 60,
