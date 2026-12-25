@@ -329,8 +329,8 @@ export const largePropellantPlant: StructureType = {
 };
 
 // A bucket wheel on a skid at the end of a conveyor, which digs a strip of
-// Regolith and sends it back to the stockpile: 30 kg an hour, three fifths of
-// the excavator's rate, but by itself and at Night too, so that the stock
+// Regolith and sends it back to the stockpile: 100 kg an hour, twice
+// the excavator's rate, by itself and at Night too, so that the stock
 // needn't run out while a large propellant plant (35 kg an hour) runs through
 // the Night. At 4 kW that is 912 kWh through a Night, over a large battery
 // bank, which is the price of digging in the dark. The Regolith goes in with
@@ -376,7 +376,7 @@ export const bucketWheelDigger: StructureType = {
       outputs: [
         {
           resource: { kind: "bulk-resource", resourceId: "regolith" },
-          kilogramsPerHour: 30,
+          kilogramsPerHour: 100,
         },
       ],
       drawKilowatts: 4,

@@ -397,7 +397,15 @@ describe("what npm run try can start the game in", () => {
     loaded.campaign.advance(6 * 60 + 24 * 60);
     const night = loaded.campaign.snapshot();
     expect(night.lunation.part).toBe("night");
-    expect(regolith(night)?.kilograms).toBeGreaterThan(5000 - 2 * 30);
+    // Leave room for a whole batch, plus consumption while it runs.
+    const output = catalogue.structureTypes.find(
+      ({ id }) => id === "bucket-wheel-digger",
+    )?.recipes?.[0]?.outputs[0];
+    if (!output || !("kilogramsPerHour" in output))
+      throw new Error("Missing digger output");
+    expect(regolith(night)?.kilograms).toBeGreaterThan(
+      5000 - 2 * output.kilogramsPerHour,
+    );
   });
 
   it("everything-unlocked has every Design unlocked", () => {

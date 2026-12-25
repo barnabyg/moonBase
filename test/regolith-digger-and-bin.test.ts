@@ -8,7 +8,13 @@ import {
 import { describeStructure } from "../src/ui/describe";
 import { structureDetails } from "../src/ui/structure-details";
 import { formatPlant, formatTank } from "../src/ui/structure-state";
-import { buildAll, scenario, scenarioOf, type Scenario } from "./scenario";
+import {
+  buildAll,
+  runUntil,
+  scenario,
+  scenarioOf,
+  type Scenario,
+} from "./scenario";
 import { changed } from "./worn";
 
 // A bucket-wheel digger and a Regolith bin, built from the starting stock, with
@@ -47,7 +53,7 @@ vi.mock("../src/catalogue", async (importOriginal) => {
 /** The figures the data catalogue is checked against. */
 const HEAP_HOLDS = 2000;
 const BIN_HOLDS = 3000;
-const DIGGER_KILOGRAMS_PER_HOUR = 30;
+const DIGGER_KILOGRAMS_PER_HOUR = 100;
 
 const solarSite: GroundPosition = { x: 20, y: 12 };
 const secondSolarSite: GroundPosition = { x: 20, y: 0 };
@@ -184,26 +190,29 @@ describe("a Regolith bin", () => {
 });
 
 describe("a bucket-wheel digger", () => {
-  it("digs Regolith by itself on power, and waits once the stock is full", () => {
+  it("waits for room for a whole batch and for spare power", () => {
     const game = scenario()
       .plan("solar-array", solarSite)
       .plan("solar-array", secondSolarSite)
       .plan("bucket-wheel-digger", diggerSite);
     buildAll(game);
-    const full = withRegolith(game, HEAP_HOLDS - 10);
-    for (
-      let hours = 0;
-      typed(full.state, "bucket-wheel-digger").plant?.stoppedFor?.reason !==
-      "output-full";
-      hours++
-    ) {
-      if (hours > 24) throw new Error("The digger never filled the stock.");
-      full.advance({ hours: 1 });
-    }
+    // Let the batch started on commissioning finish before setting the stock.
+    game.advance({ hours: 24 });
+    const full = withRegolith(game, HEAP_HOLDS - DIGGER_KILOGRAMS_PER_HOUR + 1);
+    full.advance({ hours: 1 });
     const digger = typed(full.state, "bucket-wheel-digger");
-    expect(digger.plant && formatPlant(digger.plant)).toMatch(
-      /^waiting for room to store it: Regolith is \d+\.\d of 2000 kg$/,
+    expect(digger.plant && formatPlant(digger.plant)).toBe(
+      "waiting for room to store it: Regolith is 1901.0 of 2000 kg",
     );
+
+    runUntil(game, "night");
+    const dark = withRegolith(game, 0);
+    dark.advance({ hours: 2 });
+    expect(typed(dark.state, "bucket-wheel-digger").plant).toMatchObject({
+      running: false,
+      stoppedFor: { reason: "night" },
+    });
+    expect(regolithOf(dark.state).kilograms).toBe(0);
   });
 
   it("goes on digging at Night with stored power, while the excavator is parked", () => {
@@ -214,13 +223,14 @@ describe("a bucket-wheel digger", () => {
       .plan("battery-bank", secondBatterySite)
       .plan("bucket-wheel-digger", diggerSite);
     buildAll(built);
-    for (let hours = 0; built.state.lunation.part !== "night"; hours++) {
-      if (hours > 30 * 24) throw new Error("Night never came.");
-      built.advance({ hours: 1 });
-    }
+    runUntil(built, "night");
     built.advance({ hours: 6 });
     const game = withRegolith(built, 0);
     game.advance({ minutes: 1 });
+    expect(
+      catalogue.structureTypes.find(({ id }) => id === "bucket-wheel-digger")
+        ?.recipes?.[0]?.drawKilowatts,
+    ).toBe(4);
     const before = regolithOf(game.state).kilograms;
     expect(excavatorActivity(game.state)).not.toBe("digging");
     expect(before).toBeLessThan(HEAP_HOLDS - 4 * DIGGER_KILOGRAMS_PER_HOUR);

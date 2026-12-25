@@ -1079,7 +1079,7 @@ export const designs: Catalogue["designs"] = [
       "Lights round a landing pad's edge, which switch on by themselves at Night, so that the Lander can be seen landing and unloading.",
     category: "mobility",
     starting: false,
-    scienceCost: 220,
+    scienceCost: 20,
     prerequisiteDesignIds: ["landing-pads", "tall-light-masts"],
   },
 ];

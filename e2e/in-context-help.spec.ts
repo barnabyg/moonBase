@@ -71,8 +71,10 @@ test("Research Tasks compare individual rewards even when queued", async ({
   const small = research.getByRole("article", {
     name: "Regolith sample analysis",
   });
-  const short = /With 5 Science you'd still need 15 more for .* or Robots\./;
-  await expect(small).toContainText(short);
+  const hint = small.locator(".task-card__reach");
+  await expect(small).toContainText("5 Science");
+  await expect(hint).toBeHidden();
+  await expect(hint).toBeEmpty();
 
   await dust
     .getByRole("button", { name: "Start Dust levitation study" })
@@ -81,7 +83,9 @@ test("Research Tasks compare individual rewards even when queued", async ({
     .getByRole("button", { name: "Queue Regolith sample analysis" })
     .click();
   await expect(small).toContainText("Queued 1");
-  await expect(small).toContainText(short);
+  await expect(small).toContainText("5 Science");
+  await expect(hint).toBeHidden();
+  await expect(hint).toBeEmpty();
 });
 
 test("the build menu says what each Structure does", async ({ page }) => {

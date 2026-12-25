@@ -551,19 +551,14 @@ export function describeScienceReach(
   science: number,
   earned: number,
 ): string | undefined {
-  const unaffordable = next.filter((design) => design.scienceCost > science);
-  const [cheapest] = unaffordable;
-  if (!cheapest) return undefined;
-
   const total = science + earned;
-  const cost = cheapest.scienceCost;
-  const choices = unaffordable
-    .filter((design) => design.scienceCost <= Math.max(cost, total))
+  const choices = next
+    .filter(
+      (design) => design.scienceCost > science && design.scienceCost <= total,
+    )
     .map((design) => design.label);
-  const alternatives = listInWords(choices, "or");
-  return total >= cost
-    ? `With ${formatScience(total)} you could afford ${alternatives}.`
-    : `With ${formatScience(total)} you'd still need ${cost - total} more for ${alternatives}.`;
+  if (!choices.length) return undefined;
+  return `With ${formatScience(total)} you could afford ${listInWords(choices, "or")}.`;
 }
 
 export function designOf(designId: string): Design | undefined {
