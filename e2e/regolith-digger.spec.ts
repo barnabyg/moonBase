@@ -55,7 +55,7 @@ test("the status panel shows Regolith against the heap's and the bin's limit, an
     doing(structureEntry(page, "Bucket-wheel digger")),
   ).toHaveAttribute(
     "title",
-    "making 30 kg of Regolith an hour from the ground",
+    "making 100 kg of Regolith an hour from the ground",
   );
   await expect(regolithRow(page)).toContainText(/\+\d+\.\d kg\/day/);
 });
@@ -83,7 +83,7 @@ test("the Guide says what the bin and the digger do, and the Launch manifest off
       name: "Bucket-wheel digger",
       exact: true,
     }),
-  ).toContainText("making 30 kg of Regolith an hour");
+  ).toContainText("making 100 kg of Regolith an hour");
   await guide.getByRole("button", { name: "Close" }).click();
 
   await page.getByRole("button", { name: "Launch manifest" }).click();
