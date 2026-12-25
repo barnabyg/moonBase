@@ -330,6 +330,10 @@ Upgrades now add up, and an upgrade takes the older Component off sale, so a Des
 
 [What the long-game play guide played with the solar array upgrades, at version 75](balancing-history.md#solar-array-upgrades-at-version-75) is in the balancing history.
 
+## Landing pad lights
+
+Seeing the Lander at Night costs 20 Science once the base has Landing pads and Tall Light Masts. The masts already cost 150 Science. At the old price of 220, lighting the pad alone cost more than three times the 60 Science for Rovers, which lets the base run a second Expedition. The new price leaves room for both.
+
 ## Types of Expedition
 
 **Survey Expeditions (#443).** By the time a Robot and Rover could spare six days for a haul, extraction often supplied more than the base needed. Surveys now find Deposits while earning Science. Keeping the Deposit assay survey with Survey Expeditions preserves its 80 Science and ten days of research. Removing the separate Prospecting Design saves 30 Science. With the 600 Science mining price, the pacing report at version 147 shows 348 Science on day 603.5. The next 455 covers both Cold-trap mining and Lunar greenhouses on day 678.5, leaving 3 Science. Propellant production follows on day 809.5.

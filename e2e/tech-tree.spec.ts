@@ -74,10 +74,10 @@ test("the Tech Tree draws every Design in one tree, and picking one says what it
   await expect(lights.getByRole("listitem")).toHaveText([
     "Large battery banks 25 Science",
     "Tall Light Masts 150 Science",
-    "Landing pad lights 220 Science",
+    "Landing pad lights 20 Science",
   ]);
   await expect(lights).toContainText(
-    "3 Designs, 395 Science in all; the base has 5 Science.",
+    "3 Designs, 195 Science in all; the base has 5 Science.",
   );
   // Picking one there picks it in the tree.
   await lights
