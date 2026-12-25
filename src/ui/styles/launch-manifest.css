@@ -14,8 +14,6 @@
   margin: 10px 0;
   padding: 5px;
   max-width: 100%;
-  color: var(--text);
-  background: #161b23;
   font: inherit;
 }
 .construction-imports td:last-child {

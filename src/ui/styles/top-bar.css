@@ -103,10 +103,30 @@
   cursor: not-allowed;
 }
 
+/* A native dropdown can open over a light surface outside its panel.
+   Give both the field and its options an opaque base. The system draws
+   the highlight as the player moves through the list. */
+select,
+select.panel-button,
+select optgroup,
+select option {
+  color: var(--text);
+  background-color: #161b23;
+}
+
+select:disabled,
+select.panel-button:disabled,
+select option:disabled {
+  color: var(--text-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
 .top-bar__full-screen[aria-pressed="true"] {
   border-color: var(--accent);
 }
 
+select:focus-visible,
 .top-bar button:focus-visible,
 .panel-button:focus-visible,
 .attention__line:focus-visible,
