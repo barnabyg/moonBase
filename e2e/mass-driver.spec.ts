@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { massDriverSave } from "../test/try-scenarios/base";
@@ -95,7 +96,7 @@ test("mass driver sections, paused shipment and next order survive save files", 
   await expect(driver).toContainText("Paused · switched off · 0 kW");
   await driver.getByRole("button", { name: "Switch on" }).click();
   for (let skips = 0; skips < 20; skips++) {
-    await button("Skip to next event").click();
+    await advanceToEvent(page);
     if ((await driver.textContent())?.includes("Next order")) break;
   }
   await expect(log).toContainText("Orbital fabricator paid $200M");

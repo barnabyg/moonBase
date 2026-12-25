@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test } from "@playwright/test";
 import { staffedLabSave } from "../test/try-scenarios/campaign";
 
@@ -40,7 +41,7 @@ test("host a visitor, finish a shift and send them home", async ({ page }) => {
     for (let i = 0; i < 60; i++) {
       if ((await log.isVisible()) && (await log.textContent())?.includes(text))
         return;
-      await button("Skip to next event").click();
+      await advanceToEvent(page);
     }
     await expect(log).toContainText(text);
   };

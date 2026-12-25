@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { advanceToEvent } from "./advance-to-event";
+import { expect, test, type Locator } from "@playwright/test";
 import { catalogue } from "../src/catalogue";
 import { structuresList } from "./base-panel";
 import { placeOnClearGround } from "./placement";
@@ -10,37 +11,20 @@ function perDay(millisieverts: number): string {
   return `+${millisieverts.toFixed(1)} a day`;
 }
 
-/**
- * Waits until the game has drawn a frame. The game updates its interface in
- * each animation frame, and a callback added now runs after the game's.
- */
-async function nextFrame(page: Page): Promise<void> {
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          resolve();
-        });
-      }),
-  );
-}
-
 test("Regolith shielding is printed over the Habitat the Mission Director lives in, cutting their dose rate", async ({
   page,
 }) => {
   await page.goto("/?seed=1");
   const panel = page.getByRole("complementary", { name: "Status panel" });
   const buildMenu = page.getByRole("complementary", { name: "Build menu" });
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const notifications = page.getByRole("log", { name: "Notifications" });
   const structures = structuresList(page);
   const radiationDose = panel.getByRole("status", { name: "Radiation Dose" });
 
-  /** Clicks "Skip to next event" until the target shows, checking only once a frame has drawn the skip. */
+  /** Advances from event to event until the target shows, checking only once a frame has drawn the skip. */
   const skipUntil = async (target: Locator) => {
     for (let skips = 0; skips < 10 && !(await target.isVisible()); skips++) {
-      await skip.click();
-      await nextFrame(page);
+      await advanceToEvent(page);
     }
     await expect(target).toBeVisible();
   };

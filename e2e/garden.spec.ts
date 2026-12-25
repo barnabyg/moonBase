@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { test, expect } from "@playwright/test";
 import { cropSave } from "../test/try-scenarios/campaign";
 import { gardenSave } from "../test/try-scenarios/garden";
@@ -38,7 +39,7 @@ test("commission a pressurised garden, lose the first sowing and harvest after r
   await button("Pause").click();
   const harvested = panel.getByText(/Harvested locally 192 kg/);
   for (let i = 0; i < 50 && !(await harvested.isVisible()); i++) {
-    await button("Skip to next event").click();
+    await advanceToEvent(page);
   }
   await expect(harvested).toBeVisible();
   await button("Crew jobs").click();

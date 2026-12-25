@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
@@ -24,14 +25,12 @@ async function tracksDrawn(page: Page): Promise<number> {
 
 /** Skips from event to event until a notification shows. */
 async function skipUntil(page: Page, notification: Locator): Promise<void> {
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   for (
     let skips = 0;
     skips < 60 && !(await notification.isVisible());
     skips++
   ) {
-    await skip.click();
-    await nextFrame(page);
+    await advanceToEvent(page);
   }
   await expect(notification).toBeVisible();
 }

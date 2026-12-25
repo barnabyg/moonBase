@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -27,9 +28,8 @@ function sampleReturnSave(): {
   };
 }
 
-/** Clicks "Skip to next event" until the notification list shows the text. */
+/** Advances from event to event until the notification list shows the text. */
 async function skipUntil(page: Page, text: string): Promise<void> {
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const notifications = page.getByRole("log", { name: "Notifications" });
   for (let skips = 0; skips < 40; skips++) {
     // The list is hidden, and so not found, until the first event.
@@ -39,7 +39,7 @@ async function skipUntil(page: Page, text: string): Promise<void> {
     ) {
       return;
     }
-    await skip.click();
+    await advanceToEvent(page);
   }
   await expect(notifications).toContainText(text);
 }

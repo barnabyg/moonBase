@@ -11,13 +11,13 @@ import type { FullScreen } from "./full-screen";
 import type { ChoiceResult } from "./refusal";
 
 export interface TopBar {
-  focusSkip(): void;
+  focusSpeed(): void;
   update(snapshot: Snapshot): void;
 }
 
 /**
  * The bar across the top of the screen: the game clock and the part of the
- * Lunation, the game speed and skipping to the next event, the Robot and
+ * Lunation, the game speed, the Robot and
  * human totals, the Funding balance beside the Launch manifest button, the
  * Science balance beside the buttons that open the Research Tasks and Tech
  * Tree screens, the buttons that open the Guide and the Mission Director's
@@ -76,14 +76,6 @@ export function createTopBar(
     speedGroup.append(button);
     return button;
   });
-  const skip = document.createElement("button");
-  skip.type = "button";
-  skip.className = "top-bar__skip";
-  skip.textContent = "Skip to next event";
-  skip.addEventListener("click", () => {
-    loop.skipToNextEvent();
-  });
-  speedGroup.append(skip);
 
   // The speed shown, so that a speed set from elsewhere, as the celebration
   // pauses the game, shows too, without touching the buttons every frame.
@@ -189,8 +181,10 @@ export function createTopBar(
   showSelectedSpeed();
 
   return {
-    focusSkip() {
-      skip.focus();
+    focusSpeed() {
+      speedButtons
+        .find((button) => button.dataset["speedId"] === loop.speed.id)
+        ?.focus();
     },
     update(snapshot) {
       jobs.hidden =

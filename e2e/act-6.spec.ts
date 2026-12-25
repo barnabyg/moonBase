@@ -13,8 +13,15 @@ test("follows Medical cover into sustainable expansion", async ({ page }) => {
   await expect(medics).toBeFocused();
   await medics.selectOption("1");
   await page.keyboard.press("Escape");
-  await button("Skip to next event").click();
+  await expect(
+    page.getByRole("button", { name: /Find Skip|Skip to next event/ }),
+  ).toHaveCount(0);
+  await button("20x").click();
   await expect(goal).toHaveText("Now Food for everyone");
+  await button("Pause").click();
+  await expect(page.getByRole("log", { name: "Notifications" })).toContainText(
+    "Milestone reached: Medical cover",
+  );
   await button("Crew jobs").click();
   await page.getByText("Sustainable population", { exact: true }).click();
   await expect(page.getByText(/Weakest occupied network/)).toBeVisible();

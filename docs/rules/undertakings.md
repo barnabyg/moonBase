@@ -38,4 +38,4 @@ From the repository root with dependencies installed, run
 npm.cmd run try -- garden
 ```
 
-Install the first three stages, assign one botanist, select Staple in the hall and confirm **Change now**. Run at 20x until four packs remain. Switch off and confirm the loss. Switch on and skip ahead until the first 192 kg harvest. Check **Results 1** in Crew jobs and **Results 2** after the next harvest.
+Install the first three stages, assign one botanist, select Staple in the hall and confirm **Change now**. Run at 20x until four packs remain. Switch off and confirm the loss. Switch on and run at 20x until the first 192 kg harvest. Check **Results 1** in Crew jobs and **Results 2** after the next harvest.

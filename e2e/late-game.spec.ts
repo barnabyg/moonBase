@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test, type Page } from "@playwright/test";
 import { LATE_GAME_SCIENCE, tryScenarios } from "../test/try-scenarios";
 import { doing, structureEntry } from "./base-panel";
@@ -85,11 +86,10 @@ test("a growing hall, built on the late base, says what it is doing and earns it
   // Its Assembly and commissioning, and then its round, are longer than an
   // expectation should wait for, even at 20x on a slow runner, so the game
   // stays paused and skips from event to event.
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const hall = structureEntry(page, "Growing hall");
   const growing = hall.filter({ hasText: "left of this round" });
   for (let skips = 0; skips < 60 && (await growing.count()) === 0; skips++) {
-    await skip.click();
+    await advanceToEvent(page);
   }
   await expect(hall).toContainText("growing");
   await expect(doing(hall)).toHaveAttribute(
@@ -98,7 +98,7 @@ test("a growing hall, built on the late base, says what it is doing and earns it
   );
   const round = page.getByText("Growing hall: a round of growing complete");
   for (let skips = 0; skips < 60 && !(await round.isVisible()); skips++) {
-    await skip.click();
+    await advanceToEvent(page);
   }
   await expect(round).toBeVisible();
 

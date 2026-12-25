@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test } from "@playwright/test";
 import { tryScenarios } from "../test/try-scenarios";
 import { placeOnClearGround } from "./placement";
@@ -40,13 +41,11 @@ test("a fresh game shows power storage as the current Milestone, and commissioni
   );
   await page.getByRole("tab", { name: "Status", exact: true }).click();
 
-  await page.getByRole("button", { name: "Find Skip" }).press("Enter");
+  await page.getByRole("button", { name: "Find speed" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeFocused();
   await expect(
-    page.getByRole("button", { name: "Skip to next event" }),
-  ).toBeFocused();
-  // Skip from event to event until the Milestone is reached, which stops
-  // the skip there.
-  const skip = page.getByRole("button", { name: "Skip to next event" });
+    page.getByRole("button", { name: /Find Skip|Skip to next event/ }),
+  ).toHaveCount(0);
   const notifications = page.getByRole("log", { name: "Notifications" });
   for (let skips = 0; skips < 30; skips++) {
     if (
@@ -56,7 +55,7 @@ test("a fresh game shows power storage as the current Milestone, and commissioni
     ) {
       break;
     }
-    await skip.click();
+    await advanceToEvent(page);
   }
 
   await expect(notifications).toContainText("Battery bank commissioned");

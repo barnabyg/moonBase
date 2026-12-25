@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test } from "@playwright/test";
 import { loadPausedCampaign } from "./paused-campaign";
 import { fieldworkSave } from "../test/try-scenarios/campaign";
@@ -17,15 +18,7 @@ test("send a geologist to a known Deposit and spend returned field evidence", as
   await screen.getByRole("button", { name: "Close" }).click();
   const back = page.getByText(/Field evidence returned/).first();
   for (let i = 0; i < 80 && !(await back.isVisible()); i++) {
-    await button("Skip to next event").click();
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          requestAnimationFrame(() => {
-            resolve();
-          });
-        }),
-    );
+    await advanceToEvent(page);
   }
   await expect(back).toBeVisible();
   await button("Research Tasks").click();

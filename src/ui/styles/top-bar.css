@@ -103,10 +103,6 @@
   cursor: not-allowed;
 }
 
-.top-bar__skip {
-  margin-left: 4px;
-}
-
 .top-bar__full-screen[aria-pressed="true"] {
   border-color: var(--accent);
 }

@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { structuresList } from "./base-panel";
@@ -43,14 +44,12 @@ async function pausedGameUnderWay(page: Page): Promise<Locator> {
   const commissioned = page
     .getByRole("log", { name: "Notifications" })
     .getByText("Solar array commissioned");
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   for (
     let skips = 0;
     skips < 10 && !(await commissioned.isVisible());
     skips++
   ) {
-    await skip.click();
-    await nextFrame(page);
+    await advanceToEvent(page);
   }
   await expect(commissioned).toBeVisible();
   await nextFrame(page);

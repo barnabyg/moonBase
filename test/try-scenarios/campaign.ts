@@ -743,7 +743,7 @@ export const campaignScenarios: readonly TryScenario[] = [
     title: "Community with 100 residents and two laboratories",
     steps: [
       "Pause. Open Milestones → Find Crew jobs. Set Botanists to assign and Engineers to assign to 1. Set Medics to assign to 6, including the exercise room.",
-      "Expand Community. Expect 48 residents served together and nine treatment beds required. Close and Skip to next event to reach Two programmes.",
+      "Expand Community. Expect 48 residents served together and nine treatment beds required. Close and resume play to reach Two programmes.",
       "Open Crew jobs → Community to check both clocks. Choose Half rations in an occupied vault and run a minute. Restore Full rations and watch both clocks restart.",
     ],
     save: () => communityBase(6).save(),
@@ -753,7 +753,7 @@ export const campaignScenarios: readonly TryScenario[] = [
     title: "Living off the Moon with twelve residents",
     steps: [
       "Pause, open Milestones and choose Find Crew jobs. Set Medics to assign to 1.",
-      "Close and Skip to next event. Medical cover should be reached and Food for everyone should appear.",
+      "Close and resume play. Medical cover should be reached and Food for everyone should appear.",
       "Open Crew jobs and expand Sustainable population to see recovery targets, opening stocks and the weakest occupied network.",
     ],
     save: () => livingBase(6, false).save(),
@@ -815,8 +815,8 @@ export const campaignScenarios: readonly TryScenario[] = [
     id: "field-station",
     title: "A geologist under cover as the field station breaks down",
     steps: [
-      "In Expeditions note the map return and last safe return. Close and skip to the next event.",
-      "Choose Manage trip to see the station failure, earlier map return and revised exposure deadline. Skip to events until the team comes home empty.",
+      "In Expeditions note the map return and last safe return. Close and run at 20x until the breakdown.",
+      "Choose Manage trip to see the station failure, earlier map return and revised exposure deadline. Run at 20x until the team comes home empty.",
       "Wait for Maintenance, then in Plan fieldwork compare Visit with Extend at Metals Deposit. Extend to bring back two records.",
     ],
     save: stationFailureSave,
@@ -826,7 +826,7 @@ export const campaignScenarios: readonly TryScenario[] = [
     title: "Both Deposits found, a resident geologist and an idle laboratory",
     steps: [
       "Open Expeditions → Plan fieldwork. Visit the Metals Deposit.",
-      "Skip to events until field evidence returns. In Research Tasks → Staffed projects start Field geology. Assign a scientist in Crew jobs.",
+      "Run at 20x until field evidence returns. In Research Tasks → Staffed projects start Field geology. Assign a scientist in Crew jobs.",
       "Revisit either Deposit or recall the team while away to see it return empty.",
     ],
     save: fieldworkSave,
@@ -878,7 +878,7 @@ export const campaignScenarios: readonly TryScenario[] = [
     steps: [
       "Open Crew jobs → Major undertakings. Install the three garden stages. Assign one botanist.",
       "Open Growing hall in Base. Choose Staple, Change now and confirm. Run at 20x until two packs are spent. Switch off and confirm, then switch on again.",
-      "Skip ahead until 192 kg is stored. Check Results in Crew jobs. Another retained harvest brings the count to two.",
+      "Run at 20x until 192 kg is stored. Check Results in Crew jobs. Another retained harvest brings the count to two.",
     ],
     save: () => gardenSave(cropSave()),
   },
@@ -922,7 +922,7 @@ export const campaignScenarios: readonly TryScenario[] = [
     steps: [
       "Open Launch manifest. Under Return to Earth, check that one passenger displaces 100 kg of metals worth $100M.",
       "Under Exports set metals to 0. Go back to Imports and choose Return for Nia Okafor. A second passenger needs propellant.",
-      "Close and Send the Lander. Skip until the Lander reaches Earth. Open Launch manifest and book Nia again. There should be three residents and berth 1 should be available for Nia.",
+      "Close and Send the Lander. Run at 20x until the Lander reaches Earth. Open Launch manifest and book Nia again. There should be three residents and berth 1 should be available for Nia.",
     ],
     save() {
       const residents = loadCampaign(crewResidentSave());
@@ -946,7 +946,7 @@ export const campaignScenarios: readonly TryScenario[] = [
     steps: [
       "Open Launch manifest and book one scientist. Check for 150 kg and remove them.",
       "Choose Suggest four with food. Expect 696 kg and 30 Earth Days of food. Close, select Send the Lander and choose Send empty.",
-      "Skip to next event until Earth departure. The manifest locks. Save and load, then skip to landing. Check the Crew vault for four occupants drawing 2 kW.",
+      "Run at 20x until Earth departure. The manifest locks. Save and load, then run at 20x until landing. Check the Crew vault for four occupants drawing 2 kW.",
     ],
     save: crewLaunchSave,
   },
@@ -968,7 +968,7 @@ export const campaignScenarios: readonly TryScenario[] = [
       "In Launch manifest, add one Rover. Check that Add is disabled. Remove the Rover and add it again.",
       "Close the manifest and choose Send the Lander. Choose Review Exports in the warning. Your Rover order should still be on Imports.",
       "Under Exports, set 100 kg of circuit boards for $300M. Reduce that to 60 kg and add 40 kg of samples for $350M. Send the Lander. It should leave without another warning.",
-      "Skip to Earth arrival and check for $350M in sales. After landing, the base has two Rovers and cannot order another.",
+      "Run at 20x until Earth arrival and check for $350M in sales. After landing, the base has two Rovers and cannot order another.",
     ],
     save: landerTradeSave,
   },

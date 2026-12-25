@@ -1,22 +1,8 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { advanceToEvent } from "./advance-to-event";
+import { expect, test, type Locator } from "@playwright/test";
 import { structuresList } from "./base-panel";
 import { fillColour, shownBefore, tokenColour } from "./meters";
 import { placeOnClearGround } from "./placement";
-
-/**
- * Waits until the game has drawn a frame. The game updates its interface in
- * each animation frame, and a callback added now runs after the game's.
- */
-async function nextFrame(page: Page): Promise<void> {
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          resolve();
-        });
-      }),
-  );
-}
 
 test("oxygen and water run down in the Habitat, warnings come without pausing the game, and the battery running flat at Night ends the Campaign", async ({
   page,
@@ -76,14 +62,12 @@ test("oxygen and water run down in the Habitat, warnings come without pausing th
   // Frames come slowly with software rendering in CI, so run at 20x to see
   // the clock move (as in startup.spec.ts).
   await twentyTimes.click();
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const notifications = page.getByRole("log", { name: "Notifications" });
 
-  /** Clicks "Skip to next event" until the target shows, checking only once a frame has drawn the skip. */
+  /** Advances from event to event until the target shows, checking only once a frame has drawn the skip. */
   const skipUntil = async (target: Locator) => {
     for (let skips = 0; skips < 10 && !(await target.isVisible()); skips++) {
-      await skip.click();
-      await nextFrame(page);
+      await advanceToEvent(page);
     }
     await expect(target).toBeVisible();
   };

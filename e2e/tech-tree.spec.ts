@@ -1,20 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { advanceToEvent } from "./advance-to-event";
+import { expect, test } from "@playwright/test";
 import { designInTree, pickDesign } from "./tech-tree";
-
-/**
- * Waits until the game has drawn a frame. The game updates its interface in
- * each animation frame, and a callback added now runs after the game's.
- */
-async function nextFrame(page: Page): Promise<void> {
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          resolve();
-        });
-      }),
-  );
-}
 
 test("the Tech Tree draws every Design in one tree, and picking one says what it costs, why it can't be unlocked yet and what it takes to get there", async ({
   page,
@@ -37,13 +23,11 @@ test("the Tech Tree draws every Design in one tree, and picking one says what it
     .getByRole("button", { name: "Start Regolith sample analysis" })
     .click();
   await research.getByRole("button", { name: "Close" }).click();
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const completed = notifications.getByText(
     "Regolith sample analysis complete, earning 5 Science",
   );
   for (let skips = 0; skips < 20 && !(await completed.isVisible()); skips++) {
-    await skip.click();
-    await nextFrame(page);
+    await advanceToEvent(page);
   }
   await expect(science).toHaveText("5");
 

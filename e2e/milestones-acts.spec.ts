@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { catalogue } from "../src/catalogue";
@@ -70,7 +71,6 @@ function milestonesSection(page: Page) {
     summary: panel.getByRole("status", { name: "Milestones summary" }),
     toggle: panel.getByText("Milestones", { exact: true }),
     notifications: page.getByRole("log", { name: "Notifications" }),
-    skip: page.getByRole("button", { name: "Skip to next event" }),
   };
 }
 
@@ -95,7 +95,7 @@ test("with the last Milestone reached, the panel shows the last Act, and says so
   await expect(section.next).toBeHidden();
   const before = await section.living.boundingBox();
 
-  await section.skip.click();
+  await advanceToEvent(page);
 
   await expect(section.notifications).toContainText(
     "Milestone reached: Power storage before the first Night",
@@ -162,7 +162,7 @@ test("with several Acts, reaching the Milestone that closes one moves the panel 
     ) {
       break;
     }
-    await section.skip.click();
+    await advanceToEvent(page);
   }
 
   await expect(section.notifications).toContainText(
@@ -196,7 +196,7 @@ test("with several Acts, a loaded save shows the Act its reached Milestones impl
   await load(page, saveWithReached(["power-storage"]));
   await expect(section.act).toHaveText("Act 2: Made-up");
   await expect(section.asks).toHaveText("Do what Act 2 asks.");
-  await section.skip.click();
+  await advanceToEvent(page);
   await expect(section.notifications).toBeVisible();
   await expect(section.notifications).not.toContainText("begins");
 

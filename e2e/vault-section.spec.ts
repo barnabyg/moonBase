@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { industrySave } from "../test/try-scenarios/base";
@@ -42,7 +43,7 @@ test("a vault section order and a fulfilled tanker offer survive the same save",
       (await log.textContent())?.includes("1 vault section")
     )
       break;
-    await button("Skip to next event").click();
+    await advanceToEvent(page);
   }
   await expect(log).toContainText("Workshop delivered 1 vault section");
 });

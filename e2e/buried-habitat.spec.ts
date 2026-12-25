@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test, type Page } from "@playwright/test";
 import { tryScenarios } from "../test/try-scenarios";
 import { dismantle, structureEntry } from "./base-panel";
@@ -155,7 +156,6 @@ test("the Mission Director moves from behind a water wall into a Buried Habitat:
   );
 
   // A Solar Particle Event multiplies the new rate as it does any other.
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const event = page
     .getByRole("complementary", { name: "Status panel" })
     .getByRole("status", { name: "Solar Particle Event" });
@@ -164,15 +164,7 @@ test("the Mission Director moves from behind a water wall into a Buried Habitat:
     skips < 60 && !(await event.textContent())?.includes("under way");
     skips++
   ) {
-    await skip.click();
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          requestAnimationFrame(() => {
-            resolve();
-          });
-        }),
-    );
+    await advanceToEvent(page);
   }
   await expect(event).toContainText("10× the dose rate");
   await expect(radiation(page)).toContainText(/\+0\.1 a day/);
@@ -199,7 +191,7 @@ test("the Mission Director can move into a bare Habitat, where the pop-up, the s
     "Living in the Inflatable Habitat",
   );
   await expect(radiation(page)).toContainText(/\+30\.0 a day, limit in 1d 2h/);
-  await page.getByRole("button", { name: "Skip to next event" }).click();
+  await advanceToEvent(page);
   await expect(page.getByRole("log", { name: "Notifications" })).toContainText(
     "Radiation Dose will reach the limit in",
   );

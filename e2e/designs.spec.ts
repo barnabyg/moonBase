@@ -1,21 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { advanceToEvent } from "./advance-to-event";
+import { expect, test } from "@playwright/test";
 import { catalogue } from "../src/catalogue";
 import { designInTree, pickDesign } from "./tech-tree";
-
-/**
- * Waits until the game has drawn a frame. The game updates its interface in
- * each animation frame, and a callback added now runs after the game's.
- */
-async function nextFrame(page: Page): Promise<void> {
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          resolve();
-        });
-      }),
-  );
-}
 
 test("Science from a Research Task unlocks a Design, whose Components then appear on the Launch manifest screen and its Structure in the build menu", async ({
   page,
@@ -60,13 +46,11 @@ test("Science from a Research Task unlocks a Design, whose Components then appea
     .getByRole("button", { name: "Start Seismic monitoring" })
     .click();
   await research.getByRole("button", { name: "Close" }).click();
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const completed = notifications.getByText(
     "Seismic monitoring complete, earning 30 Science",
   );
   for (let skips = 0; skips < 20 && !(await completed.isVisible()); skips++) {
-    await skip.click();
-    await nextFrame(page);
+    await advanceToEvent(page);
   }
   await expect(completed).toBeVisible();
   await expect(science).toHaveText("30");
@@ -157,13 +141,11 @@ test("Science unlocks Robots, and then a Robot is on the Launch manifest screen 
     .getByRole("button", { name: "Start Seismic monitoring" })
     .click();
   await research.getByRole("button", { name: "Close" }).click();
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const completed = notifications.getByText(
     "Seismic monitoring complete, earning 30 Science",
   );
   for (let skips = 0; skips < 20 && !(await completed.isVisible()); skips++) {
-    await skip.click();
-    await nextFrame(page);
+    await advanceToEvent(page);
   }
   await expect(completed).toBeVisible();
 

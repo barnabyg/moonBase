@@ -1,20 +1,6 @@
+import { advanceToEvent } from "./advance-to-event";
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
-
-/**
- * Waits until the game has drawn a frame. The game updates its interface in
- * each animation frame, and a callback added now runs after the game's.
- */
-async function nextFrame(page: Page): Promise<void> {
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          resolve();
-        });
-      }),
-  );
-}
+import { expect, test } from "@playwright/test";
 
 test("an Expedition started from the Expeditions screen comes back with water ice for the base's stock", async ({
   page,
@@ -42,15 +28,13 @@ test("an Expedition started from the Expeditions screen comes back with water ic
 
   // Skip from event to event: it leaves the map, then some Earth Days
   // later it is back, with other events on the way.
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const left = notifications.getByText(/Expedition left the map/);
   const back = notifications.getByText(
     /Expedition back with 200 kg of water ice/,
   );
   let sawLeave = false;
   for (let skips = 0; skips < 60 && !(await back.isVisible()); skips++) {
-    await skip.click();
-    await nextFrame(page);
+    await advanceToEvent(page);
     // Straight after the skip that took it off the map, it shows as away.
     if (!sawLeave && (await left.isVisible())) {
       sawLeave = true;

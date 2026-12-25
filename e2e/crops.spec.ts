@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test } from "@playwright/test";
 import { structureEntry, structurePopUp } from "./base-panel";
 import { cropSave } from "../test/try-scenarios/campaign";
@@ -66,18 +67,9 @@ test("fit a kit, confirm a change of round and restart a staffed crop after a lo
   await click("Switch on");
   await expect(panel).toContainText("1 pack of nutrients");
   await speed("Pause");
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const harvested = panel.getByText(/Harvested locally 24 kg/);
   for (let i = 0; i < 40 && !(await harvested.isVisible()); i++) {
-    await skip.click();
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) =>
-          requestAnimationFrame(() => {
-            resolve();
-          }),
-        ),
-    );
+    await advanceToEvent(page);
   }
   await expect(harvested).toBeVisible();
   await expect(panel).toContainText("Dietary variety until Earth Day");

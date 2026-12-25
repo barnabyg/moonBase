@@ -1,3 +1,4 @@
+import { advanceToEvent } from "./advance-to-event";
 import { expect, test, type Page } from "@playwright/test";
 import { catalogue } from "../src/catalogue";
 import { loadCampaign, type ExpeditionForecast } from "../src/simulation";
@@ -61,21 +62,6 @@ async function load(page: Page, file: SaveFile): Promise<void> {
   await (await chooser).setFiles(file);
 }
 
-/**
- * Waits until the game has drawn a frame. The game updates its interface in
- * each animation frame, and a callback added now runs after the game's.
- */
-async function nextFrame(page: Page): Promise<void> {
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => {
-          resolve();
-        });
-      }),
-  );
-}
-
 test("each type's row says the Rover's Condition, how long it will be away and the Condition it will come back at, and a worn Rover is away that much longer and comes back at that Condition", async ({
   page,
 }) => {
@@ -120,13 +106,11 @@ test("each type's row says the Rover's Condition, how long it will be away and t
 
   // It leaves the map for as long as the screen said, then comes back.
   const notifications = page.getByRole("log", { name: "Notifications" });
-  const skip = page.getByRole("button", { name: "Skip to next event" });
   const left = notifications.getByText(/Expedition left the map/);
   const back = notifications.getByText(/Expedition back with/);
   let sawLeave = false;
   for (let skips = 0; skips < 80 && !(await back.isVisible()); skips++) {
-    await skip.click();
-    await nextFrame(page);
+    await advanceToEvent(page);
     if (!sawLeave && (await left.isVisible())) {
       sawLeave = true;
       await expect(left).toHaveText(
