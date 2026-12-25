@@ -9,6 +9,7 @@ import {
 } from "@playwright/test";
 import { skipUntil } from "./skip-until";
 import { catalogue } from "../src/catalogue";
+import { loadCampaign } from "../src/simulation";
 import { CROWDED_LAUNCH_ITEMS } from "../test/crowded-catalogue";
 import { freshSaveWith, tryScenarios } from "../test/try-scenarios";
 import { useCrowdedCatalogue } from "./crowded";
@@ -313,6 +314,59 @@ function everythingUnlocked(): string {
   if (scenario === undefined) throw new Error("expected everything-unlocked");
   return scenario.save();
 }
+
+test("construction imports sort each group by Structure and keep the selected plan and its priority", async ({
+  page,
+}, testInfo) => {
+  const loaded = loadCampaign(everythingUnlocked());
+  if (!loaded.ok) throw new Error(loaded.message);
+  const { campaign } = loaded;
+  for (const [structureTypeId, x] of [
+    ["whipple-shielded-large-battery-bank", 30],
+    ["large-battery-bank", 45],
+  ] as const) {
+    expect(
+      campaign.planConstruction({ structureTypeId, position: { x, y: 25 } }).ok,
+    ).toBe(true);
+  }
+  await page.goto("/?seed=1");
+  await loadSave(page, testInfo, campaign.save());
+  await page
+    .getByRole("complementary", { name: "Work" })
+    .getByRole("listitem")
+    .filter({ hasText: /^Whipple-shielded large battery bank/ })
+    .getByRole("button", { name: "Import for construction" })
+    .click();
+  const screen = page.getByRole("dialog", { name: "Launch manifest" });
+  const picker = screen.getByRole("combobox", { name: "Structure to supply" });
+  const first = "Plan 1 · Whipple-shielded large battery bank";
+  const second = "Plan 2 · Large battery bank";
+  await expect(
+    picker.locator('optgroup[label="Waiting for components"] option'),
+  ).toHaveText([second, first]);
+  await expect(picker.locator("option:checked")).toHaveText(first);
+  const names = await picker
+    .locator('optgroup[label="One new structure"] option')
+    .allTextContents();
+  expect(names).toEqual(
+    expect.arrayContaining([
+      "Battery bank",
+      "Large battery bank",
+      "Whipple-shielded battery bank",
+      "Whipple-shielded large battery bank",
+    ]),
+  );
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en")));
+
+  // The first plan still gets its four modules before the second.
+  await expect(screen.getByText("Launch total: 960 kg, $203M.")).toBeVisible();
+  await screen.getByRole("button", { name: "Add missing components" }).click();
+  await expect(
+    screen.getByRole("status", { name: "Payload Mass" }),
+  ).toContainText("960");
+  await picker.selectOption({ label: second });
+  await expect(screen.getByText(/Launch total: 1800 kg/)).toBeVisible();
+});
 
 /** The Launch items whose rows are shown on the Imports tab, from the top. */
 async function rowsShown(screen: Locator): Promise<string[]> {
