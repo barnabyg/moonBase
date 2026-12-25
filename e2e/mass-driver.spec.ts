@@ -1,11 +1,20 @@
 import { advanceToEvent } from "./advance-to-event";
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { massDriverSave } from "../test/try-scenarios/base";
 import { structureEntry, structurePopUp } from "./base-panel";
 import { loadPausedCampaign } from "./paused-campaign";
 import { placeOnClearGround } from "./placement";
-import { freshSaveWith } from "../test/try-scenarios/save-editing";
+import {
+  addComponents,
+  freshSaveWith,
+} from "../test/try-scenarios/save-editing";
+
+async function expectIndustryCount(page: Page, count: number) {
+  await expect(
+    page.locator(".build-group > summary", { hasText: /^Industry/ }),
+  ).toHaveText(`Industry${count} can be built now from stock`);
+}
 
 test("Parts machining alone offers the Workshop but excludes the Mass driver from Industry", async ({
   page,
@@ -26,6 +35,38 @@ test("Parts machining alone offers the Workshop but excludes the Mass driver fro
     industry.getByRole("button", { name: /^Mass driver/ }),
   ).toHaveCount(0);
 });
+
+for (const workshops of [0, 1]) {
+  test(`Industry counts ${workshops} Workshop kits and excludes two shared spares`, async ({
+    page,
+  }) => {
+    await loadPausedCampaign(
+      page,
+      1,
+      freshSaveWith((state) => {
+        state.unlockedDesignIds.push(
+          "parts-machining",
+          "propellant-production",
+        );
+        for (const stock of state.stockpile.components) {
+          if (stock.componentId === "spare-component") stock.count = 2;
+        }
+        addComponents(state, [
+          { componentId: "machine-tool", count: workshops },
+          { componentId: "casting-furnace", count: workshops },
+        ]);
+      }),
+    );
+    await page.getByRole("tab", { name: "Build", exact: true }).click();
+    const industry = page.getByRole("group", { name: "Industry", exact: true });
+    await expectIndustryCount(page, workshops);
+    await expect(
+      industry.getByRole("button", {
+        name: "Mass driver 1 from shared spares",
+      }),
+    ).toBeVisible();
+  });
+}
 
 test("construction imports explain how to build a mass driver even with enough spares", async ({
   page,
@@ -72,7 +113,11 @@ test("a waiting mass driver needs spares without placing a second site", async (
     }),
   );
   await page.getByRole("tab", { name: "Build", exact: true }).click();
-  await page.getByRole("button", { name: /^Mass driver/ }).click();
+  const industry = page.getByRole("group", { name: "Industry", exact: true });
+  await expectIndustryCount(page, 0);
+  await industry
+    .getByRole("button", { name: "Mass driver 0 from shared spares" })
+    .click();
   await placeOnClearGround(page);
   await page
     .getByRole("complementary", { name: "Work" })
@@ -96,9 +141,9 @@ test("the six starting spares cover three mass drivers before any imports", asyn
     }),
   );
   await page.getByRole("tab", { name: "Build", exact: true }).click();
-  const option = page
-    .getByRole("complementary", { name: "Build menu" })
-    .getByRole("button", { name: /^Mass driver/ });
+  const industry = page.getByRole("group", { name: "Industry", exact: true });
+  await expectIndustryCount(page, 0);
+  const option = industry.getByRole("button", { name: /^Mass driver/ });
   await expect(option).toHaveAccessibleName("Mass driver 3 from shared spares");
   await expect(option).toHaveAttribute(
     "title",

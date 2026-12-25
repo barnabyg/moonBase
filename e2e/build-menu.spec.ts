@@ -45,7 +45,7 @@ function heading(label: string): RegExp {
 
 /**
  * Each shown group's heading number, and the sum of the badges of the
- * Structures it shows that the stock limits, by group label.
+ * Structures with limited stock, excluding shared spares, by group label.
  */
 function headingCounts(
   page: Page,
@@ -58,7 +58,7 @@ function headingCounts(
           const title = group.querySelector(":scope > summary");
           const badges = [
             ...group.querySelectorAll<HTMLElement>(
-              "button:not([hidden]) .build-menu__stock > span:first-child",
+              "button:not([hidden], .build-menu__option--driver) .build-menu__stock > span:first-child",
             ),
           ]
             .map((badge) => badge.textContent)

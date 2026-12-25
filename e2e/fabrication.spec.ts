@@ -3,12 +3,14 @@ import { fabricationSave } from "../test/try-scenarios/campaign";
 import { loadPausedCampaign } from "./paused-campaign";
 import { structureEntry } from "./base-panel";
 import { placeOnClearGround } from "./placement";
+import { chooseThinFilmPanels } from "./array-recipe";
+
 test("staff fabrication and install a local thin-film panel alongside an import", async ({
   page,
 }) => {
   const button = await loadPausedCampaign(page, 1, fabricationSave());
   const works = structureEntry(page, /^Array works/);
-  await works.getByRole("combobox").selectOption("thin-film-panels");
+  await chooseThinFilmPanels(works.getByRole("combobox"));
   await works.getByRole("button", { name: "Switch on" }).click();
   await button("Crew jobs").click();
   const jobs = page.getByRole("dialog", { name: "Crew jobs" });

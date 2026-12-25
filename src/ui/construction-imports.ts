@@ -157,7 +157,7 @@ export function createConstructionImports(
         ? [
             {
               value: "job-" + job.id,
-              label: `Plan ${index + 1} · ${type.label}`,
+              label: type.label,
               type,
               before: index,
             },
@@ -185,7 +185,7 @@ export function createConstructionImports(
         });
     }
     const key = JSON.stringify(
-      choices.map(({ value, label }) => [value, label]),
+      choices.map(({ value, label, before }) => [value, label, before]),
     );
     if (key !== optionsKey) {
       optionsKey = key;
@@ -195,9 +195,11 @@ export function createConstructionImports(
       planned.label = "Waiting for components";
       const fresh = document.createElement("optgroup");
       fresh.label = "One new structure";
-      for (const choice of choices) {
-        const group = choice.before === jobs.length ? fresh : planned;
-        group.append(new Option(choice.label, choice.value));
+      // Sort the menu only. Plan numbers and claims on stock follow Work order.
+      choices.sort((a, b) => a.label.localeCompare(b.label, "en"));
+      for (const { before, label, value } of choices) {
+        if (before === jobs.length) fresh.append(new Option(label, value));
+        else planned.append(new Option(`Plan ${before + 1} · ${label}`, value));
       }
       if (planned.childElementCount) select.append(planned);
       select.append(fresh);
