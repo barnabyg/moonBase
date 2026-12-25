@@ -130,7 +130,7 @@ export function createBuildMenu(
       button.type = "button";
       // What it does, on hover, so that the choice needs no other screen.
       button.title = [
-        designOf(type.designId)?.description,
+        type.massDriver ? undefined : designOf(type.designId)?.description,
         describeStructure(type),
         describeBuild(type),
       ]

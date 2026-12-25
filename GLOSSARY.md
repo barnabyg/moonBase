@@ -102,7 +102,7 @@ The fixed lump of Funding the Mission Director starts the Campaign with, before 
 _Avoid_: starting money, seed funding, budget
 
 **Mass driver**:
-A powered Structure that sends metals to an orbital fabricator for Funding. The Lander stays free for Earth traffic.
+A track that uses electromagnets to launch metals to an orbital fabricator for Funding. The Lander stays free for Earth traffic.
 
 **Orbital refuelling**:
 An optional sale of surplus propellant to a visiting tanker in lunar orbit. It pays Funding immediately without using the Lander's Return Mass.

@@ -349,11 +349,21 @@ export function describeStructure(type: StructureType): string {
   ].join(" ");
 }
 
+export const massDriverPurpose =
+  "A mass driver uses electromagnets to speed metals along a track and launch them to a factory in orbit. You earn Funding without using the Lander.";
+
+export function massDriverSections(
+  driver: NonNullable<StructureType["massDriver"]>,
+) {
+  const { sectionCount, sectionKilograms } = driver;
+  return `After commissioning, open Base → Mass driver and confirm ${sectionCount} track sections at ${sectionKilograms.toLocaleString("en-US")} kg of metals each (${(sectionCount * sectionKilograms).toLocaleString("en-US")} kg total).`;
+}
+
 /** The terms of a single shipment, shared by the Guide and build menu. */
 export function describeMassDriver(
   driver: NonNullable<StructureType["massDriver"]>,
 ): string {
-  return `In Base, confirm each of ${driver.sectionCount} sections at ${driver.sectionKilograms} kg of free metals apiece. Choose Order shipment to spend ${driver.shipmentKilograms} kg of metals. The orbital fabricator pays ${formatMillionDollars(driver.rewardMillions)} after ${driver.productiveHours} powered hours. Switching off, breaking down or losing power pauses the shipment. The base can take one order at a time and must wait ${driver.cooldownEarthDays} Earth Days after payment to order again. Dismantling loses the sections and must wait until any shipment finishes.`;
+  return `${massDriverPurpose} ${massDriverSections(driver)} Choose Order shipment to spend ${driver.shipmentKilograms} kg of metals. The orbital fabricator pays ${formatMillionDollars(driver.rewardMillions)} after ${driver.productiveHours} powered hours. Switching off, breaking down or losing power pauses the shipment. The base can take one order at a time and must wait ${driver.cooldownEarthDays} Earth Days after payment to order again. Dismantling loses the sections and must wait until any shipment finishes.`;
 }
 
 /** Says what a Structure is built from and how long the work takes. */
@@ -361,6 +371,8 @@ export function describeBuild(type: StructureType): string {
   const { sitePreparation, componentDelivery, assembly, commissioning } =
     type.stageHours;
   const hours = sitePreparation + componentDelivery + assembly + commissioning;
+  if (type.massDriver)
+    return `Built from ${formatComponents(type.components)} and local regolith. The foundation takes about ${formatHours(hours)} of work.`;
   return `Built from ${type.components.length === 0 ? "Regolith alone" : formatComponents(type.components)}, in about ${formatHours(hours)} of work.`;
 }
 

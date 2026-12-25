@@ -38,6 +38,7 @@ import {
   plural,
 } from "./format";
 import {
+  formatComponents,
   inSentence,
   machineLabel,
   resourceLabel,
@@ -458,7 +459,7 @@ function basicTopics(): { title: string; paragraphs: string[] }[] {
           type.massDriver === undefined
             ? []
             : [
-                `With Parts machining and Propellant production, build a mass driver under Industry. Connect it to a network with ${type.power.drawKilowatts} kW to spare. It ships metals without tying up the Lander or earning Export credit. ${describeMassDriver(type.massDriver)}`,
+                `With Parts machining and Propellant production, choose Build → Industry → Mass driver and click the map. The Robot uses ${formatComponents(type.components)} and local regolith for the foundation. Connect it to a network with ${type.power.drawKilowatts} kW to spare. Shipments earn no Export credit. ${describeMassDriver(type.massDriver)}`,
               ],
         ),
         `After Propellant production, open Launch manifest → Orbital refuelling. A tanker offers ${formatMillionDollars(catalogue.orbitalRefuelling.paymentMillionDollars)} for ${catalogue.orbitalRefuelling.kilograms} kg of free propellant, including ascent fuel, for ${catalogue.orbitalRefuelling.durationDays} Earth Days every ${catalogue.orbitalRefuelling.intervalDays} Earth Days from unlock. Confirm once for immediate Funding, even while the Lander is away. The offer protects lift fuel and planned sales. Skip it without penalty. Only Earth deliveries count towards Export Milestones.`,
