@@ -27,6 +27,64 @@ test("Parts machining alone offers the Workshop but excludes the Mass driver fro
   ).toHaveCount(0);
 });
 
+test("construction imports explain how to build a mass driver even with enough spares", async ({
+  page,
+}) => {
+  const button = await loadPausedCampaign(
+    page,
+    1,
+    freshSaveWith((state) => {
+      state.unlockedDesignIds.push("parts-machining", "propellant-production");
+    }),
+  );
+  await button("Launch manifest").click();
+  const dialog = page.getByRole("dialog", { name: "Launch manifest" });
+  await dialog.getByText("Import for construction", { exact: true }).click();
+  const picker = dialog.getByRole("combobox", { name: "Structure to supply" });
+  await picker.selectOption({ label: "Mass driver" });
+  await expect(dialog.getByText(/uses electromagnets/)).toBeVisible();
+  await expect(
+    dialog.getByText(/foundation needs 2 spare components/i),
+  ).toBeVisible();
+  await expect(
+    dialog.getByText(/Build → Industry → Mass driver/),
+  ).toBeVisible();
+  await expect(
+    dialog.getByText(/Base → Mass driver.*1,500 kg.*4,500 kg/),
+  ).toBeVisible();
+  await expect(dialog.getByText("All foundation parts covered.")).toBeVisible();
+  await expect(button("Add missing components")).toBeDisabled();
+  await picker.selectOption({ label: "Workshop" });
+  await expect(dialog.getByText(/uses electromagnets/)).toBeHidden();
+});
+
+test("a waiting mass driver needs spares without placing a second site", async ({
+  page,
+}) => {
+  await loadPausedCampaign(
+    page,
+    1,
+    freshSaveWith((state) => {
+      state.unlockedDesignIds.push("parts-machining", "propellant-production");
+      for (const stock of state.stockpile.components) {
+        if (stock.componentId === "spare-component") stock.count = 0;
+      }
+    }),
+  );
+  await page.getByRole("tab", { name: "Build", exact: true }).click();
+  await page.getByRole("button", { name: /^Mass driver/ }).click();
+  await placeOnClearGround(page);
+  await page
+    .getByRole("complementary", { name: "Work" })
+    .getByRole("button", { name: "Import for construction" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Launch manifest" });
+  await expect(dialog.getByText(/site is already on the map/)).toBeVisible();
+  await expect(dialog.getByText(/Build → Industry → Mass driver/)).toBeHidden();
+  await dialog.getByRole("button", { name: "Add missing components" }).click();
+  await expect(dialog.getByText("All foundation parts covered.")).toBeVisible();
+});
+
 test("the six starting spares cover three mass drivers before any imports", async ({
   page,
 }) => {

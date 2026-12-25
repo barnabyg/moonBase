@@ -10,7 +10,8 @@ import {
   type Snapshot,
 } from "../simulation";
 import { setText } from "./dom";
-import { componentLabel } from "./labels";
+import { massDriverPurpose, massDriverSections } from "./describe";
+import { componentLabel, formatComponents } from "./labels";
 import { formatMillionDollars } from "./format";
 
 /** Earlier plans get first claim on shared parts, as in the Work panel. */
@@ -77,7 +78,10 @@ export function constructionOrder(
   const funds = manifest.funds?.totalMillionDollars;
   let reason = "";
   if (unavailable) reason = "Some missing parts are unavailable for import.";
-  else if (!additions.size) reason = "All parts covered.";
+  else if (!additions.size)
+    reason = type.massDriver
+      ? "All foundation parts covered."
+      : "All parts covered.";
   else if (manifest.locked) reason = "Manifest locked until landing.";
   else if (mass > limit)
     reason = `Over the payload limit by ${mass - limit} kg.`;
@@ -106,6 +110,16 @@ export function createConstructionImports(
   summary.textContent = "Import for construction";
   const select = document.createElement("select");
   select.setAttribute("aria-label", "Structure to supply");
+  const help = document.createElement("div");
+  help.hidden = true;
+  const purpose = document.createElement("strong");
+  purpose.textContent = massDriverPurpose;
+  const steps = document.createElement("ol");
+  const foundation = document.createElement("li");
+  const placement = document.createElement("li");
+  const sections = document.createElement("li");
+  steps.append(foundation, placement, sections);
+  help.append(purpose, steps);
   const table = document.createElement("table");
   const header = table.createTHead().insertRow();
   for (const name of [
@@ -127,7 +141,7 @@ export function createConstructionImports(
   add.type = "button";
   add.className = "screen__button screen__button--primary";
   add.textContent = "Add missing components";
-  element.append(summary, select, table, note, add);
+  element.append(summary, select, help, table, note, add);
 
   let latest: Snapshot | undefined;
   let optionsKey = "";
@@ -191,7 +205,22 @@ export function createConstructionImports(
     }
     const choice = choices.find((c) => c.value === select.value);
     table.hidden = note.hidden = add.hidden = !choice;
+    const driver = choice?.type.massDriver;
+    help.hidden = !driver;
     if (!choice) return;
+    if (driver) {
+      setText(
+        foundation,
+        `Ordering parts here won’t place a mass driver. The foundation needs ${formatComponents(choice.type.components)} and local regolith. Import any missing spares or make them in a Workshop.`,
+      );
+      setText(
+        placement,
+        choice.before === jobs.length
+          ? "Close the manifest, choose Build → Industry → Mass driver and click the map. You can place it while waiting for spares."
+          : "Your site is already on the map. The Robot will resume work when the spares arrive.",
+      );
+      setText(sections, massDriverSections(driver));
+    }
     const plan = constructionOrder(snapshot, choice.type, choice.before);
     const next = JSON.stringify(plan.rows);
     if (next !== preview) {
