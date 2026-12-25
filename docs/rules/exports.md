@@ -17,7 +17,7 @@ The driver needs 20 kW for 48 productive hours. “Switch off” pauses it witho
 
 ## Orbital refuelling
 
-Unlock Propellant production and open Launch manifest → Exports. Under **Orbital refuelling**, a visiting tanker offers $300M for 1,000 kg of propellant including ascent fuel. The first offer opens at unlock, or on loading an older eligible Campaign. It closes exactly five Earth Days later. New windows open every 20 Earth Days from the first opening. You can ignore them without penalty.
+Unlock Propellant production and open Launch manifest → **Orbital refuelling**. A visiting tanker offers $300M for 1,000 kg of propellant including ascent fuel. The first offer opens at unlock, or on loading an older eligible Campaign. It closes exactly five Earth Days later. New windows open every 20 Earth Days from the first opening. The tab stays available between offers and shows when the next one opens. You can ignore them without penalty.
 
 Check the opening, closing and next opening times. The free stock excludes propellant set to sell and fuel needed for passengers, Exports aboard and pending loading. The panel shows how much would remain free or how much more stock and tank capacity you need. With 600 kg reserved for lift you need 1,600 kg in stock. Choose **Confirm refuelling** for immediate payment once per window. The panel reads Fulfilled and Notifications records the receipt. This works while the Lander is away and leaves the manifest unchanged. Only deliveries to Earth count towards Export Milestones.
 

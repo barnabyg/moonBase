@@ -15,10 +15,12 @@ test("a vault section order and a fulfilled tanker offer survive the same save",
   await workshop.getByRole("button", { name: /Order vault section/i }).click();
   await button("Launch manifest").click();
   const manifest = page.getByRole("dialog", { name: "Launch manifest" });
-  const exportsTab = manifest.getByRole("tab", { name: "Exports" });
-  await exportsTab.click();
+  const refuellingTab = manifest.getByRole("tab", {
+    name: "Orbital refuelling",
+  });
+  await refuellingTab.click();
   await button("Confirm refuelling").click();
-  const offer = manifest.getByRole("region", { name: "Orbital refuelling" });
+  const offer = manifest.getByRole("tabpanel", { name: "Orbital refuelling" });
   await expect(offer).toContainText("Fulfilled");
   await manifest.getByRole("button", { name: "Close", exact: true }).click();
   const download = page.waitForEvent("download");
@@ -31,7 +33,7 @@ test("a vault section order and a fulfilled tanker offer survive the same save",
     workshop.getByRole("button", { name: /Cancel unstarted/ }),
   ).toBeVisible();
   await button("Launch manifest").click();
-  await exportsTab.click();
+  await refuellingTab.click();
   await expect(offer).toContainText("Fulfilled");
   await expect(button("Confirm refuelling")).toBeDisabled();
   await manifest.getByRole("button", { name: "Close", exact: true }).click();
