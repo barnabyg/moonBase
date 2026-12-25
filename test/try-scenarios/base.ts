@@ -409,7 +409,7 @@ export const baseScenarios: readonly TryScenario[] = [
     title:
       "A Workshop, 3,000 kg of metals, two full propellant tanks and seven imported vault sections",
     steps: [
-      "Open Launch manifest and find Orbital refuelling under Exports. Confirm once for $300M. Check that 200 kg of propellant remain.",
+      "Open Launch manifest and choose the Orbital refuelling tab. Confirm once for $300M. Check that 200 kg of propellant remain.",
       "In Base, order one vault section at the Workshop. Let the spare Component finish, then check that the Workshop takes 650 kg of metals. Save and reload during production.",
       "Run at 20x through Night. The Workshop finishes the eighth section after Daylight returns. Plan a Buried Habitat with the seven imported sections and one local section. Order a tank shell to build another tank with the spare cooler.",
     ],

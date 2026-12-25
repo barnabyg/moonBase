@@ -66,6 +66,7 @@ export function createCameraControls(
   const controls = new MapControls(camera, canvas);
   controls.target.copy(initialFocus);
   controls.enableDamping = true;
+  followGround(camera, canvas, controls);
   controls.zoomToCursor = true;
   controls.minDistance = CLOSEST_ZOOM_METRES;
   controls.maxDistance = FARTHEST_ZOOM_METRES;
@@ -111,4 +112,68 @@ export function createCameraControls(
       }
     },
   };
+}
+
+/**
+ * MapControls pans at a fixed scale across the screen and its damping
+ * carries on after release. Instead, translate the view by the difference
+ * between the two points on the ground beneath the pointer.
+ */
+function followGround(
+  camera: THREE.PerspectiveCamera,
+  canvas: HTMLCanvasElement,
+  controls: MapControls,
+): void {
+  const right = new THREE.Vector3();
+  const forward = new THREE.Vector3();
+  const shift = new THREE.Vector3();
+  let previous: PointerEvent | undefined;
+
+  // MapControls still captures the pointer, handles touch and rotates
+  // with a modified left drag. Only replace its plain left-button pan.
+  canvas.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (event.button !== 0 || event.pointerType === "touch") return;
+      const rotate = event.ctrlKey || event.metaKey || event.shiftKey;
+      controls.mouseButtons.LEFT = rotate ? THREE.MOUSE.PAN : null;
+      previous = rotate ? undefined : event;
+    },
+    { capture: true },
+  );
+  canvas.addEventListener("lostpointercapture", () => {
+    previous = undefined;
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (previous?.pointerId !== event.pointerId || (event.buttons & 1) === 0)
+      return;
+
+    const bounds = canvas.getBoundingClientRect();
+    const distance = camera.position.distanceTo(controls.target);
+    const scale =
+      (2 * distance * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) /
+      bounds.height;
+    right.setFromMatrixColumn(camera.matrixWorld, 0);
+    forward.crossVectors(camera.up, right);
+    const tilt = controls.getPolarAngle();
+
+    // Project a screen offset at the focus distance onto the ground.
+    // Towards the horizon a single pixel can span the whole map. Limit
+    // perspective magnification there and in the sky to keep drags usable.
+    function offset(pointer: PointerEvent, sign: number): void {
+      const x = (pointer.clientX - bounds.left - bounds.width / 2) * scale;
+      const y = (bounds.top + bounds.height / 2 - pointer.clientY) * scale;
+      const factor =
+        sign / Math.max(2 / 3, 1 - (y * Math.sin(tilt)) / camera.position.y);
+      shift.addScaledVector(right, factor * x);
+      shift.addScaledVector(forward, (factor * y) / Math.cos(tilt));
+    }
+
+    shift.set(0, 0, 0);
+    offset(previous, 1);
+    offset(event, -1);
+    controls.target.add(shift);
+    camera.position.add(shift);
+    previous = event;
+  });
 }
