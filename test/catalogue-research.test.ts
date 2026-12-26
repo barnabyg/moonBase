@@ -87,6 +87,13 @@ describe("the data catalogue", () => {
     ).toBe(true);
   });
 
+  it("opens Automated experiments directly after Propellant production", () => {
+    const lab = catalogue.designs.find(
+      ({ id }) => id === "automated-experiments",
+    );
+    expect(lab?.prerequisiteDesignIds).toEqual(["propellant-production"]);
+  });
+
   it("has Designs with unique ids and labels, each with a description, one of the six categories, a whole Science cost and prerequisites the Tech Tree has", () => {
     const { designs } = catalogue;
     const ids = new Set(designs.map((design) => design.id));

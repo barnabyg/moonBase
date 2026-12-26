@@ -49,7 +49,7 @@ export const telescope: StructureType = {
   telescope: true,
 };
 
-// Act 4: a pressure module of experiment racks that robotic arms tend, so that the
+// A pressure module of experiment racks that robotic arms tend, so that the
 // Research Task running advances 2.3 times as fast while it has its power, water
 // and oxygen (ADR-0009). It changes no Research Task: it adds 1.3 game-minutes to
 // the one running for each game-minute it is supplied, so a lab supplied all

@@ -123,10 +123,10 @@ export function experimentsLabSave(): string {
       state.unlockedDesignIds.push(
         "large-battery-banks",
         "molten-regolith-electrolysis",
-        "large-propellant-production",
-        "precision-optics",
-        "automated-experiments",
+        "cold-trap-mining",
+        "propellant-production",
       );
+      state.science = 20;
       addComponents(state, [
         ...EXPERIMENTS_LAB_SITES.flatMap(([id]) => componentsOf(id)),
         ...componentsOf("experiments-lab"),
@@ -140,6 +140,8 @@ export function experimentsLabSave(): string {
   );
   if (!loaded.ok) throw new Error(loaded.message);
   const { campaign } = loaded;
+  const unlocked = campaign.unlockDesign("automated-experiments");
+  if (!unlocked.ok) throw new Error(unlocked.message);
   for (const [structureTypeId, position] of EXPERIMENTS_LAB_SITES) {
     const planned = campaign.planConstruction({ structureTypeId, position });
     if (!planned.ok) throw new Error(planned.message);

@@ -59,7 +59,7 @@ At Night the optical telescope's pier, fork and tube stand out even far from the
 
 **Unspent Science.** With nothing queued, the Research section's Queued line says when the base's Science would unlock a Design, by name if there is one and how many otherwise, such as "Science for 3 Designs", picked out in the accent colour. Research Tasks cost no Science, so only the Tech Tree counts.
 
-**An automated experiments lab** makes the Research Task running advance faster while it is supplied, a game-minute more for every game-minute for each lab (see [Plants](plants.md)), so a base can shorten the long Research Tasks of Act 4 by building out its power and life support.
+**An automated experiments lab** can speed up research before Large propellant production. Unlock Propellant production, then spend 20 Science on Automated experiments under Industry. The Tech Tree and Guide explain this route. Order two lab modules and four experiment racks on one Launch (1,800 kg, $3,150M including the fee) and build the lab under Science. Each fully supplied lab at full Condition adds 1.3 game-minutes of progress per game-minute to the running Research Task. One gives ×2.3 and two give ×3.6. See [Plants](plants.md) for power and supplies.
 
 **An infrared telescope** earns Science by rounds of its own survey at Night, far from the base's lights and cooled by its propellant (see [Plants](plants.md)), so a late base can turn Funding, propellant and power into Science.
 

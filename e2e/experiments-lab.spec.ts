@@ -48,7 +48,7 @@ test("the Research Tasks screen and the Base panel say how fast an automated exp
     name: "Research Task running",
   });
   await expect(running).toContainText("Solar wind volatiles survey");
-  await expect(running).toContainText("left at ×2");
+  await expect(running).toContainText("left at ×2.3");
   await expect(running).toContainText(
     "1 automated experiments lab speeding it up",
   );

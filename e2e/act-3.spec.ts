@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { pickDesign } from "./tech-tree";
 import { tryScenarios } from "../test/try-scenarios";
 
 // Act 3, on the real data catalogue, as the player meets it.
@@ -30,6 +31,36 @@ async function loadAct3(page: Page): Promise<void> {
     "Act 3: Scale",
   );
 }
+
+test("Propellant production opens the lab before Large propellant production and one Launch can supply it", async ({
+  page,
+}) => {
+  await loadAct3(page);
+  await page.getByRole("button", { name: "Tech Tree" }).click();
+  const tree = page.getByRole("dialog", { name: "Tech Tree" });
+  const lab = await pickDesign(tree, "Automated experiments");
+  await expect(lab).toContainText("×2.3");
+  await lab
+    .getByRole("button", { name: "Unlock Automated experiments" })
+    .click();
+  await tree.getByRole("button", { name: "Close" }).click();
+  await expect(
+    page.getByRole("status", { name: "Science", exact: true }),
+  ).toHaveText("380");
+
+  await page.getByRole("button", { name: "Launch manifest" }).click();
+  const dialog = page.getByRole("dialog", { name: "Launch manifest" });
+  await dialog.getByText("Import for construction", { exact: true }).click();
+  const picker = dialog.getByRole("combobox", { name: "Structure to supply" });
+  await picker.selectOption({ label: "Automated experiments lab" });
+  await expect(
+    dialog.getByText("Launch total: 1800 kg, $3150M."),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: "Add missing components" }).click();
+  await expect(
+    dialog.getByRole("status", { name: "Payload Mass" }),
+  ).toContainText("1800");
+});
 
 test("the Exports tab shows a Return Mass raised by the propellant in stock, and refuses more than that", async ({
   page,
