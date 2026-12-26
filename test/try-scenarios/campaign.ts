@@ -980,7 +980,7 @@ export const campaignScenarios: readonly TryScenario[] = [
       'Type "telescope" in the box. Check that Telescope optics appears under Science.',
       "Press + on one of them: the bars and the box stay in sight, and the rows don't move.",
       "Press Clear to see all Science parts again, then select All to see every category.",
-      "Close it. The build menu lists its Structures under the Base panel's groups, from Habitats to Science, and those with 0 beside them are dimmed with a dashed border. Each group's heading number is the sum of the numbers beside its Structures, leaving out dashes and shared spares for Mass drivers. Fold Power: it stays folded after a reload.",
+      "Close it. The build menu lists its Structures under the Base panel's groups, from Habitats to Science, and those with 0 beside them are dimmed with a dashed border. Each group's heading number is the sum of the numbers beside its Structures, leaving out dashes and shared spares for Mass drivers. Power counts battery modules only once even when both cabinets are in stock. Fold Power: it stays folded after a reload.",
     ],
     save: () => freshSaveWith(unlockEverything),
   },

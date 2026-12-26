@@ -8,12 +8,6 @@ export {
   SOLAR_ARRAY_ID,
   solarArraysInStock,
 } from "./solar-arrays";
-export {
-  batteryBankKind,
-  hasDesignsFor,
-  canShieldBatteryBanks,
-  isInBuildMenu,
-} from "./battery-banks";
 export { removalDose, medicalRemoval, bonusPercent } from "./careers";
 export { survival } from "./crew-supplies";
 export { BERTHS, vaultDrawKilowatts } from "./vault";
@@ -75,6 +69,7 @@ export { habitatDoseRate } from "./radiation";
 export { baysTaken } from "./parking";
 export {
   findStructureType,
+  hasDesignsFor,
   habitatUnder,
   shieldingOver,
   waterWallOver,

@@ -40,8 +40,8 @@ export interface BuildOptionStock {
 /**
  * How many items a group of the build menu could build now, as its heading
  * shows: the sum of how many of each Structure the base's stock can supply.
- * The caller excludes shared Mass driver spares. Skip Regolith-only builds
- * here because stock never limits them.
+ * The caller counts battery modules once and excludes shared Mass driver
+ * spares. Skip Regolith-only builds here because stock never limits them.
  */
 export function buildableNow(options: readonly BuildOptionStock[]): number {
   return options.reduce(

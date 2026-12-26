@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { catalogue } from "../src/catalogue";
-import { isInBuildMenu, isOnSale } from "../src/simulation";
+import { buildAll, scenario, scenarioOf } from "./scenario";
+import {
+  addComponents,
+  saveWith,
+  unlockEverything,
+} from "./try-scenarios/save-editing";
+import {
+  loadCampaign,
+  hasDesignsFor,
+  isOnSale,
+  isPlannedAsItself,
+} from "../src/simulation";
 import { findStructureType } from "../src/simulation/construction";
 
 const structureType = (id: string) => {
@@ -29,13 +40,70 @@ describe("the battery banks", () => {
     ]);
   });
 
-  it("gives only the plain ones an entry in the build menu, the cabinet being a choice made in placing one", () => {
-    expect(
-      catalogue.structureTypes
-        .filter((type) => type.batteryBank !== undefined)
-        .filter(isInBuildMenu)
-        .map(({ id }) => id),
-    ).toEqual(["battery-bank", "large-battery-bank"]);
+  it.each([
+    ["large-battery-banks", "whipple-shielding"],
+    ["whipple-shielding", "large-battery-banks"],
+  ])(
+    "offers each cabinet separately when %s is unlocked before %s",
+    (first, second) => {
+      const banks = (designs: string[]) =>
+        catalogue.structureTypes
+          .filter((type) => type.batteryBank !== undefined)
+          .filter(isPlannedAsItself)
+          .filter((type) => hasDesignsFor(type, designs))
+          .map(({ id }) => id);
+      const unlocked = ["battery-banks"];
+      expect(banks(unlocked)).toEqual(["battery-bank"]);
+      unlocked.push(first);
+      expect(banks(unlocked)).toEqual([
+        "battery-bank",
+        first === "large-battery-banks"
+          ? "large-battery-bank"
+          : "whipple-shielded-battery-bank",
+      ]);
+      unlocked.push(second);
+      expect(banks(unlocked)).toEqual([
+        "battery-bank",
+        "whipple-shielded-battery-bank",
+        "large-battery-bank",
+        "whipple-shielded-large-battery-bank",
+      ]);
+    },
+  );
+
+  it("retains each built and planned cabinet across a save and reload", () => {
+    const game = buildAll(scenario().plan("battery-bank", { x: 20, y: 12 }));
+    game.plan("battery-bank", { x: 30, y: 12 });
+    const unlocked = loadCampaign(
+      saveWith(game.campaign, (state) => {
+        unlockEverything(state);
+        addComponents(
+          state,
+          structureType("whipple-shielded-large-battery-bank").components,
+        );
+      }),
+    );
+    if (!unlocked.ok) throw new Error(unlocked.message);
+    const mixed = buildAll(
+      scenarioOf(unlocked.campaign).plan(
+        "whipple-shielded-large-battery-bank",
+        { x: 20, y: 45 },
+      ),
+    );
+    mixed.plan("large-battery-bank", { x: 32, y: 45 });
+    mixed.plan("whipple-shielded-battery-bank", { x: 20, y: 30 });
+    const loaded = loadCampaign(mixed.campaign.save());
+    if (!loaded.ok) throw new Error(loaded.message);
+    const { structures, constructions } = loaded.campaign.snapshot();
+    expect(structures.map((s) => s.structureTypeId)).toEqual([
+      "battery-bank",
+      "battery-bank",
+      "whipple-shielded-large-battery-bank",
+    ]);
+    expect(constructions.map((s) => s.structureTypeId)).toEqual([
+      "large-battery-bank",
+      "whipple-shielded-battery-bank",
+    ]);
   });
 
   it("builds a Whipple-shielded large battery bank as a large battery bank in a large Whipple-shielded cabinet, which a strike takes a quarter as much from", () => {

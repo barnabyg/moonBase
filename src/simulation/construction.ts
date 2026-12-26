@@ -211,6 +211,16 @@ export function footings(site: Footings): Footing[] {
   return [...site.structures, ...site.constructions, ...site.dismantlings];
 }
 
+/** Whether every Design a type of Structure needs is unlocked. */
+export function hasDesignsFor(
+  type: StructureType,
+  unlockedDesignIds: readonly string[],
+): boolean {
+  return [type.designId, ...(type.alsoNeedsDesignIds ?? [])].every((id) =>
+    unlockedDesignIds.includes(id),
+  );
+}
+
 /**
  * The data catalogue's Structure types by id, as Structure types are looked
  * up many times a game-minute. Built again whenever the list of them is a
