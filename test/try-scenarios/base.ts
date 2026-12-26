@@ -365,6 +365,32 @@ export function massDriverSave(): string {
 
 export const baseScenarios: readonly TryScenario[] = [
   {
+    id: "power-upgrades",
+    title: "Two older solar arrays and parts for a shielded large battery bank",
+    steps: [
+      "Open Build → Power. Of the four battery banks, only the plain small one and the Whipple-shielded large one have all their parts.",
+      "Plan the Whipple-shielded large battery bank near the Workshop. Select one solar array and order a dust screen for one spare Component. Leave the other array alone.",
+      "Run at 20x until the Robot finishes both jobs. Save and load. Check the large bank is shielded, the original bank is plain and only the chosen array has a screen.",
+    ],
+    save() {
+      const base = loadCampaign(workshopBaseSave());
+      if (!base.ok) throw new Error(base.message);
+      return saveWith(base.campaign, (state) => {
+        state.unlockedDesignIds.push(
+          "large-battery-banks",
+          "whipple-shielding",
+          "dust-sealed-solar-arrays",
+          "electrodynamic-dust-screens",
+        );
+        addComponents(state, [
+          ...(findStructureType("whipple-shielded-large-battery-bank")
+            ?.components ?? []),
+          { componentId: catalogue.maintenance.spareComponentId, count: 1 },
+        ]);
+      });
+    },
+  },
+  {
     id: "mass-driver",
     title:
       "A mass driver with 5,500 kg of metals ready for installation and shipping",
