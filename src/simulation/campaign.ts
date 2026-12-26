@@ -146,7 +146,12 @@ import {
   minutesUntilLimitAsMinuteStarts,
   type RadiationDoseForecast,
 } from "./radiation";
-import { planMaintenance, type MaintenanceState } from "./maintenance";
+import {
+  type DustScreenResult,
+  orderDustScreen,
+  planMaintenance,
+  type MaintenanceState,
+} from "./maintenance";
 import {
   scheduleMicrometeorite,
   watchMicrometeorites,
@@ -339,6 +344,7 @@ export interface Campaign {
   chooseCrop(id: string, mode: CropMode, timing: Timing): VaultResult;
   installStage(siteId: string): VaultResult;
   setCrewJob(id: string, target: number, priority: number): VaultResult;
+  orderDustScreen(structureId: string): DustScreenResult;
   prioritiseRepair(structureId: string): VaultResult;
   setHalfRations(enabled: boolean): VaultResult;
   acceptCrewRisk(): VaultResult;
@@ -794,6 +800,9 @@ function campaignFrom(state: CampaignState): Campaign {
     },
     setCrewJob(id, target, priority) {
       return deepFreeze(setCrewJob(state, id, target, priority));
+    },
+    orderDustScreen(id) {
+      return deepFreeze(orderDustScreen(state, id));
     },
     prioritiseRepair(id) {
       if (state.ended) return { ok: false, message: "The Campaign has ended." };

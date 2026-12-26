@@ -1,4 +1,4 @@
-import { catalogue } from "../catalogue";
+import { catalogue, SCREENED_DUST_SHARE } from "../catalogue";
 import type { CampaignState } from "./campaign";
 import {
   hazardShare,
@@ -25,7 +25,10 @@ export function coatSolarArrays(state: CampaignState, daylight: boolean): void {
     if (!isCoatedByDust(structure.structureTypeId)) continue;
     structure.dustCoatingPercent = Math.min(
       structure.dustCoatingPercent +
-        perMinute * hazardShare(structure.structureTypeId, "dustCoating"),
+        perMinute *
+          (structure.dustScreen === "installed"
+            ? SCREENED_DUST_SHARE
+            : hazardShare(structure.structureTypeId, "dustCoating")),
       100,
     );
   }

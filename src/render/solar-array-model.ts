@@ -192,7 +192,16 @@ export function createSolarArrayModel(
         ),
       );
     }
-    if (shape.dustScreen) {
+    parent.add(hinge);
+    folds.push(hinge);
+    parent = hinge;
+  }
+
+  let screened = false;
+  function fitDustScreen() {
+    if (screened) return;
+    screened = true;
+    for (const hinge of folds) {
       for (const side of [-1, 1]) {
         hinge.add(
           ...ELECTRODES_AT.map((share) =>
@@ -211,13 +220,12 @@ export function createSolarArrayModel(
         );
       }
     }
-    parent.add(hinge);
-    folds.push(hinge);
-    parent = hinge;
   }
+  if (shape.dustScreen) fitDustScreen();
 
   return {
     group: array,
+    fitDustScreen,
     setAssembled(fraction) {
       const f = THREE.MathUtils.clamp(fraction, 0, 1);
       // First the mast rises, then the panel unfolds up it.

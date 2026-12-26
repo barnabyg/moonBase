@@ -4,7 +4,11 @@ import {
   type GroundPosition,
 } from "../catalogue";
 import type { CampaignState } from "./campaign";
-import { chooseWorkSpot, type StructureState } from "./construction";
+import {
+  chooseWorkSpot,
+  findStructureType,
+  type StructureState,
+} from "./construction";
 import { isDueToBeDismantled } from "./dismantling";
 import {
   bodyOf,
@@ -64,20 +68,57 @@ export interface MaintenanceState {
   assisted?: boolean | undefined;
 }
 
+export type DustScreenResult =
+  { readonly ok: true } | { readonly ok: false; readonly message: string };
+
+/** An order waits behind any repair or cleaning already due. The Robot
+ * takes the spare when it starts a separate visit, as with repairs. */
+export function orderDustScreen(
+  state: CampaignState,
+  id: string,
+): DustScreenResult {
+  if (state.ended) return { ok: false, message: "The Campaign has ended." };
+  if (!state.unlockedDesignIds.includes("electrodynamic-dust-screens"))
+    return {
+      ok: false,
+      message: "Research Electrodynamic dust screens first.",
+    };
+  const array = state.structures.find((s) => s.id === id);
+  if (
+    !array ||
+    findStructureType(array.structureTypeId)?.solarArray?.screened !== false ||
+    isDueToBeDismantled(state, id)
+  )
+    return {
+      ok: false,
+      message: "Choose an unscreened solar array that is not being dismantled.",
+    };
+  if (array.dustScreen)
+    return {
+      ok: false,
+      message: "This array already has a dust screen fitted or on order.",
+    };
+  array.dustScreen = "ordered";
+  return { ok: true };
+}
+
 /** What a Maintenance visit does. */
 export interface MaintenanceVisit {
   /**
-   * The spare Components the Robot takes from the base's stock to restore
-   * Condition, or 0 if it doesn't restore it.
+   * The spare Components needed for a repair or screen, or 0 for cleaning.
    */
   spareComponents: number;
   /** Whether it cleans the Dust coating off a solar array. */
   cleaning: boolean;
+  installScreen?: boolean | undefined;
 }
 
 /** A step of a Maintenance visit, in the order the Robot takes them. */
 export type MaintenanceStep =
-  "loading-spare-components" | "restoring-condition" | "cleaning";
+  | "loading-spare-components"
+  | "restoring-condition"
+  | "installing-screen"
+  | "cleaning";
 
 /** Why nobody can carry out a Maintenance Work Order for now. */
 export type MaintenanceWait =
@@ -95,13 +136,14 @@ export type MaintenanceWait =
 export interface MaintenanceSnapshot {
   readonly target: MaintenanceSubject;
   /**
-   * The spare Components it uses up to restore Condition: those the Robot
+   * The spare Components it uses for the visit: those the Robot
    * has taken from the base's stock, or else those it needs as things
    * stand; 0 if it only cleans.
    */
   readonly spareComponents: number;
   /** Whether it cleans the Dust coating off a solar array, as things stand. */
   readonly cleaning: boolean;
+  readonly installScreen?: boolean;
   /** Whether a Robot has claimed it and is carrying it out. */
   readonly underWay: boolean;
   /** The step of the visit the Robot is on, or comes to first. */
@@ -178,6 +220,8 @@ export function planMaintenance(state: CampaignState): GameEvent[] {
         visit: undefined,
         workedMinutes: 0,
       });
+      // A screen is ordered explicitly and needs no wear warning.
+      if (due.installScreen) continue;
       events.push({
         kind: "maintenance-needed",
         atMinute: state.elapsedMinutes,
@@ -269,16 +313,23 @@ export function findWorn(
  * What a Maintenance visit does as things stand: it restores Condition once
  * that has fallen below the data catalogue's threshold, using the spare
  * Components that takes, and it cleans a solar array once its Dust coating
- * has passed the threshold for cleaning.
+ * has passed the threshold for cleaning. A screen can then be fitted.
  */
 export function visitFor(worn: Worn): MaintenanceVisit {
   const conditionPercent = conditionOf(worn);
+  const repair = conditionPercent < catalogue.maintenance.thresholdPercent;
+  const cleaning =
+    worn.kind === "structure" && isDueForCleaning(worn.structure);
+  if (
+    !repair &&
+    !cleaning &&
+    worn.kind === "structure" &&
+    worn.structure.dustScreen === "ordered"
+  )
+    return { spareComponents: 1, cleaning: false, installScreen: true };
   return {
-    spareComponents:
-      conditionPercent < catalogue.maintenance.thresholdPercent
-        ? spareComponentsFor({ conditionPercent })
-        : 0,
-    cleaning: worn.kind === "structure" && isDueForCleaning(worn.structure),
+    spareComponents: repair ? spareComponentsFor({ conditionPercent }) : 0,
+    cleaning,
   };
 }
 
@@ -387,7 +438,10 @@ function visitSteps(
   if (visit.spareComponents > 0) {
     steps.push(
       { step: "loading-spare-components", minutes: minutes(loadingHours) },
-      { step: "restoring-condition", minutes: minutes(workHours) },
+      {
+        step: visit.installScreen ? "installing-screen" : "restoring-condition",
+        minutes: minutes(workHours),
+      },
     );
   }
   if (visit.cleaning) {
@@ -419,19 +473,22 @@ export function currentStep(
 }
 
 /**
- * Ends Maintenance as the Robot finishes its visit: if it used spare
- * Components, the Condition is back to 100%, so that something Broken works
- * again, and if it cleaned a solar array, the Dust coating is gone.
+ * A screen takes effect only when fitted. It neither repairs the array nor
+ * removes existing Dust. Repairs and cleaning restore Condition and remove
+ * Dust respectively.
  */
 export function finishMaintenance(
   state: CampaignState,
   maintenance: MaintenanceState,
   worn: Worn,
 ): GameEvent[] {
-  const { spareComponents, cleaning } = maintenance.visit ?? visitFor(worn);
+  const { spareComponents, cleaning, installScreen } =
+    maintenance.visit ?? visitFor(worn);
   if (spareComponents > 0) {
     if (state.crew?.presence) state.crew.presence.used += spareComponents;
-    if (worn.kind === "structure") worn.structure.conditionPercent = 100;
+    if (installScreen && worn.kind === "structure")
+      worn.structure.dustScreen = "installed";
+    else if (worn.kind === "structure") worn.structure.conditionPercent = 100;
     else bodyOf(worn).conditionPercent = 100;
   }
   if (cleaning && worn.kind === "structure") {
@@ -447,6 +504,7 @@ export function finishMaintenance(
       target: subjectOf(worn),
       spareComponents,
       cleaned: cleaning,
+      ...(installScreen ? { screenInstalled: true } : {}),
       ...(maintenance.assisted ? { assisted: true } : {}),
     },
   ];
@@ -468,6 +526,7 @@ export function readMaintenance(state: CampaignState): MaintenanceSnapshot[] {
         target: subjectOf(worn),
         spareComponents: visit.spareComponents,
         cleaning: visit.cleaning,
+        ...(visit.installScreen ? { installScreen: true } : {}),
         underWay: state.robots.some((robot) =>
           isClaimedBy(robot, maintenance.target),
         ),

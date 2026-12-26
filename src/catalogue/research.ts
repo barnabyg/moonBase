@@ -477,7 +477,7 @@ export const designs: Catalogue["designs"] = [
     id: "thin-film-solar-cells",
     label: "Thin-film solar cells",
     description:
-      "Thin, light solar cells on a flexible backing, so that every solar array shipped from now on generates more for the mass it ships. Arrays and panels the base already has stay as they are.",
+      "Thin, light solar cells on a flexible backing, so that every solar array shipped from now on generates more for the mass it ships. Open an existing array to have a Robot fit a screen for 1 spare Component.",
     category: "power",
     starting: false,
     scienceCost: 150,
