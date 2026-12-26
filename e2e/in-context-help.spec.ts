@@ -52,7 +52,7 @@ test("the Tech Tree says what each Design unlocks, with what it does", async ({
   await expect(card).toContainText(`${tall.lightRadiusMetres} m`);
 });
 
-test("Research Tasks compare individual rewards even when queued", async ({
+test("Research Tasks show rewards without affordability hints even when queued", async ({
   page,
 }) => {
   await pause(page);
@@ -65,27 +65,18 @@ test("Research Tasks compare individual rewards even when queued", async ({
   await expect(next).toContainText("Robots");
   await expect(next).toContainText("20 Science");
   const dust = research.getByRole("article", { name: "Dust levitation study" });
-  await expect(dust).toContainText(
-    /With 20 Science you could afford .* or Robots\./,
-  );
-  const small = research.getByRole("article", {
-    name: "Regolith sample analysis",
-  });
-  const hint = small.locator(".task-card__reach");
-  await expect(small).toContainText("5 Science");
-  await expect(hint).toBeHidden();
-  await expect(hint).toBeEmpty();
+  await expect(dust).toContainText("20 Science");
+  await expect(research).not.toContainText("you could afford");
 
+  await research
+    .getByRole("button", { name: "Start Regolith sample analysis" })
+    .click();
   await dust
-    .getByRole("button", { name: "Start Dust levitation study" })
+    .getByRole("button", { name: "Queue Dust levitation study" })
     .click();
-  await small
-    .getByRole("button", { name: "Queue Regolith sample analysis" })
-    .click();
-  await expect(small).toContainText("Queued 1");
-  await expect(small).toContainText("5 Science");
-  await expect(hint).toBeHidden();
-  await expect(hint).toBeEmpty();
+  await expect(dust).toContainText("Queued 1");
+  await expect(dust).toContainText("20 Science");
+  await expect(research).not.toContainText("you could afford");
 });
 
 test("the build menu says what each Structure does", async ({ page }) => {

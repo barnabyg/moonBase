@@ -64,13 +64,6 @@
   color: var(--science);
 }
 
-.task-card__reach {
-  margin: 0;
-  font-size: 0.78rem;
-  line-height: 1.35;
-  color: var(--text-muted);
-}
-
 .task-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
