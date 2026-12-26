@@ -178,6 +178,7 @@ export type {
 export type { StrikeTarget } from "./micrometeorites";
 export type { SpareComponentsForecast } from "./spare-forecast";
 export type {
+  DustScreenResult,
   MaintenanceSnapshot,
   MaintenanceStep,
   MaintenanceSubject,

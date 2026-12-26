@@ -143,6 +143,7 @@ export function createConstructionViews(
         for (const crate of view.crates) crate.visible = false;
         view.model.group.visible = true;
         view.model.setAssembled(1);
+        if (structure.dustScreen === "installed") view.model.fitDustScreen?.();
         // A Plant has power only while it runs, so its light shows it is
         // commissioned and in working order, and goes out once it is
         // switched off and has finished its last batch, as it stands idle.

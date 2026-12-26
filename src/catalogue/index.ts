@@ -1,7 +1,10 @@
 export { projectComplete, isStaffedLab } from "./crew";
 export { catalogue } from "./catalogue";
 export { inSentence, resourceLabel } from "./labels";
-export { solarArrayComponentEffects } from "./solar-arrays";
+export {
+  solarArrayComponentEffects,
+  SCREENED_DUST_SHARE,
+} from "./solar-arrays";
 export { batchHoursOf, componentOutputs, resourceOutputs } from "./recipes";
 export type {
   Act,

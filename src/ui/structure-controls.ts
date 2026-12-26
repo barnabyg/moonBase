@@ -13,6 +13,7 @@ import { findStructureType } from "../simulation";
 /** The choices the player can make about a commissioned Structure, which the Campaign decides on. */
 export type StructureChoices = Pick<
   Campaign,
+  | "orderDustScreen"
   | "prioritiseRepair"
   | "setHalfRations"
   | "fitCropKit"
@@ -160,6 +161,19 @@ export function createStructureControls(
     });
     switcher = button;
   }
+  const screen =
+    withDismantle && type?.solarArray?.screened === false
+      ? document.createElement("button")
+      : undefined;
+  if (screen) {
+    screen.type = "button";
+    screen.className = "panel-button";
+    screen.title =
+      "A Robot fits the screen in place. Dust then settles at a quarter of the usual rate.";
+    screen.addEventListener("click", () => {
+      showResult(campaign.orderDustScreen(structureId));
+    });
+  }
   const repair = document.createElement("button");
   repair.type = "button";
   repair.className = "panel-button";
@@ -211,12 +225,26 @@ export function createStructureControls(
       ...(workshop ? [workshop.element] : []),
       ...(crops ? [crops.element] : []),
       ...(vault ? [vault.element] : []),
+      ...(screen ? [screen] : []),
       ...(withDismantle ? [repair] : []),
       moveIn,
       ...(withDismantle ? [dismantle] : []),
     ],
     update(snapshot, current) {
       const toBeDismantled = isToBeDismantled(snapshot, current.id);
+      if (screen) {
+        screen.hidden =
+          toBeDismantled ||
+          !snapshot.unlockedDesignIds.includes("electrodynamic-dust-screens");
+        screen.disabled = !!current.dustScreen;
+        const label =
+          current.dustScreen === "installed"
+            ? "Dust screen installed"
+            : current.dustScreen === "ordered"
+              ? "Dust screen ordered"
+              : "Fit dust screen · 1 spare Component + Robot";
+        if (screen.textContent !== label) screen.textContent = label;
+      }
       workshop?.update(current, toBeDismantled);
       if (driver) {
         const forecast = snapshot.massDrivers.find(
@@ -272,7 +300,11 @@ export function createStructureControls(
         repair.hidden = position < 0;
         repair.disabled = position === 0;
         repair.textContent =
-          position === 0 ? "First in Maintenance" : "Prioritise repair";
+          position === 0
+            ? "First in Maintenance"
+            : snapshot.maintenance[position]?.installScreen
+              ? "Prioritise dust screen"
+              : "Prioritise repair";
       }
       dismantle.hidden = toBeDismantled;
       moveIn.hidden =

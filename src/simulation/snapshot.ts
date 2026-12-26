@@ -275,6 +275,8 @@ export interface StructureSnapshot {
    * output; always 0% for any other Structure.
    */
   readonly dustCoatingPercent: number;
+  /** Only for a screen fitted after commissioning. */
+  readonly dustScreen?: "ordered" | "installed" | undefined;
   /**
    * Whether it is running its recipe, and why not, if it is a Plant;
    * undefined for any other Structure. A Plant has power only while it
