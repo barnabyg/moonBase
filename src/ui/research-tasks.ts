@@ -8,7 +8,7 @@ import {
   type Campaign,
   type Snapshot,
 } from "../simulation";
-import { describeScienceReach, nextDesigns } from "./describe";
+import { nextDesigns } from "./describe";
 import { setText } from "./dom";
 import { formatDuration, formatScience } from "./format";
 import { researchTaskLabel } from "./labels";
@@ -31,9 +31,8 @@ export interface ResearchTasksScreen {
  * Science: the one running, with how far it has got and how long it has
  * left, those queued behind it in order, each of which can be removed, and the
  * observing programme the base's telescopes work on beside it,
- * above a card for each of the others with its length, the Science
- * it pays and what that Science would do for the Designs that can be
- * unlocked next, and the completed ones below. Above them, what Science
+ * above cards showing each task’s duration and Science reward, with
+ * completed tasks below. Above them, what Science
  * buys next: the Designs that can be unlocked once there is enough. One
  * that needs a Design isn't shown until that Design is unlocked. It only sends the choice to
  * start, queue or remove one to the Campaign, which decides whether it is
@@ -57,8 +56,7 @@ export function createResearchTasksScreen(
     className: "research-tasks",
     title: "Research Tasks",
   });
-  screen.lead.textContent =
-    "Each estimate adds just that task's reward to your current Science. Spend Science in the Tech Tree to unlock Designs.";
+  screen.lead.textContent = "Spend Science in the Tech Tree to unlock Designs.";
 
   // The one running, or how research works while none is.
   const now = document.createElement("section");
@@ -236,8 +234,6 @@ export function createResearchTasksScreen(
     pays.className = "chip chip--science";
     pays.textContent = formatScience(task.science);
     chips.append(length, pays);
-    const reach = document.createElement("p");
-    reach.className = "task-card__reach";
     // Running, queued or completed, in place of the button.
     const state = document.createElement("span");
     state.className = "task-card__state";
@@ -251,10 +247,10 @@ export function createResearchTasksScreen(
     const foot = document.createElement("div");
     foot.className = "task-card__foot";
     foot.append(state, start);
-    card.append(name, chips, reach, foot);
+    card.append(name, chips, foot);
     card.dataset["row"] = task.id;
     holdHeight(card);
-    return { task, card, reach, state, start, done: false };
+    return { task, card, state, start, done: false };
   });
 
   return {
@@ -375,7 +371,7 @@ export function createResearchTasksScreen(
 
       let regrouped = false;
       for (const entry of cards) {
-        const { task, card, reach, state, start } = entry;
+        const { task, card, state, start } = entry;
         // One that needs a Design isn't offered until it is unlocked.
         const needed = task.requiresDesignId;
         card.hidden =
@@ -394,11 +390,6 @@ export function createResearchTasksScreen(
                 ? "✓ Completed"
                 : "",
         );
-        const reaches = done
-          ? undefined
-          : describeScienceReach(next, snapshot.science, task.science);
-        setText(reach, reaches ?? "");
-        reach.hidden = reaches === undefined;
         card.classList.toggle("task-card--running", isRunning);
         card.classList.toggle("task-card--completed", done);
         // Another's button stays while one runs, to queue it, or to say why

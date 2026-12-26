@@ -545,22 +545,6 @@ export function nextDesigns(
     .sort((a, b) => a.scienceCost - b.scienceCost);
 }
 
-/** Compare each task on its own against nextDesigns, cheapest first. */
-export function describeScienceReach(
-  next: readonly Design[],
-  science: number,
-  earned: number,
-): string | undefined {
-  const total = science + earned;
-  const choices = next
-    .filter(
-      (design) => design.scienceCost > science && design.scienceCost <= total,
-    )
-    .map((design) => design.label);
-  if (!choices.length) return undefined;
-  return `With ${formatScience(total)} you could afford ${listInWords(choices, "or")}.`;
-}
-
 export function designOf(designId: string): Design | undefined {
   return catalogue.designs.find((design) => design.id === designId);
 }
