@@ -176,6 +176,43 @@ describe("the reference Campaign", () => {
       ).toBe(true);
     });
 
+    it("act-3 can import, build and run a lab before Large propellant production", () => {
+      const loaded = loadCampaign(act3SaveFrom(act2Save()));
+      if (!loaded.ok) throw new Error(loaded.message);
+      const { campaign } = loaded;
+      expect(campaign.snapshot().unlockedDesignIds).not.toContain(
+        "large-propellant-production",
+      );
+      expect(campaign.unlockDesign("automated-experiments").ok).toBe(true);
+      expect(
+        campaign.setLaunchManifest([
+          { itemId: "lab-module", count: 2 },
+          { itemId: "experiment-rack", count: 4 },
+        ]).ok,
+      ).toBe(true);
+      expect(campaign.sendLander().ok).toBe(true);
+      expect(
+        campaign.planConstruction({
+          structureTypeId: "experiments-lab",
+          position: { x: 78, y: -10 },
+        }),
+      ).toMatchObject({ ok: true });
+      expect(
+        campaign.queueResearchTask("liquefier-boil-off-trial"),
+      ).toMatchObject({ ok: true });
+
+      // Give the Lander, Robot and excavator a Lunation, including any
+      // Night the lab has to wait through for power.
+      for (let hours = 0; hours < lunation / 60; hours++) {
+        campaign.advance(60);
+        if (campaign.snapshot().experimentsLabs.speedingUp === 1) break;
+      }
+      const state = campaign.snapshot();
+      expect(state.fundingMillionDollars).toBe(1850);
+      expect(state.experimentsLabs).toMatchObject({ speedingUp: 1 });
+      expect(state.researchTask?.rate).toBe(2.3);
+    });
+
     it("act-2 starts with Act 1 done, Act 2 current, its first Milestone next to reach, and the means to reach it", () => {
       const loaded = loadCampaign(act2Save());
       if (!loaded.ok) throw new Error(loaded.message);

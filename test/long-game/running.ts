@@ -458,6 +458,10 @@ export function unlockEveryDesign(play: Play): void {
         !design.requiresProjectId &&
         !state.unlockedDesignIds.includes(design.id) &&
         design.scienceCost <= state.science &&
+        // The benchmark saves for optics first. Its water and power
+        // expansion for the lab is scheduled for Act 4.
+        (design.id !== "automated-experiments" ||
+          state.unlockedDesignIds.includes("precision-optics")) &&
         (storage ||
           !design.prerequisiteDesignIds.includes("cold-trap-mining")) &&
         design.prerequisiteDesignIds.every((id) =>
