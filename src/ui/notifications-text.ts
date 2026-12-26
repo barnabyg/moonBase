@@ -167,6 +167,8 @@ export function formatEvent(
         ...(event.cleans ? ["clean"] : []),
       ])} it by itself${event.restoresCondition ? ", using spare Components" : ""}`;
     case "maintenance-completed":
+      if (event.screenInstalled)
+        return `${subjectLabel(event.target)} fitted with a dust screen using 1 spare Component`;
       return `${subjectLabel(event.target)} maintained: ${listInWords([
         ...(event.spareComponents > 0
           ? [

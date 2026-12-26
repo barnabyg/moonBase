@@ -550,6 +550,7 @@ const structure: Decoder<StructureState> = (() => {
     storedKilowattHours: finiteNumber,
     conditionPercent: finiteNumber,
     dustCoatingPercent: finiteNumber,
+    dustScreen: optional(oneOf({ ordered: true, installed: true })),
     localComponents: optional(list(componentCount)),
     purified: optional(boolean),
     recipeId: optional(text),
@@ -1458,7 +1459,11 @@ const simulationFields = object({
       }),
       workSpot: groundPosition,
       visit: optional(
-        object({ spareComponents: wholeNumber, cleaning: boolean }),
+        object({
+          spareComponents: wholeNumber,
+          cleaning: boolean,
+          installScreen: optional(boolean),
+        }),
       ),
       workedMinutes: amount,
       diagnosis: optional(amount),
@@ -1548,6 +1553,30 @@ const simulationState: Decoder<Omit<CampaignState, "random">> = (
   path,
 ) => {
   const state = simulationFields(value, path);
+  for (const array of state.structures) {
+    if (
+      array.dustScreen &&
+      (!state.unlockedDesignIds.includes("electrodynamic-dust-screens") ||
+        findStructureType(array.structureTypeId)?.solarArray?.screened !==
+          false)
+    )
+      throw refuse(at(path, "structures"), "has an invalid dust screen");
+  }
+  for (const { target, visit } of state.maintenance) {
+    if (
+      visit?.installScreen &&
+      (visit.spareComponents !== 1 ||
+        visit.cleaning ||
+        target.kind !== "structure" ||
+        !state.structures.some(
+          (s) => s.id === target.structureId && s.dustScreen === "ordered",
+        ))
+    )
+      throw refuse(
+        at(path, "maintenance"),
+        "has an invalid dust screen installation",
+      );
+  }
   const food = state.food;
   // Older saves prove retained trial crops, but not when a fresh crop came in.
   if (food?.recentVarieties)

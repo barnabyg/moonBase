@@ -83,6 +83,7 @@ export interface StructureModel {
   setAssembled(fraction: number): void;
   /** Turns any sun-tracking part to face the given direction (radians, as for Object3D.rotation.y). */
   setFacing?(angle: number): void;
+  fitDustScreen?(): void;
   /** The light on the base: off, amber while Commissioning, green once commissioned and powered. */
   setStatusLight(state: "off" | "testing" | "on"): void;
   /** Shows how full any storage is, from 0 to 1. */

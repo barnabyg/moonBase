@@ -477,7 +477,7 @@ export const designs: Catalogue["designs"] = [
     id: "thin-film-solar-cells",
     label: "Thin-film solar cells",
     description:
-      "Thin, light solar cells on a flexible backing, so that every solar array shipped from now on generates more for the mass it ships. Arrays and panels the base already has stay as they are.",
+      "Thin, light solar cells on a flexible backing, so that every solar array shipped from now on generates more for the mass it ships. Open an existing array to have a Robot fit a screen for 1 spare Component.",
     category: "power",
     starting: false,
     scienceCost: 150,
@@ -829,7 +829,7 @@ export const designs: Catalogue["designs"] = [
     id: "propellant-production",
     label: "Propellant production",
     description:
-      "A Plant that makes liquid oxygen from Regolith, for the Lander to burn and carry more, or to sell, and a cooled tank to hold more of it than the Plant can. Opens the Orbital refuelling tab in the Launch manifest. With Parts machining, unlocks the mass driver.",
+      "A Plant that makes liquid oxygen from Regolith, for the Lander to burn and carry more, or to sell, and a cooled tank to hold more of it than the Plant can. Opens the Orbital refuelling tab in the Launch manifest. With Parts machining, unlocks the mass driver. Also opens Automated experiments to speed up research before Large propellant production.",
     category: "industry",
     starting: false,
     scienceCost: 500,
@@ -918,22 +918,18 @@ export const designs: Catalogue["designs"] = [
     scienceCost: 60,
     prerequisiteDesignIds: ["battery-banks"],
   },
-  // Act 4's way to shorten its long Research Tasks by building and supplying, rather
-  // than waiting (ADR-0009). Past Precision optics, so that it comes as the longest
-  // of them start. Its price is in Funding, power, water and oxygen rather than
-  // Science: 20 is less than the 23 that research alone has to spare when the
-  // Optics grinding line is unlocked, so that it moves no Design's date for a player
-  // who unlocks it and never builds one. No Research Task pays for it, as research
-  // already fills the Campaign to Earth Day 3,000.
+  // A base with Propellant production can invest in a lab before saving
+  // for Large propellant production and Precision optics. The real cost
+  // is importing and supplying it (ADR-0009).
   {
     id: "automated-experiments",
     label: "Automated experiments",
     description:
-      "An automated experiments lab: a pressure module of experiment racks tended by robotic arms, which makes the Research Task running advance faster while it has its power, water and oxygen, adding the same again for each lab.",
+      "Build an automated experiments lab under Science to speed up the running Research Task before Large propellant production. Supply power, water and oxygen for ×2.3 with one lab or ×3.6 with two at full Condition.",
     category: "industry",
     starting: false,
     scienceCost: 20,
-    prerequisiteDesignIds: ["precision-optics"],
+    prerequisiteDesignIds: ["propellant-production"],
   },
   // Act 4's second way to earn Science by building and supplying (ADR-0009): an
   // infrared telescope, past Optical telescopes and Precision optics, whose mirror

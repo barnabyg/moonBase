@@ -448,6 +448,8 @@ export function describeMaintenance(
     case "loading-components":
       return `Robot loading ${spares} at the stockpile`;
     case "maintaining":
+      if (maintenance.step === "installing-screen")
+        return `Robot fitting a dust screen to the ${label}`;
       return `Robot restoring the ${label}'s Condition`;
     case "cleaning":
       return `Robot cleaning the Dust off the ${label}`;
@@ -455,6 +457,8 @@ export function describeMaintenance(
       if (maintenance.waiting !== undefined) {
         return formatMaintenanceWait(maintenance.waiting);
       }
+      if (maintenance.installScreen)
+        return "Waiting for the Robot to fit a dust screen using 1 spare Component";
       return maintenance.spareComponents > 0
         ? `Waiting for the Robot, which will use ${spares}`
         : "Waiting for the Robot, which will clean it";
@@ -464,6 +468,7 @@ export function describeMaintenance(
 const maintenanceStepLabels: Record<MaintenanceStep, string> = {
   "loading-spare-components": "Loading spare Components",
   "restoring-condition": "Restoring Condition",
+  "installing-screen": "Fitting dust screen",
   cleaning: "Cleaning",
 };
 

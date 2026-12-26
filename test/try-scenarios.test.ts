@@ -35,6 +35,36 @@ describe("what npm run try can start the game in", () => {
     },
   );
 
+  it("power-upgrades lets one Robot finish both jobs after reloading", () => {
+    const scenario = tryScenarios.find(({ id }) => id === "power-upgrades");
+    const loaded = loadCampaign(saveOf(scenario));
+    if (!loaded.ok) throw new Error(loaded.message);
+    const { campaign } = loaded;
+    const start = campaign.snapshot();
+    expect(start.robots).toHaveLength(1);
+    const array = start.structures.find(
+      (s) => s.structureTypeId === "solar-array",
+    );
+    if (!array) throw new Error("Missing original array");
+    const structureTypeId = "whipple-shielded-large-battery-bank";
+    expect(
+      campaign.planConstruction({ structureTypeId, position: { x: 60, y: 25 } })
+        .ok,
+    ).toBe(true);
+    campaign.advance(60);
+    expect(campaign.orderDustScreen(array.id).ok).toBe(true);
+
+    const resumed = loadCampaign(campaign.save());
+    if (!resumed.ok) throw new Error(resumed.message);
+    resumed.campaign.advance(3 * 24 * 60);
+    const { structures } = resumed.campaign.snapshot();
+    expect(structures.map((s) => s.structureTypeId)).toContain(structureTypeId);
+    expect(structures.map((s) => s.structureTypeId)).toContain("battery-bank");
+    expect(structures.filter((s) => s.dustScreen)).toMatchObject([
+      { id: array.id, dustScreen: "installed" },
+    ]);
+  });
+
   it("greenhouse has a Greenhouse growing a few hours before Night, on a day's water above the reserve, with a water-processing plant switched off", () => {
     const scenario = tryScenarios.find(
       (candidate) => candidate.id === "greenhouse",

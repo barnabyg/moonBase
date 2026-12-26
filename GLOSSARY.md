@@ -231,7 +231,7 @@ A long pressure vault of growing racks, a kind of Greenhouse, far dearer than th
 _Avoid_: farm, large Greenhouse
 
 **Automated experiments lab**:
-A pressure module of experiment racks tended by robotic arms: a Plant that takes water and oxygen from the base's stocks an hour's worth at a time and draws power day and night, and while it has all three makes the Research Task running advance faster, by the same again for each lab. It changes no Research Task, and a shortage only stops the speed-up. It never takes water or oxygen below the reserve, takes and draws nothing while no Research Task is running, and gives up its power before anything else goes without.
+A pressure module of experiment racks tended by robotic arms: a Plant that takes water and oxygen from the base's stocks an hour's worth at a time and draws power day and night, and while it has all three makes the Research Task running advance faster, by 1.3 extra game-minutes per game-minute for each lab at full Condition. It changes no Research Task, and a shortage only stops the speed-up. It never takes water or oxygen below the reserve, takes and draws nothing while no Research Task is running, and gives up its power before anything else goes without.
 _Avoid_: research lab, science lab, laboratory
 
 **Infrared telescope**:

@@ -49,9 +49,8 @@ export const concentratorTower: StructureType = {
 // The battery banks: two sizes, each in a plain cabinet or a Whipple-shielded
 // one, whose thin bumper plate standing clear of it shatters a Micrometeorite
 // before it strikes, so that each strike takes a quarter of the Condition off
-// it. The player plans a battery bank or a large one, and chooses the cabinet
-// in placing it. Both cabinets stay on sale, as the shield is a trade: more
-// protection for more mass and money.
+// it. Each size and cabinet has its own entry in Build. Both cabinets stay
+// on sale, offering more protection for more mass and money.
 
 interface BatterySize {
   readonly large: boolean;

@@ -120,6 +120,8 @@ export interface StructureState {
   conditionPercent: number;
   /** How thickly Dust coats it, from 0% to 100%: only ever a solar array. */
   dustCoatingPercent: number;
+  /** Only for a screen fitted after commissioning. */
+  dustScreen?: "ordered" | "installed" | undefined;
   /**
    * The id of the recipe it runs, if it is a Plant: one of its type's
    * recipes in the data catalogue. Undefined for any other Structure.
@@ -209,6 +211,16 @@ export interface Footings {
 /** Everything with a Structure's footprint: Structures, Constructions and Structures being dismantled. */
 export function footings(site: Footings): Footing[] {
   return [...site.structures, ...site.constructions, ...site.dismantlings];
+}
+
+/** Whether every Design a type of Structure needs is unlocked. */
+export function hasDesignsFor(
+  type: StructureType,
+  unlockedDesignIds: readonly string[],
+): boolean {
+  return [type.designId, ...(type.alsoNeedsDesignIds ?? [])].every((id) =>
+    unlockedDesignIds.includes(id),
+  );
 }
 
 /**

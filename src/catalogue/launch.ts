@@ -110,7 +110,7 @@ export const launch: Catalogue["launch"] = {
       priceMillionDollars: 14,
     },
     // An automated experiments lab's worth comes to 1,800 kg and $3,000M, one
-    // Launch: a late, dear build, for a base whose Funding has little else to buy.
+    // Launch. An early lab competes with the cold-trap ice line for Funding.
     {
       id: "lab-module",
       designId: "automated-experiments",

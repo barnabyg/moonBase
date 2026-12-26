@@ -9,6 +9,7 @@ import type { ComponentType, LaunchItem, StructureType } from "./types";
 
 const SOLAR_ARRAYS = "solar-arrays";
 const SEALED = "dust-sealed-solar-arrays";
+export const SCREENED_DUST_SHARE = 0.25;
 const SCREENS = "electrodynamic-dust-screens";
 const THIN_FILM = "thin-film-solar-cells";
 const PREFABRICATED = "prefabricated-solar-arrays";
@@ -168,7 +169,7 @@ function arrayType(
     // A dust screen pushes Dust off the cells: past the cleaning threshold in
     // some four Lunations' Daylight rather than one.
     hazardMultipliers: {
-      dustCoating: panel.screened ? 0.25 : 1,
+      dustCoating: panel.screened ? SCREENED_DUST_SHARE : 1,
       micrometeorites: 1,
       plumeEjecta: 1,
     },

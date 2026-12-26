@@ -19,6 +19,7 @@ export function createCampaignSlot(first: Campaign): CampaignSlot {
     planConstruction: (plan) => current.planConstruction(plan),
     cancelConstruction: (constructionId) =>
       current.cancelConstruction(constructionId),
+    orderDustScreen: (id) => current.orderDustScreen(id),
     prioritiseRepair: (id) => current.prioritiseRepair(id),
     setHalfRations: (enabled) => current.setHalfRations(enabled),
     refillVault: (id) => current.refillVault(id),

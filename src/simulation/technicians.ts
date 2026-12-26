@@ -16,7 +16,7 @@ import { robotPerformance } from "./self-repair";
 export function technicianTask(state: CampaignState) {
   for (const order of state.maintenance) {
     const visit = order.visit;
-    if (!visit) continue;
+    if (!visit || visit.installScreen) continue;
     const step = currentStep(visit, order.workedMinutes);
     if (!step || step.step === "loading-spare-components") continue;
     const activity = step.step === "cleaning" ? "cleaning" : "maintaining";

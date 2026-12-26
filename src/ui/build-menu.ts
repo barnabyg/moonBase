@@ -4,10 +4,8 @@ import { formatDepositFor } from "./deposits-text";
 import { formatSiteFor } from "./observing-sites-text";
 import type { Renderer } from "../render/renderer";
 import {
-  batteryBankKind,
-  canShieldBatteryBanks,
   hasDesignsFor,
-  isInBuildMenu,
+  isPlannedAsItself,
   nextSolarArray,
   SOLAR_ARRAY_ID,
   solarArraysInStock,
@@ -27,7 +25,6 @@ import {
   BUILDABLE_NOW_MEANING,
   buildableNow,
   groupBuildOptions,
-  type BuildOptionStock,
 } from "./build-menu-text";
 
 export interface BuildMenu {
@@ -42,9 +39,7 @@ export interface BuildMenu {
  * The build menu. It lists the Structures in the groups the Base panel
  * uses, by what they are for, each of which the player can fold away, and
  * dims one whose Components aren't in the base's stock, so that what can be
- * built now stands out. Hovering over a Structure says what it does. Once
- * Whipple shielding is unlocked, a tick in the Power group puts the battery
- * banks planned from then on, of either size, in a Whipple-shielded cabinet. The
+ * built now stands out. Hovering over a Structure says what it does. The
  * player picks one, moves its translucent preview over the map, and clicks
  * to plan a Construction there. A Structure whose Design isn't unlocked
  * isn't offered until it is, nor a group until it offers one. The menu only
@@ -79,20 +74,9 @@ export function createBuildMenu(
   let deposits: Snapshot["deposits"] = [];
   /** How many more of each Structure the base's stock can supply, as of the latest snapshot. */
   const available = new Map<string, number>();
-  /** What each Structure's badge shows, as of the latest snapshot. */
-  const stocks = new Map<string, BuildOptionStock>();
-  // A solar array is planned as one, and its parts decide its kind; a
-  // battery bank's cabinet is the tick under them.
-  const offered = catalogue.structureTypes.filter(isInBuildMenu);
+  const offered = catalogue.structureTypes.filter(isPlannedAsItself);
   /** What the next solar array will be, as of the latest snapshot. */
   let nextArray = "";
-  /** The latest snapshot, to show a change of cabinet at once. */
-  let latest: Snapshot | undefined;
-  /** Whether a battery bank is to be planned in a Whipple-shielded cabinet. */
-  let shielded = false;
-  /** What planning a Structure from the build menu makes of it now. */
-  const kindOf = (type: StructureType): StructureType =>
-    batteryBankKind(type, shielded, latest?.unlockedDesignIds ?? []);
   // Each group keeps its place and each Structure its place in it, whatever
   // the stock, so that a button never moves under the pointer.
   const groups = groupBuildOptions(offered).map((group) => {
@@ -106,24 +90,6 @@ export function createBuildMenu(
     options.append(section.element);
     return { section, grid, types: group.types };
   });
-  // The cabinet is a choice for both sizes of battery bank, so it goes
-  // under them in their group rather than on either.
-  const shielding = document.createElement("label");
-  shielding.className = "build-menu__choice";
-  shielding.hidden = true;
-  const shieldingBox = document.createElement("input");
-  shieldingBox.type = "checkbox";
-  shieldingBox.title =
-    "Plans battery banks of either size in a Whipple-shielded cabinet, which takes a quarter of the wear from Micrometeorites, for more mass and money. Banks already planned or built keep their cabinet.";
-  shielding.append(shieldingBox, " Whipple-shielded cabinet");
-  shieldingBox.addEventListener("change", () => {
-    shielded = shieldingBox.checked;
-    if (latest !== undefined) update(latest);
-    if (placing !== undefined) startPlacing(placing);
-  });
-  groups
-    .find(({ types }) => types.some((type) => type.batteryBank !== undefined))
-    ?.section.body.append(shielding);
   const buttons = groups.flatMap(({ grid, types }) =>
     types.map((type) => {
       const button = document.createElement("button");
@@ -165,10 +131,9 @@ export function createBuildMenu(
   function startPlacing(type: StructureType): void {
     placing = type;
     showPlacing();
-    const kind = kindOf(type);
     setText(
       hint,
-      `Click the map to place the ${inSentence(kind.label)}. Right-click or press Esc to cancel.${type.id === SOLAR_ARRAY_ID ? nextArray : ""}${kind.id === "field-station" ? " Within 40 m of a known Deposit centre. Needs a power cable, 1 kW, Regolith cover, 1 vault section and 1 airlock. Pack 1 spare Component per extended visit." : ""}${stockWarning(kind)}`,
+      `Click the map to place the ${inSentence(type.label)}. Right-click or press Esc to cancel.${type.id === SOLAR_ARRAY_ID ? nextArray : ""}${type.id === "field-station" ? " Within 40 m of a known Deposit centre. Needs a power cable, 1 kW, Regolith cover, 1 vault section and 1 airlock. Pack 1 spare Component per extended visit." : ""}${stockWarning(type)}`,
     );
   }
 
@@ -229,21 +194,20 @@ export function createBuildMenu(
     clientY: number,
   ): { type: StructureType; position: GroundPosition } | undefined {
     if (placing === undefined) return undefined;
-    const kind = kindOf(placing);
     const position = renderer.pickGround(clientX, clientY);
     if (position === undefined) {
       renderer.showPlacementPreview(undefined);
       return undefined;
     }
     const check = campaign.checkPlacement({
-      structureTypeId: kind.id,
+      structureTypeId: placing.id,
       position,
     });
     // Shown where it would stand, such as centred on the Habitat it shields.
     const at = check.ok ? check.position : position;
     const rule = placing.keepClear;
     renderer.showPlacementPreview({
-      structureTypeId: kind.id,
+      structureTypeId: placing.id,
       position: at,
       allowed: check.ok,
       plumeEjecta,
@@ -266,10 +230,10 @@ export function createBuildMenu(
     setText(
       hint,
       check.ok
-        ? `Click to place the ${inSentence(kind.label)} here.${check.stationPreview ? " " + check.stationPreview : ""}${keepClearWarning(kind, at)}${siteNote(kind, at)}${plumeWarning(kind, check.position)}${placing.id === SOLAR_ARRAY_ID ? nextArray : ""}${stockWarning(kind)}`
+        ? `Click to place the ${inSentence(placing.label)} here.${check.stationPreview ? " " + check.stationPreview : ""}${keepClearWarning(placing, at)}${siteNote(placing, at)}${plumeWarning(placing, check.position)}${placing.id === SOLAR_ARRAY_ID ? nextArray : ""}${stockWarning(placing)}`
         : check.message,
     );
-    return { type: kind, position };
+    return { type: placing, position };
   }
 
   const { canvas } = renderer;
@@ -311,18 +275,16 @@ export function createBuildMenu(
   showPlacing();
 
   function update(snapshot: Snapshot): void {
-    latest = snapshot;
     ({ plumeEjecta, structures, observingSites, deposits } = snapshot);
-    shielding.hidden = !canShieldBatteryBanks(snapshot.unlockedDesignIds);
     const unlocked = (type: StructureType) =>
       hasDesignsFor(type, snapshot.unlockedDesignIds);
+    const free = unpromisedComponents(snapshot);
     for (const { type, button, stock, count, meaning } of buttons) {
       button.hidden = !unlocked(type);
-      const kind = kindOf(type);
       const sets =
         type.id === SOLAR_ARRAY_ID
           ? solarArraysInStock(snapshot)
-          : setsAvailable(kind, snapshot);
+          : setsAvailable(type, free);
       if (type.id === SOLAR_ARRAY_ID) {
         const next = nextSolarArray(snapshot, snapshot.launchManifest.items);
         nextArray =
@@ -347,18 +309,6 @@ export function createBuildMenu(
           .join(" ");
         if (button.title !== about) button.title = about;
       }
-      if (type.batteryBank !== undefined) {
-        // What the next one will be, as the tick in the group chooses.
-        const about = [
-          designOf(kind.designId)?.description,
-          describeStructure(kind),
-          describeBuild(kind),
-          `The next one will be a ${inSentence(kind.label)}.`,
-        ]
-          .filter((text) => text !== undefined)
-          .join(" ");
-        if (button.title !== about) button.title = about;
-      }
       available.set(type.id, sets);
       // One made from Regolith alone never runs short.
       const unlimited = type.components.length === 0;
@@ -370,7 +320,6 @@ export function createBuildMenu(
       stock.classList.toggle("build-menu__stock--none", short);
       button.classList.toggle("build-menu__option--short", short);
       stock.title = unlimited ? "No Components needed" : `${sets}${source}`;
-      stocks.set(type.id, { sets, unlimited });
     }
     // A group shows only while it offers something, and its heading says how
     // many of those the base's stock could build now.
@@ -382,7 +331,12 @@ export function createBuildMenu(
           // Shared maintenance spares count only on the Mass driver button.
           shown
             .filter((type) => !type.massDriver)
-            .map(({ id }) => stocks.get(id) ?? { sets: 0, unlimited: false }),
+            .map((type) => ({
+              sets: type.batteryBank
+                ? countBanks(type, free)
+                : (available.get(type.id) ?? 0),
+              unlimited: type.components.length === 0,
+            })),
         ),
         BUILDABLE_NOW_MEANING,
       );
@@ -405,32 +359,44 @@ export function createBuildMenu(
   };
 }
 
-/**
- * How many more of a Structure the base's stock can supply, leaving aside the
- * Components already promised to planned Constructions that haven't taken
- * them yet. Planning more than this leaves a Construction waiting for
- * Components. One with no Components has no limit.
- */
-function setsAvailable(type: StructureType, snapshot: Snapshot): number {
-  const promised = (componentId: string) =>
-    snapshot.constructions
-      .filter((construction) => !construction.componentsTaken)
-      .flatMap(
-        (construction) =>
-          findStructureType(construction.structureTypeId)?.components ?? [],
-      )
-      .filter((need) => need.componentId === componentId)
-      .reduce((total, need) => total + need.count, 0);
-  return Math.min(
-    ...type.components.map((need) => {
-      const inStock =
-        snapshot.stockpile.components.find(
-          (stock) => stock.componentId === need.componentId,
-        )?.count ?? 0;
-      return Math.max(
-        Math.floor((inStock - promised(need.componentId)) / need.count),
-        0,
-      );
-    }),
+/** Stock left after the Constructions that have yet to take their parts. */
+function unpromisedComponents(snapshot: Snapshot): Map<string, number> {
+  const free = new Map(
+    snapshot.stockpile.components.map(({ componentId, count }) => [
+      componentId,
+      count,
+    ]),
   );
+  for (const plan of snapshot.constructions) {
+    if (plan.componentsTaken) continue;
+    for (const { componentId, count } of findStructureType(plan.structureTypeId)
+      ?.components ?? []) {
+      free.set(componentId, Math.max(0, (free.get(componentId) ?? 0) - count));
+    }
+  }
+  return free;
+}
+
+/** How many sets of parts there are. A Structure with no Components has no limit. */
+function setsAvailable(
+  type: StructureType,
+  free: ReadonlyMap<string, number>,
+): number {
+  return Math.min(
+    ...type.components.map(({ componentId, count }) =>
+      Math.floor((free.get(componentId) ?? 0) / count),
+    ),
+  );
+}
+
+/**
+ * Both cabinets use the same modules for a given size. After showing the
+ * choices separately on the buttons, count each module only once for Power.
+ */
+function countBanks(type: StructureType, free: Map<string, number>): number {
+  const sets = setsAvailable(type, free);
+  for (const { componentId, count } of type.components) {
+    free.set(componentId, (free.get(componentId) ?? 0) - sets * count);
+  }
+  return sets;
 }
