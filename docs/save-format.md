@@ -4,6 +4,8 @@ A `.moonbase` file is JSON: `"format": "moonbase-save"`, the format `version`, t
 
 Format version 71 replaces the retired Prospecting Expeditions unlock with Survey Expeditions when loading an older Campaign. Existing Deposits, Research Tasks and journeys keep their progress. The original route IDs still identify geologist visits and returning legacy trips.
 
+An array's optional `dustScreen` records a retrofit as `ordered` or `installed`. Its Structure type still identifies the original mast and panels, including factory screens. An active Maintenance visit with `installScreen` set has already taken one spare Component. Loading resumes that visit without taking another. Earlier saves have no retrofits.
+
 An Expedition's optional `processLoad` flag records an older unstaffed trip ordered after its Deposit was found. The reader rejects processing on other trips, including staffed visits. Earlier saves without the flag keep the full raw load on any trip already under way.
 
 Optional `food.freshHarvestMinute` dates the last retained Fresh harvest. Earlier files have no dated harvest, so the first new Fresh harvest starts dietary variety. If `food.cropEvidence` is absent, count the Experimental harvests in the last three recorded varieties once. A saved zero means the evidence was spent.
