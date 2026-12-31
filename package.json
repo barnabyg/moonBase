@@ -62,17 +62,18 @@
   },
   "overrides": {
     "semver@7": "7.8.6",
-    "minimatch": "11.0.10",
+    "minimatch": "11.0.31",
     "app-builder-lib": {
       "@electron/asar": "4.3.4",
-      "tar": "8.1.3"
+      "tar": "8.2.3"
     },
     "electron-winstaller": {
       "@electron/asar": "4.3.4"
     },
     "node-gyp": {
-      "tar": "8.1.3"
-    }
+      "tar": "8.2.3"
+    },
+    "glob@14": "15.0.20"
   },
   "build": {
     "appId": "io.github.barnabyg.moonbase",
