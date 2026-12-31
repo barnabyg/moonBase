@@ -60,6 +60,15 @@ test("Propellant production opens the lab before Large propellant production and
   await expect(
     dialog.getByRole("status", { name: "Payload Mass" }),
   ).toContainText("1800");
+  // The construction preview also lists the parts. Check the manifest itself.
+  const count = (name: RegExp) =>
+    dialog
+      .getByRole("row")
+      .filter({ has: page.getByRole("rowheader", { name }) })
+      .getByRole("cell")
+      .nth(2);
+  await expect(count(/^Lab module/)).toHaveText("2");
+  await expect(count(/^Experiment rack/)).toHaveText("4");
 });
 
 test("the Exports tab shows a Return Mass raised by the propellant in stock, and refuses more than that", async ({
