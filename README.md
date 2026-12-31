@@ -25,6 +25,8 @@ Or double-click `run.bat` in that folder, or run it from PowerShell in any folde
 C:\docs\git\moonBase\run.bat
 ```
 
+The first time you use `run.bat`, it runs `npm.cmd ci` even if you installed dependencies manually. It repeats the install when `package-lock.json` changes or a direct dependency is missing or invalid.
+
 Either compiles the desktop app's Electron code, starts the Vite dev server and opens the game from it in a Moon Base window, which reloads when you change the game. A change to `electron/` needs the command run again. Closing the window, or pressing `Ctrl+C` where you ran it, stops both.
 
 The Milestones in the status panel guide you through the Campaign, each with a hint saying what to do next. "Save" in the top bar saves the Campaign as a `.moonbase` file where you choose, and "Load" carries on from one; nothing is saved by itself, and closing the window with unsaved progress asks whether to save first.

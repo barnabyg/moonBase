@@ -14,18 +14,30 @@ if errorlevel 1 (
   exit /b 1
 )
 
-rem npm ls fails when a dependency is missing or does not match package.json,
-rem for example on first run or after pulling changes.
-call npm.cmd ls --depth=0 >nul 2>nul
-if errorlevel 1 (
-  echo Installing dependencies...
-  call npm.cmd ci
-  if errorlevel 1 (
-    echo Installing dependencies failed.
-    pause
-    exit /b 1
-  )
+rem npm ls checks direct dependencies but misses lockfile-only updates.
+rem Keep the last successful install's lockfile inside node_modules so
+rem deleting the install also clears the record.
+set "installed=node_modules\.moonbase-package-lock.json"
+fc.exe /b package-lock.json "%installed%" >nul 2>nul
+if not errorlevel 1 (
+  call npm.cmd ls --depth=0 >nul 2>nul
+  if not errorlevel 1 goto launch
 )
 
+echo Installing dependencies...
+call npm.cmd ci
+if errorlevel 1 (
+  echo Installing dependencies failed.
+  pause
+  exit /b 1
+)
+copy /y package-lock.json "%installed%" >nul
+if errorlevel 1 (
+  echo Could not record the installed dependencies.
+  pause
+  exit /b 1
+)
+
+:launch
 echo Starting Moon Base in the desktop app...
 call npm.cmd run desktop
