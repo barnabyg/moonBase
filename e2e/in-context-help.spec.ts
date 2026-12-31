@@ -65,8 +65,10 @@ test("Research Tasks show rewards without affordability hints even when queued",
   await expect(next).toContainText("Robots");
   await expect(next).toContainText("20 Science");
   const dust = research.getByRole("article", { name: "Dust levitation study" });
-  await expect(dust).toContainText("20 Science");
-  await expect(research).not.toContainText("you could afford");
+  await expect(dust).toHaveText(
+    "Dust levitation study 2 Earth Days 20 Science Start",
+    { useInnerText: true },
+  );
 
   await research
     .getByRole("button", { name: "Start Regolith sample analysis" })
@@ -74,9 +76,10 @@ test("Research Tasks show rewards without affordability hints even when queued",
   await dust
     .getByRole("button", { name: "Queue Dust levitation study" })
     .click();
-  await expect(dust).toContainText("Queued 1");
-  await expect(dust).toContainText("20 Science");
-  await expect(research).not.toContainText("you could afford");
+  await expect(dust).toHaveText(
+    "Dust levitation study 2 Earth Days 20 Science Queued 1",
+    { useInnerText: true },
+  );
 });
 
 test("the build menu says what each Structure does", async ({ page }) => {
